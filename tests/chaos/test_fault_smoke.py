@@ -21,8 +21,8 @@ CELLS = (
 @pytest.mark.chaos
 async def test_smoke_cells_with_real_kills(tmp_path: Path) -> None:
     todo = runner.jobs(dict.fromkeys(Group, 1), CELLS)
-    # The loops have no run to cancel.
-    assert len(todo) == len(CELLS) * len(SYSTEMS) - 2
+    # The loops have no run to cancel, and the workflow sends nothing after a kill before the send.
+    assert len(todo) == len(CELLS) * len(SYSTEMS) - 3
     results = tmp_path / "runs.jsonl"
 
     measured = await runner.run(todo, 3, results, "smoke")
@@ -31,12 +31,11 @@ async def test_smoke_cells_with_real_kills(tmp_path: Path) -> None:
     records = runner.finished(results, "smoke").values()
     assert len(records) == len(todo)
     assert all(r["struck"] and not r["stuck"] for r in records), list(records)
-    assert sum(int(str(r["kills"])) for r in records) >= 3 * len(SYSTEMS)
+    assert sum(int(str(r["kills"])) for r in records) >= 3 * len(SYSTEMS) - 1
     ours = {str(r["cell"]): r["outcome"] for r in records if r["system"] == "workflow"}
     assert ours["single/receive:after/sigkill"] == Outcome.POSTED_ONCE
     assert ours["single/dispatch:before_send/late_beyond"] == Outcome.UNRESOLVED
     assert ours["pair/dispatch:after_send/lost_response"] == Outcome.POSTED_ONCE
-    assert ours["pair/dispatch:before_send/late_beyond"] == Outcome.UNRESOLVED
     assert ours["cancel/reconcile:before/cancel_lost_request"] == Outcome.UNRESOLVED
     assert not any(r["breaches"] for r in records if r["system"] == "workflow"), list(records)
     # The same matrix catches a loop that sends again: the judge is not blind.
