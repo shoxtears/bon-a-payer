@@ -40,7 +40,8 @@ SELECT i.seq, i.document, i.file_name, i.supplier, i.number, i.total, i.currency
            WHEN p.state IS NOT NULL OR d.data IS NOT NULL THEN 'posting'
            ELSE 'reading'
        END AS phase,
-       coalesce(f.data->>'reason', q.data->>'reason', p.detail, '') AS reason,
+       coalesce(f.data->>'reason', q.data->>'reason', p.detail,
+                CASE WHEN s.since = 0 THEN %(not_started)s ELSE '' END) AS reason,
        q.data AS question, d.data AS decided
 FROM invoices i
 CROSS JOIN LATERAL (
@@ -77,6 +78,8 @@ _PHASES = {
 }
 # What the workflow asks with when the decision was to hold.
 _HELD_BY_CHECKS = "the checks hold the invoice"
+NOT_STARTED = "received, not started yet"
+"""No workflow has taken the file up yet. ``since`` says from when."""
 
 
 class Row(Model):
@@ -139,7 +142,13 @@ async def summaries(
             " WHERE (%(phase)s::text IS NULL OR phase = %(phase)s)"
             " AND (%(before)s::bigint IS NULL OR seq < %(before)s)"
             " ORDER BY seq DESC LIMIT %(limit)s",
-            {"prefix": prefix, "phase": _PHASES.get(view), "before": before, "limit": limit + 1},
+            {
+                "prefix": prefix,
+                "not_started": NOT_STARTED,
+                "phase": _PHASES.get(view),
+                "before": before,
+                "limit": limit + 1,
+            },
         )
         return [Row.model_validate(row) for row in await cursor.fetchall()]
 
@@ -148,7 +157,7 @@ async def summary(dsn: str, prefix: str, document: str) -> Row | None:
     async with _connect(dsn) as connection:
         cursor = await connection.execute(
             f"{_SUMMARIES} WHERE i.document = %(document)s",
-            {"prefix": prefix, "document": document},
+            {"prefix": prefix, "not_started": NOT_STARTED, "document": document},
         )
         row = await cursor.fetchone()
         return None if row is None else Row.model_validate(row)

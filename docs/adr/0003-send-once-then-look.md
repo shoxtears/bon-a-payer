@@ -70,12 +70,14 @@ Option 3.
   reserved: a `VOID` row without lines, for the key as read and as corrected. The same invoice in
   another file then asks a person. Every workflow releases what it has not sent when it ends,
   also after it posted.
-- Limit: a workflow that an operator terminates runs no more code. Between `prepare` and the
-  dispatch this leaves a `READY` row, which holds its goods until a new run of the same id, after
-  a person, takes it over; during a dispatch it leaves a posting that nobody is asked about until
-  a new run adopts it. An execution of `prepare` that Temporal has given up on could leave a
-  `READY` row if it wakes up after the workflow has ended. None of these can lead to a second
-  posting.
+- Two ways lead to a `READY` row that nobody will send: an operator terminates a workflow
+  between `prepare` and the dispatch, or an execution of `prepare` that Temporal has given up on
+  wakes up after the workflow has ended. The sweeper of the API makes such a row `VOID` when
+  Temporal says that its workflow has ended or does not exist, with the attempt it saw. A run
+  that has reserved the row meanwhile has raised the attempt and keeps it. A sweeper that cannot
+  ask Temporal changes nothing. It never touches another state and never sends.
+- Limit: a workflow that an operator terminates during a dispatch leaves a posting that nobody
+  is asked about until a new run adopts it. This cannot lead to a second posting.
 - Only a documented refusal code (`services/erp/README.md`) makes a posting `REJECTED`, and only
   a person reopens it. Every other answer leaves the outcome unknown until the search or the
   ledger settles it.

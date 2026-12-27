@@ -13,6 +13,7 @@ from bap.db import DEFAULT_DSN
 from bap.db.migrate import migrate
 from services.api.app import create_app
 from services.api.context import from_env
+from services.api.intake import sweep_forever
 
 
 async def main() -> None:
@@ -29,14 +30,19 @@ async def main() -> None:
         from bap.demo.crash import prepare
 
         await prepare(dsn)
+    context = await from_env(os.environ)
     config = uvicorn.Config(
-        create_app(await from_env(os.environ)),
+        create_app(context),
         host=env("BAP_API_HOST", "127.0.0.1"),
         port=int(env("BAP_API_PORT", "8200")),
         # Open event streams would keep the process alive.
         timeout_graceful_shutdown=2,
     )
-    await uvicorn.Server(config).serve()
+    sweeper = asyncio.create_task(sweep_forever(context))
+    try:
+        await uvicorn.Server(config).serve()
+    finally:
+        sweeper.cancel()
 
 
 if __name__ == "__main__":

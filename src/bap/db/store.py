@@ -150,6 +150,17 @@ class Database:
             found = [await _posting(connection, key) for key in keys]
             return [posting for posting in found if posting is not None]
 
+    async def ready_postings(self) -> list[Posting]:
+        """Every reservation that was not sent. The sweeper asks after their workflows."""
+        async with self._transaction() as connection:
+            cursor = await connection.execute(
+                "SELECT business_key FROM postings WHERE state = 'ready'"
+                " ORDER BY created_at, business_key"
+            )
+            keys = [str(row["business_key"]) for row in await cursor.fetchall()]
+            found = [await _posting(connection, key) for key in keys]
+            return [posting for posting in found if posting is not None]
+
     async def settled_of_supplier(self, supplier_id: str) -> frozenset[str]:
         """The keys of our rows that the ERP shows as we hold them. They stay so.
 

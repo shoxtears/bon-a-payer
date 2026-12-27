@@ -11,6 +11,7 @@ from bap.db.store import Database
 from bap.erp_client import DEFAULT_URL
 from bap.workflow import worker
 from bap.workflow.documents import Documents
+from bap.workflow.probes import Probe, no_probe
 
 DEMO_PREFIX = "demo-"
 """Of the demo's workflow ids, so that its uploads never meet a workflow of the development
@@ -28,6 +29,8 @@ class Context:
     page_cache: Path
     demo: bool = False
     allowed_hosts: tuple[str, ...] = ("127.0.0.1", "localhost")
+    probe: Probe = no_probe
+    """Where a test can stop the intake or the sweeper."""
 
     @property
     def prefix(self) -> str:

@@ -78,6 +78,8 @@ class Api:
         # Completed: the last events are about to be read.
         if status in (WorkflowExecutionStatus.RUNNING, WorkflowExecutionStatus.COMPLETED):
             return row
+        if status is None and row.reason == views.NOT_STARTED:  # the sweeper starts it
+            return row
         return row.model_copy(
             update={"phase": models.Phase.GONE, "reason": "the workflow of this invoice is gone"}
         )
