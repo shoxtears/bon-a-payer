@@ -34,6 +34,9 @@ MANIFESTS = Path("data/manifests")
 CACHE = Path("var/data")
 DEV_FIRST_SEED = 10_000
 PROBLEMS = tuple(Problem)
+CORPUS = "corpus"
+"""The set that is not generated: the files of the ZUGFeRD corpus (``bap.eval.corpus``)."""
+CORPUS_FILES = Path("var/corpus")
 _JSON_OBJECT = TypeAdapter(dict[str, JsonValue])
 
 # In the order of the table: a seed drawn for an earlier set is skipped in a later one.
@@ -90,6 +93,19 @@ class Manifest(Model):
     """Over the file hashes in order, one per line."""
     history_sha256: str
     """Over the history hashes in the same way."""
+
+
+class CorpusFile(Model):
+    path: str
+    """Within the corpus."""
+    sha256: str
+
+
+class CorpusManifest(Model):
+    repository: str
+    commit: str
+    count: int
+    files: tuple[CorpusFile, ...]
 
 
 @dataclass(frozen=True)
@@ -231,10 +247,30 @@ def draw(
             pool.shutdown()
 
 
+def _require_gate(name: str) -> None:
+    if os.environ.get("BAP_OPEN_SET") != name:
+        raise SetClosed(f"the set {name!r} is closed; see docs/PREREGISTRATION.md section 1")
+
+
+def corpus_manifest() -> CorpusManifest:
+    return CorpusManifest.model_validate_json((MANIFESTS / f"{CORPUS}.json").read_bytes())
+
+
+def corpus_files() -> Iterator[tuple[str, bytes]]:
+    """Path and bytes of every file of the corpus, in the order of its manifest."""
+    _require_gate(CORPUS)
+    for file in corpus_manifest().files:
+        path = CORPUS_FILES / file.path
+        content = path.read_bytes() if path.is_file() else b""
+        if sha256(content) != file.sha256:
+            raise ManifestMismatch(f"{file.path}: the file differs from the manifest")
+        yield file.path, content
+
+
 def dataset(name: str) -> Iterator[Item]:
     """The invoices of a set in the order of its manifest. Only dev is open by default."""
-    if name != "dev" and os.environ.get("BAP_OPEN_SET") != name:
-        raise SetClosed(f"the set {name!r} is closed; see docs/PREREGISTRATION.md section 1")
+    if name != "dev":
+        _require_gate(name)
     path = MANIFESTS / f"{name}.json"
     manifest = Manifest.model_validate_json(path.read_text())
     size = SIZES[name]

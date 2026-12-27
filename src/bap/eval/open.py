@@ -46,11 +46,11 @@ def _unchanged(root: Path) -> freeze.Freeze:
 
 
 def matches_manifest(name: str) -> None:
-    """Draw and render every invoice of the set and compare it with its hashes."""
+    """Read every file of the set, drawn again where it is generated, and compare the hashes."""
     before = os.environ.get(GATE)
     os.environ[GATE] = name
     try:
-        for _ in data.dataset(name):
+        for _ in data.corpus_files() if name == data.CORPUS else data.dataset(name):
             pass
     finally:
         if before is None:
@@ -66,7 +66,7 @@ def open_set(
     root: Path = Path(),
     check_data: Callable[[str], None] = matches_manifest,
 ) -> Opening:
-    if name == "dev" or name not in data.SIZES:
+    if name == "dev" or name not in (*data.SIZES, data.CORPUS):
         raise Refused(f"{name!r} is not a confirmatory set")
     frozen = _unchanged(root)
     if openings(name, root) and not again:
