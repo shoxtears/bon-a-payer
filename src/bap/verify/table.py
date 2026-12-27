@@ -209,7 +209,10 @@ def read_table(sheet: Sheet) -> Table:
         elif rows and set(cells) == {"description"}:
             if line.words[0].x0 < columns["description"][0] - 2 * line.height:
                 continue
-            rows[-1].cells["description"] += f" {cells['description']}"
+            # A scan can lose the first line of a description and keep the second.
+            above = rows[-1].cells.get("description")
+            below = cells["description"]
+            rows[-1].cells["description"] = f"{above} {below}" if above else below
         else:
             continue
         sheet.table_lines.add(i)

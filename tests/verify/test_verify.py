@@ -255,6 +255,15 @@ def test_a_row_whose_quantity_a_scan_lost_is_still_a_row() -> None:
     assert flags(found) == {}
 
 
+def test_a_second_description_line_under_a_row_that_lost_its_first_is_read() -> None:
+    first = "AB-100   Torchon en lin  "
+    page = INVOICE.replace(first, "AB-100                   ").replace(
+        "AB-200   Sel", "         Torchon en lin\nAB-200   Sel"
+    )
+
+    assert flags(judge(reading(), page, source=EvidenceSource.PAGE_IMAGE)) == {}
+
+
 def test_a_comma_that_a_scan_lost_is_not_disputed_when_the_line_adds_up() -> None:
     page = INVOICE.replace("2,50 €", " 250 €")
 
