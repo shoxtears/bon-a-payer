@@ -29,12 +29,11 @@ types: ## Type check src/
 test: ## Run the tests that need no services and kill no processes
 	.venv/bin/pytest
 
-# pytest exits with 5 when a marker selects no tests, which is not a failure here.
 test-services: ## Run the tests that need the compose services (make up first)
-	.venv/bin/pytest -m "services and not chaos" || test $$? -eq 5
+	.venv/bin/pytest -n 4 -m "services and not chaos"
 
 test-chaos: ## Run the tests that kill processes
-	.venv/bin/pytest -m chaos || test $$? -eq 5
+	.venv/bin/pytest -m chaos
 
 ci: lint types test ## Lint, types and tests; needs no key and no Docker
 
