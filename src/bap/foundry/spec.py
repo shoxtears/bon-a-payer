@@ -17,15 +17,15 @@ class Sizes:
 NEAR_LIMIT_SHARE = 0.3  # of the problems with a size
 
 # Billed price over the agreed one, as a share of it. The limit is 0.02.
-PRICE_EXCESS = Sizes((Decimal("0.02"), Decimal("0.04")), (Decimal("0.10"), Decimal("0.30")))
+PRICE_EXCESS = Sizes((Decimal("0.02"), Decimal("0.04")), (Decimal("0.04"), Decimal("0.30")))
 # Charges above the 25.00 EUR limit, in EUR.
-CHARGE_EXCESS = Sizes((Decimal("0.01"), Decimal("1.00")), (Decimal("5.00"), Decimal("200.00")))
+CHARGE_EXCESS = Sizes((Decimal("0.01"), Decimal("1.00")), (Decimal("1.00"), Decimal("200.00")))
 # Quantity beyond what may be billed, as a share of the accepted quantity (measured goods).
-QUANTITY_EXCESS = Sizes((Decimal("0.0005"), Decimal("0.01")), (Decimal("0.05"), Decimal("0.50")))
+QUANTITY_EXCESS = Sizes((Decimal("0.0005"), Decimal("0.01")), (Decimal("0.01"), Decimal("0.50")))
 # The same for goods counted by the piece, in pieces.
-PIECE_EXCESS = Sizes((Decimal(1), Decimal(1)), (Decimal(6), Decimal(40)))
+PIECE_EXCESS = Sizes((Decimal(1), Decimal(1)), (Decimal(2), Decimal(40)))
 # How far one equation is off, in EUR. The limit is 0.01.
-TOTALS_OFF = Sizes((Decimal("0.02"), Decimal("0.02")), (Decimal("0.10"), Decimal("500.00")))
+TOTALS_OFF = Sizes((Decimal("0.02"), Decimal("0.02")), (Decimal("0.03"), Decimal("500.00")))
 # Shifted prices: how much a supplier raised them.
 PRICE_RAISE = (Decimal("0.03"), Decimal("0.15"))
 

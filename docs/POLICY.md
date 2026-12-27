@@ -59,7 +59,8 @@ and a net amount, and a total including VAT.
   a typing error. It can still be approved if the goods it charges for come from open orders of
   this supplier and only one set of orders fits. A set fits when its orders satisfy R3 and R4 for
   every article and no order in it could be left out. Finding that set is a separate step. If no
-  set fits, or if several do, the invoice is held.
+  set fits, or if several do, the invoice is held. The set found must also be the orders the goods
+  really came from; an approval against other orders is an error.
 
 ### R4. The goods arrived and are billed once
 
@@ -184,6 +185,7 @@ Disagreements between the generator and the matching code, and how the text was 
 | Date | Found by | Disagreement | Change |
 |---|---|---|---|
 | 2026-12-27 | author of the generator | R3: every larger set of orders also fits, so "only one set" was never true | a set fits only if no order in it could be left out |
+| 2026-12-27 | author of the generator | R3: receipts of an unrelated order can cover an excess when no order is named | the set found must be the true one; approving against other orders counts as an error |
 | 2026-12-27 | author of the generator | R9: the page shows account A and the XML shows A and B | order numbers and accounts are compared as sets |
 | 2026-12-27 | author of the generator | R6: base of the total VAT when the VAT table is a cent off | the VAT table counts if there is one |
 | 2026-12-27 | author of the generator | R8: whose receipts decide when the two invoices name different orders | the receipts of the orders of both |
