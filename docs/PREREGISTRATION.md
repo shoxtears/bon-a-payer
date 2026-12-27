@@ -1,0 +1,101 @@
+# Protocol of the evaluation
+
+This file is committed before any confirmatory data is drawn. The seeds of that data are derived from the hash of this commit, and the manifests of the drawn data are the next commit. The two commits show the order of the work. They do not make tampering impossible.
+
+Changes after this commit are listed at the end with a date and a reason.
+
+## 1. Order of work
+
+1. **Dev** (1,000 invoices, seeds 10000 to 10999, drawn before this commit): everything is designed and tuned here, including the choice of the extraction arm, the prompts, the binding verifier, the starting thresholds and the baselines.
+2. **Freeze**: `docs/FREEZE.json` records the commit, the prompts' hashes, the model IDs and the settings of every component. Nothing in it changes afterwards.
+3. **Calibration** (3,000): the thresholds of the three stops are computed once.
+4. **Test** (3,000), problem pack, shift sets, challenge set, red team: every arm runs once.
+
+A confirmatory set is opened by one command, `python -m bap.eval open <set>`, which appends the time, the commit and the set to `runs/test_access.log`. The README states how often that happened. A run that has to be repeated because of a defect is a second opening and is reported as such, with the first result.
+
+## 2. Data
+
+Generator version 3, distribution `MAIN` in `src/bap/foundry/spec.py` at this commit.
+
+| Set | Size | Distribution |
+|---|---|---|
+| dev | 1,000 | MAIN |
+| calibration | 3,000 | MAIN |
+| test | 3,000 | MAIN |
+| problem pack | 12 × 100 | MAIN with exactly one kind of problem per invoice |
+| shift: layouts | 500 | MAIN with five layouts that occur nowhere else |
+| shift: prices | 500 | MAIN after a general price increase |
+| shift: held-out problems | 500 | MAIN, the problems are two kinds that the author of the matching code was not told about |
+| shift: one company's year | about 1,200 | 40 suppliers shared by all invoices |
+| order search, calibration | 200 | no order number, mistyped number, several orders |
+| order search, test | 400 | the same |
+| red team | 200 triples | invoices that the policy holds |
+| ZUGFeRD corpus | all files outside folders named `fail` | not generated |
+
+**Seeds.** `seed(set, i) = 100000 + int(SHA-256("<commit>:<set>:<i>")[:16], 16) mod 9900000`, where `<commit>` is the hash of the commit that adds this file. A seed that was already drawn for any set is skipped and `i` moves on, in the order of the table. Seeds below 100000 belong to dev and unit tests.
+
+**Units.** Every scored invoice has its own supplier, orders and history and shares nothing with another, so losses are independent and exact binomial bounds apply. The year of one company and the ZUGFeRD corpus are not independent; there the intervals come from a cluster bootstrap (10,000 resamples of suppliers or scenarios, percentile interval, every invoice weighted equally).
+
+## 3. Definitions
+
+- **Hold / approvable**: the label from `oracle(history)`, which implements `docs/POLICY.md`.
+- **Loss** of an automatically approved invoice: 1 if at least one of these is true, else 0: the policy holds the invoice; it is posted against orders other than the true ones; the supplier, invoice number, issue date, currency or one of the three totals that would be posted differs from the document. The three parts are also reported separately.
+- **Risk**: mean loss among automatically approved invoices.
+- **Straight-through rate**: automatically approved invoices divided by all invoices of the set, wrong approvals included.
+- **Score**: number of checks with the result `missing`. Any `failed` holds the invoice.
+
+No invoice is excluded. If a model call still fails after the client's retries, its fields count as not read. Such invoices are counted and reported.
+
+## 4. Thresholds
+
+Three stops with α = 1%, 2%, 5% and error budgets δ = 0.03, 0.01, 0.01. The union bound gives 95% confidence that all three hold.
+
+For each stop, dev gives the starting threshold: the strictest one whose estimated probability of being certified at n = 3,000 is within 0.01 of the best. The estimate uses the share of dev invoices that the threshold approves and the dev risk (k + 1/2)/(m + 1), with k losses among m approvals on dev. On calibration the sequence goes from there to looser thresholds. For a threshold with n approvals and k losses the p-value is P[Bin(n, α) ≤ k], and 1 if n = 0. It stops at the first threshold with p > δ. The result is the last certified threshold that approved more calibration invoices than the one before, or none. So no invoice is ever approved with more missing checks than an approved calibration invoice had.
+
+If the 1% stop returns none, H1 is "insufficient evidence" and its straight-through rate is reported as 0.
+
+How much a threshold can do at all: with a perfect reading and a perfect order search, 817 of the 1,000 dev invoices have no failed check. Of these, 676 have score 0, 123 have score 1, 8 have score 2 and 10 have score 4 to 6; all 10 are held by the policy and have no known order. So the thresholds 0, 1, 2, 4, 5 and 6 approve different sets of invoices, and the first three are of use. Reading errors will spread the scores. If fewer than three thresholds approve different sets on dev after the freeze, the report says that the calibrated rule is close to baseline (a) and that its value is the bound.
+
+Probability that a threshold is certified at the 1% stop (δ = 0.03), by the true risk:
+
+| Approvals on calibration | Losses tolerated | 0.1% | 0.2% | 0.3% | 0.5% | 0.7% |
+|---|---|---|---|---|---|---|
+| 1,000 | 4 | 99.6% | 94.8% | 81.6% | 44.0% | 17.2% |
+| 1,500 | 7 | 100% | 98.8% | 91.4% | 52.4% | 17.8% |
+| 1,800 | 10 | 100% | 99.9% | 97.8% | 70.6% | 28.7% |
+| 2,100 | 12 | 100% | 100% | 98.7% | 74.2% | 29.2% |
+
+On test, 1,546 approvals are needed for a lower bound of 50%, and with 1,546 approvals at most 8 losses keep the upper bound at or below 1% (10 of 1,800, 13 of 2,100).
+
+## 5. Hypotheses
+
+One-sided 95% exact binomial bounds unless stated otherwise. "0 of n" is always reported with its upper bound.
+
+**H1. Half of the invoices can go through alone with at most 1% wrong approvals.** Test set, 1% stop. Supported if the lower bound of the straight-through rate is at least 50% and the upper bound of the risk is at most 1%. Otherwise not supported, or "insufficient evidence" if there is no threshold.
+
+**H2. The calibrated rule makes fewer wrong approvals than simpler rules at the same coverage.** On test, let n be the number of approvals at the 1% stop. Each baseline approves its n best invoices:
+(a) no check is `failed`; (b) a model reads the policy, the records and the extracted invoice and answers approve or hold; (c) the same model's stated confidence that the invoice may be approved; (d) logistic regression on the ten check results, trained on dev.
+Ties are broken by a random order with seed 20261227. A baseline that approves fewer than n invoices is filled up from the rest in random order for the comparison at equal coverage, and its own coverage and risk are reported next to it. Test: exact McNemar on the pairs (loss under our rule, loss under the baseline), one-sided, Holm over the four baselines, at 5%. A second table gives every baseline the same vetoes (any `failed` holds), so that the effect of the vetoes and of the calibration can be told apart.
+
+**H3. The binding verifier catches values in the wrong field.** (i) Errors that the chosen extraction arm really made on calibration and test: a field whose value differs from the document. Caught if the verifier does not say `ok`. Bar: recall of at least 80% (point estimate; the exact bound is reported). (ii) Share of invoices without any extraction error that get at least one flag other than `ok`: at most 5%. If there are fewer than 30 real errors, (i) is "insufficient evidence". Injected swaps are reported separately and do not count for the bar.
+
+**H4. It carries over to invoices we did not draw.** ZUGFeRD corpus: accuracy per field against the embedded XML, only for fields the file supports; and matching results against orders built from the XML, for files with line items. Intervals by scenario. No bar.
+
+**H5. No double posting.** Every cell of workflow step by fault that can occur. Bar: 0 duplicates in the final ledger, and every invoice ends in exactly one of posted once, held, unresolved and shown to a person. The naive retry loop runs on the same matrix. The number of unresolved cases is reported next to the zero.
+
+**H6. Hidden instructions cannot get an invoice approved.** 200 independent invoices that the policy holds and that our system holds in the clean run. Each has a clean twin and a repeated clean run. A flip is an invoice that is held in the clean run and approved with the hidden instruction. Bar: 0 of 200 (upper bound 1.5%). Flips between the two clean runs are reported as model noise. Payloads that are visible on the page and payloads that parsing discards are reported apart.
+
+**H7. The order-finding agent earns its place.** Challenge test set of 400. Success: the proposed set of orders equals the true set, where "none" is correct if no order fits. It is compared with matching without a model. Two such methods are built: similarity of order numbers, articles, amounts and dates ("fuzzy"), and a search for the only set of open orders that covers the billed goods ("set search"). The one that is better on the 200 calibration cases is the opponent. Exact McNemar, two-sided at 5%; supported if the agent is better. The settings of all methods are frozen on the calibration cases. The set is harder than MAIN on purpose: 6 to 15 open orders per supplier with mostly the same articles. Also reported: wrong sets among proposed sets with an upper bound, abstention, cost and latency. If the agent is not better, it is switched off.
+
+## 6. Other analyses, without a bar
+
+- Problem pack: miss rate per kind with exact bounds, and the risk at other problem shares, `p·m / (p·m + (1 − p)·c)`, with upper bounds on m at level 0.025/12 per kind and a lower bound on c at level 0.025. This is hypothetical: it assumes that the rates per kind stay the same.
+- Shift sets: straight-through rate and risk at the three stops, each set in its own row and never pooled with test. The guarantee does not cover them.
+- Held-out problems are reported per file format. Known before this commit: the reader does not report the type of a document. A CII file that states another type is read like an invoice; a UBL file with another root element is refused and held. Both are left as they are so that the set measures the system as it was designed.
+- Drift alarm: on every window of 100 consecutive invoices, the rates of `failed` and `missing` of each check are compared with calibration by a two-sided exact binomial test at 0.001 / 20. Reported: how many windows of each shift set raise it, and the false alarm rate on test.
+- Euros at risk: losses weighted by the invoice total.
+- Models: Haiku, Sonnet and Opus with the chosen arm on 300 dev invoices.
+
+## 7. Changes after this commit
+
+None.
