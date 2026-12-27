@@ -51,7 +51,9 @@ Option 3.
   workflow asks a person first, so a rejected invoice never posts by itself when delivered again.
   Nothing expires by age.
 - Limit: a workflow that an operator terminates between `prepare` and the dispatch leaves a
-  `READY` row. It holds its goods until a new run of the same id, after a person, takes it over.
+  `READY` row. It holds its goods until a new run of the same id, after a person, takes it over. An
+  execution of `prepare` that Temporal has given up on could do the same if it wakes up after the
+  workflow has ended. Neither can lead to a second posting.
 - Only a documented refusal code (`services/erp/README.md`) makes a posting `REJECTED`, and only
   a person reopens it. Every other answer leaves the outcome unknown until the search or the
   ledger settles it.
