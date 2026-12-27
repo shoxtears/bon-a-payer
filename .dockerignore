@@ -1,0 +1,9 @@
+# Only what the image needs, so that nothing else can slip into it.
+*
+!pyproject.toml
+!uv.lock
+!src
+!services
+!reports
+!fixtures/demo
+**/__pycache__

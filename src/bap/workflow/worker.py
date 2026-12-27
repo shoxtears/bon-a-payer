@@ -42,6 +42,7 @@ from bap.workflow.workflow import InvoiceWorkflow
 
 TASK_QUEUE = "bap-invoices"
 CALIBRATION = Path("reports/calibration.json")
+DEMO_CALIBRATION = Path("fixtures/demo/calibration.json")
 GATEWAY_URL = "http://127.0.0.1:8202"
 
 
@@ -50,6 +51,15 @@ GATEWAY_URL = "http://127.0.0.1:8202"
 
 class _Calibration(Model, extra="ignore"):
     certificates: tuple[Certificate, ...]
+
+
+def calibration_path(env: Mapping[str, str]) -> Path:
+    """The demo has its own until there is a report."""
+    if named := env.get("BAP_CALIBRATION"):
+        return Path(named)
+    if env.get("BAP_DEMO") == "1" and not CALIBRATION.exists():
+        return DEMO_CALIBRATION
+    return CALIBRATION
 
 
 def certificates(path: Path) -> tuple[Certificate, ...]:
@@ -224,7 +234,7 @@ async def run(env: Mapping[str, str], probe: Probe = no_probe) -> None:
         erp_url,
         Router(model),
         dsn=dsn,
-        calibration=Path(env.get("BAP_CALIBRATION", str(CALIBRATION))),
+        calibration=calibration_path(env),
     )
     database = Database(dsn)
     reading = ReadingActivities(database, steps, documents, erp_url, probe)

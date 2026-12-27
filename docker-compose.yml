@@ -63,7 +63,114 @@ services:
       retries: 60
     mem_limit: 1536m
 
+  # The demo: one image, no key, its own database and task queue. The ERP, the gateway and the
+  # worker share the network of the API, so that they reach each other on 127.0.0.1 and none of
+  # them is open to the host or to other containers. Only the API publishes a port.
+  api:
+    build: .
+    image: bap-demo
+    container_name: bap-demo-api
+    profiles: [demo]
+    command: ["python", "-m", "services.api"]
+    environment:
+      BAP_DEMO: "1"
+      BAP_API_HOST: 0.0.0.0
+      BAP_DATABASE_URL: &demo-db postgresql://bap:${POSTGRES_PASSWORD:-bap-local-only}@postgres:5432/bap_demo
+      BAP_TEMPORAL: temporal:7233
+      BAP_TASK_QUEUE: bap-demo
+      BAP_DOCUMENTS: /data/documents
+      BAP_PAGE_CACHE: /data/pages
+    ports:
+      - "127.0.0.1:8200:8200"
+    volumes:
+      - demo-data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      temporal:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8200/api/healthz')"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    mem_limit: 512m
+
+  erp:
+    image: bap-demo
+    pull_policy: never
+    container_name: bap-demo-erp
+    profiles: [demo]
+    network_mode: service:api
+    command: ["python", "-m", "services.erp"]
+    environment:
+      BAP_ERP_ADMIN: "1"
+      BAP_ERP_DB: /data/erp.sqlite3
+      # Short, so that the crash of the demo is settled within a minute.
+      BAP_ERP_COMMIT_DELAY: "15"
+    volumes:
+      - demo-data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8201/healthz')"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    mem_limit: 256m
+
+  gateway:
+    image: bap-demo
+    pull_policy: never
+    container_name: bap-demo-gateway
+    profiles: [demo]
+    network_mode: service:api
+    command: ["python", "-m", "services.gateway"]
+    environment:
+      BAP_GATEWAY_MODE: replay
+      BAP_RECORDINGS: fixtures/demo/recordings
+      BAP_LEDGER: /data/spend.sqlite3
+    volumes:
+      - demo-data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8202/healthz')"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+    mem_limit: 256m
+
+  worker:
+    image: bap-demo
+    pull_policy: never
+    container_name: bap-demo-worker
+    profiles: [demo]
+    network_mode: service:api
+    # The worker as a child that the demo can kill.
+    command: ["python", "-m", "bap.demo.supervisor"]
+    init: true
+    environment:
+      BAP_DEMO: "1"
+      BAP_DATABASE_URL: *demo-db
+      BAP_TEMPORAL: temporal:7233
+      BAP_TASK_QUEUE: bap-demo
+      BAP_DOCUMENTS: /data/documents
+      BAP_GATEWAY_LABEL: demo
+      BAP_ERP_COMMIT_DELAY: "15"
+    volumes:
+      - demo-data:/data
+    depends_on:
+      erp:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+    mem_limit: 1536m
+
 volumes:
+  demo-data:
   postgres-data:
   temporal-data:
   grafana-data:

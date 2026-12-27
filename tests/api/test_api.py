@@ -4,6 +4,7 @@ import asyncio
 import io
 import json
 from collections.abc import AsyncIterator
+from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -26,7 +27,9 @@ from bap.contracts import (
 )
 from bap.risk.calibrate import STOPS, Certificate
 from bap.workflow import worker
+from bap.workflow.models import InvoiceInput
 from bap.workflow.steps import Recorded, RecordedSteps
+from bap.workflow.workflow import InvoiceWorkflow
 from services.api.app import MAX_BODY, create_app
 from services.api.context import Context
 from services.api.schema import document as openapi_document
@@ -152,6 +155,23 @@ async def test_upload_starts_one_workflow_and_the_same_file_returns_it(
     assert again.json() == {"id": first, "new": False}
     assert await listed(api, "all") == [first]
     assert system.sent() == 1
+
+
+async def test_the_demo_replaces_a_workflow_that_its_books_do_not_know(
+    system: System, tmp_path: Path
+) -> None:
+    content = unique(system, b"an invoice")
+    orphan = await system.client.start_workflow(
+        InvoiceWorkflow.run,
+        InvoiceInput(document=system.documents.put(content), received_on=date(2026, 12, 2)),
+        id=system.documents.put(content),
+        task_queue="nobody-listens",
+    )
+    system.started.append(orphan)
+
+    async with system.worker(), http(replace(context(system, tmp_path), demo=True)) as api:
+        invoice = await upload(system, api)
+        await until(api, invoice, "posted")
 
 
 async def test_a_posted_invoice_is_listed_and_shows_its_trail(

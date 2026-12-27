@@ -1,6 +1,7 @@
 """The demo's data, its routes, and the crash during a posting."""
 
 import asyncio
+import contextlib
 import subprocess
 import sys
 import time
@@ -12,6 +13,7 @@ import anthropic
 import httpx
 import pytest
 from temporalio.client import Client
+from temporalio.service import RPCError
 
 from bap.db.store import Database
 from bap.demo import crash, files, seed
@@ -176,6 +178,10 @@ async def demo(tmp_path: Path, erp: Erp, replay: str) -> AsyncIterator[tuple[Con
         try:
             yield context, log
         finally:
+            for document in [context.documents.put(files.content(i, FIXTURES)) for i in
+                             files.manifest(FIXTURES).invoices]:  # fmt: skip
+                with contextlib.suppress(RPCError):  # not started, or finished
+                    await context.temporal.get_workflow_handle(document).terminate("test over")
             supervisor.terminate()  # it takes its worker with it
             supervisor.wait(timeout=30)
 

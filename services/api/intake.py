@@ -48,7 +48,11 @@ async def receive(
             InvoiceInput(document=document, received_on=received_on),
             id=document,
             task_queue=context.task_queue,
-            id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+            # The demo's books are emptied while Temporal keeps running: a workflow of a file
+            # that they have never seen is a left over, and would not move again.
+            id_conflict_policy=WorkflowIDConflictPolicy.TERMINATE_EXISTING
+            if new and context.demo
+            else WorkflowIDConflictPolicy.USE_EXISTING,
         )
     except RPCError:
         if new:

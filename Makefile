@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down migrate worker lint types test test-services test-chaos chaos ci demo report
+.PHONY: help setup up down migrate worker lint types test test-services test-chaos chaos ci demo demo-down report
 
 help: ## List the targets
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -40,8 +40,15 @@ chaos: ## Run the whole fault matrix and write reports/fault_matrix.json (make u
 
 ci: lint types test ## Lint, types and tests; needs no key and no Docker
 
-demo: ## Run the demo (not built yet)
-	@echo "not built yet"; exit 1
+DEMO := docker compose --profile demo
+
+demo: ## Run the demo: needs Docker only, no API key
+	$(DEMO) up --build --wait --wait-timeout 300
+	$(DEMO) exec -T api python -m bap.demo.seed
+	@echo "API: http://127.0.0.1:8200/api/docs"
+
+demo-down: ## Stop and remove the containers of the demo
+	$(DEMO) rm --stop --force worker gateway erp api
 
 report: ## Generate the reports (not built yet)
 	@echo "not built yet"; exit 1
