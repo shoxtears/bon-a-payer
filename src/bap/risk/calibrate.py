@@ -111,9 +111,9 @@ def calibrate(sample: Sequence[Judged], start: int, stop: Stop) -> Certificate:
     """Test thresholds from ``start`` to looser ones up to the first that fails. The result is the
     highest score among the invoices that the last certified threshold approves.
 
-    So no invoice is approved with more missing checks than one in the sample had. A threshold
-    that approves the same invoices of the sample has the same p-value, so the result passes the
-    same test. If ``start`` fails, nothing is certified and nothing stricter is tried.
+    So no invoice is approved with more missing checks than one in the sample had. If ``start``
+    fails, nothing is certified and nothing stricter is tried. The same holds if every approved
+    invoice scores below ``start``: the sequence never tested such a threshold.
     """
     tally = Counter(sample)
     steps: list[Step] = []
@@ -139,10 +139,11 @@ def calibrate(sample: Sequence[Judged], start: int, stop: Stop) -> Certificate:
         for judged in tally
         if last_certified is not None and not judged.vetoed and judged.score <= last_certified
     ]
+    highest = max(seen, default=None)
     return Certificate(
         stop=stop,
         start=start,
-        threshold=max(seen, default=None),
+        threshold=highest if highest is not None and highest >= start else None,
         steps=tuple(steps),
         sample_size=len(sample),
     )
