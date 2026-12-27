@@ -2,6 +2,9 @@
 
 from decimal import Decimal
 
+from pydantic import JsonValue, TypeAdapter
+
+from chaos import report
 from chaos.judge import (
     Books,
     Breach,
@@ -12,7 +15,9 @@ from chaos.judge import (
     books_of_workflow,
     breaches,
     judge,
+    judge_run,
 )
+from chaos.runner import Measured
 
 
 def entry(number: str, quantity: str = "100", total: str = "14.40") -> Entry:
@@ -116,3 +121,37 @@ def test_judge_calls_a_posting_left_in_dispatched_stranded() -> None:
     stranded = books_of_workflow(["dispatched"], [held])
     assert judge([], stranded) is Outcome.LOST
     assert judge([ONE], stranded) is Outcome.INCONSISTENT
+
+
+def test_a_wrong_or_foreign_entry_is_an_outcome_of_its_own() -> None:
+    wrong_total = entry("FA-1", total="99.00")
+    held = books_of_job("failed")
+    # An entry that is nobody's invoice, and a commit that the journal does not show.
+    assert judge_run([wrong_total], [([], held)], commits=1) == [Outcome.WRONG_ENTRY]
+    assert judge_run([ONE, wrong_total], [([ONE], CONFIRMED)], commits=2) == [Outcome.WRONG_ENTRY]
+    assert judge_run([ONE], [([ONE], CONFIRMED)], commits=2) == [Outcome.WRONG_ENTRY]
+    assert judge_run([ONE], [([ONE], CONFIRMED)], commits=1) == [Outcome.POSTED_ONCE]
+    # A duplicate stays one.
+    ledger = [ONE, ONE, wrong_total]
+    assert judge_run(ledger, [([ONE, ONE], CONFIRMED)], commits=3) == [Outcome.DUPLICATE]
+
+
+def test_the_report_counts_a_wrong_entry_against_the_system() -> None:
+    record: dict[str, object] = {
+        "system": "workflow",
+        "cell": "single/finished/redeliver_same",
+        "outcome": "wrong_entry",
+        "rival": None,
+        "breaches": [],
+        "kills": 0,
+        "struck": True,
+        "stuck": False,
+        "settle_s": 1.0,
+    }
+    body = report.build([record], [], {}, 1, "code", {}, Measured())
+    systems = TypeAdapter(dict[str, dict[str, JsonValue]]).validate_python(body["systems"])
+    workflow = systems["workflow"]
+    totals = TypeAdapter(dict[str, JsonValue]).validate_python(workflow["totals"])
+    assert totals["wrong_entry"] == 1
+    assert totals["duplicate_rate_upper_95"] == 1.0
+    assert workflow["not_clean"] == ["single/finished/redeliver_same"]

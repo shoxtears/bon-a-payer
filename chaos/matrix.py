@@ -184,6 +184,12 @@ def _missing_step(system: str, row: str) -> str | None:
 
 def _pair(system: str, cell: Cell) -> str | None:
     row, column = cell.row, cell.column
+    before_send = ("dispatch:before", "dispatch:after_mark", "dispatch:before_send")
+    if row in before_send and system == "workflow":
+        return (
+            "the worker dies before the booking leaves and the workflow does not send it again, "
+            "so no booking request reaches the ERP and its fault cannot happen"
+        )
     if row in ("dispatch:before_settle", "dispatch:after") and system != "workflow":
         if column == "rejection" and row == "dispatch:before_settle":
             return "every attempt is refused, so the loop never holds an entry number to record"
@@ -216,6 +222,13 @@ def _reads(row: str) -> str | None:
         "no read of the ERP is under way or about to start in this step; an outage is armed "
         "on the rows just before the reads: match, prepare and reconcile"
     )
+
+
+def reached(plan: Plan, own: bool, erp_fault: bool) -> bool:
+    """Whether a run met every fault of its plan. ``own`` is the kill, the delivery or the
+    outage that the harness caused, ``erp_fault`` what the ERP's audit trail says it did to a
+    booking."""
+    return own and (plan.behaviour == "none" or erp_fault)
 
 
 # --- what a cell does -------------------------------------------------------------------------

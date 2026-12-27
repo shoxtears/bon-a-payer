@@ -11,6 +11,7 @@ from chaos.matrix import (
     Group,
     cells,
     not_applicable,
+    reached,
 )
 from chaos.matrix import plan as plan_of
 
@@ -37,3 +38,23 @@ def test_every_row_and_column_can_happen_somewhere() -> None:
     applies = [c for c in cells() if not_applicable("workflow", c) is None]
     assert {c.row for c in applies} == set(ROWS)
     assert {c.column for c in applies} == {*COLUMNS, *CANCELS}
+
+
+def test_the_workflow_cannot_meet_a_booking_fault_when_it_dies_before_the_send() -> None:
+    before_the_send = ("dispatch:before", "dispatch:after_mark", "dispatch:before_send")
+    pairs = [c for c in cells() if c.group is Group.PAIR and c.row in before_the_send]
+    assert len(pairs) == 27
+    for cell in pairs:
+        assert "no booking request" in (not_applicable("workflow", cell) or "")
+        # A plain loop sends after it is restarted, and meets the fault then.
+        assert not_applicable("naive retry", cell) is None
+
+
+def test_a_booking_fault_that_no_request_met_was_not_reached() -> None:
+    pair = next(c for c in cells() if c.id == "pair/dispatch:after_send/lost_response")
+    killed = plan_of("workflow", pair, 0)
+    assert reached(killed, own=True, erp_fault=True)
+    assert not reached(killed, own=True, erp_fault=False)
+    assert not reached(killed, own=False, erp_fault=True)
+    alone = next(c for c in cells() if c.id == "single/match:before/sigkill")
+    assert reached(plan_of("workflow", alone, 0), own=True, erp_fault=False)

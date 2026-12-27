@@ -39,6 +39,7 @@ from bap.workflow.steps import Threshold
 from bap.workflow.workflow import InvoiceWorkflow
 from chaos import invoices, probe
 from chaos.judge import (
+    BAD,
     Books,
     Breach,
     Entry,
@@ -48,9 +49,9 @@ from chaos.judge import (
     books_of_job,
     books_of_workflow,
     breaches,
-    judge,
+    judge_run,
 )
-from chaos.matrix import COMMIT_DELAY, RIVALS, Cell, Plan, plan
+from chaos.matrix import COMMIT_DELAY, RIVALS, Cell, Plan, plan, reached
 from chaos.naive import SCHEMA
 from chaos.proxy import ReadFaults
 from chaos.settings import DSN
@@ -573,9 +574,8 @@ class Lane:
         ledger = [_entry(line) for line in journal]
         of_invoice = [[e for e in ledger if _is(e, invoice)] for invoice in expected]
         commits = sum(event["event"] == "commit" for event in audit)
-        if commits != len(ledger) or sum(map(len, of_invoice)) != len(ledger):
-            raise RuntimeError(f"the ledger is not the run's alone: {commits} {journal}")
-        outcomes = [judge(e, b) for e, (b, _, _) in zip(of_invoice, books, strict=True)]
+        ours = [(e, b) for e, (b, _, _) in zip(of_invoice, books, strict=True)]
+        outcomes = judge_run(ledger, ours, commits)
         allowed: set[Breach] = set()
         for _, handle in run.deliveries:
             allowed |= approved_breaches(await self._events([handle.id]))
@@ -599,8 +599,7 @@ class Lane:
             settle_s=round(settled, 2),
             stuck=run.stuck,
         )
-        bad = (Outcome.DUPLICATE, Outcome.LOST, Outcome.INCONSISTENT)
-        if any(o in bad for o in outcomes) or broken or run.stuck:
+        if any(o in BAD for o in outcomes) or broken or run.stuck:
             self.evidence.mkdir(parents=True, exist_ok=True)
             name = f"{run.job.system}-{run.job.cell.id}-{run.job.rep}".replace("/", "_")
             rows = {"books": [r for _, _, r in books], "journal": journal, "audit": audit}
@@ -609,6 +608,9 @@ class Lane:
         return record
 
     def _struck(self, run: _Run, fault_taken: bool) -> bool:
+        return reached(run.plan, self._own_fault(run, fault_taken), fault_taken)
+
+    def _own_fault(self, run: _Run, fault_taken: bool) -> bool:
         chosen = run.plan
         if chosen.reads:
             return self.proxy.failed > 0

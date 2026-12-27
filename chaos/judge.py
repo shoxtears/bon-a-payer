@@ -32,6 +32,11 @@ class Outcome(StrEnum):
     UNRESOLVED = "unresolved"
     INCONSISTENT = "inconsistent"
     """In the ledger once, while our records do not say that it was posted."""
+    WRONG_ENTRY = "wrong_entry"
+    """The ledger holds an entry that is no invoice of the run, or lacks a commit."""
+
+
+BAD = (Outcome.DUPLICATE, Outcome.LOST, Outcome.INCONSISTENT, Outcome.WRONG_ENTRY)
 
 
 @dataclass(frozen=True)
@@ -141,3 +146,18 @@ def judge(ledger: Sequence[Entry], books: Books) -> Outcome:
     if books.confirmed or books.stranded or not books.held:
         return Outcome.LOST
     return Outcome.HELD
+
+
+def judge_run(
+    ledger: Sequence[Entry], invoices: Sequence[tuple[Sequence[Entry], Books]], commits: int
+) -> list[Outcome]:
+    """One outcome per invoice of a run: the entries of each, and what our records say.
+
+    ``ledger`` is the whole journal and ``commits`` what the ERP's audit trail counts. An entry
+    that belongs to no invoice counts against the first one, so that the run stays in the report.
+    """
+    outcomes = [judge(entries, books) for entries, books in invoices]
+    alone = sum(len(entries) for entries, _ in invoices) == len(ledger) == commits
+    if not alone and outcomes[0] is not Outcome.DUPLICATE:
+        outcomes[0] = Outcome.WRONG_ENTRY
+    return outcomes

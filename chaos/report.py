@@ -15,7 +15,7 @@ from pathlib import Path
 from pydantic import TypeAdapter
 
 from bap.risk.bounds import upper
-from chaos.judge import Breach, Outcome
+from chaos.judge import BAD, Breach, Outcome
 from chaos.lane import ROOT, Job
 from chaos.matrix import SYSTEMS, Group, cells, not_applicable
 from chaos.runner import LANES_ALWAYS, MAX_LOAD, Measured
@@ -27,13 +27,14 @@ LOOPS_NOTE = (
 )
 NOTES = [
     "The bound is the exact one-sided 95% Clopper-Pearson bound for the duplicate rate over the "
-    "runs counted here. The cells and their repetitions are fixed by design: the runs are not a "
-    "random sample of the faults of production, so the bound says nothing about their frequency.",
+    "runs counted here; a run with a wrong or foreign ledger entry counts as one. The cells and "
+    "their repetitions are fixed by design: the runs are not a random sample of the faults of "
+    "production, so the bound says nothing about their frequency.",
     LOOPS_NOTE,
     "In the rival cells the first invoice is held at the point until the second has gone as far "
     "as it goes: the worst order of the two, which production meets far less often.",
 ]
-NOT_CLEAN = ("duplicate", "lost", "inconsistent", *Breach, "rival_bad", "stuck")
+NOT_CLEAN = (*BAD, *Breach, "rival_bad", "stuck")
 
 
 def _git(*args: str) -> str:
@@ -61,8 +62,7 @@ def _counts(records: Sequence[dict[str, object]]) -> dict[str, object]:
         counts[breach.value] = sum(
             breach in _BREACHES.validate_python(r["breaches"]) for r in records
         )
-    bad = (Outcome.DUPLICATE, Outcome.LOST, Outcome.INCONSISTENT)
-    counts["rival_bad"] = sum(r["rival"] in bad for r in records)
+    counts["rival_bad"] = sum(r["rival"] in BAD for r in records)
     counts["real_kills"] = sum(int(str(r["kills"])) for r in records)
     counts["fault_not_reached"] = sum(not r["struck"] for r in records)
     counts["stuck"] = sum(bool(r["stuck"]) for r in records)
@@ -94,7 +94,8 @@ def build(
                 rows.append(row | {"not_applicable": reason})
             elif of_cell:
                 rows.append(row | _counts(of_cell))
-        duplicates = sum(r["outcome"] == Outcome.DUPLICATE for r in ours)
+        doubled = (Outcome.DUPLICATE, Outcome.WRONG_ENTRY)
+        duplicates = sum(r["outcome"] in doubled for r in ours)
         systems[system] = {
             "totals": _counts(ours)
             | {
