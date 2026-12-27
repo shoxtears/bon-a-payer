@@ -98,11 +98,11 @@ async def test_a_temporal_that_goes_away_gives_no_verdict(
         dict.fromkeys(Group, 1), ["single/dispatch:before_send/late_beyond"], ["workflow"]
     )
     results = tmp_path / "runs.jsonl"
-    running = asyncio.create_task(runner.run(todo, 1, results, "relay"))
+    running = asyncio.create_task(runner.run(todo, 1, results, runner.fingerprint()))
     await asyncio.sleep(6)
     await relay.cut()
     await asyncio.sleep(10)
-    assert not runner.finished(results, "relay")
+    assert not runner.finished(results, runner.fingerprint())
     await relay.start()
 
     measured = await running
@@ -111,7 +111,7 @@ async def test_a_temporal_that_goes_away_gives_no_verdict(
     assert measured.repeated >= 1
     assert measured.errors == 0
     assert not measured.gave_up
-    [record] = runner.finished(results, "relay").values()
+    [record] = runner.finished(results, runner.fingerprint()).values()
     assert record["outcome"] == Outcome.UNRESOLVED
     assert not record["stuck"]
 
@@ -128,7 +128,7 @@ async def test_a_temporal_that_stays_away_ends_the_run(
         dict.fromkeys(Group, 1), ["single/dispatch:before_send/late_beyond"], ["workflow"]
     )
     results = tmp_path / "runs.jsonl"
-    running = asyncio.create_task(runner.run(todo, 1, results, "relay"))
+    running = asyncio.create_task(runner.run(todo, 1, results, runner.fingerprint()))
     await asyncio.sleep(6)
     await relay.cut()
 
@@ -136,4 +136,4 @@ async def test_a_temporal_that_stays_away_ends_the_run(
         measured = await running
 
     assert measured.gave_up
-    assert not runner.finished(results, "relay")
+    assert not runner.finished(results, runner.fingerprint())

@@ -16,7 +16,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 
 from bap.workflow.worker import connect
-from chaos.lane import ROOT, STUCK_AFTER, Job, Lane, TemporalLost, temporal_alive
+from chaos.lane import ROOT, STUCK_AFTER, Discarded, Job, Lane, TemporalLost, temporal_alive
 from chaos.matrix import SYSTEMS, Group, cells, not_applicable
 from chaos.settings import TEMPORAL
 
@@ -28,9 +28,12 @@ LANES_ALWAYS = 3
 GIVE_UP_AFTER = 300.0
 # A run that loses Temporal this often is not the victim of an outage.
 REPEATS = 3
-SOURCES = ("chaos", "src/bap/workflow", "src/bap/db", "services/erp")
-# Changing these does not change what a run does.
-NOT_A_SOURCE = ("chaos/report.py", "chaos/runner.py", "chaos/__main__.py")
+# Everything a run executes: any change to it makes another code, and earlier results are not
+# reused. The report is made after the runs.
+SOURCES = ("src/bap", "services", "chaos")
+NOT_A_SOURCE = ("chaos/report.py",)
+Line = dict[str, object]
+"""A line of the results file: ``kind`` is ``result``, ``started`` or ``discarded``."""
 
 
 @dataclass
@@ -43,17 +46,25 @@ class Measured:
     gave_up: bool = False
     temporal_start_mib: float = 0.0
     temporal_end_mib: float = 0.0
+    code_changed: bool = False
+
+
+def code_files() -> list[Path]:
+    files = [ROOT / "uv.lock"]
+    for source in SOURCES:
+        files += [
+            path
+            for path in (ROOT / source).rglob("*")
+            if path.is_file() and (path.suffix in (".py", ".sql") or path.parent.name == "prompts")
+        ]
+    return sorted(p for p in files if str(p.relative_to(ROOT)) not in NOT_A_SOURCE)
 
 
 def fingerprint() -> str:
-    """Of the code under test and of the harness: a result of other code is not reused."""
+    """Of the code under test and of the harness."""
     digest = hashlib.sha256()
-    files = [ROOT / "src/bap/erp_client.py", ROOT / "src/bap/contracts.py"]
-    for source in SOURCES:
-        files += [p for p in (ROOT / source).rglob("*") if p.suffix in (".py", ".sql")]
-    for file in sorted(files):
-        if str(file.relative_to(ROOT)) not in NOT_A_SOURCE:
-            digest.update(str(file.relative_to(ROOT)).encode() + file.read_bytes())
+    for file in code_files():
+        digest.update(str(file.relative_to(ROOT)).encode() + b"\0" + file.read_bytes() + b"\0")
     return digest.hexdigest()[:16]
 
 
@@ -76,16 +87,41 @@ def jobs(
     return chosen
 
 
-def finished(results: Path, code: str) -> dict[str, dict[str, object]]:
-    """The results of this code that are already in the file."""
-    done: dict[str, dict[str, object]] = {}
+def lines(results: Path, code: str) -> list[Line]:
+    """Every line of this code, over all starts."""
+    found: list[Line] = []
     if results.exists():
-        for line in results.read_text().splitlines():
+        for text in results.read_text().splitlines():
             with contextlib.suppress(json.JSONDecodeError):  # a line cut off by a stop
-                record = json.loads(line)
-                if record["code"] == code:
-                    done[f"{record['system']}|{record['cell']}|{record['rep']}"] = record
-    return done
+                line = json.loads(text)
+                if line["code"] == code:
+                    found.append({"kind": "result"} | line)
+    return found
+
+
+def key_of(line: Line) -> str:
+    return f"{line['system']}|{line['cell']}|{line['rep']}"
+
+
+def latest(found: Sequence[Line]) -> dict[str, Line]:
+    """The result that counts for each job: the last one whose fault struck, else the last."""
+    chosen: dict[str, Line] = {}
+    for line in found:
+        if line["kind"] == "result":
+            key = key_of(line)
+            if key not in chosen or line["struck"] or not chosen[key]["struck"]:
+                chosen[key] = line
+    return chosen
+
+
+def finished(results: Path, code: str) -> dict[str, Line]:
+    return latest(lines(results, code))
+
+
+def remaining(wanted: Sequence[Job], results: Path, code: str) -> list[Job]:
+    """A run whose fault did not strike says nothing about its cell and is made again."""
+    done = finished(results, code)
+    return [job for job in wanted if job.key not in done or not done[job.key]["struck"]]
 
 
 async def temporal_mib() -> float:
@@ -102,8 +138,13 @@ async def temporal_mib() -> float:
     return float(used[:-3]) if used.endswith("MiB") else 0.0
 
 
-async def run(todo: Sequence[Job], lanes: int, results: Path, code: str) -> Measured:
-    """Append one line per finished run to ``results``. A run the harness failed is not written."""
+async def run(
+    todo: Sequence[Job], lanes: int, results: Path, code: str, commit: str = ""
+) -> Measured:
+    """Append to ``results`` a line when a run starts and one for how it ended.
+
+    ``code`` is the fingerprint at the start. No result is written once the code differs.
+    """
     measured = Measured()
     results.parent.mkdir(parents=True, exist_ok=True)
     # Jobs of one system together, so that a lane keeps its worker; mixed within a system, so
@@ -135,6 +176,30 @@ async def run(todo: Sequence[Job], lanes: int, results: Path, code: str) -> Meas
             await asyncio.sleep(2)
         return True
 
+    def unchanged() -> bool:
+        if not measured.code_changed and fingerprint() != code:
+            measured.code_changed = True
+            logging.error(
+                "the code is not what it was when the run started (%s): nothing more is written "
+                "as a result. Run from a clone of one commit that nothing edits.",
+                code,
+            )
+        return not measured.code_changed
+
+    def write(kind: str, job: Job, body: Line) -> None:
+        head = {"kind": kind, "system": job.system, "cell": job.cell.id, "rep": job.rep}
+        line = head | body | {"code": code, "commit": commit}
+        with results.open("a") as out:
+            out.write(json.dumps(line) + "\n")
+
+    def discard(job: Job, reason: str, error: bool, facts: dict[str, object]) -> None:
+        kept = {
+            "journal": facts.get("journal", []),
+            "rows": facts.get("books", []),
+            "commits": facts.get("commits"),
+        }
+        write("discarded", job, {"job": job.key, "reason": reason, "error": error} | kept)
+
     async def lane(number: int) -> None:
         nonlocal done
         # By code, so that a new run does not overwrite what an earlier one left.
@@ -146,19 +211,26 @@ async def run(todo: Sequence[Job], lanes: int, results: Path, code: str) -> Meas
                     continue
                 if not await temporal_back():
                     return
-                if queue.empty():
+                if queue.empty() or not unchanged():
                     return
                 job = queue.get_nowait()
+                write("started", job, {})
                 try:
-                    async with asyncio.timeout(STUCK_AFTER + 90):
+                    # The lane gives up sooner; this only guards against the lane itself.
+                    async with asyncio.timeout(STUCK_AFTER + 200):
                         record = await ours.run(job)
                 except Exception as error:
                     await ours.reset()
-                    lost = isinstance(error, TemporalLost) or not await temporal_alive(client)
-                    if lost and repeats[job.key] < REPEATS:
-                        logging.warning(
-                            "no answer from Temporal (%s); %s is run again", repr(error), job.key
-                        )
+                    lost = (
+                        isinstance(error, TemporalLost)
+                        or isinstance(error.__cause__, TemporalLost)
+                        or not await temporal_alive(client)
+                    )
+                    facts = error.facts if isinstance(error, Discarded) else {}
+                    again = lost and repeats[job.key] < REPEATS
+                    discard(job, str(error) or repr(error), not again, facts)
+                    if again:
+                        logging.warning("no answer from Temporal; %s is run again", job.key)
                         repeats[job.key] += 1
                         measured.repeated += 1
                         queue.put_nowait(job)
@@ -166,9 +238,10 @@ async def run(todo: Sequence[Job], lanes: int, results: Path, code: str) -> Meas
                         measured.errors += 1
                         logging.exception("the harness failed on %s", job.key)
                     continue
-                line = json.dumps(asdict(record) | {"code": code})
-                with results.open("a") as out:
-                    out.write(line + "\n")
+                if not unchanged():
+                    discard(job, "the code changed during the run", True, record.facts)
+                    return
+                write("result", job, asdict(record))
                 done += 1
                 if done % 50 == 0:
                     elapsed = time.monotonic() - started

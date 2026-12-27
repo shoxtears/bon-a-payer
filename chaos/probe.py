@@ -1,7 +1,6 @@
 """The probe inside a worker process. It strikes once, at the point the run's plan names."""
 
 import asyncio
-import contextlib
 import json
 import os
 import signal
@@ -17,10 +16,12 @@ PLAN = "plan.json"
 STRUCK = "struck"
 DELIVERED = "delivered"
 READS = "reads.json"
+GAVE_UP = "gave_up"
+HOLD_FOR = 20.0
 
 
 def arm(directory: Path, plan: Mapping[str, object]) -> None:
-    for name in (STRUCK, DELIVERED, READS):
+    for name in (STRUCK, DELIVERED, READS, GAVE_UP):
         (directory / name).unlink(missing_ok=True)
     partial = directory / f"{PLAN}.part"
     partial.write_text(json.dumps(plan))
@@ -61,11 +62,13 @@ def probe_of(directory: Path) -> Probe:
             case "deliver":
                 # The run stays at this point until the second copy has arrived.
                 (directory / STRUCK).touch()
-                # Giving up is silent: a probe that raised would be one more fault.
-                with contextlib.suppress(TimeoutError):
-                    async with asyncio.timeout(20):
+                # A probe that raised would be one more fault, so giving up is only written down.
+                try:
+                    async with asyncio.timeout(HOLD_FOR):
                         while not (directory / DELIVERED).exists():
                             await asyncio.sleep(0.02)
+                except TimeoutError:
+                    (directory / GAVE_UP).touch()
             case "reads":
                 if plan["after"]:
                     await asyncio.sleep(plan["after"])

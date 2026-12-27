@@ -14,7 +14,7 @@ import sys
 import time
 import uuid
 from collections.abc import AsyncGenerator
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -22,8 +22,13 @@ from urllib.parse import quote
 
 import httpx
 from psycopg import AsyncConnection, sql
-from pydantic import BaseModel, TypeAdapter
-from temporalio.client import Client, WorkflowExecutionStatus, WorkflowHandle
+from pydantic import TypeAdapter
+from temporalio.client import (
+    Client,
+    WorkflowExecutionStatus,
+    WorkflowFailureError,
+    WorkflowHandle,
+)
 from temporalio.common import WorkflowIDReusePolicy
 from temporalio.exceptions import WorkflowAlreadyStartedError
 from temporalio.service import RPCError
@@ -40,18 +45,13 @@ from bap.workflow.workflow import InvoiceWorkflow
 from chaos import invoices, probe
 from chaos.judge import (
     BAD,
-    Books,
     Breach,
-    Entry,
+    Delivery,
     Event,
     Invoice,
     Outcome,
-    approved_breaches,
-    books_of_job,
-    books_of_workflow,
-    breaches,
-    entries_of,
-    judge_run,
+    judge_facts,
+    ledger_findings,
 )
 from chaos.matrix import COMMIT_DELAY, RIVALS, Cell, Plan, plan, reached
 from chaos.naive import SCHEMA
@@ -66,26 +66,14 @@ RECEIVED_ON = date(2026, 12, 2)
 STUCK_AFTER = 240.0
 
 _OBJECT = TypeAdapter(dict[str, object])
+# A workflow that no longer answers takes this long to be given up.
+ANSWER_WITHIN = 30.0
 
 
-class _Booked(BaseModel):
-    NO_CDE: str
-    CODE_ART: str
-    QTE: Decimal
+def _plain(value: object) -> dict[str, object]:
+    """As a result line holds it: decimals and dates as text."""
+    return _OBJECT.validate_json(json.dumps(value, default=str))
 
-
-class _Line(BaseModel):
-    """A line of the ERP's journal, as far as the judge reads it."""
-
-    NO_FACT: str
-    CODE_FRS: str
-    MT_HT: Decimal
-    MT_TVA: Decimal
-    MT_TTC: Decimal
-    LIGNES: list[_Booked]
-
-
-_LINE = TypeAdapter(_Line)
 
 Handle = WorkflowHandle[InvoiceWorkflow, InvoiceResult]
 
@@ -99,6 +87,18 @@ async def temporal_alive(client: Client) -> bool:
         return await client.service_client.check_health(timeout=timedelta(seconds=10))
     except (RPCError, TimeoutError, OSError):
         return False
+
+
+class WorkerFailed(Exception):
+    """The worker process ended without the harness having killed it."""
+
+
+class Discarded(Exception):
+    """An attempt that says nothing about its cell. ``facts`` is what could still be read."""
+
+    def __init__(self, reason: str, facts: dict[str, object]) -> None:
+        super().__init__(reason)
+        self.facts = facts
 
 
 @dataclass(frozen=True)
@@ -134,6 +134,8 @@ class Record:
     stuck: bool
     facts: dict[str, object]
     """What the judge was given, so that a later judge can judge the run again."""
+    note: str = ""
+    """Why the attempt that gave this result did not run to its end."""
 
 
 @dataclass(frozen=True)
@@ -268,7 +270,7 @@ class Lane:
         if self.worker.returncode is None:
             return
         if self.worker.returncode != -signal.SIGKILL:
-            raise RuntimeError(f"the worker stopped with {self.worker.returncode}")
+            raise WorkerFailed(f"the worker stopped with {self.worker.returncode}")
         run.kills += 1
         await self._start_worker(run.job.system)
 
@@ -297,15 +299,25 @@ class Lane:
         started = time.monotonic()
         watcher = None
         try:
-            if job.system == "workflow":
-                watcher = asyncio.create_task(self._watch_temporal(run))
-                await self._drive_workflow(run)
-                if run.temporal_lost or not await temporal_alive(self.client):
-                    raise TemporalLost
-            else:
-                await self._drive_loop(run)
-            settled = time.monotonic() - started
-            return await self._judge(run, settled)
+            worker_failed = ""
+            try:
+                async with asyncio.timeout(STUCK_AFTER + 60):
+                    if job.system == "workflow":
+                        watcher = asyncio.create_task(self._watch_temporal(run))
+                        await self._drive_workflow(run)
+                        if run.temporal_lost or not await temporal_alive(self.client):
+                            raise TemporalLost
+                    else:
+                        await self._drive_loop(run)
+            except WorkerFailed as error:
+                if job.system == "workflow" and not await temporal_alive(self.client):
+                    raise TemporalLost from error
+                worker_failed = str(error)
+            return await self._judge(run, time.monotonic() - started, worker_failed)
+        except Exception as error:
+            # Nothing more may be sent while the ledger is read.
+            await self._stop_worker()
+            return await self._rescue(run, error, time.monotonic() - started)
         finally:
             if watcher:
                 watcher.cancel()
@@ -337,19 +349,27 @@ class Lane:
         assert values.total_net is not None
         assert values.total_vat is not None
         assert values.total_gross is not None
+        assert values.issue_date is not None
+        assert values.currency is not None
         quantities: dict[str, Decimal] = {}
+        prices: dict[str, Decimal] = {}
         for line in answer.xml.lines:
             assert line.article.value is not None
             assert line.quantity.value is not None
+            assert line.unit_price.value is not None
             article = line.article.value
+            prices[article] = line.unit_price.value
             quantities[article] = quantities.get(article, Decimal(0)) + line.quantity.value
         expected = Invoice(
             number,
             values.supplier_id,
+            values.issue_date,
+            values.currency,
             values.total_net,
             values.total_vat,
             values.total_gross,
             quantities,
+            prices,
         )
         return _Invoice(
             InvoiceInput(document=document, received_on=RECEIVED_ON),
@@ -453,6 +473,11 @@ class Lane:
                     review,
                 )
 
+    async def _approved(self, handle: Handle) -> bool:
+        """Whether the workflow has taken an approval: its own note says so, not our call."""
+        events = await self._events([handle.id])
+        return any(actor != "system" and action == "approved" for actor, action, _ in events)
+
     async def _answer_ledger(self, run: _Run, handle: Handle) -> None:
         """Close the day and answer from it, as a person does about an unresolved posting."""
         with contextlib.suppress(Exception):  # asked again in the next round
@@ -494,7 +519,6 @@ class Lane:
         the cells about waiting the person first approves the first delivery.
         """
         await self._start(run, run.invoice, f"{self.queue}-{run.invoice.expected.number}")
-        approved = False
         deadline = time.monotonic() + STUCK_AFTER
         while time.monotonic() < deadline:
             await asyncio.sleep(0.15)
@@ -546,9 +570,8 @@ class Lane:
                     break
                 if position == 0 and rival_busy:
                     continue
-                approve = position == 0 and run.plan.review_first and not approved
-                approved = approved or approve
-                await self._answer(handle, approve)
+                approve = position == 0 and run.plan.review_first
+                await self._answer(handle, approve and not await self._approved(handle))
         run.stuck = True
 
     # --- driving the plain loops --------------------------------------------------------------
@@ -612,23 +635,18 @@ class Lane:
                     return
                 await asyncio.sleep(0.1)
 
-    async def _books(
-        self, run: _Run, invoice: _Invoice
-    ) -> tuple[Books, list[Event], dict[str, object]]:
-        """What our database says about one invoice of the run."""
+    async def _rows(self, run: _Run, invoice: _Invoice) -> dict[str, object]:
+        """What our database holds about one invoice of the run."""
         if run.job.system != "workflow":
             [(status, sends)] = await self._sql(
                 "SELECT status, sends FROM naive_jobs WHERE document = %s", invoice.input.document
             )
-            return books_of_job(str(status)), [], {"job": {"status": status, "sends": sends}}
+            return {"job": {"status": status, "sends": sends}}
         postings = await self._sql(
             "SELECT state, attempt, detail FROM postings WHERE business_key = %s", invoice.key
         )
-        events = await self._events([handle.id for of, handle in run.deliveries if of == invoice])
-        books = books_of_workflow(
-            [(str(state), int(str(attempt))) for state, attempt, _ in postings], events
-        )
-        return books, events, {"postings": postings, "events": events}
+        ids = [handle.id for of, handle in run.deliveries if of == invoice]
+        return {"postings": postings, "events": await self._events(ids)}
 
     async def _events(self, workflow_ids: list[str]) -> list[Event]:
         rows = await self._sql(
@@ -636,6 +654,36 @@ class Lane:
             workflow_ids,
         )
         return [(str(actor), str(action), _object(data)) for actor, action, data in rows]
+
+    async def _deliveries(self, run: _Run, expected: list[_Invoice]) -> list[Delivery]:
+        """How each workflow of the run ended, or what it shows if it still runs."""
+        found: list[Delivery] = []
+        for invoice, handle in run.deliveries:
+            position = expected.index(invoice)
+            async with asyncio.timeout(ANSWER_WITHIN):
+                status = (await handle.describe()).status
+            assert status is not None
+            delivery = Delivery(status.name, invoice=position)
+            if status is WorkflowExecutionStatus.RUNNING:
+                # Without an answer to the query the judge sees no open question.
+                with contextlib.suppress(RPCError, TimeoutError):
+                    async with asyncio.timeout(ANSWER_WITHIN):
+                        shown = await handle.query(InvoiceWorkflow.status)
+                    delivery = replace(
+                        delivery,
+                        phase=shown.phase,
+                        question=shown.question,
+                        attempt=shown.attempt,
+                    )
+            else:
+                try:
+                    async with asyncio.timeout(ANSWER_WITHIN):
+                        result = await handle.result()
+                    delivery = replace(delivery, state=result.state, reason=result.reason)
+                except WorkflowFailureError as error:
+                    delivery = replace(delivery, reason=str(error.cause))
+            found.append(delivery)
+        return found
 
     async def _ledger(self, run: _Run) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
         """Close the day, then the journals of every day of the run and the ERP's audit trail."""
@@ -649,57 +697,100 @@ class Lane:
         audit = (await self.http.get("/admin/audit")).json()["EVENTS"]
         return lines, audit
 
-    async def _judge(self, run: _Run, settled: float) -> Record:
+    async def _gather(
+        self, run: _Run, deliveries: bool, worker_failed: str
+    ) -> tuple[dict[str, object], list[dict[str, object]]]:
+        """Everything the judge needs, as JSON holds it, and the ERP's audit trail."""
         await self._late_commits_land()
         # A copy or a rival that was never delivered has no records.
         expected = [run.invoice] + ([run.rival] if run.rival and run.delivered else [])
-        books = [await self._books(run, invoice) for invoice in expected]
+        ended = await self._deliveries(run, expected) if deliveries else []
         journal, audit = await self._ledger(run)
-        ledger = [_entry(line) for line in journal]
-        made = [invoice.expected for invoice in expected]
-        commits = sum(event["event"] == "commit" for event in audit)
-        ours = [(i, b) for i, (b, _, _) in zip(made, books, strict=True)]
-        outcomes = judge_run(ledger, ours, commits)
-        allowed: set[Breach] = set()
-        for _, handle in run.deliveries:
-            allowed |= approved_breaches(await self._events([handle.id]))
-        accepted = {("CDE-1", "VIS-8"): Decimal(invoices.ACCEPTED)}
-        broken = [b for b in breaches(ledger, accepted) if b not in allowed]
+        ids = dict.fromkeys(handle.id for _, handle in run.deliveries)
+        books: list[dict[str, object]] = [{} for _ in expected]
+        trails: list[list[Event]] = []
+        try:
+            books = [await self._rows(run, invoice) for invoice in expected]
+            trails = [await self._events([workflow_id]) for workflow_id in ids]
+        except Exception:
+            if deliveries:
+                raise
+            # A failed attempt: the ledger is judged even if our database no longer answers.
+        chosen = run.plan
+        facts: dict[str, object] = {
+            "invoices": [asdict(invoice.expected) for invoice in expected],
+            "journal": journal,
+            "commits": sum(event["event"] == "commit" for event in audit),
+            "books": books,
+            "trails": trails,
+            "deliveries": [asdict(delivery) for delivery in ended],
+            "plan": {
+                "cancels": chosen.action == "cancel",
+                "takeover": chosen.takeover,
+                "held_explained": chosen.action in (*RIVALS, "same", "new", "cancel")
+                or chosen.behaviour == "reject",
+            },
+            "worker_failed": bool(worker_failed),
+        }
+        return _plain(facts), audit
+
+    async def _judge(self, run: _Run, settled: float, worker_failed: str) -> Record:
+        workflow = run.job.system == "workflow"
+        facts, audit = await self._gather(run, workflow, worker_failed)
+        return self._record(run, facts, audit, settled, worker_failed)
+
+    async def _rescue(self, run: _Run, error: Exception, settled: float) -> Record:
+        """An attempt that failed is a result if its ledger already shows a defect."""
+        reason = repr(error)
+        try:
+            facts, audit = await self._gather(run, False, "")
+        except Exception as other:
+            raise Discarded(f"{reason}; the evidence was not read: {other!r}", {}) from error
+        if not ledger_findings(facts):
+            raise Discarded(reason, facts) from error
+        return self._record(run, facts, audit, settled, f"found in a failed attempt: {reason}")
+
+    def _record(
+        self,
+        run: _Run,
+        facts: dict[str, object],
+        audit: list[dict[str, object]],
+        settled: float,
+        note: str,
+    ) -> Record:
+        verdict = judge_facts(facts)
         sends = sum(
             e["event"] == "request" and e["method"] == "POST" and e["path"] == "/api/ecritures"
             for e in audit
         )
+        rival = verdict.outcomes[1] if len(verdict.outcomes) > 1 else None
         record = Record(
             system=run.job.system,
             cell=run.job.cell.id,
             rep=run.job.rep,
-            outcome=outcomes[0],
+            outcome=verdict.outcomes[0],
             kills=run.kills,
             struck=self._struck(run, any(e["event"] == "fault" for e in audit)),
             sends=sends,
-            entries=len(entries_of(ledger, made)[0]),
-            rival=outcomes[1] if len(outcomes) > 1 else None,
-            breaches=broken,
+            entries=verdict.entries,
+            rival=rival,
+            breaches=verdict.breaches,
             settle_s=round(settled, 2),
             stuck=run.stuck,
-            facts=_plain(
-                {
-                    "invoices": [asdict(i) for i in made],
-                    "journal": journal,
-                    "books": [r for _, _, r in books],
-                    "commits": commits,
-                }
-            ),
+            facts=facts,
+            note=note,
         )
-        if any(o in BAD for o in outcomes) or broken or run.stuck:
+        shown = (*BAD, Outcome.DISCREPANT)
+        if any(o in shown for o in verdict.outcomes) or verdict.breaches or run.stuck or note:
             self.evidence.mkdir(parents=True, exist_ok=True)
             name = f"{run.job.system}-{run.job.cell.id}-{run.job.rep}".replace("/", "_")
-            rows = {"books": [r for _, _, r in books], "journal": journal, "audit": audit}
-            body = asdict(record) | rows
+            body = asdict(record) | {"audit": audit}
             (self.evidence / f"{name}.json").write_text(json.dumps(body, indent=1, default=str))
         return record
 
     def _struck(self, run: _Run, fault_taken: bool) -> bool:
+        if (self.directory / probe.GAVE_UP).exists():
+            return False  # the run went on before the other delivery had its turn
         return reached(run.plan, self._own_fault(run, fault_taken), fault_taken)
 
     def _own_fault(self, run: _Run, fault_taken: bool) -> bool:
@@ -713,17 +804,6 @@ class Lane:
         if chosen.strike:
             return run.delivered
         return fault_taken
-
-
-def _entry(line: dict[str, object]) -> Entry:
-    row = _LINE.validate_python(line)
-    booked = tuple((x.NO_CDE, x.CODE_ART, x.QTE) for x in row.LIGNES)
-    return Entry(row.NO_FACT, row.CODE_FRS, row.MT_HT, row.MT_TVA, row.MT_TTC, booked)
-
-
-def _plain(facts: dict[str, object]) -> dict[str, object]:
-    """As JSON holds it: amounts and dates as text."""
-    return _object(json.loads(json.dumps(facts, default=str)))
 
 
 def _object(data: object) -> dict[str, object]:

@@ -78,21 +78,22 @@ def main() -> int:
     wanted = runner.jobs(reps, patterns, systems)
     code = runner.fingerprint()
     source = report.source()
-    todo = [job for job in wanted if job.key not in runner.finished(args.results, code)]
+    todo = runner.remaining(wanted, args.results, code)
     logging.info("%d runs wanted, %d to do", len(wanted), len(todo))
     # A part is light enough to run beside others; the whole matrix takes the machine.
     whole = not patterns and set(systems) == set(SYSTEMS)
     if whole:
         logging.info("waiting for the heavy lock")
     with heavy_lock() if whole else contextlib.nullcontext():
-        measured = asyncio.run(runner.run(todo, args.lanes, args.results, code))
+        commit = str(source["git_commit"])
+        measured = asyncio.run(runner.run(todo, args.lanes, args.results, code, commit))
 
-    done = runner.finished(args.results, code)
-    records = [done[job.key] for job in wanted if job.key in done]
-    body = report.build(records, wanted, reps, args.lanes, code, source, measured)
+    found = runner.lines(args.results, code)
+    body = report.build(found, wanted, reps, args.lanes, code, source, measured)
     report.write(args.out, body)
     print(report.summary(body))
-    return 0 if len(records) == len(wanted) else 1
+    missing = runner.remaining(wanted, args.results, code)
+    return 1 if missing or measured.code_changed else 0
 
 
 if __name__ == "__main__":

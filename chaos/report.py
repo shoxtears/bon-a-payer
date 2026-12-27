@@ -6,6 +6,7 @@ import re
 import statistics
 import subprocess
 import sys
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import asdict
 from datetime import UTC, datetime
@@ -18,18 +19,20 @@ from bap.risk.bounds import upper
 from chaos.judge import BAD, Breach, Outcome
 from chaos.lane import ROOT, Job
 from chaos.matrix import SYSTEMS, Group, cells, not_applicable
-from chaos.runner import LANES_ALWAYS, MAX_LOAD, Measured
+from chaos.runner import LANES_ALWAYS, MAX_LOAD, SOURCES, Line, Measured, key_of, latest
 from chaos.settings import BACKOFF, TIMING
 
 _BREACHES = TypeAdapter(list[str])
 LOOPS_NOTE = (
-    "The naive loops run one job at a time, so their clean rival column holds by construction."
+    "The naive loops run one job at a time and take a file as one job, so their clean rival and "
+    "redelivery columns hold by construction."
 )
 NOTES = [
     "The bound is the exact one-sided 95% Clopper-Pearson bound for the duplicate rate over the "
-    "runs counted here; a run with a wrong or foreign ledger entry counts as one. The cells and "
-    "their repetitions are fixed by design: the runs are not a random sample of the faults of "
-    "production, so the bound says nothing about their frequency.",
+    "runs in which the planned fault struck. A run counts as one if any of its invoices has two "
+    "entries or a wrong or foreign one, or if the ledger breaks a rule no person approved. The "
+    "cells and their repetitions are fixed by design: the runs are not a random sample of the "
+    "faults of production, so the bound says nothing about their frequency.",
     LOOPS_NOTE,
     "In the rival cells the first invoice is held at the point until the second has gone as far "
     "as it goes: the worst order of the two, which production meets far less often.",
@@ -39,7 +42,9 @@ NOTES = [
     "books twice, the other searches first and finds the entry. A loop that took every 422 as "
     "a refusal would give up and record a failure for an invoice that is in the ledger.",
 ]
-NOT_CLEAN = (*BAD, *Breach, "rival_bad", "stuck")
+# Not bad, and no planned fault leads there: each needs an explanation.
+_LISTED = (*BAD, Outcome.DISCREPANT)
+_DOUBLED = (Outcome.DUPLICATE, Outcome.WRONG_ENTRY)
 
 
 def _git(*args: str) -> str:
@@ -54,44 +59,75 @@ def _images() -> list[str]:
 
 def source() -> dict[str, object]:
     """The code a run is made with. Read before the run: others may commit while it runs."""
-    dirty = _git("status", "--porcelain", "--", "chaos", "src/bap/workflow", "src/bap/db",
-                 "services", "src/bap/erp_client.py", "src/bap/contracts.py")  # fmt: skip
+    dirty = _git("status", "--porcelain", "--", *SOURCES, "uv.lock")
     return {"git_commit": _git("rev-parse", "HEAD").strip(), "uncommitted": dirty.splitlines()}
 
 
-def _counts(records: Sequence[dict[str, object]]) -> dict[str, object]:
-    counts: dict[str, object] = {"runs": len(records)}
+def _wrong(run: Line) -> list[str]:
+    """What is not clean about a run, apart from a fault that did not strike."""
+    what = [str(run["outcome"])] if run["outcome"] in _LISTED else []
+    what += _BREACHES.validate_python(run["breaches"])
+    what += [f"rival_{run['rival']}"] if run["rival"] in _LISTED else []
+    what += ["stuck"] if run["stuck"] else []
+    what += [str(run["note"])] if run.get("note") else []
+    return what
+
+
+def _doubled(run: Line) -> bool:
+    return run["outcome"] in _DOUBLED or run["rival"] in _DOUBLED or bool(run["breaches"])
+
+
+def _counts(runs: Sequence[Line]) -> dict[str, object]:
+    """Outcomes and breaches are counted over the runs in which the fault struck."""
+    struck = [r for r in runs if r["struck"]]
+    counts: dict[str, object] = {"runs": len(runs), "struck": len(struck)}
+    counts["clean"] = sum(not _wrong(r) for r in struck)
     for outcome in Outcome:
-        counts[outcome.value] = sum(r["outcome"] == outcome for r in records)
+        counts[outcome.value] = sum(r["outcome"] == outcome for r in struck)
     for breach in Breach:
         counts[breach.value] = sum(
-            breach in _BREACHES.validate_python(r["breaches"]) for r in records
+            breach in _BREACHES.validate_python(r["breaches"]) for r in struck
         )
-    counts["rival_bad"] = sum(r["rival"] in BAD for r in records)
-    counts["real_kills"] = sum(int(str(r["kills"])) for r in records)
-    counts["fault_not_reached"] = sum(not r["struck"] for r in records)
-    counts["stuck"] = sum(bool(r["stuck"]) for r in records)
-    times = [float(str(r["settle_s"])) for r in records]
+    counts["rival_bad"] = sum(r["rival"] in BAD for r in struck)
+    counts["doubled"] = sum(_doubled(r) for r in struck)
+    counts["real_kills"] = sum(int(str(r["kills"])) for r in runs)
+    counts["fault_not_reached"] = len(runs) - len(struck)
+    counts["stuck"] = sum(bool(r["stuck"]) for r in struck)
+    times = [float(str(r["settle_s"])) for r in struck]
     counts["median_settle_s"] = round(statistics.median(times), 2) if times else None
     return counts
 
 
-def _bad_runs(records: Sequence[dict[str, object]]) -> list[dict[str, object]]:
-    """Every run that is not clean, by cell, with what is wrong with it."""
+def _bad_runs(attempts: Sequence[Line]) -> list[dict[str, object]]:
+    """Every result that is not clean, by cell, with what is wrong with it. A later result of
+    the same job does not take an earlier one out.
+    """
     found: list[dict[str, object]] = []
-    for r in records:
-        what = [str(r["outcome"])] if r["outcome"] in BAD else []
-        what += _BREACHES.validate_python(r["breaches"])
-        what += [f"rival_{r['rival']}"] if r["rival"] in BAD else []
-        what += ["stuck"] if r["stuck"] else []
-        what += [] if r["struck"] else ["fault_not_reached"]
+    for r in attempts:
+        what = _wrong(r) + ([] if r["struck"] else ["fault_not_reached"])
         if what:
             found.append({"cell": r["cell"], "rep": r["rep"], "what": what})
     return sorted(found, key=lambda run: (str(run["cell"]), str(run["rep"])))
 
 
+def _discarded(found: Sequence[Line]) -> dict[str, object]:
+    """The attempts that gave no result, over all starts."""
+    discarded = [line for line in found if line["kind"] == "discarded"]
+    open_attempts: Counter[str] = Counter()
+    for line in found:
+        open_attempts[key_of(line)] += 1 if line["kind"] == "started" else -1
+    interrupted = {key: n for key, n in open_attempts.items() if n > 0}
+    return {
+        "attempts": len(discarded),
+        "errors": sum(bool(line["error"]) for line in discarded),
+        "interrupted": sum(interrupted.values()),
+        "interrupted_jobs": sorted(interrupted),
+        "list": [{k: line[k] for k in ("job", "reason", "error")} for line in discarded],
+    }
+
+
 def build(
-    records: Sequence[dict[str, object]],
+    found: Sequence[Line],
     wanted: Sequence[Job],
     reps: dict[Group, int],
     lanes: int,
@@ -99,6 +135,10 @@ def build(
     source: dict[str, object],
     measured: Measured,
 ) -> dict[str, object]:
+    keys = {job.key for job in wanted}
+    ours_only = [line for line in found if key_of(line) in keys]
+    attempts = [line for line in ours_only if line["kind"] == "result"]
+    records = list(latest(attempts).values())
     systems: dict[str, object] = {}
     for system in SYSTEMS:
         ours = [r for r in records if r["system"] == system]
@@ -113,8 +153,9 @@ def build(
                 rows.append(row | {"not_applicable": reason})
             elif of_cell:
                 rows.append(row | _counts(of_cell))
-        doubled = (Outcome.DUPLICATE, Outcome.WRONG_ENTRY)
-        duplicates = sum(r["outcome"] in doubled for r in ours)
+        struck = [r for r in ours if r["struck"]]
+        doubled = sum(map(_doubled, struck))
+        bad = _bad_runs([r for r in attempts if r["system"] == system])
         systems[system] = {
             "totals": _counts(ours)
             | {
@@ -124,14 +165,10 @@ def build(
                     )
                     for group in Group
                 },
-                "duplicate_rate_upper_95": upper(duplicates, len(ours), 0.95),
+                "duplicate_rate_upper_95": upper(doubled, len(struck), 0.95) if struck else None,
             },
-            "not_clean": [
-                row["cell"]
-                for row in rows
-                if any(row.get(key) for key in (*NOT_CLEAN, "fault_not_reached"))
-            ],
-            "bad_runs": _bad_runs(ours),
+            "not_clean": list(dict.fromkeys(str(run["cell"]) for run in bad)),
+            "bad_runs": bad,
             "cells": rows,
         }
     return {
@@ -154,7 +191,8 @@ def build(
             "lanes_above_load": [LANES_ALWAYS, MAX_LOAD],
         },
         "measured": asdict(measured)
-        | {"note": "seconds and errors are those of the last start; a resumed run adds up"},
+        | {"note": "of the last start; the discarded attempts are counted over all starts"},
+        "discarded": _discarded(ours_only),
         "runs_wanted": len(wanted),
         "runs_done": len(records),
         "notes": NOTES,
@@ -176,4 +214,7 @@ def summary(body: dict[str, object]) -> str:
         lines.append(f"{name}: {json.dumps(totals)}")
         not_clean = TypeAdapter(list[str]).validate_python(system["not_clean"])
         lines.append(f"  not clean: {', '.join(not_clean) or 'none'}")
+    discarded = TypeAdapter(dict[str, object]).validate_python(body["discarded"])
+    del discarded["list"]
+    lines.append(f"discarded attempts: {json.dumps(discarded)}")
     return "\n".join([*lines, LOOPS_NOTE])

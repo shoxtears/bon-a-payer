@@ -29,10 +29,10 @@ async def test_smoke_cells_with_real_kills(tmp_path: Path) -> None:
     assert len(todo) == len(CELLS) * len(SYSTEMS) - 7
     results = tmp_path / "runs.jsonl"
 
-    measured = await runner.run(todo, 3, results, "smoke")
+    measured = await runner.run(todo, 3, results, runner.fingerprint())
 
     assert measured.errors == 0
-    records = runner.finished(results, "smoke").values()
+    records = runner.finished(results, runner.fingerprint()).values()
     assert len(records) == len(todo)
     assert all(r["struck"] and not r["stuck"] for r in records), list(records)
     assert sum(int(str(r["kills"])) for r in records) >= 3 * len(SYSTEMS) - 1
