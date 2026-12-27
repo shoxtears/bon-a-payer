@@ -60,12 +60,22 @@ async def test_posting_appears_in_search_journal_and_registered_invoices(
         supplier_id="F001",
         issue_date=request.issue_date,
         total_gross=request.total_gross.amount,
-        lines=(),
+        lines=request.lines,
     )
     with pytest.raises(DayNotClosed):
         await client.journal(found.day)
     day: date = erp.close_day()
     assert await client.journal(day) == (found,)
+
+
+async def test_late_commit_shows_its_lines_only_once_committed(erp: Erp, client: ErpClient) -> None:
+    erp.fault("R", "late_commit", 3600)
+    with pytest.raises(PostingOutcomeUnknown):
+        await client.post(posting("R"))
+    assert await client.invoices("F001") == ()
+    erp.close_day()
+    (invoice,) = await client.invoices("F001")
+    assert invoice.lines == posting("R").lines
 
 
 async def test_mixed_currencies_are_not_sent(erp: Erp, client: ErpClient) -> None:

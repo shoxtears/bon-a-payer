@@ -453,6 +453,8 @@ class PostingRequest(Model):
     invoice_number: str
     issue_date: date
     order_numbers: tuple[str, ...]
+    lines: tuple[RegisteredLine, ...]
+    """What is billed per order and article, so that later invoices are checked against it."""
     total_net: Money
     total_vat: Money
     total_gross: Money

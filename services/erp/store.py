@@ -106,7 +106,7 @@ class Store:
         return [shapes.Receipt.model_validate_json(d) for d in self._books("receptions", order)]
 
     def invoices(self, supplier: str) -> list[shapes.Invoice]:
-        """Loaded invoices, then the ones booked here, which have no lines."""
+        """Loaded invoices, then the ones booked here."""
         loaded = [shapes.Invoice.model_validate_json(d) for d in self._books("factures", supplier)]
         booked = [
             shapes.Invoice(
@@ -114,7 +114,7 @@ class Store:
                 CODE_FRS=e.CODE_FRS,
                 DT_FACT=e.DT_FACT,
                 MT_TTC=e.MT_TTC,
-                LIGNES=[],
+                LIGNES=e.LIGNES,
             )
             for e in self._entries("supplier = ?", supplier)
         ]

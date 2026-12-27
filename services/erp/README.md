@@ -30,8 +30,8 @@ amounts are decimal strings. Lists come in pages of 50 (`PAGE`, `NB_PAGES`).
 ## Limits
 
 - There is no idempotency key. The same invoice sent twice is booked twice.
-- A booking carries totals and order numbers, no lines. A booked invoice shows up in
-  `/api/factures` without lines, so it adds nothing to the billed quantities of an order.
+- Lines (`LIGNES`) are optional in a booking. An invoice booked without them adds nothing to the
+  billed quantities of an order.
 
 ### Lost responses
 

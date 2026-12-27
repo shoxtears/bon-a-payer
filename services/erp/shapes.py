@@ -90,7 +90,7 @@ class Invoice(Row):
 
 
 class Booking(Row):
-    """What ``POST /api/ecritures`` takes. There are no lines and no idempotency key."""
+    """What ``POST /api/ecritures`` takes. Lines are optional and there is no idempotency key."""
 
     REF_LIBRE: str
     CODE_FRS: str
@@ -101,6 +101,7 @@ class Booking(Row):
     MT_TVA: Num
     MT_TTC: Num
     DEV: str
+    LIGNES: list[InvoiceLine] = []
 
 
 class Entry(Booking):

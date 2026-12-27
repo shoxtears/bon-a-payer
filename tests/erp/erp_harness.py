@@ -133,6 +133,14 @@ def posting(reference: str) -> PostingRequest:
         invoice_number="FA-2026-100",
         issue_date=date(2026, 12, 1),
         order_numbers=("CDE-1", "CDE-2"),
+        lines=(
+            RegisteredLine(
+                order_number="CDE-1",
+                article="VIS-8",
+                quantity=Decimal("150"),
+                unit_price=Decimal("0.12"),
+            ),
+        ),
         total_net=Money(amount=Decimal("100.00")),
         total_vat=Money(amount=Decimal("20.00")),
         total_gross=Money(amount=Decimal("120.00")),

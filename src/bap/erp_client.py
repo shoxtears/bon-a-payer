@@ -73,6 +73,7 @@ class LedgerEntry(Model):
     total_net: Money
     total_vat: Money
     total_gross: Money
+    lines: tuple[RegisteredLine, ...]
 
 
 # --- the ERP's shapes ----------------------------------------------------------------------------
@@ -330,6 +331,7 @@ class _Booking(BaseModel):
     MT_TVA: Num
     MT_TTC: Num
     DEV: str
+    LIGNES: list[_InvoiceLine]
 
     @classmethod
     def of(cls, r: PostingRequest) -> "_Booking":
@@ -346,6 +348,7 @@ class _Booking(BaseModel):
             MT_TVA=r.total_vat.amount,
             MT_TTC=r.total_gross.amount,
             DEV=currencies.pop(),
+            LIGNES=[_InvoiceLine.of(line) for line in r.lines],
         )
 
 
@@ -368,6 +371,7 @@ class _Entry(_Booking):
             total_net=money(self.MT_HT),
             total_vat=money(self.MT_TVA),
             total_gross=money(self.MT_TTC),
+            lines=tuple(line.line() for line in self.LIGNES),
         )
 
 

@@ -7,9 +7,11 @@ from datetime import date
 from typing import Any
 
 import pytest
-from erp_harness import ROOT, Erp, environment, world
+from erp_harness import ROOT, Erp, environment, posting, world
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
+
+from bap.erp_client import ErpClient
 
 READ_TOOLS = {"search_open_orders", "get_order", "get_supplier"}
 
@@ -81,6 +83,20 @@ async def test_order_comes_with_lines_receipts_and_billed_quantities(
         }
     ]
     assert order["billed"] == {"VIS-8": "400"}
+
+
+async def test_posted_lines_count_as_billed_and_a_duplicate_counts_twice(
+    erp: Erp, mcp: Client[StdioTransport]
+) -> None:
+    request = posting("R")  # bills 150 of VIS-8 on CDE-1, where 400 are billed already
+    async with ErpClient(erp.url) as client:
+        await client.post(request)
+        assert (await client.invoices("F001"))[-1].lines == request.lines
+        assert (await call(mcp, "get_order", number="CDE-1"))["billed"] == {"VIS-8": "550"}
+
+        await client.post(request)  # the ERP does not protect itself
+        assert [i.lines for i in (await client.invoices("F001"))[1:]] == [request.lines] * 2
+        assert (await call(mcp, "get_order", number="CDE-1"))["billed"] == {"VIS-8": "700"}
 
 
 async def test_supplier_has_identity_and_no_bank_accounts(mcp: Client[StdioTransport]) -> None:
