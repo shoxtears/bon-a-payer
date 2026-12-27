@@ -1,0 +1,92 @@
+# The only holder of the API key and the only pod that may leave the cluster.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gateway
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ .Values.storage.gateway }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+spec:
+  selector: {{- include "bap.selector" (dict "root" . "component" "gateway") | nindent 4 }}
+  ports:
+    - port: 8202
+      targetPort: 8202
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+spec:
+  replicas: 1
+  # One writer of the spending ledger.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {{- include "bap.selector" (dict "root" . "component" "gateway") | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "bap.selector" (dict "root" . "component" "gateway") | nindent 8 }}
+    spec:
+      {{- include "bap.pod" 10001 | nindent 6 }}
+      # Lets a model call that is running end and be settled in the ledger. A longer one is
+      # cut, and the ledger then counts it at its reserved price.
+      terminationGracePeriodSeconds: 90
+      containers:
+        - name: gateway
+          {{- include "bap.image" . | nindent 10 }}
+          command: ["python", "-m", "services.gateway"]
+          env:
+            - name: BAP_GATEWAY_LISTEN
+              value: 0.0.0.0
+            - name: BAP_GATEWAY_MODE
+              value: {{ ternary "live" "replay" (ne .Values.gateway.keySecret "") }}
+            - name: BAP_RECORDINGS
+              value: fixtures/demo/recordings
+            - name: BAP_LEDGER
+              value: /data/spend.sqlite3
+            {{- if .Values.gateway.keySecret }}
+            - name: BAP_KEY_FILE
+              value: /secrets/env
+            {{- end }}
+          ports:
+            - containerPort: 8202
+          startupProbe:
+            {{- include "bap.httpGet" (dict "path" "/healthz" "port" 8202) | nindent 12 }}
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            {{- include "bap.httpGet" (dict "path" "/healthz" "port" 8202) | nindent 12 }}
+          livenessProbe:
+            {{- include "bap.httpGet" (dict "path" "/healthz" "port" 8202) | nindent 12 }}
+            failureThreshold: 6
+          resources: {{- toYaml .Values.resources.gateway | nindent 12 }}
+          {{- include "bap.container" . | nindent 10 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+            {{- if .Values.gateway.keySecret }}
+            - name: key
+              mountPath: /secrets
+              readOnly: true
+            {{- end }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: gateway
+        - name: tmp
+          emptyDir: {}
+        {{- if .Values.gateway.keySecret }}
+        - name: key
+          secret:
+            secretName: {{ .Values.gateway.keySecret }}
+            defaultMode: 0440
+        {{- end }}

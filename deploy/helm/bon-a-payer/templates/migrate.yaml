@@ -1,0 +1,23 @@
+# The API also applies migrations when it starts, under a lock; this Job is where a real
+# deployment would do it, before the new pods. A Job cannot be changed, so each revision has
+# its own.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate-{{ .Release.Revision }}
+spec:
+  backoffLimit: 10
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels: {{- include "bap.selector" (dict "root" . "component" "migrate") | nindent 8 }}
+    spec:
+      {{- include "bap.pod" 10001 | nindent 6 }}
+      restartPolicy: OnFailure
+      containers:
+        - name: migrate
+          {{- include "bap.image" . | nindent 10 }}
+          command: ["python", "-m", "bap.db.migrate"]
+          env: {{- include "bap.databaseEnv" . | nindent 12 }}
+          resources: {{- toYaml .Values.resources.migrate | nindent 12 }}
+          {{- include "bap.container" . | nindent 10 }}

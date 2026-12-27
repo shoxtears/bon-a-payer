@@ -1,0 +1,92 @@
+# For local use only: one pod, one volume, no backup. A real deployment uses a managed Postgres.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres
+stringData:
+  password: {{ .Values.postgres.password | quote }}
+  url: {{ printf "postgresql://bap:%s@postgres:5432/bap_demo" (urlquery .Values.postgres.password) | quote }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ .Values.storage.postgres }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  selector: {{- include "bap.selector" (dict "root" . "component" "postgres") | nindent 4 }}
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {{- include "bap.selector" (dict "root" . "component" "postgres") | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "bap.selector" (dict "root" . "component" "postgres") | nindent 8 }}
+    spec:
+      {{- include "bap.pod" 999 | nindent 6 }}
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: postgres
+          image: {{ .Values.postgres.image | quote }}
+          env:
+            - name: POSTGRES_DB
+              value: bap_demo
+            - name: POSTGRES_USER
+              value: bap
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: password
+          ports:
+            - containerPort: 5432
+          startupProbe:
+            # TCP, because the server that runs during initdb listens only on the socket.
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, bap, -d, bap_demo]
+            periodSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, bap, -d, bap_demo]
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, bap, -d, bap_demo]
+            periodSeconds: 10
+            failureThreshold: 6
+          resources: {{- toYaml .Values.resources.postgres | nindent 12 }}
+          {{- include "bap.container" . | nindent 10 }}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
+            - name: run
+              mountPath: /var/run/postgresql
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: postgres
+        - name: run
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}

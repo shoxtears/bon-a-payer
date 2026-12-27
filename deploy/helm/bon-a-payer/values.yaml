@@ -1,0 +1,64 @@
+# The application image: API, worker, ERP, gateway, migration and the forwarder. It is built
+# here and loaded into the cluster, so nothing is pulled.
+image:
+  repository: bap-demo
+  tag: latest
+
+# The interface runs beside the API, in its pod.
+ui:
+  enabled: false
+  image:
+    repository: bap-ui
+    tag: latest
+
+gateway:
+  # Name of a Secret with the key "env", a dotenv file that sets ANTHROPIC_API_KEY. Without
+  # one the gateway only replays recorded answers and nothing leaves the cluster.
+  keySecret: ""
+
+# The ERP's limit for a booking to appear after its response was lost, in seconds. The ERP and
+# the worker must agree on it.
+commitDelaySeconds: 15
+
+# For local use only. A real deployment uses managed services and its own secrets.
+postgres:
+  image: postgres:18.7-trixie@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
+  password: bap-local-only
+temporal:
+  image: temporalio/temporal:1.11.0@sha256:6a61f3ebaed5f315cec908d140fc2837d2f81ff8bacd006cbbcb9ad7285ed1fa
+
+resources:
+  api:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: "1", memory: 1Gi}
+  worker:
+    requests: {cpu: 250m, memory: 768Mi}
+    limits: {cpu: "2", memory: 1536Mi}
+  erp:
+    requests: {cpu: 25m, memory: 96Mi}
+    limits: {cpu: 500m, memory: 256Mi}
+  gateway:
+    requests: {cpu: 25m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 384Mi}
+  forwarder:
+    requests: {cpu: 10m, memory: 24Mi}
+    limits: {cpu: 250m, memory: 64Mi}
+  migrate:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 384Mi}
+  ui:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 384Mi}
+  postgres:
+    requests: {cpu: 100m, memory: 192Mi}
+    limits: {cpu: "1", memory: 512Mi}
+  temporal:
+    requests: {cpu: 100m, memory: 384Mi}
+    limits: {cpu: "1", memory: 1536Mi}
+
+storage:
+  documents: 1Gi
+  erp: 256Mi
+  gateway: 256Mi
+  postgres: 1Gi
+  temporal: 1Gi

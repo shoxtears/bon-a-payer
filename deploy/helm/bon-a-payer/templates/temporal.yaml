@@ -1,0 +1,72 @@
+# For local use only: the development server with its SQLite file. A real deployment uses
+# Temporal Cloud or an operated cluster.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: temporal
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ .Values.storage.temporal }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: temporal
+spec:
+  selector: {{- include "bap.selector" (dict "root" . "component" "temporal") | nindent 4 }}
+  ports:
+    - port: 7233
+      targetPort: 7233
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: temporal
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {{- include "bap.selector" (dict "root" . "component" "temporal") | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "bap.selector" (dict "root" . "component" "temporal") | nindent 8 }}
+    spec:
+      {{- include "bap.pod" 1000 | nindent 6 }}
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: temporal
+          image: {{ .Values.temporal.image | quote }}
+          args: [server, start-dev, --ip=0.0.0.0, --db-filename=/home/temporal/temporal.db]
+          ports:
+            - containerPort: 7233
+          startupProbe:
+            exec:
+              command: [temporal, operator, cluster, health, --address, "127.0.0.1:7233"]
+            periodSeconds: 3
+            timeoutSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: 7233
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 7233
+            periodSeconds: 10
+            failureThreshold: 6
+          resources: {{- toYaml .Values.resources.temporal | nindent 12 }}
+          {{- include "bap.container" . | nindent 10 }}
+          volumeMounts:
+            - name: data
+              mountPath: /home/temporal
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: temporal
+        - name: tmp
+          emptyDir: {}

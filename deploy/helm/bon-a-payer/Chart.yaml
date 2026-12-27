@@ -1,0 +1,6 @@
+apiVersion: v2
+name: bon-a-payer
+description: The demo of Bon à payer on a local cluster. Postgres and Temporal are stand-ins.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

@@ -1,0 +1,100 @@
+# Nothing may connect unless a rule below says so, in either direction. A connection needs the
+# caller's egress rule and the server's ingress rule.
+#
+# The rules see ports, not paths: whoever may search the ERP may also write to it. That is the
+# worker, and the API, which reads the ledger and, in the demo, asks for a fault.
+{{- $calls := dict
+  "api" (list "postgres:5432" "temporal:7233" "erp:8201")
+  "worker" (list "postgres:5432" "temporal:7233" "erp:8201" "gateway:8202")
+  "migrate" (list "postgres:5432")
+}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-all
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+{{- range $caller, $targets := $calls }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $caller }}-egress
+spec:
+  podSelector:
+    matchLabels: {{- include "bap.selector" (dict "root" $ "component" $caller) | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+    {{- range $target := $targets }}
+    {{- $to := splitList ":" $target }}
+    - to:
+        - podSelector:
+            matchLabels: {{- include "bap.selector" (dict "root" $ "component" (index $to 0)) | nindent 14 }}
+      ports:
+        - {protocol: TCP, port: {{ index $to 1 }}}
+    {{- end }}
+{{- end }}
+{{- range $server := list "postgres:5432" "temporal:7233" "erp:8201" "gateway:8202" }}
+{{- $parts := splitList ":" $server }}
+{{- $name := index $parts 0 }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-ingress
+spec:
+  podSelector:
+    matchLabels: {{- include "bap.selector" (dict "root" $ "component" $name) | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- range $caller, $targets := $calls }}
+        {{- if has $server $targets }}
+        - podSelector:
+            matchLabels: {{- include "bap.selector" (dict "root" $ "component" $caller) | nindent 14 }}
+        {{- end }}
+        {{- end }}
+      ports:
+        - {protocol: TCP, port: {{ index $parts 1 }}}
+{{- end }}
+{{- if .Values.gateway.keySecret }}
+---
+# Out of the cluster, to the model API only as far as a NetworkPolicy can say it: port 443 on
+# a public address.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: gateway-egress
+spec:
+  podSelector:
+    matchLabels: {{- include "bap.selector" (dict "root" . "component" "gateway") | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16]
+      ports:
+        - {protocol: TCP, port: 443}
+{{- end }}

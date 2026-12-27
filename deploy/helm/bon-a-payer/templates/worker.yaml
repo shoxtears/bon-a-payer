@@ -1,0 +1,59 @@
+# No probe: the worker serves nothing. It exits when it cannot reach Temporal and Kubernetes
+# starts it again.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {{- include "bap.selector" (dict "root" . "component" "worker") | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "bap.selector" (dict "root" . "component" "worker") | nindent 8 }}
+      annotations:
+        checksum/forward: {{ .Files.Get "files/forward.py" | sha256sum }}
+    spec:
+      {{- include "bap.pod" 10001 | nindent 6 }}
+      # A dispatch starts to send within 5 s of its mark and the request ends 10 s later
+      # (Timing in posting_activities.py). The worker does not handle SIGTERM, so it is stopped
+      # after this time; a posting cut there is found again in the ERP.
+      terminationGracePeriodSeconds: 30
+      initContainers:
+        {{- include "bap.forwarder" (dict "root" . "routes" (list "8201:erp:8201" "8202:gateway:8202")) | nindent 8 }}
+      containers:
+        - name: worker
+          {{- include "bap.image" . | nindent 10 }}
+          command: ["python", "-m", "bap.workflow.worker"]
+          env:
+            {{- include "bap.databaseEnv" . | nindent 12 }}
+            - name: BAP_DEMO
+              value: "1"
+            - name: BAP_TEMPORAL
+              value: temporal:7233
+            - name: BAP_TASK_QUEUE
+              value: bap-demo
+            - name: BAP_DOCUMENTS
+              value: /data/documents
+            - name: BAP_GATEWAY_LABEL
+              value: demo
+            - name: BAP_ERP_COMMIT_DELAY
+              value: {{ .Values.commitDelaySeconds | quote }}
+            - name: HOME
+              value: /tmp
+          resources: {{- toYaml .Values.resources.worker | nindent 12 }}
+          {{- include "bap.container" . | nindent 10 }}
+          volumeMounts:
+            - name: documents
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: documents
+          persistentVolumeClaim:
+            claimName: documents
+        - name: forward
+          configMap:
+            name: forwarder
+        - name: tmp
+          emptyDir: {}

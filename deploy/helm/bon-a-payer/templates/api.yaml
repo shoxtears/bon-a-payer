@@ -1,0 +1,134 @@
+# The API has no login and listens on 127.0.0.1 of its pod: the interface beside it calls it
+# there, and a person or the smoke test comes through `kubectl port-forward`. No Service.
+#
+# Documents are a volume that the API and the worker share, which works on one node only. A
+# real deployment keeps them in object storage.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: documents
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ .Values.storage.documents }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {{- include "bap.selector" (dict "root" . "component" "api") | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "bap.selector" (dict "root" . "component" "api") | nindent 8 }}
+      annotations:
+        checksum/forward: {{ .Files.Get "files/forward.py" | sha256sum }}
+    spec:
+      {{- include "bap.pod" 10001 | nindent 6 }}
+      # An answer to a review waits up to 20 s for the workflow.
+      terminationGracePeriodSeconds: 30
+      initContainers:
+        {{- include "bap.forwarder" (dict "root" . "routes" (list "8201:erp:8201")) | nindent 8 }}
+      containers:
+        - name: api
+          {{- include "bap.image" . | nindent 10 }}
+          command: ["python", "-m", "services.api"]
+          env:
+            {{- include "bap.databaseEnv" . | nindent 12 }}
+            - name: BAP_DEMO
+              value: "1"
+            - name: BAP_TEMPORAL
+              value: temporal:7233
+            - name: BAP_TASK_QUEUE
+              value: bap-demo
+            - name: BAP_DOCUMENTS
+              value: /data/documents
+            - name: BAP_PAGE_CACHE
+              value: /cache/pages
+            - name: HOME
+              value: /tmp
+          startupProbe:
+            exec: &health
+              command:
+                - python
+                - -c
+                - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8200/api/healthz')"
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            exec: *health
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            exec: *health
+            periodSeconds: 20
+            timeoutSeconds: 10
+            failureThreshold: 6
+          resources: {{- toYaml .Values.resources.api | nindent 12 }}
+          {{- include "bap.container" . | nindent 10 }}
+          volumeMounts:
+            - name: documents
+              mountPath: /data
+            - name: cache
+              mountPath: /cache
+            - name: tmp
+              mountPath: /tmp
+        {{- if .Values.ui.enabled }}
+        - name: ui
+          image: {{ printf "%s:%s" .Values.ui.image.repository .Values.ui.image.tag | quote }}
+          imagePullPolicy: Never
+          env:
+            - name: BAP_API_URL
+              value: http://127.0.0.1:8200
+            - name: HOSTNAME
+              value: 0.0.0.0
+            - name: PORT
+              value: "3200"
+          ports:
+            - containerPort: 3200
+          readinessProbe:
+            {{- include "bap.httpGet" (dict "path" "/" "port" 3200) | nindent 12 }}
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 3200
+            periodSeconds: 20
+          resources: {{- toYaml .Values.resources.ui | nindent 12 }}
+          {{- include "bap.container" . | nindent 10 }}
+          volumeMounts:
+            - name: ui-tmp
+              mountPath: /tmp
+        {{- end }}
+      volumes:
+        - name: documents
+          persistentVolumeClaim:
+            claimName: documents
+        - name: forward
+          configMap:
+            name: forwarder
+        - name: cache
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        {{- if .Values.ui.enabled }}
+        - name: ui-tmp
+          emptyDir: {}
+        {{- end }}
+{{- if .Values.ui.enabled }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ui
+spec:
+  selector: {{- include "bap.selector" (dict "root" . "component" "api") | nindent 4 }}
+  ports:
+    - port: 3200
+      targetPort: 3200
+{{- end }}

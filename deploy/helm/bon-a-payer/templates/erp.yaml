@@ -1,0 +1,78 @@
+# The stand-in ERP. It has no login: the NetworkPolicy is what protects it.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: erp
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ .Values.storage.erp }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: erp
+spec:
+  selector: {{- include "bap.selector" (dict "root" . "component" "erp") | nindent 4 }}
+  ports:
+    - port: 8201
+      targetPort: 8201
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: erp
+spec:
+  replicas: 1
+  # One writer of one SQLite file.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {{- include "bap.selector" (dict "root" . "component" "erp") | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "bap.selector" (dict "root" . "component" "erp") | nindent 8 }}
+    spec:
+      {{- include "bap.pod" 10001 | nindent 6 }}
+      # A request in flight ends within the worker's HTTP timeout of 10 s; a booking that is
+      # due later is in the database and survives.
+      terminationGracePeriodSeconds: 15
+      containers:
+        - name: erp
+          {{- include "bap.image" . | nindent 10 }}
+          command: ["python", "-m", "services.erp"]
+          env:
+            - name: BAP_ERP_LISTEN
+              value: 0.0.0.0
+            # The demo loads its books and asks for faults.
+            - name: BAP_ERP_ADMIN
+              value: "1"
+            - name: BAP_ERP_DB
+              value: /data/erp.sqlite3
+            - name: BAP_ERP_COMMIT_DELAY
+              value: {{ .Values.commitDelaySeconds | quote }}
+          ports:
+            - containerPort: 8201
+          startupProbe:
+            {{- include "bap.httpGet" (dict "path" "/healthz" "port" 8201) | nindent 12 }}
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            {{- include "bap.httpGet" (dict "path" "/healthz" "port" 8201) | nindent 12 }}
+          livenessProbe:
+            {{- include "bap.httpGet" (dict "path" "/healthz" "port" 8201) | nindent 12 }}
+            failureThreshold: 6
+          resources: {{- toYaml .Values.resources.erp | nindent 12 }}
+          {{- include "bap.container" . | nindent 10 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: erp
+        - name: tmp
+          emptyDir: {}

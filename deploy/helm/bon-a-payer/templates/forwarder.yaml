@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: forwarder
+data:
+  forward.py: |-
+    {{- .Files.Get "files/forward.py" | nindent 4 }}
