@@ -40,7 +40,7 @@ from bap.foundry.amounts import CENT, Totals, add_up, cents, num
 from bap.foundry.kinds import HeldOut, Oddity, Problem
 from bap.foundry.spec import MAIN, PRICE_RAISE, Spec
 
-GENERATOR_VERSION = "3"
+GENERATOR_VERSION = "4"
 
 MILLI = Decimal("0.001")
 NORMAL_RATES = (Decimal("5.5"), Decimal(20))
@@ -108,10 +108,19 @@ class _Books:
     def receive(self, order: str, day: date, lines: Sequence[tuple[str, Decimal]]) -> None:
         if lines:
             received = tuple(ReceiptLine(article=a, accepted=q) for a, q in lines)
-            number = f"GR-{len(self.receipts) + 1:04d}"
             self.receipts.append(
-                GoodsReceipt(number=number, order_number=order, received_on=day, lines=received)
+                GoodsReceipt(number="", order_number=order, received_on=day, lines=received)
             )
+
+
+def filed(rng: random.Random, receipts: Sequence[GoodsReceipt]) -> tuple[GoodsReceipt, ...]:
+    """Number receipts by day of arrival and return them in random order. The order in which they
+    were made up would tell which of them belong to the invoice."""
+    by_day = sorted(rng.sample(receipts, len(receipts)), key=lambda r: r.received_on)
+    numbered = [
+        r.model_copy(update={"number": f"GR-{i:04d}"}) for i, r in enumerate(by_day, start=1)
+    ]
+    return tuple(rng.sample(numbered, len(numbered)))
 
 
 @dataclass(frozen=True)
@@ -917,7 +926,7 @@ def build(
         suppliers=(supplier,),
         catalogue=_catalogue(rng, supplier.supplier_id, items, revised),
         orders=tuple(rng.sample(books.orders, len(books.orders))),
-        receipts=tuple(books.receipts),
+        receipts=filed(random.Random(f"receipts:{seed}"), books.receipts),  # noqa: S311
         invoices=tuple(books.invoices),
     )
 

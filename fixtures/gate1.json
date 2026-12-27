@@ -1,6 +1,6 @@
 {
  "note": "Verdicts were reached by reading each invoice and its records against docs/POLICY.md before the generator's label was shown.",
- "generator_version": "3",
+ "generator_version": "4",
  "invoices": [
   {"seed": 12000,
    "problem": "exact_duplicate",

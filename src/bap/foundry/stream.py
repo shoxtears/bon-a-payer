@@ -33,6 +33,7 @@ from bap.foundry.world import (
 )
 
 SUPPLIERS = 40
+FIRST_SUPPLIER = 30_000_000  # after the suppliers of single histories and challenges
 INVOICES_PER_MONTH = (95, 105)
 CARELESS_SHARE = 0.2
 PROBLEM_RATE = {True: 0.6, False: 0.1}  # careless or not; 0.2 on average
@@ -57,7 +58,7 @@ class _Supplier:
 def _supplier(rng: random.Random, seed: int, rank: int, careless: bool) -> _Supplier:
     habits = draw_plan(rng.randrange(10**12), CLEAN)
     # Identifiers far from those of single histories.
-    identity = 200_000 + seed * SUPPLIERS + rank
+    identity = FIRST_SUPPLIER + seed * SUPPLIERS + rank
     record = supplier_record(rng, identity, habits.country)
     core = f"{rank:07d}"
     accounts = tuple(
@@ -129,8 +130,8 @@ def _case(rng: random.Random, seed: int, supplier: _Supplier, arrival: date) -> 
     clean = build(seed, plan, supplier.profile, position)
     own = clean.records
     receipts = [
-        r.model_copy(update={"number": f"GR-{supplier.sent:04d}-{i:02d}"})
-        for i, r in enumerate(own.receipts)
+        r.model_copy(update={"number": f"GR-{supplier.sent:04d}-{r.number[-2:]}"})
+        for r in own.receipts
     ]
     records = own.model_copy(
         update={

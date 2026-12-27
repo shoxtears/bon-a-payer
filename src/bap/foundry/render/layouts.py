@@ -606,7 +606,7 @@ class Page:
         table_width = sum(self.vat_cells()[1])
         vat_height = (len(self.doc.vat_table) + 1) * self.lead + 8 if table else 0
         if style.totals == "band":
-            self.ensure(vat_height + (len(rows) + 4) // 5 * self.lead * 3 + 10)
+            self.ensure(vat_height + (len(rows) + 4) // 5 * self.lead * 3 + 10 + self.lead)
         else:
             stacked = table and table_width + room + 20 > full
             list_height = (len(rows) + 1) * self.size * 1.6
@@ -615,6 +615,10 @@ class Page:
             if table:
                 self.y = self.vat_block(self.left, self.y) + 8
             self.y = self.grid(self.y, rows) + 10
+            if not style.suffix:
+                self.y = self.write(
+                    self.left, self.y, full, self.label("currency_note"), color=GREY
+                )
             return
         x = self.left if style.totals == "left" else self.right - room
         below = self.y

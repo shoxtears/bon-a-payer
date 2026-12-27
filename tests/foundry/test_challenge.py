@@ -174,6 +174,23 @@ def test_goods_receipts_carry_the_delivery_note_in_half_of_the_cases() -> None:
     assert 120 <= noted <= 180
 
 
+def test_receipt_numbers_say_no_more_than_the_dates() -> None:
+    """Numbers given in the order of generation would point at the true orders."""
+    for case in CHALLENGES:
+        numbered = [r for r in case.history.records.receipts if r.number.startswith("GR")]
+        by_number = sorted(numbered, key=lambda r: r.number)
+        assert by_number == sorted(by_number, key=lambda r: r.received_on)
+    ties = Counter[bool]()
+    for case in CHALLENGES:
+        receipts = sorted(case.history.records.receipts, key=lambda r: r.number)
+        ours = [r.order_number in case.true_orders for r in receipts]
+        for i, receipt in enumerate(receipts):
+            for j in range(i + 1, len(receipts)):
+                if receipts[j].received_on == receipt.received_on and ours[i] != ours[j]:
+                    ties[ours[j]] += 1
+    assert 0.35 < ties[True] / ties.total() < 0.65
+
+
 def test_challenges_share_no_supplier() -> None:
     suppliers = [c.history.records.suppliers[0] for c in CHALLENGES]
     suppliers += [generate(seed).records.suppliers[0] for seed in SEEDS]
@@ -185,5 +202,5 @@ def test_main_is_unchanged() -> None:
     digest = hashlib.sha256()
     for seed in range(200):
         digest.update(generate(seed).model_dump_json().encode())
-    assert GENERATOR_VERSION == "3"
-    assert digest.hexdigest() == "9e05c3b2b7b37b059c037b32c68419c2bc4a9456baafc54ce9b7c7ece0cf3403"
+    assert GENERATOR_VERSION == "4"
+    assert digest.hexdigest() == "66db5fb1dfff55ba7bd6e6aea9b05153d2d94d6b6713a2ffee7a4e9c988c3db0"

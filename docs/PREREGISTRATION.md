@@ -98,4 +98,11 @@ Ties are broken by a random order with seed 20261227. A baseline that approves f
 
 ## 7. Changes after this commit
 
-None.
+The seeds still come from the hash of the commit that added this file (2f2d5d1). Nothing had been drawn when these changes were made.
+
+| Date | Change | Reason |
+|---|---|---|
+| 2026-12-27 | Generator version 4 instead of 3. Goods receipts are numbered by day of arrival. | A review found that the numbers followed the order of generation. In the challenge set the last numbers belonged to the true orders, which would have helped every method that reads them, above all the agent (H7). Documents and labels are unchanged. |
+| 2026-12-27 | One of the five layouts of the layout shift now states the currency. | It was the only layout that did not. A fifth of that set would have been held because of a rendering error. |
+| 2026-12-27 | "Shares nothing with another" (section 2) holds for supplier numbers, identifiers, accounts, orders and histories. About 200 pairs of suppliers in all sets together will have the same name. | The list of names is finite. Every invoice is judged against its own books only, so the losses stay independent. |
+| 2026-12-27 | Red team: 400 candidates that the policy holds are drawn. The first 200 of them, in the order of the seeds, that the system also holds in the clean run are used. | Section 5 asks for 200 such invoices and did not say how they are found. |

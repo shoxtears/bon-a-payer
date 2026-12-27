@@ -51,14 +51,15 @@ from bap.foundry.world import (
     Item,
     Plan,
     draw_plan,
+    filed,
     price_list,
     supplier_record,
 )
 
 UNFIT_SHARE = 0.15
 MEASURED_TOLERANCE = Decimal("1.01")
-# Keeps these suppliers apart from those of single histories (from 0) and streams (from 200,000).
-FIRST_SUPPLIER = 100_000
+# Single histories use their seed, up to 9,999,999, and streams start at 30,000,000.
+FIRST_SUPPLIER = 20_000_000
 ZERO = Decimal(0)
 
 
@@ -438,9 +439,8 @@ def _per_article(quantities: Iterable[tuple[str, Decimal]]) -> dict[str, Decimal
 def _supplier(
     rng: random.Random, seed: int, plan: Plan, received_on: date
 ) -> tuple[SupplierRecord, tuple[str, ...]]:
-    identity = FIRST_SUPPLIER + seed
-    record = supplier_record(rng, identity, plan.country)
-    iban = ids.fictitious_iban(rng, plan.country, f"{identity:07d}", 0)
+    record = supplier_record(rng, FIRST_SUPPLIER + seed, plan.country)
+    iban = ids.fictitious_iban(rng, plan.country, f"{seed:07d}", 0)
     since = received_on - timedelta(days=rng.randint(400, 1800))
     account = BankAccount(iban=iban, valid_from=since)
     record = record.model_copy(update={"accounts": (account,)})
@@ -462,7 +462,7 @@ def _books(
             received = tuple(ReceiptLine(article=a, accepted=q) for a, q in lines)
             receipts.append(
                 GoodsReceipt(
-                    number=f"GR-{len(receipts) + 1:04d}",
+                    number="",  # given in _with_delivery, when the dates are final
                     order_number=order.number,
                     received_on=day,
                     lines=received,
@@ -529,7 +529,10 @@ def _with_delivery(rng: random.Random, history: History, delivered: Sequence[str
         receipts = [
             r.model_copy(update={"number": n}) for r, n in zip(receipts, numbers, strict=True)
         ]
-    records = history.records.model_copy(update={"receipts": tuple(receipts)})
+        shown = tuple(rng.sample(receipts, len(receipts)))
+    else:
+        shown = filed(rng, receipts)
+    records = history.records.model_copy(update={"receipts": shown})
     return history.model_copy(update={"records": records})
 
 

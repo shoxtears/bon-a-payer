@@ -209,7 +209,8 @@ def expected(doc: InvoiceDoc) -> Iterator[tuple[str, set[str]]]:
 
 def assert_page_shows(history: History) -> None:
     assert history.page
-    text = squeeze(page_text(render(history)))
+    # The legal note in the footer names 40 €, which says nothing about this invoice.
+    text = squeeze(page_text(render(history))).replace(squeeze("recouvrement : 40 €"), "")
     for what, ways in expected(history.page):
         assert any(squeeze(w) in text for w in ways), (history.seed, history.layout, what, ways)
 
