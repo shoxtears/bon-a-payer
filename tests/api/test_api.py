@@ -4,7 +4,7 @@ import asyncio
 import io
 import json
 from collections.abc import AsyncIterator
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import httpx
@@ -221,6 +221,24 @@ async def test_a_refused_review_is_409_with_its_sentence(
         )
         assert nameless.status_code == 422
         assert isinstance(nameless.json()["detail"], str)
+
+
+async def test_a_review_without_a_worker_says_to_read_again(
+    system: System, api: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("services.api.app.ANSWER_WITHIN", timedelta(seconds=2))
+    async with system.worker():
+        invoice = await upload(system, api, recorded=held())
+        body = await until(api, invoice, "awaiting_review")
+
+    response = await api.post(
+        f"/api/invoices/{invoice}/review",
+        json={"question": body["question"], "approve": False, "reason": "no"},
+        headers=CLAIRE,
+    )
+
+    assert response.status_code == 503
+    assert "read the invoice" in response.json()["detail"]
 
 
 async def test_an_unknown_posting_is_resolved_on_the_ledger(

@@ -21,7 +21,11 @@ from fastapi.responses import JSONResponse, Response, StreamingResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Receive, Scope, Send
-from temporalio.client import WorkflowExecutionStatus, WorkflowUpdateFailedError
+from temporalio.client import (
+    WorkflowExecutionStatus,
+    WorkflowUpdateFailedError,
+    WorkflowUpdateRPCTimeoutOrCancelledError,
+)
 from temporalio.exceptions import ApplicationError
 from temporalio.service import RPCError, RPCStatusCode
 
@@ -44,6 +48,9 @@ log = logging.getLogger(__name__)
 User = Annotated[str, Header(alias="X-User", min_length=1, max_length=100, pattern=r"\S")]
 """Who acts, as the proxy in front authenticated them."""
 Id = Annotated[str, "SHA-256 of the file"]
+
+
+_NOT_ANSWERED = (WorkflowUpdateFailedError, WorkflowUpdateRPCTimeoutOrCancelledError, RPCError)
 
 
 class Api:
@@ -136,7 +143,7 @@ class Api:
             await handle.execute_update(  # pyright: ignore[reportUnknownMemberType]
                 InvoiceWorkflow.review, review, rpc_timeout=ANSWER_WITHIN
             )
-        except (WorkflowUpdateFailedError, RPCError) as error:
+        except _NOT_ANSWERED as error:
             raise _refused(error) from None
         return Response(status_code=204)
 
@@ -149,7 +156,7 @@ class Api:
             state = await handle.execute_update(  # pyright: ignore[reportUnknownMemberType]
                 InvoiceWorkflow.resolve, evidence, rpc_timeout=ANSWER_WITHIN
             )
-        except (WorkflowUpdateFailedError, RPCError) as error:
+        except _NOT_ANSWERED as error:
             raise _refused(error) from None
         return models.Resolved(state=state)
 
@@ -293,13 +300,13 @@ def _before(cursor: str | None) -> int | None:
     return seq
 
 
-def _refused(error: WorkflowUpdateFailedError | RPCError) -> HTTPException:
+def _refused(error: Exception) -> HTTPException:
     if isinstance(error, WorkflowUpdateFailedError):
         cause = error.cause
         if isinstance(cause, ApplicationError):
             return HTTPException(409, cause.message)
         return HTTPException(409, "the answer was not accepted")
-    if error.status is RPCStatusCode.NOT_FOUND:
+    if isinstance(error, RPCError) and error.status is RPCStatusCode.NOT_FOUND:
         return HTTPException(409, "the workflow of this invoice is not running")
     return HTTPException(503, "the workflow did not answer; read the invoice before you retry")
 

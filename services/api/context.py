@@ -33,7 +33,7 @@ async def from_env(env: Mapping[str, str]) -> Context:
         temporal=await worker.connect(env.get("BAP_TEMPORAL", "127.0.0.1:7233")),
         task_queue=env.get("BAP_TASK_QUEUE", worker.TASK_QUEUE),
         erp_url=env.get("BAP_ERP_URL", DEFAULT_URL),
-        calibration=Path(env.get("BAP_CALIBRATION", str(worker.CALIBRATION))),
+        calibration=worker.calibration_path(env),
         page_cache=Path(env.get("BAP_PAGE_CACHE", "var/pages")),
         demo=env.get("BAP_DEMO") == "1",
     )
