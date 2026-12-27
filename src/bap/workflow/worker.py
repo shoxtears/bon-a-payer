@@ -128,23 +128,7 @@ class WorkerSteps(LiveSteps):
         received_on: date,
         link: OrderLink | None,
     ) -> tuple[CheckResult, ...]:
-        source = source_of(reading)
-        values = values_of(source, supplier_of(source, records.suppliers))
-        async with await AsyncConnection.connect(self.dsn) as connection:
-            await connection.execute(
-                "UPDATE invoices SET supplier = %s, number = %s, total = %s, currency = %s,"
-                " reading = %s, link = %s, posted_values = %s WHERE document = %s",
-                (
-                    _text(source.supplier.name.value),
-                    _text(values.number),
-                    values.total_gross,
-                    values.currency,
-                    _jsonb(reading),
-                    None if link is None else _jsonb(link),
-                    _jsonb(values),
-                    document,
-                ),
-            )
+        await keep_reading(self.dsn, document, reading, records, link)
         return await super().run_checks(document, reading, records, received_on, link)
 
     async def current_threshold(self) -> Threshold:
@@ -153,6 +137,29 @@ class WorkerSteps(LiveSteps):
             if certificate.stop.alpha == alpha:
                 return Threshold(threshold=certificate.threshold, alpha=alpha)
         return Threshold(alpha=alpha)
+
+
+async def keep_reading(
+    dsn: str, document: str, reading: InvoiceReading, records: Records, link: OrderLink | None
+) -> None:
+    """For the interface: the invoice as read and what would be posted."""
+    source = source_of(reading)
+    values = values_of(source, supplier_of(source, records.suppliers))
+    async with await AsyncConnection.connect(dsn) as connection:
+        await connection.execute(
+            "UPDATE invoices SET supplier = %s, number = %s, total = %s, currency = %s,"
+            " reading = %s, link = %s, posted_values = %s WHERE document = %s",
+            (
+                _text(source.supplier.name.value),
+                _text(values.number),
+                values.total_gross,
+                values.currency,
+                _jsonb(reading),
+                None if link is None else _jsonb(link),
+                _jsonb(values),
+                document,
+            ),
+        )
 
 
 def _text(text: str | None) -> str | None:
@@ -228,4 +235,9 @@ async def run(env: Mapping[str, str], probe: Probe = no_probe) -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(run(os.environ))
+    probe = no_probe
+    if os.environ.get("BAP_DEMO") == "1":
+        from bap.demo.crash import probe_for
+
+        probe = probe_for(os.environ)
+    asyncio.run(run(os.environ, probe))

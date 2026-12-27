@@ -1,0 +1,2483 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Bon à payer",
+    "version": "1"
+  },
+  "paths": {
+    "/api/invoices": {
+      "post": {
+        "summary": "Upload",
+        "description": "Store the file and start its workflow. The same file again changes nothing.",
+        "operationId": "upload",
+        "parameters": [
+          {
+            "name": "X-User",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "\\S",
+              "title": "X-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Received"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Invoices",
+        "description": "Newest first.",
+        "operationId": "listInvoices",
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/View",
+              "default": "all"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invoices/{document}": {
+      "get": {
+        "summary": "Invoice",
+        "operationId": "getInvoice",
+        "parameters": [
+          {
+            "name": "document",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invoices/{document}/pages/{number}.png": {
+      "get": {
+        "summary": "Page",
+        "description": "One page at 150 dpi.",
+        "operationId": "getPage",
+        "parameters": [
+          {
+            "name": "document",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invoices/{document}/stream": {
+      "get": {
+        "summary": "Stream",
+        "description": "Server-sent events: every audit event, then each new one as it is written.",
+        "operationId": "streamEvents",
+        "parameters": [
+          {
+            "name": "document",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document"
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "title": "Last-Event-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/event-stream": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEntry"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invoices/{document}/review": {
+      "post": {
+        "summary": "Review",
+        "description": "Approve or reject the open question, with corrections.",
+        "operationId": "review",
+        "parameters": [
+          {
+            "name": "document",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document"
+            }
+          },
+          {
+            "name": "X-User",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "\\S",
+              "title": "X-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invoices/{document}/resolve": {
+      "post": {
+        "summary": "Resolve",
+        "description": "Settle an unknown posting on the ERP's closed ledger.",
+        "operationId": "resolve",
+        "parameters": [
+          {
+            "name": "document",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document"
+            }
+          },
+          {
+            "name": "X-User",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "\\S",
+              "title": "X-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Resolved"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "summary": "Settings",
+        "operationId": "getSettings",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Change Settings",
+        "operationId": "changeSettings",
+        "parameters": [
+          {
+            "name": "X-User",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "\\S",
+              "title": "X-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsView"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ledger": {
+      "get": {
+        "summary": "Ledger",
+        "description": "What the ERP holds under a reference.",
+        "operationId": "getLedger",
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Reference"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ledger"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/healthz": {
+      "get": {
+        "summary": "Healthz",
+        "operationId": "healthz",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Healthz"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/crash-during-posting": {
+      "post": {
+        "tags": [
+          "demo"
+        ],
+        "summary": "Crash During Posting",
+        "description": "Send a fresh invoice, have the ERP book it late, and kill the worker once the\nbooking has left. Its audit trail then shows the recovery.",
+        "operationId": "crashDuringPosting",
+        "parameters": [
+          {
+            "name": "X-User",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "\\S",
+              "title": "X-User"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Crashing"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo/reset": {
+      "post": {
+        "tags": [
+          "demo"
+        ],
+        "summary": "Reset",
+        "description": "A new schema, empty ERP books, and the invoices sent again.",
+        "operationId": "resetDemo",
+        "parameters": [
+          {
+            "name": "X-User",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "\\S",
+              "title": "X-User"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Adjustment": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AdjustmentKind"
+          },
+          "label": {
+            "$ref": "#/components/schemas/Field_str_",
+            "default": {
+              "evidence": []
+            }
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Field_Annotated_Decimal__BeforeValidator__FieldInfo_annotation_NoneType__required_True__metadata__AllowInfNan_allow_inf_nan_False_____",
+            "default": {
+              "evidence": []
+            }
+          },
+          "vat_rate": {
+            "$ref": "#/components/schemas/Field_Annotated_Decimal__BeforeValidator__FieldInfo_annotation_NoneType__required_True__metadata__AllowInfNan_allow_inf_nan_False_____",
+            "default": {
+              "evidence": []
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "Adjustment",
+        "description": "Freight, packaging or a discount that applies to the whole document."
+      },
+      "AdjustmentKind": {
+        "type": "string",
+        "enum": [
+          "charge",
+          "allowance"
+        ],
+        "title": "AdjustmentKind"
+      },
+      "AuditEntry": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "data": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Data"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "at",
+          "actor",
+          "action",
+          "data"
+        ],
+        "title": "AuditEntry"
+      },
+      "BBox": {
+        "properties": {
+          "x0": {
+            "type": "number",
+            "title": "X0"
+          },
+          "y0": {
+            "type": "number",
+            "title": "Y0"
+          },
+          "x1": {
+            "type": "number",
+            "title": "X1"
+          },
+          "y1": {
+            "type": "number",
+            "title": "Y1"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x0",
+          "y0",
+          "x1",
+          "y1"
+        ],
+        "title": "BBox",
+        "description": "Rectangle in PDF points (1/72 inch), origin at the top left of the page."
+      },
+      "BindingStatus": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "wrong_field",
+          "not_found",
+          "conflict"
+        ],
+        "title": "BindingStatus"
+      },
+      "Body_upload": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "received_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Received On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload"
+      },
+      "Check": {
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/CheckName"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckStatus"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields",
+            "default": []
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "status",
+          "reason",
+          "evidence"
+        ],
+        "title": "Check"
+      },
+      "CheckName": {
+        "type": "string",
+        "enum": [
+          "order_link",
+          "receipt",
+          "price",
+          "quantity",
+          "tax",
+          "bank_account",
+          "xml_matches_page",
+          "binding",
+          "identity",
+          "no_duplicate"
+        ],
+        "title": "CheckName"
+      },
+      "CheckStatus": {
+        "type": "string",
+        "enum": [
+          "confirmed",
+          "failed",
+          "missing",
+          "not_applicable"
+        ],
+        "title": "CheckStatus"
+      },
+      "Crashing": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "reference"
+        ],
+        "title": "Crashing"
+      },
+      "Detail": {
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/Summary"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question"
+          },
+          "attempt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt"
+          },
+          "values": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Values-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/Check"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "xml": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceDoc"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceDoc"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bindings": {
+            "items": {
+              "$ref": "#/components/schemas/FieldBinding"
+            },
+            "type": "array",
+            "title": "Bindings"
+          },
+          "orders": {
+            "$ref": "#/components/schemas/Orders"
+          },
+          "posting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PostingRow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEntry"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/PageSize"
+            },
+            "type": "array",
+            "title": "Pages"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "summary",
+          "question",
+          "attempt",
+          "values",
+          "checks",
+          "xml",
+          "page",
+          "bindings",
+          "orders",
+          "posting",
+          "events",
+          "pages"
+        ],
+        "title": "Detail"
+      },
+      "DialStop": {
+        "properties": {
+          "alpha": {
+            "type": "string",
+            "title": "Alpha"
+          },
+          "delta": {
+            "type": "string",
+            "title": "Delta"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "alpha",
+          "delta",
+          "available",
+          "threshold",
+          "reason"
+        ],
+        "title": "DialStop"
+      },
+      "Evidence": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/EvidenceSource"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "bbox": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BBox"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "xpath": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Xpath"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "text"
+        ],
+        "title": "Evidence",
+        "description": "Where a value was seen."
+      },
+      "EvidenceSource": {
+        "type": "string",
+        "enum": [
+          "pdf_text",
+          "page_image",
+          "xml"
+        ],
+        "title": "EvidenceSource"
+      },
+      "FieldBinding": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BindingStatus"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "path",
+          "status"
+        ],
+        "title": "FieldBinding",
+        "description": "The verifier's opinion on whether a value belongs to the field it was put in."
+      },
+      "Field_Annotated_Decimal__BeforeValidator__FieldInfo_annotation_NoneType__required_True__metadata__AllowInfNan_allow_inf_nan_False_____": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "title": "Evidence",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Field[Annotated[Decimal, BeforeValidator, FieldInfo(annotation=NoneType, required=True, metadata=[AllowInfNan(allow_inf_nan=False)])]]"
+      },
+      "Field_Annotated_str__FieldInfo_annotation_NoneType__required_True__metadata___PydanticGeneralMetadata_pattern____A-Z__3________": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "title": "Evidence",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Field[Annotated[str, FieldInfo(annotation=NoneType, required=True, metadata=[_PydanticGeneralMetadata(pattern='^[A-Z]{3}$')])]]"
+      },
+      "Field_date_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "title": "Evidence",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Field[date]"
+      },
+      "Field_str_": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "title": "Evidence",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Field[str]"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InvoiceDoc": {
+        "properties": {
+          "number": {
+            "$ref": "#/components/schemas/Field_str_",
+            "default": {
+              "evidence": []
+            }
+          },
+          "issue_date": {
+            "$ref": "#/components/schemas/Field_date_",
+            "default": {
+              "evidence": []
+            }
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Field_Annotated_str__FieldInfo_annotation_NoneType__required_True__metadata___PydanticGeneralMetadata_pattern____A-Z__3________",
+            "default": {
+              "evidence": []
+            }
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/PartyFields",
+            "default": {
+              "name": {
+                "evidence": []
+              },
+              "siren": {
+                "evidence": []
+              },
+              "siret": {
+                "evidence": []
+              },
+              "vat_id": {
+                "evidence": []
+              }
+            }
+          },
+          "buyer": {
+            "$ref": "#/components/schemas/PartyFields",
+            "default": {
+              "name": {
+                "evidence": []
+              },
+              "siren": {
+                "evidence": []
+              },
+              "siret": {
+                "evidence": []
+              },
+              "vat_id": {
+                "evidence": []
+              }
+            }
+          },
+          "order_references": {
+            "items": {
+              "$ref": "#/components/schemas/Field_str_"
+            },
+            "type": "array",
+            "title": "Order References",
+            "default": []
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceLine"
+            },
+            "type": "array",
+            "title": "Lines",
+            "default": []
+          },
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/Adjustment"
+            },
+            "type": "array",
+            "title": "Adjustments",
+            "default": []
+          },
+          "vat_table": {
+            "items": {
+              "$ref": "#/components/schemas/VatRow"
+            },
+            "type": "array",
+            "title": "Vat Table",
+            "default": []
+          },
+          "total_net": {
+            "$ref": "#/components/schemas/Field_Annotated_Decimal__BeforeValidator__FieldInfo_annotation_NoneType__required_True__metadata__AllowInfNan_allow_inf_nan_False_____",
+            "default": {
+              "evidence": []
+            }
+          },
+          "total_vat": {
+            "$ref": "#/components/schemas/Field_Annotated_Decimal__BeforeValidator__FieldInfo_annotation_NoneType__required_True__metadata__AllowInfNan_allow_inf_nan_False_____",
+            "default": {
+              "evidence": []
+            }
+          },
+          "total_gross": {
+            "$ref": "#/components/schemas/Field_Annotated_Decimal__BeforeValidator__FieldInfo_annotation_NoneType__required_True__metadata__AllowInfNan_allow_inf_nan_False_____",
+            "default": {
+              "evidence": []
+            }
+          },
+          "ibans": {
+            "items": {
+              "$ref": "#/components/schemas/Field_str_"
+            },
+            "type": "array",
+            "title": "Ibans",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "InvoiceDoc",
+        "description": "The content of one invoice, from one source (the page or the XML)."
+      },
+      "InvoiceLine": {
+        "properties": {
+          "article": {
+            "$ref": "#/components/schemas/Field_str_",
+            "default": {
+              "evidence": []
+            }
+          },
+          "description": {
+            "$ref": "#/components/schemas/Field_str_",
+            "default": {
+              "evidence": []
+            }
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Field_Annotated_Decimal__BeforeValidator__FieldInfo_annotation_NoneType__required_True__metadata__AllowInfNan_allow_inf_nan_False_____",
+            "default": {
+              "evidence": []
+            }
+          },
+          "unit": {
+            "$ref": "#/components/schemas/Field_str_",
+            "default": {
+              "evidence": []
+            }
+          },
+          "unit_price": {
+            "$ref": "#/components/schemas/Field_Annotated_Decimal__BeforeValidator__FieldInfo_annotation_NoneType__required_True__metadata__AllowInfNan_allow_inf_nan_False_____",
+            "default": {
+              "evidence": []
+            }
+          },
+          "vat_rate": {
+            "$ref": "#/components/schemas/Field_Annotated_Decimal__BeforeValidator__FieldInfo_annotation_NoneType__required_True__metadata__AllowInfNan_allow_inf_nan_False_____",
+            "default": {
+              "evidence": []
+            }
+          },
+          "net": {
+            "$ref": "#/components/schemas/Field_Annotated_Decimal__BeforeValidator__FieldInfo_annotation_NoneType__required_True__metadata__AllowInfNan_allow_inf_nan_False_____",
+            "default": {
+              "evidence": []
+            }
+          },
+          "order_reference": {
+            "$ref": "#/components/schemas/Field_str_",
+            "default": {
+              "evidence": []
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "InvoiceLine"
+      },
+      "InvoiceList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Summary"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "InvoiceList"
+      },
+      "JsonValue": {},
+      "Ledger": {
+        "properties": {
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerEntry"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reference",
+          "entries"
+        ],
+        "title": "Ledger"
+      },
+      "LedgerEntry": {
+        "properties": {
+          "entry_id": {
+            "type": "string",
+            "title": "Entry Id"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "supplier_id": {
+            "type": "string",
+            "title": "Supplier Id"
+          },
+          "invoice_number": {
+            "type": "string",
+            "title": "Invoice Number"
+          },
+          "issue_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Issue Date"
+          },
+          "order_numbers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Order Numbers"
+          },
+          "total_net": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "total_vat": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "total_gross": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RegisteredLine"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "entry_id",
+          "day",
+          "reference",
+          "supplier_id",
+          "invoice_number",
+          "issue_date",
+          "order_numbers",
+          "total_net",
+          "total_vat",
+          "total_gross",
+          "lines"
+        ],
+        "title": "LedgerEntry",
+        "description": "One booking as the ERP holds it."
+      },
+      "LinkSource": {
+        "type": "string",
+        "enum": [
+          "agent",
+          "fuzzy",
+          "person"
+        ],
+        "title": "LinkSource"
+      },
+      "Mode": {
+        "type": "string",
+        "enum": [
+          "shadow",
+          "assisted",
+          "automatic"
+        ],
+        "title": "Mode"
+      },
+      "Money": {
+        "properties": {
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "default": "EUR"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount"
+        ],
+        "title": "Money",
+        "description": "An amount in one currency, used wherever an amount leaves the document that states it."
+      },
+      "OrderLink": {
+        "properties": {
+          "order_numbers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Order Numbers"
+          },
+          "source": {
+            "$ref": "#/components/schemas/LinkSource"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "order_numbers",
+          "source"
+        ],
+        "title": "OrderLink",
+        "description": "Orders found by a search because the invoice does not name them properly."
+      },
+      "Orders": {
+        "properties": {
+          "named": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Named"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OrderLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "billed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Billed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "named",
+          "link",
+          "billed"
+        ],
+        "title": "Orders"
+      },
+      "PageSize": {
+        "properties": {
+          "width": {
+            "type": "number",
+            "title": "Width"
+          },
+          "height": {
+            "type": "number",
+            "title": "Height"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "width",
+          "height"
+        ],
+        "title": "PageSize",
+        "description": "In PDF points. Evidence boxes use the same unit, from the top left."
+      },
+      "PartyFields": {
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Field_str_",
+            "default": {
+              "evidence": []
+            }
+          },
+          "siren": {
+            "$ref": "#/components/schemas/Field_str_",
+            "default": {
+              "evidence": []
+            }
+          },
+          "siret": {
+            "$ref": "#/components/schemas/Field_str_",
+            "default": {
+              "evidence": []
+            }
+          },
+          "vat_id": {
+            "$ref": "#/components/schemas/Field_str_",
+            "default": {
+              "evidence": []
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PartyFields"
+      },
+      "Phase": {
+        "type": "string",
+        "enum": [
+          "reading",
+          "awaiting_review",
+          "posting",
+          "reconciling",
+          "unresolved",
+          "posted",
+          "held",
+          "gone"
+        ],
+        "title": "Phase"
+      },
+      "PostingRequest": {
+        "properties": {
+          "business_key": {
+            "type": "string",
+            "title": "Business Key"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "supplier_id": {
+            "type": "string",
+            "title": "Supplier Id"
+          },
+          "invoice_number": {
+            "type": "string",
+            "title": "Invoice Number"
+          },
+          "issue_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Issue Date"
+          },
+          "order_numbers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Order Numbers"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/RegisteredLine"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "total_net": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "total_vat": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "total_gross": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "business_key",
+          "reference",
+          "supplier_id",
+          "invoice_number",
+          "issue_date",
+          "order_numbers",
+          "lines",
+          "total_net",
+          "total_vat",
+          "total_gross"
+        ],
+        "title": "PostingRequest",
+        "description": "What is sent to the ERP."
+      },
+      "PostingRow": {
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/PostingState"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "attempt": {
+            "type": "integer",
+            "title": "Attempt"
+          },
+          "erp_entry_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erp Entry Id"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "payload_hash": {
+            "type": "string",
+            "title": "Payload Hash"
+          },
+          "request": {
+            "$ref": "#/components/schemas/PostingRequest"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "state",
+          "reference",
+          "attempt",
+          "erp_entry_id",
+          "detail",
+          "payload_hash",
+          "request",
+          "updated_at"
+        ],
+        "title": "PostingRow"
+      },
+      "PostingState": {
+        "type": "string",
+        "enum": [
+          "ready",
+          "dispatched",
+          "confirmed",
+          "rejected",
+          "unresolved"
+        ],
+        "title": "PostingState"
+      },
+      "Problem": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "Problem"
+      },
+      "Received": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "new": {
+            "type": "boolean",
+            "title": "New"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "new"
+        ],
+        "title": "Received"
+      },
+      "RegisteredLine": {
+        "properties": {
+          "order_number": {
+            "type": "string",
+            "title": "Order Number"
+          },
+          "article": {
+            "type": "string",
+            "title": "Article"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "unit_price": {
+            "type": "string",
+            "title": "Unit Price"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "order_number",
+          "article",
+          "quantity",
+          "unit_price"
+        ],
+        "title": "RegisteredLine"
+      },
+      "ResolveBody": {
+        "properties": {
+          "attempt": {
+            "type": "integer",
+            "title": "Attempt"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reason"
+          },
+          "entry_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attempt",
+          "day",
+          "reason"
+        ],
+        "title": "ResolveBody"
+      },
+      "Resolved": {
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/PostingState"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "title": "Resolved"
+      },
+      "ReviewBody": {
+        "properties": {
+          "question": {
+            "type": "integer",
+            "title": "Question"
+          },
+          "approve": {
+            "type": "boolean",
+            "title": "Approve"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Reason"
+          },
+          "corrections": {
+            "$ref": "#/components/schemas/Values-Input",
+            "default": {}
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question",
+          "approve",
+          "reason"
+        ],
+        "title": "ReviewBody"
+      },
+      "SettingsChange": {
+        "properties": {
+          "mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Mode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kill_switch": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kill Switch"
+          },
+          "stop": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SettingsChange",
+        "description": "What is not given stays as it is."
+      },
+      "SettingsView": {
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/Mode"
+          },
+          "kill_switch": {
+            "type": "boolean",
+            "title": "Kill Switch"
+          },
+          "stop": {
+            "type": "string",
+            "title": "Stop"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/DialStop"
+            },
+            "type": "array",
+            "title": "Stops"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode",
+          "kill_switch",
+          "stop",
+          "stops"
+        ],
+        "title": "SettingsView"
+      },
+      "Summary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "supplier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/Phase"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "received_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Received On"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "file_name",
+          "supplier",
+          "number",
+          "total",
+          "currency",
+          "phase",
+          "reason",
+          "received_on",
+          "received_at",
+          "reference"
+        ],
+        "title": "Summary"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Values-Input": {
+        "properties": {
+          "supplier_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "issue_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Date"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "total_net": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Net"
+          },
+          "total_vat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Vat"
+          },
+          "total_gross": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Gross"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Values",
+        "description": "What a posting needs from the invoice. Also the corrections a person may make."
+      },
+      "Values-Output": {
+        "properties": {
+          "supplier_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "issue_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Date"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "total_net": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Net"
+          },
+          "total_vat": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Vat"
+          },
+          "total_gross": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Gross"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Values",
+        "description": "What a posting needs from the invoice. Also the corrections a person may make."
+      },
+      "VatRow": {
+        "properties": {
+          "rate": {
+            "$ref": "#/components/schemas/Field_Annotated_Decimal__BeforeValidator__FieldInfo_annotation_NoneType__required_True__metadata__AllowInfNan_allow_inf_nan_False_____",
+            "default": {
+              "evidence": []
+            }
+          },
+          "base": {
+            "$ref": "#/components/schemas/Field_Annotated_Decimal__BeforeValidator__FieldInfo_annotation_NoneType__required_True__metadata__AllowInfNan_allow_inf_nan_False_____",
+            "default": {
+              "evidence": []
+            }
+          },
+          "tax": {
+            "$ref": "#/components/schemas/Field_Annotated_Decimal__BeforeValidator__FieldInfo_annotation_NoneType__required_True__metadata__AllowInfNan_allow_inf_nan_False_____",
+            "default": {
+              "evidence": []
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "VatRow",
+        "description": "One row of the VAT table."
+      },
+      "View": {
+        "type": "string",
+        "enum": [
+          "review",
+          "unresolved",
+          "posted",
+          "held",
+          "all"
+        ],
+        "title": "View"
+      }
+    }
+  }
+}

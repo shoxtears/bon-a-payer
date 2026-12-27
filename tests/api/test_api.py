@@ -1,0 +1,433 @@
+"""The API against the workflow harness: a real database, Temporal, the ERP and a worker."""
+
+import asyncio
+import io
+import json
+from collections.abc import AsyncIterator
+from datetime import date
+from pathlib import Path
+
+import httpx
+import pytest
+import uvicorn
+from reportlab.pdfgen.canvas import Canvas
+from workflow_harness import REFERENCE, System, checks, full_doc, invoice_doc
+
+from bap.contracts import (
+    BBox,
+    CheckResult,
+    CheckStatus,
+    Evidence,
+    EvidenceSource,
+    Field,
+    InvoiceReading,
+    OrderLink,
+    Records,
+)
+from bap.risk.calibrate import STOPS, Certificate
+from bap.workflow import worker
+from bap.workflow.steps import Recorded, RecordedSteps
+from services.api.app import MAX_BODY, create_app
+from services.api.context import Context
+from services.api.schema import document as openapi_document
+
+pytestmark = pytest.mark.services
+
+CLAIRE = {"X-User": "Claire"}
+ROOT = Path(__file__).parents[2]
+
+
+class Keeping(RecordedSteps):
+    """Recorded reading that is kept for the interface, as the worker keeps the live one."""
+
+    dsn: str
+
+    async def run_checks(
+        self,
+        document: str,
+        reading: InvoiceReading,
+        records: Records,
+        received_on: date,
+        link: OrderLink | None,
+    ) -> tuple[CheckResult, ...]:
+        await worker.keep_reading(self.dsn, document, reading, records, link)
+        return await super().run_checks(document, reading, records, received_on, link)
+
+
+@pytest.fixture(autouse=True)
+def keeping(system: System) -> None:
+    system.steps = Keeping(system.recorded)
+    system.steps.dsn = system.database.dsn
+
+
+def context(system: System, tmp_path: Path) -> Context:
+    return Context(
+        database=system.database,
+        documents=system.documents,
+        temporal=system.client,
+        task_queue=system.task_queue,
+        erp_url=system.erp.url,
+        calibration=tmp_path / "calibration.json",
+        page_cache=tmp_path / "pages",
+    )
+
+
+def http(app_context: Context) -> httpx.AsyncClient:
+    transport = httpx.ASGITransport(create_app(app_context), raise_app_exceptions=False)
+    return httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1")
+
+
+@pytest.fixture
+async def api(system: System, tmp_path: Path) -> AsyncIterator[httpx.AsyncClient]:
+    async with http(context(system, tmp_path)) as client:
+        yield client
+
+
+def unique(system: System, content: bytes) -> bytes:
+    """The workflow id is the hash of the file, and Temporal is shared between tests."""
+    if content.startswith(b"%PDF"):  # must end with its end marker; its title is already unique
+        return content
+    return content + f"\n%{system.task_queue}".encode()
+
+
+def answer(system: System, content: bytes, recorded: Recorded) -> None:
+    """What the worker's recorded steps say about this file."""
+    document = system.documents.put(content)
+    (system.recorded / f"{document}.json").write_text(recorded.model_dump_json())
+
+
+async def upload(
+    system: System,
+    api: httpx.AsyncClient,
+    content: bytes = b"an invoice",
+    recorded: Recorded | None = None,
+) -> str:
+    content = unique(system, content)
+    plain = Recorded(supplier_id="F001", xml=invoice_doc(), checks=checks())
+    answer(system, content, recorded or plain)
+    response = await api.post(
+        "/api/invoices",
+        files={"file": ("invoice.xml", content)},
+        data={"received_on": "2026-12-02"},
+        headers=CLAIRE,
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    system.started.append(system.client.get_workflow_handle(body["id"]))
+    return body["id"]
+
+
+async def until(api: httpx.AsyncClient, invoice: str, phase: str) -> dict[str, object]:
+    async with asyncio.timeout(90):
+        while True:
+            body = (await api.get(f"/api/invoices/{invoice}")).json()
+            if body["summary"]["phase"] == phase:
+                return body
+            await asyncio.sleep(0.1)
+
+
+async def listed(api: httpx.AsyncClient, view: str) -> list[str]:
+    response = await api.get("/api/invoices", params={"view": view})
+    return [item["id"] for item in response.json()["items"]]
+
+
+def held() -> Recorded:
+    """Vetoed by a check, so it waits for a person."""
+    return Recorded(supplier_id="F001", xml=full_doc(), checks=checks(price=CheckStatus.FAILED))
+
+
+async def test_upload_starts_one_workflow_and_the_same_file_returns_it(
+    system: System, api: httpx.AsyncClient
+) -> None:
+    async with system.worker():
+        first = await upload(system, api)
+        await until(api, first, "posted")
+
+        again = await api.post(
+            "/api/invoices",
+            files={"file": ("copy.xml", unique(system, b"an invoice"))},
+            headers=CLAIRE,
+        )
+
+    assert again.json() == {"id": first, "new": False}
+    assert await listed(api, "all") == [first]
+    assert system.sent() == 1
+
+
+async def test_a_posted_invoice_is_listed_and_shows_its_trail(
+    system: System, api: httpx.AsyncClient
+) -> None:
+    async with system.worker():
+        invoice = await upload(system, api)
+        body = await until(api, invoice, "posted")
+
+    assert await listed(api, "posted") == [invoice]
+    assert await listed(api, "review") == []
+    summary = body["summary"]
+    assert summary["reference"] == REFERENCE
+    assert (summary["number"], summary["total"]) == ("FA-2026-101", "14.40")
+    assert body["posting"]["state"] == "confirmed"
+    assert len(body["checks"]) == 10
+    actions = [event["action"] for event in body["events"]]
+    assert actions.index("ready -> dispatched") < actions.index("dispatched -> confirmed")
+    assert actions[-1] == "finished"
+    ledger = await api.get("/api/ledger", params={"reference": REFERENCE})
+    assert [e["invoice_number"] for e in ledger.json()["entries"]] == ["FA-2026-101"]
+
+
+async def test_review_corrects_and_posts(system: System, api: httpx.AsyncClient) -> None:
+    async with system.worker():
+        invoice = await upload(system, api, recorded=held())
+        body = await until(api, invoice, "awaiting_review")
+        assert await listed(api, "review") == [invoice]
+        assert body["summary"]["reason"] == "the checks hold the invoice"
+
+        response = await api.post(
+            f"/api/invoices/{invoice}/review",
+            json={
+                "question": body["question"],
+                "approve": True,
+                "reason": "the price was agreed",
+                "corrections": {"number": "FA-2026-999"},
+            },
+            headers=CLAIRE,
+        )
+        assert response.status_code == 204, response.text
+        body = await until(api, invoice, "posted")
+
+    assert body["values"]["number"] == "FA-2026-999"
+    assert body["posting"]["request"]["invoice_number"] == "FA-2026-999"
+    assert "Claire" in [e["actor"] for e in body["events"] if e["action"] == "approved"]
+
+
+async def test_a_refused_review_is_409_with_its_sentence(
+    system: System, api: httpx.AsyncClient
+) -> None:
+    async with system.worker():
+        invoice = await upload(system, api, recorded=held())
+        body = await until(api, invoice, "awaiting_review")
+
+        response = await api.post(
+            f"/api/invoices/{invoice}/review",
+            json={"question": body["question"] + 1, "approve": True, "reason": "yes"},
+            headers=CLAIRE,
+        )
+
+        assert response.status_code == 409
+        assert "read it again" in response.json()["detail"]
+        nameless = await api.post(
+            f"/api/invoices/{invoice}/review",
+            json={"question": body["question"], "approve": True, "reason": "yes"},
+        )
+        assert nameless.status_code == 422
+        assert isinstance(nameless.json()["detail"], str)
+
+
+async def test_an_unknown_posting_is_resolved_on_the_ledger(
+    system: System, api: httpx.AsyncClient
+) -> None:
+    system.erp.fault(REFERENCE, "lost_request")
+    async with system.worker():
+        invoice = await upload(system, api)
+        body = await until(api, invoice, "unresolved")
+        assert await listed(api, "unresolved") == [invoice]
+        open_day = system.erp.close_day()
+
+        early = await api.post(
+            f"/api/invoices/{invoice}/resolve",
+            json={"attempt": body["attempt"], "day": "2000-01-01", "reason": "looked"},
+            headers=CLAIRE,
+        )
+        assert early.status_code == 409
+        assert "cannot show" in early.json()["detail"]
+
+        resolved = await api.post(
+            f"/api/invoices/{invoice}/resolve",
+            json={"attempt": body["attempt"], "day": open_day.isoformat(), "reason": "not there"},
+            headers=CLAIRE,
+        )
+        assert resolved.json() == {"state": "ready"}
+        await until(api, invoice, "posted")
+
+    assert len(system.erp.ledger(REFERENCE)) == 1
+
+
+def calibration(path: Path) -> None:
+    entries = [
+        Certificate(stop=stop, start=0, threshold=threshold, steps=(), sample_size=100)
+        for stop, threshold in zip(STOPS, (None, 1, 2), strict=True)
+    ]
+    body = ",".join(entry.model_dump_json() for entry in entries)
+    path.write_text(f'{{"certificates": [{body}]}}')
+
+
+async def test_settings_refuse_an_uncertified_stop(
+    system: System, api: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    calibration(tmp_path / "calibration.json")
+
+    stops = (await api.get("/api/settings")).json()["stops"]
+    assert [(s["alpha"], s["available"]) for s in stops] == [
+        ("0.01", False),
+        ("0.02", True),
+        ("0.05", True),
+    ]
+    assert "certified no threshold" in stops[0]["reason"]
+    for alpha in ("0.01", "0.03"):
+        refused = await api.put("/api/settings", json={"stop": alpha}, headers=CLAIRE)
+        assert refused.status_code == 409
+
+    changed = await api.put(
+        "/api/settings", json={"stop": "0.05", "kill_switch": True}, headers=CLAIRE
+    )
+
+    assert (changed.json()["stop"], changed.json()["kill_switch"]) == ("0.05", True)
+    actors = {(e.action, e.actor) for e in await system.database.events("settings")}
+    assert {("dial changed", "Claire"), ("kill switch changed", "Claire")} <= actors
+
+
+@pytest.fixture
+async def served(system: System, tmp_path: Path) -> AsyncIterator[str]:
+    """A real server: the test transport would wait for the end of a stream."""
+    server = uvicorn.Server(
+        uvicorn.Config(
+            create_app(context(system, tmp_path)),
+            host="127.0.0.1",
+            port=0,
+            log_level="warning",
+            timeout_graceful_shutdown=1,
+        )
+    )
+    task = asyncio.create_task(server.serve())
+    async with asyncio.timeout(20):
+        while not server.started:
+            await asyncio.sleep(0.02)
+    port = server.servers[0].sockets[0].getsockname()[1]
+    yield f"http://127.0.0.1:{port}"
+    server.should_exit = True
+    await task
+
+
+async def test_stream_survives_a_worker_restart(system: System, served: str) -> None:
+    seen: list[str] = []
+
+    async def read_until(lines: AsyncIterator[str], action: str) -> None:
+        async with asyncio.timeout(90):
+            async for line in lines:
+                if line.startswith("data: "):
+                    seen.append(json.loads(line.removeprefix("data: "))["action"])
+                    if seen[-1] == action:
+                        return
+
+    async with httpx.AsyncClient(base_url=served, timeout=60, trust_env=False) as api:
+        async with system.worker():
+            invoice = await upload(system, api, recorded=held())
+            body = await until(api, invoice, "awaiting_review")
+        async with api.stream("GET", f"/api/invoices/{invoice}/stream") as response:
+            assert response.headers["content-type"].startswith("text/event-stream")
+            lines = response.aiter_lines()
+            await read_until(lines, "asked")
+            async with system.worker():
+                await api.post(
+                    f"/api/invoices/{invoice}/review",
+                    json={"question": body["question"], "approve": False, "reason": "wrong"},
+                    headers=CLAIRE,
+                )
+                await read_until(lines, "finished")
+
+    assert seen.index("asked") < seen.index("rejected") < seen.index("finished")
+    assert len([a for a in seen if a == "received"]) == 1
+
+
+async def test_a_cancelled_workflow_shows_as_gone(system: System, api: httpx.AsyncClient) -> None:
+    async with system.worker():
+        invoice = await upload(system, api, recorded=held())
+        await until(api, invoice, "awaiting_review")
+        await system.client.get_workflow_handle(invoice).terminate("test")
+
+        body = await until(api, invoice, "gone")
+        assert body["question"] is None
+        items = (await api.get("/api/invoices", params={"view": "review"})).json()["items"]
+        assert [item["phase"] for item in items] == ["gone"]
+
+        again = await upload(system, api, recorded=held())
+        assert again == invoice
+        await until(api, invoice, "awaiting_review")
+
+
+async def test_the_list_comes_in_pages_newest_first(system: System, api: httpx.AsyncClient) -> None:
+    ids = [await upload(system, api, content=f"invoice {i}".encode()) for i in range(3)]
+
+    first = (await api.get("/api/invoices", params={"limit": 2})).json()
+    second = (
+        await api.get("/api/invoices", params={"limit": 2, "cursor": first["next_cursor"]})
+    ).json()
+
+    assert [i["id"] for i in first["items"] + second["items"]] == ids[::-1]
+    assert second["next_cursor"] is None
+    bad = await api.get("/api/invoices", params={"cursor": "x"})
+    assert bad.status_code == 422
+
+
+def pdf(title: str) -> bytes:
+    out = io.BytesIO()
+    canvas = Canvas(out, pagesize=(300, 200))
+    canvas.setTitle(title)
+    canvas.drawString(20, 100, "FA-2026-101")
+    canvas.save()
+    return out.getvalue()
+
+
+async def test_pages_are_images_with_their_size_in_points(
+    system: System, api: httpx.AsyncClient
+) -> None:
+    seen = Evidence(
+        source=EvidenceSource.PDF_TEXT,
+        text="FA-2026-101",
+        page=1,
+        bbox=BBox(x0=20, y0=90, x1=90, y1=102),
+    )
+    doc = invoice_doc().model_copy(update={"number": Field(value="FA-2026-101", evidence=(seen,))})
+    result = checks(price=CheckStatus.FAILED)
+    result = tuple(
+        c.model_copy(update={"fields": ("number",)}) if c.name.value == "price" else c
+        for c in result
+    )
+    async with system.worker():
+        invoice = await upload(
+            system,
+            api,
+            content=pdf(system.task_queue),
+            recorded=Recorded(supplier_id="F001", page=doc, checks=result),
+        )
+        body = await until(api, invoice, "awaiting_review")
+
+    assert body["pages"] == [{"width": 300.0, "height": 200.0}]
+    price = next(c for c in body["checks"] if c["name"] == "price")
+    assert price["evidence"][0]["bbox"] == {"x0": 20.0, "y0": 90.0, "x1": 90.0, "y1": 102.0}
+    image = await api.get(f"/api/invoices/{invoice}/pages/1.png")
+    assert image.headers["content-type"] == "image/png"
+    assert image.content.startswith(b"\x89PNG")
+    assert int.from_bytes(image.content[16:20]) == 625  # 300 pt at 150 dpi
+    assert (await api.get(f"/api/invoices/{invoice}/pages/2.png")).status_code == 404
+
+
+async def test_errors_are_json_without_paths(system: System, tmp_path: Path) -> None:
+    broken = context(system, tmp_path)
+    (tmp_path / "calibration.json").write_text("not json")
+    async with http(broken) as api:
+        failed = await api.get("/api/settings")
+        unknown = await api.get("/api/invoices/" + "0" * 64)
+        large = await api.post(
+            "/api/invoices", content=b"x", headers={"content-length": str(MAX_BODY + 1)} | CLAIRE
+        )
+
+    assert (failed.status_code, failed.json()) == (500, {"detail": "internal error"})
+    assert (unknown.status_code, unknown.json()) == (404, {"detail": "no such invoice"})
+    assert large.status_code == 413
+    assert str(tmp_path) not in failed.text
+
+
+async def test_the_committed_openapi_document_is_current() -> None:
+    committed = (ROOT / "ui" / "openapi.json").read_text()
+    assert committed == await openapi_document(), "python -m services.api.schema > ui/openapi.json"

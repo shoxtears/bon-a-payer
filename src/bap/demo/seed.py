@@ -1,0 +1,76 @@
+"""``python -m bap.demo.seed``: load the books into the ERP and send the invoices."""
+
+import asyncio
+import os
+from collections import Counter
+from pathlib import Path
+
+import httpx
+
+from bap.demo import files
+from bap.erp_client import world_to_erp
+from bap.workflow import worker
+from services.api import intake, models, views
+from services.api.context import Context, from_env
+
+ACTOR = "demo"
+SETTLED = (models.Phase.POSTED, models.Phase.HELD, models.Phase.AWAITING_REVIEW)
+
+
+async def _set_up(context: Context, folder: Path) -> None:
+    async with httpx.AsyncClient(base_url=context.erp_url, trust_env=False, timeout=30) as erp:
+        for world in files.worlds(folder):
+            (await erp.post("/admin/load", json=world_to_erp(world))).raise_for_status()
+    await context.database.set_mode(models.Mode.AUTOMATIC, ACTOR)
+    certified = [c for c in worker.certificates(context.calibration) if c.threshold is not None]
+    if certified:  # the strictest stop that has a threshold
+        await worker.set_dial(context.database, certified[0].stop.alpha, ACTOR)
+
+
+async def _send(context: Context, invoice: files.DemoInvoice, folder: Path) -> str:
+    content = files.content(invoice, folder)
+    received = await intake.receive(context, content, invoice.file, invoice.received_on, ACTOR)
+    return received.id
+
+
+async def settled(context: Context, documents: list[str], seconds: float = 300) -> list[views.Row]:
+    """Wait until each of them is posted, held or with a person."""
+    async with asyncio.timeout(seconds):
+        while True:
+            rows = [await views.summary(context.database.dsn, d) for d in documents]
+            found = [row for row in rows if row is not None and row.phase in SETTLED]
+            if len(found) == len(documents):
+                return found
+            await asyncio.sleep(0.5)
+
+
+async def seed(context: Context, folder: Path = files.FIXTURES) -> list[str]:
+    """The ids of the invoices sent. Nothing happens when the demo already holds invoices."""
+    if await views.summaries(context.database.dsn, models.View.ALL, None, 1):
+        return []
+    await _set_up(context, folder)
+    invoices = files.manifest(folder).invoices
+    later = (files.Group.REPEATED, files.Group.SPARE)
+    sent = [await _send(context, i, folder) for i in invoices if i.group not in later]
+    repeated = [i for i in invoices if i.group is files.Group.REPEATED]
+    if repeated:
+        # A copy is only a copy once the first one is in the books.
+        await settled(context, sent)
+        sent += [await _send(context, i, folder) for i in repeated]
+    return sent
+
+
+async def main() -> None:
+    context = await from_env(os.environ)
+    folder = Path(os.environ.get("BAP_DEMO_FIXTURES", str(files.FIXTURES)))
+    sent = await seed(context, folder)
+    if not sent:
+        print("the demo already holds invoices; POST /api/demo/reset starts over")
+        return
+    rows = await settled(context, sent)
+    counts = Counter(row.phase.value for row in rows)
+    print(f"{len(rows)} invoices sent: " + ", ".join(f"{n} {p}" for p, n in sorted(counts.items())))
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

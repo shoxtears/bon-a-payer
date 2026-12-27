@@ -1,0 +1,39 @@
+"""What the API works with: our database, the documents, Temporal and the ERP."""
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+
+from temporalio.client import Client
+
+from bap.db import DEFAULT_DSN
+from bap.db.store import Database
+from bap.erp_client import DEFAULT_URL
+from bap.workflow import worker
+from bap.workflow.documents import Documents
+
+
+@dataclass(frozen=True)
+class Context:
+    database: Database
+    documents: Documents
+    temporal: Client
+    task_queue: str
+    erp_url: str
+    calibration: Path
+    page_cache: Path
+    demo: bool = False
+    allowed_hosts: tuple[str, ...] = ("127.0.0.1", "localhost")
+
+
+async def from_env(env: Mapping[str, str]) -> Context:
+    return Context(
+        database=Database(env.get("BAP_DATABASE_URL", DEFAULT_DSN)),
+        documents=Documents(Path(env.get("BAP_DOCUMENTS", "var/documents"))),
+        temporal=await worker.connect(env.get("BAP_TEMPORAL", "127.0.0.1:7233")),
+        task_queue=env.get("BAP_TASK_QUEUE", worker.TASK_QUEUE),
+        erp_url=env.get("BAP_ERP_URL", DEFAULT_URL),
+        calibration=Path(env.get("BAP_CALIBRATION", str(worker.CALIBRATION))),
+        page_cache=Path(env.get("BAP_PAGE_CACHE", "var/pages")),
+        demo=env.get("BAP_DEMO") == "1",
+    )
