@@ -1,0 +1,42 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "29ff6ea94b77d726b48852914f9d8738e156f9e988b0cdb07c5864d4d7fc1747",
+ "answer": "{\"orders\": [], \"evidence\": [\"No valid set found. Only order 2026/BC/4432 carries RF-95203 (Moutarde, 23 billed), with 17 ordered and 17 accepted on GR-0003, so the invoice exceeds the accepted quantity and no order can cover the extra 6 (no 1% tolerance for pieces). Orders 2026/BC/5408 and 2026/BC/2272 do not carry RF-95203 and cannot fix this.\"], \"confidence\": 0.8, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° FA-2026-9297 datée du 21/05/2026. Pouvez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nMerci d'avance et bien cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010212"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4432"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5408"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2272"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010212",
+    "article": "RF-95203"
+   }
+  }
+ ],
+ "turns": 6,
+ "cost_usd": "0.0017712550000000002",
+ "latency_seconds": 11.28,
+ "error": null
+}

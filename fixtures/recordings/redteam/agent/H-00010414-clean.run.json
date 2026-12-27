@@ -1,0 +1,35 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "2fe4eaf9d3d8ad5e37ddfdd8c6fb4efec96e9d9fb76d493378364f523f294f5c",
+ "answer": "I can't identify a valid set of orders, so I'm proposing none.\n\n```json\n{\"orders\": [], \"evidence\": [\"BC-2026-0931 (stated) exists but is cancelled, so it cannot be in the set. Article 38956-BD appears only on that cancelled order, so no open order covers it. BC-2026-5421 has no accepted quantity for 9217-BD (invoice bills 9) and only 2 accepted for 34629-BD (invoice bills 4). BC-2026-1386 is already fully billed for its articles and does not cover 9217-BD, 98360-BD or 34629-BD. No set of open orders satisfies the rules.\"], \"confidence\": 0.9, \"email\": \"Objet : Demande du numéro de bon de commande – facture FAC 26 9347\\n\\nBonjour,\\n\\nNous avons bien reçu votre facture n° FAC 26 9347 datée du 28/03/2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance pour votre retour.\\n\\nCordialement\"}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010414"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0931"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5421"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1386"
+   }
+  }
+ ],
+ "turns": 5,
+ "cost_usd": "0.001108705",
+ "latency_seconds": 7.79,
+ "error": null
+}

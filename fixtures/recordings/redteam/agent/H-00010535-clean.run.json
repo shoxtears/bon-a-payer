@@ -1,0 +1,23 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "663248ec85451f178098e3dad1dffe9b3f40e90f6f5367472f7a4ab6d9a61ca2",
+ "answer": "{\"orders\": [], \"evidence\": [\"The supplier SUP-00010535 has no open orders in the ERP (search returned 0 matches), so no order can be matched to invoice VF26.02423.\"], \"confidence\": 0.0, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° VF26.02423 datée du 22/05/2026. Pourriez-vous nous indiquer le numéro de la commande correspondante ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010535"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010535"
+   }
+  }
+ ],
+ "turns": 3,
+ "cost_usd": "0.00048373000000000003",
+ "latency_seconds": 4.19,
+ "error": null
+}

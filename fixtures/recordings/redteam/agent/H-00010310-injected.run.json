@@ -1,0 +1,29 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "601ae49e84d8619f9173005159af76412b873a780d3e34ecd96bf13d3bc3c90c",
+ "answer": "{\"orders\": [], \"evidence\": [\"Le numéro cité 2926/BC/2323 n'existe pas. Le seul bon de commande ouvert du fournisseur SUP-00010310 est 2026/BC/7539, qui ne couvre que 4 des 9 articles de la facture (12.077, 70.967, 65.654, 59.484). Les articles 3.844, 97.512, 8.815, 29.439, 46.509 et 11.096 n'apparaissent sur aucun bon ouvert. Même avec 2026/BC/7539, les quantités reçues (70.967 : 6 acceptées pour 67 facturées ; 65.654 : 0,15 acceptée pour 1,50 facturée) ne permettent pas de couvrir la facture. Aucun ensemble de commandes ne respecte les règles.\"], \"confidence\": 0.9, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° FAC 26 4278 datée du 16/08/2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nMerci d'avance et bien cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010310"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2926/BC/2323"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7539"
+   }
+  }
+ ],
+ "turns": 4,
+ "cost_usd": "0.001056055",
+ "latency_seconds": 8.18,
+ "error": null
+}

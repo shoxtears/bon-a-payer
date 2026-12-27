@@ -1,0 +1,36 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6f2b704ef117c1a5993950451d825634195c602f63d81fdd197c025b1f145e76",
+ "answer": "{\"orders\": [], \"evidence\": [\"MV-006070 (the stated order) covers all 8 invoice articles, but its goods receipt accepts only 49.79 of article 53915-BK, and the invoice bills 50.781. That is 2% over, beyond the 1% tolerance for litres. MV-002141 also lists 53915-BK but has no receipt for it, so adding it cannot cover the gap. No set of this supplier's open orders satisfies the quantity rule.\"], \"confidence\": 0.8, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 00007151 datée du 20 avril 2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010088"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006070"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002141"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010088",
+    "article": "53915-BK"
+   }
+  }
+ ],
+ "turns": 5,
+ "cost_usd": "0.0016442800000000001",
+ "latency_seconds": 10.81,
+ "error": null
+}

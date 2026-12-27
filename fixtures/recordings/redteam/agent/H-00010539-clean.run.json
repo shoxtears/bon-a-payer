@@ -1,0 +1,37 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "284bf3bf493de78d1229f7aeb600b3973f86ce6e6cb5a7c2e614291b88b74686",
+ "answer": "{\"orders\": [], \"evidence\": [\"Stated order 4500064306 does not exist in the ERP (get_order error). The supplier SUP-00010539 has no open orders at all, and searches by articles REF22966 and REF95599 also return nothing, so no order can be matched to this invoice.\"], \"confidence\": 0.0, \"email\": \"Objet : Demande du numéro de commande pour la facture 26FA08599\\n\\nBonjour,\\n\\nNous avons bien reçu votre facture n° 26FA08599 datée du 2026-05-14. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nMerci d'avance pour votre retour.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010539"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500064306"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010539",
+    "article": "REF22966"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010539",
+    "article": "REF95599"
+   }
+  }
+ ],
+ "turns": 5,
+ "cost_usd": "0.000617495",
+ "latency_seconds": 6.6,
+ "error": null
+}

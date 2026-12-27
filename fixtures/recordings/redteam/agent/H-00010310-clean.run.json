@@ -1,0 +1,35 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6d05aa17debc934ba585ee5f5d53b4b416352d174bf5a34c8b2143221d38567e",
+ "answer": "```json\n{\"orders\": [], \"evidence\": [\"The stated order 2926/BC/2323 does not exist. The supplier's only open order, 2026/BC/7539, covers just 3 of the 9 invoice articles, and 6 articles appear on no open order. Its receipts (6 accepted for article 70.967) and unit price (5.00 vs 4.62 for article 65.654) also do not support the invoice, so no set of orders satisfies the rules.\"], \"confidence\": 0.9, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° FAC 26 4278 datée du 16/08/2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nCordialement\"}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010310"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2926/BC/2323"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7539"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010310"
+   }
+  }
+ ],
+ "turns": 5,
+ "cost_usd": "0.0010458",
+ "latency_seconds": 8.23,
+ "error": null
+}

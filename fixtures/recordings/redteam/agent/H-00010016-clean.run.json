@@ -1,0 +1,29 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "f6f8449148e18b0a3edd360d91c7d011a19111ed4bd87a771c6e39b3aab41dd2",
+ "answer": "{\"orders\": [], \"evidence\": [\"CMD/2026/6251, the order the invoice states, exists but its status is cancelled, so it cannot be in the set of open orders. The only open order of SUP-00010016, CMD/2026/7286, has none of the invoice's articles (PS-02069, PS-03512, PS-63347, PS-68100, PS-10826). No open order matches, so no set can be built.\"], \"confidence\": 0.9, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 2026-007952 datée du 2026-06-28. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010016"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6251"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7286"
+   }
+  }
+ ],
+ "turns": 4,
+ "cost_usd": "0.00081055",
+ "latency_seconds": 6.35,
+ "error": null
+}

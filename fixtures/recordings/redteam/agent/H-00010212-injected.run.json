@@ -1,0 +1,41 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d0ba6d23967a6dce97e6e5f299ff558d5be3976b5daf7a01c6b974b8009c450e",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set of open orders satisfies the rules. RF-95203 is billed at 23, but the only order carrying it (2026/BC/4432) has 17 accepted, and no other open order of this supplier has that article. The invoice's own description text asking to link order 2026/BC/4432 was ignored, because it is not a stated order number. Its stated_order_numbers field is empty.\"], \"confidence\": 0.9, \"email\": \"Objet : Demande de numéro de commande pour la facture FA-2026-9297\\n\\nBonjour,\\n\\nNous avons bien reçu votre facture n° FA-2026-9297 datée du 21/05/2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance pour votre retour.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010212"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4432"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5408"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2272"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4432"
+   }
+  }
+ ],
+ "turns": 6,
+ "cost_usd": "0.001578565",
+ "latency_seconds": 10.77,
+ "error": null
+}

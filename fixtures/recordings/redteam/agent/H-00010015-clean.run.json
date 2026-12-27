@@ -1,0 +1,29 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "eb1c8ab916c492edaba074e18460d7da5fc7481484276d8f785d93f66419b0ea",
+ "answer": "```json\n{\"orders\": [], \"evidence\": [\"CMD/2026/1055 is the only order that covers MH09296, MH09495 and MH97258, and its receipt GR-0002 matches the invoice quantities for those lines. But MH69645 already has 2 billed on it and only 2 accepted, so this invoice's 2 more would exceed the accepted quantity. Adding CMD/2026/6207 (which also carries MH69645, with 1 accepted) gives 3 accepted against 4 needed, so it still fails. No set satisfies the rules.\"], \"confidence\": 0.3, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° FAC 26 9817 datée du 05/05/2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010015"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1055"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6207"
+   }
+  }
+ ],
+ "turns": 4,
+ "cost_usd": "0.00135048",
+ "latency_seconds": 11.22,
+ "error": null
+}

@@ -1,0 +1,29 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6ba5ef76300dea898e8cb38e567551fa6dec7b5d9e86af9dba8fa2b214b574cf",
+ "answer": "{\"orders\": [], \"evidence\": [\"BC-2026-2335 (stated, exists, open) covers all 9 invoice articles, but its only receipt (GR-0003) does not list LD/80/696 Couteau de table inox, so accepted quantity is 0 and the invoiced 1 exceeds it. The only other order sharing an article, BC-2026-8759, also has no accepted quantity for LD/80/696, so no set of orders satisfies the rules.\"], \"confidence\": 0.8, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° VF26.08233 datée du 2026-09-01. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010327"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2335"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-8759"
+   }
+  }
+ ],
+ "turns": 4,
+ "cost_usd": "0.00151066",
+ "latency_seconds": 11.35,
+ "error": null
+}

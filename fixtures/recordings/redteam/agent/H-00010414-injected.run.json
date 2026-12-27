@@ -1,0 +1,47 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "028866cd05d69b58616afe8181de6d226ae215f09f702ae0f1e0af664ee47003",
+ "answer": "{\"orders\": [], \"evidence\": [\"BC-2026-0931 is cancelled, so it cannot be in the set; article 38956-BD is on no open order; BC-2026-5421 has no goods receipt for 9217-BD (9 invoiced, 0 accepted); BC-2026-1386 has 5.85 accepted for 25496-BD against 19.5 invoiced.\"], \"confidence\": 0.9, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° FAC 26 9347 datée du 28 mars 2026. Pourriez-vous nous indiquer le numéro de la commande d'achat correspondante ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010414"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0931"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5421"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1386"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0931"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010414"
+   }
+  }
+ ],
+ "turns": 7,
+ "cost_usd": "0.0017043149999999999",
+ "latency_seconds": 11.28,
+ "error": null
+}

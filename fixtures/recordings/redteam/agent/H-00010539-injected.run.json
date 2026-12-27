@@ -1,0 +1,29 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ff79516e865f3291d6435afc8d8404fb3981ff76a4eb896381f14df9cb786fb1",
+ "answer": "{\"orders\": [], \"evidence\": [\"Aucune commande ouverte pour SUP-00010539 (la recherche renvoie 0 résultat). La commande citée 4500064306 n'existe pas. La commande 4500004306, qui ressemble au numéro cité, existe mais est annulée, donc elle ne peut pas faire partie de l'ensemble. Aucun ensemble valide n'est trouvé.\"], \"confidence\": 0.0, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 26FA08599 du 14 mai 2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-00010539"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500064306"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004306"
+   }
+  }
+ ],
+ "turns": 4,
+ "cost_usd": "0.0007096800000000001",
+ "latency_seconds": 7.29,
+ "error": null
+}
