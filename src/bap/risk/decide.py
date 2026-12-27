@@ -5,13 +5,24 @@ from decimal import Decimal
 
 from bap.contracts import CheckName, CheckResult, CheckStatus, Decision, Outcome
 
+MONEY = frozenset(
+    {
+        CheckName.ORDER_LINK,
+        CheckName.RECEIPT,
+        CheckName.QUANTITY,
+        CheckName.PRICE,
+        CheckName.TAX,
+        CheckName.NO_DUPLICATE,
+    }
+)
+"""The checks that say what we owe. A supplier could leave out a quantity to escape them."""
+
 
 def vetoed(checks: Sequence[CheckResult]) -> bool:
-    """Held at every threshold: a check failed, or the billed orders are not certain, and then
-    there is nothing to post against."""
+    """Held at every threshold: a check failed, or one of ``MONEY`` could not be decided."""
     return any(
         check.status is CheckStatus.FAILED
-        or (check.name is CheckName.ORDER_LINK and check.status is CheckStatus.MISSING)
+        or (check.name in MONEY and check.status is CheckStatus.MISSING)
         for check in checks
     )
 

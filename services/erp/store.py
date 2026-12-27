@@ -27,6 +27,10 @@ def _day(value: date) -> str:
     return value.strftime("%Y%m%d")
 
 
+def _bare(number: str) -> str:
+    return "".join(c for c in number.upper() if c.isalnum())
+
+
 def _now() -> str:
     return datetime.now(UTC).isoformat()
 
@@ -40,6 +44,7 @@ class Store:
             target = path.resolve().as_uri()
         # The default rollback journal with synchronous=FULL keeps every commit across SIGKILL.
         self.db = sqlite3.connect(target, uri=True, isolation_level=None)
+        self.db.create_function("bare", 1, _bare, deterministic=True)
         if not read_only:
             self.db.executescript(SCHEMA)
             self._open_first_day()
@@ -104,9 +109,11 @@ class Store:
         return [shapes.Order.model_validate_json(d) for d in self._books("commandes", supplier)]
 
     def order(self, number: str) -> shapes.Order | None:
+        """Letters and digits decide: "BC 2026 0001" finds BC-2026-0001. An exact match wins."""
         found = self.db.execute(
             "SELECT doc FROM books WHERE kind = 'commandes'"
-            " AND json_extract(doc, '$.NO_CDE') = ? ORDER BY rowid",
+            " AND bare(json_extract(doc, '$.NO_CDE')) = bare(?1) AND bare(?1) != ''"
+            " ORDER BY json_extract(doc, '$.NO_CDE') != ?1, rowid",
             (number,),
         ).fetchone()
         return shapes.Order.model_validate_json(found[0]) if found else None

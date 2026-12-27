@@ -21,8 +21,13 @@ it and judged it.
 
 ## Decision
 
-Option 4. The score of an invoice is the number of checks that could not be decided, so there are at
-most eleven thresholds. Any failed check holds the invoice before the score is looked at.
+Option 4. The score of an invoice is the number of checks that could not be decided. Two things hold
+an invoice before the score is looked at: a failed check, and an undecided one among the six that say
+what we owe (orders, receipt, quantity, price, tax, duplicate). The bound describes invoices like
+those of the sample. It says nothing about a supplier who leaves out a quantity on purpose, so that
+case is closed by a rule and not by the threshold. What the dial decides is how much may stay open
+about the bank account, the supplier's identifiers, the place of a value on the page, and the match of
+page and XML.
 
 There are three stops: at most 1%, 2% or 5% wrong approvals, with error budgets of 0.03, 0.01 and
 0.01. Together they hold with 95% confidence, so the customer can move between them. Values in

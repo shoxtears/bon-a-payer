@@ -428,11 +428,13 @@ def _r6_vat_table(doc: InvoiceDoc) -> bool:
     for adjustment in doc.adjustments:
         if adjustment.vat_rate.value is not None:
             bases[adjustment.vat_rate.value] += _signed(adjustment)
-    billed_rates = len(bases)
+    billed_rates = set(bases)
     for row in doc.vat_table:
         rate, base, tax = row.rate.value, row.base.value, row.tax.value
         if rate is None:
             continue
+        if rate not in billed_rates and (base or tax):
+            return False
         if base is not None:
             if not _within_cent(base, bases[rate]):
                 return False
@@ -446,7 +448,7 @@ def _r6_vat_table(doc: InvoiceDoc) -> bool:
     if doc.total_vat.value is None:
         return True
     expected = sum((_round(base * rate / 100) for rate, base in bases.items()), Decimal(0))
-    return abs(doc.total_vat.value - expected) <= CENT * billed_rates
+    return abs(doc.total_vat.value - expected) <= CENT * len(billed_rates)
 
 
 def _r6_total_with_vat(doc: InvoiceDoc) -> bool:

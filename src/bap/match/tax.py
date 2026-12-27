@@ -158,10 +158,14 @@ def _base_from_document(case: Case, extras: list[Extra], rate: Decimal) -> Decim
 
 
 def _check_vat_table(case: Case, extras: list[Extra], rows: list[Row], found: Findings) -> None:
+    billed = {line.vat_rate for line in case.lines} | {extra.rate for extra in extras}
     for row in rows:
         found.look(*(f"vat_table.{row.index}.{name}" for name in ("rate", "base", "tax")))
         if row.rate is None or row.base is None or row.tax is None:
             found.miss("A value of the VAT table was not read")
+        elif None not in billed and row.rate not in billed and (row.base or row.tax):
+            # a cent of base at an invented rate can carry any amount of tax
+            found.fail(f"The VAT table charges {plain(row.rate)}%, a rate on no line")
     for rate in dict.fromkeys(row.rate for row in rows if row.rate is not None):
         same = [row for row in rows if row.rate == rate]
         base = _total([row.base for row in same])

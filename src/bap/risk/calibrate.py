@@ -1,6 +1,6 @@
 """Learn then Test with a fixed sequence (arXiv 2110.01052).
 
-A threshold t approves every invoice without a veto (a failed check) whose score (the number of
+A threshold t approves every invoice without a veto (``bap.risk.decide``) whose score (the number of
 missing checks) is at most t. Its risk is the share of wrong approvals among the approved ones.
 
 Dev data picks where the sequence starts. Calibration data then tests one threshold after the

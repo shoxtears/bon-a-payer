@@ -197,8 +197,8 @@ def _account(start: int = -100, end: int | None = None, verified: bool = True) -
     )
 
 
-def _empty_rate(doc: InvoiceDoc) -> InvoiceDoc:
-    empty = VatRow(rate=_num("0"), base=_num("0"), tax=_num("0"))
+def _empty_rate(doc: InvoiceDoc, base: str = "0") -> InvoiceDoc:
+    empty = VatRow(rate=_num("0"), base=_num(base), tax=_num("0"))
     return doc.model_copy(update={"vat_table": (*doc.vat_table, empty)})
 
 
@@ -246,6 +246,12 @@ LIMITS: list[tuple[str, History, History, str]] = [
         "total VAT, an empty rate in the VAT table adds nothing",
         _history(_empty_rate(_doc(vat_off="0.01"))),
         _history(_empty_rate(_doc(vat_off="0.02"))),
+        "R6",
+    ),
+    (
+        "a VAT rate of no line has no base",
+        _history(_empty_rate(_doc())),
+        _history(_empty_rate(_doc(), base="0.01")),
         "R6",
     ),
     ("total gross", _history(_doc(gross_off="0.01")), _history(_doc(gross_off="0.02")), "R6"),

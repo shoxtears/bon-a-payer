@@ -79,8 +79,10 @@ def supplier_of(doc: InvoiceDoc, suppliers: tuple[SupplierRecord, ...]) -> str |
 def books_of(records: Records, doc: InvoiceDoc) -> Records:
     """What ``load_records`` reads from an ERP that holds ``records``."""
     supplier_id = supplier_of(doc, records.suppliers)
-    named = set(named_orders(doc))
-    orders = tuple(o for o in records.orders if o.supplier_id == supplier_id or o.number in named)
+    named = {reference(number) for number in named_orders(doc)}
+    orders = tuple(
+        o for o in records.orders if o.supplier_id == supplier_id or reference(o.number) in named
+    )
     numbers = {o.number for o in orders}
     return records.model_copy(
         update={

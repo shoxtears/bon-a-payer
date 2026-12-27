@@ -141,7 +141,9 @@ async def test_an_order_is_found_by_its_number_alone(erp: Erp) -> None:
 
     async with ErpClient(erp.url) as client:
         found = await client.order("CDE-2")
+        assert await client.order("cde 2") == found
         assert await client.order("CDE-99") is None
+        assert await client.order("-") is None
 
     assert found == world().orders[1]
     assert erp.http.get("/api/commandes").status_code == 422

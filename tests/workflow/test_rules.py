@@ -22,7 +22,7 @@ from bap.contracts import (
     RegisteredLine,
     Unit,
 )
-from bap.risk.decide import decide
+from bap.risk.decide import MONEY, decide
 from bap.workflow.allocate import allocate
 from bap.workflow.posting import (
     business_key,
@@ -39,12 +39,12 @@ MISSING, FAILED = CheckStatus.MISSING, CheckStatus.FAILED
     ("statuses", "threshold", "outcome"),
     [
         ({}, 0, Outcome.APPROVE),
-        ({"price": MISSING}, 1, Outcome.APPROVE),
-        ({"price": MISSING}, 0, Outcome.HOLD),
+        ({"identity": MISSING}, 1, Outcome.APPROVE),
+        ({"identity": MISSING}, 0, Outcome.HOLD),
         ({"price": FAILED}, 10, Outcome.HOLD),
         ({}, None, Outcome.HOLD),
-        # nothing can be posted when the billed orders are not certain
-        ({"order_link": MISSING}, 10, Outcome.HOLD),
+        # what we owe is never left undecided
+        *(({name: MISSING}, 10, Outcome.HOLD) for name in MONEY),
     ],
 )
 def test_decide(statuses: dict[str, CheckStatus], threshold: int | None, outcome: Outcome) -> None:

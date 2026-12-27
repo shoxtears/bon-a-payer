@@ -1,6 +1,7 @@
 """One case per row and column of the table in part 2 of the policy."""
 
 from datetime import date
+from decimal import Decimal
 
 import pytest
 from worlds import (
@@ -35,6 +36,7 @@ from bap.contracts import (
     OrderLink,
     OrderStatus,
     PartyFields,
+    VatRow,
 )
 from bap.match import run_checks
 
@@ -261,6 +263,23 @@ def test_tax_uses_the_catalogue_rate_of_the_issue_date() -> None:
     reduced = entry(rate="5.5")
     records = books(catalogue=(reduced,))
     assert status(CheckName.TAX, invoice((line(rate="5.50"),)), records) is OK
+
+
+@pytest.mark.parametrize(("base", "tax"), [("0.01", "5000.00"), ("0.00", "0.01")])
+def test_a_vat_row_at_a_rate_of_no_line_must_be_empty(base: str, tax: str) -> None:
+    doc = invoice()
+    row = VatRow(rate=num("50000000"), base=num(base), tax=num(tax))
+    vat, gross = doc.total_vat.value, doc.total_gross.value
+    assert vat is not None
+    assert gross is not None
+    padded = doc.model_copy(
+        update={
+            "vat_table": (*doc.vat_table, row),
+            "total_vat": num(vat + Decimal(tax)),
+            "total_gross": num(gross + Decimal(tax)),
+        }
+    )
+    assert status(CheckName.TAX, padded) is FAILED
 
 
 def test_total_vat_without_a_table_uses_lines_and_extras() -> None:

@@ -35,7 +35,8 @@ def erp(tmp_path: Path) -> Iterator[Erp]:
     server.http.close()
 
 
-async def test_an_order_of_another_supplier_fails_the_order_link(erp: Erp) -> None:
+@pytest.mark.parametrize("stated", [" CDE-9 ", "cde 9"])
+async def test_an_order_of_another_supplier_fails_the_order_link(erp: Erp, stated: str) -> None:
     other = SupplierRecord(supplier_id="F002", company=Company(name="Acier Petit"))
     foreign = PurchaseOrder(
         number="CDE-9",
@@ -60,7 +61,7 @@ async def test_an_order_of_another_supplier_fails_the_order_link(erp: Erp) -> No
             }
         )
     )
-    doc = invoice_doc(order=" CDE-9 ").model_copy(
+    doc = invoice_doc(order=stated).model_copy(
         update={"supplier": PartyFields(name=Field(value="Visserie Durand"))}
     )
 

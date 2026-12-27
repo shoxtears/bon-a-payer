@@ -100,6 +100,7 @@ and a net amount, and a total including VAT.
   - for every VAT rate shown in the VAT table: base = net amounts, plus charges, minus
     allowances at that rate;
   - for every VAT rate shown in the VAT table: tax = base × rate, rounded;
+  - a VAT rate in the table that no line, charge or allowance has: base and tax are exactly zero;
   - total including VAT = total before VAT + total VAT.
 - Total VAT equals the sum over all rates of base × rate, each rounded, within 0.01 EUR for each
   rate that a line, a charge or an allowance has. The base is the one in the VAT table. If the invoice has no VAT table, it
@@ -112,8 +113,9 @@ and a net amount, and a total including VAT.
 - A change of account that was announced and verified is such a record: the new account is
   accepted from its first day of validity. A change that was announced and not yet verified is
   held. An account whose validity has ended is held.
-- A national account number that stands beside the IBAN is an account of its own and must be on
-  the record too.
+- In the XML, a national account number that stands beside the IBAN is an account of its own and
+  must be on the record too. On a page only IBANs are read, so a national number there goes
+  unnoticed. A posting never carries an account from the invoice.
 - An invoice without a bank account is acceptable. The account on record is used.
 
 ### R8. The invoice is not a second one for the same goods
@@ -152,9 +154,11 @@ the books. Each check reports one of four results.
 | `not_applicable` | The rule does not apply to this kind of document. |
 
 `failed` takes precedence over `missing` within one check. A single `failed` holds the invoice.
-So does an `order_link` that is still `missing` after the order search: a posting names the orders
-it bills, and here they are not certain. How many other `missing` results are acceptable is decided
-by the calibrated threshold and is not part of this policy.
+So does a `missing` in one of the six checks that say what we owe: `order_link` (after the order
+search), `receipt`, `quantity`, `price`, `tax` and `no_duplicate`. A supplier could otherwise leave
+out a quantity and have any amount approved. How many `missing` results are acceptable among the
+other four (`bank_account`, `xml_matches_page`, `binding`, `identity`) is decided by the calibrated
+threshold and is not part of this policy.
 
 If a file has XML, the values for the checks come from the XML. Otherwise they come from the page.
 The known orders are the order numbers stated on the invoice that exist on our books, together
@@ -211,3 +215,5 @@ Disagreements between the generator and the matching code, and how the text was 
 | 2026-12-27 | code review | R6: every empty rate in the VAT table added a cent to the tolerance of the total VAT | only rates of lines, charges and allowances count |
 | 2026-12-27 | code review | R2: a SIRET with the right first nine characters and any ending was correct | it must have 14 digits |
 | 2026-12-27 | author of the reader | R7: five invoices of the public ZUGFeRD corpus state a national account number beside the IBAN | it is an account of its own; the text now says so and the check does not change |
+| 2026-12-27 | code review | R6: a VAT row at an invented rate of 50,000,000% on a base of 0.01 added 5,000 EUR to the total, and every equation held | a rate that no line has must have an empty row |
+| 2026-12-27 | code review | R3: an order of another supplier, written with spaces for hyphens, counted as unknown and the order search replaced it | the text does not change; the books are now searched by letters and digits |
