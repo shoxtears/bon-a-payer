@@ -2,6 +2,7 @@
 
 import hashlib
 from pathlib import Path
+from uuid import uuid4
 
 
 class Documents:
@@ -11,9 +12,13 @@ class Documents:
     def put(self, content: bytes) -> str:
         digest = hashlib.sha256(content).hexdigest()
         self.directory.mkdir(parents=True, exist_ok=True)
-        partial = self.directory / f"{digest}.part"
-        partial.write_bytes(content)
-        partial.replace(self.directory / digest)
+        # A name of its own: the same file may be stored by several at once.
+        partial = self.directory / f"{digest}.{uuid4().hex}.part"
+        try:
+            partial.write_bytes(content)
+            partial.replace(self.directory / digest)
+        finally:
+            partial.unlink(missing_ok=True)
         return digest
 
     def get(self, digest: str) -> bytes:
