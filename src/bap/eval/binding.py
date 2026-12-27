@@ -11,7 +11,7 @@ import json
 import re
 from collections import Counter
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from functools import cache
 from pathlib import Path
@@ -151,6 +151,21 @@ def _share(hits: int, total: int) -> dict[str, float | int]:
     return {"hits": hits, "total": total, "share": round(hits / total, 4) if total else 0.0}
 
 
+def disputed(item: Judged) -> Judged:
+    """``item`` with only the flags that fail the binding check: ``not_found`` only misses."""
+    flagged = {p: s for p, s in item.flagged.items() if s is not BindingStatus.NOT_FOUND}
+    return replace(item, flagged=flagged)
+
+
+def _bars(judged: Sequence[Judged]) -> dict[str, dict[str, float | int]]:
+    hits = [caught(p, j.doc, j.flagged) for j in judged for p in j.wrong]
+    clean = [j for j in judged if not j.wrong]
+    return {
+        "errors_caught": _share(sum(hits), len(hits)),
+        "clean_flagged": _share(sum(bool(j.flagged) for j in clean), len(clean)),
+    }
+
+
 def figures(judged: Sequence[Judged]) -> dict[str, object]:
     by_kind: dict[str, list[bool]] = {}
     by_field: dict[str, list[bool]] = {}
@@ -159,13 +174,11 @@ def figures(judged: Sequence[Judged]) -> dict[str, object]:
             hit = caught(path, item.doc, item.flagged)
             by_kind.setdefault(str(outcome), []).append(hit)
             by_field.setdefault(fields.field_name(path), []).append(hit)
-    hits = [hit for group in by_kind.values() for hit in group]
-    clean = [item for item in judged if not item.wrong]
-    noisy = [item for item in clean if item.flagged]
+    noisy = [item for item in judged if not item.wrong and item.flagged]
     return {
         "invoices": len(judged),
-        "errors_caught": _share(sum(hits), len(hits)),
-        "clean_flagged": _share(len(noisy), len(clean)),
+        **_bars(judged),
+        "disputed_only": _bars([disputed(item) for item in judged]),
         "by_kind": {k: _share(sum(v), len(v)) for k, v in sorted(by_kind.items())},
         "by_field": {k: _share(sum(v), len(v)) for k, v in sorted(by_field.items())},
         "flags_on_clean": dict(

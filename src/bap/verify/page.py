@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Callable, Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 
@@ -21,7 +21,7 @@ _LABELS = (
     ("customer", r"(?:n[°o]|code|r[ée]f\.)\s*(?:de\s+)?client|compte\s+client"),
     (
         "order",
-        r"(?:nos\s+r[ée]f[ée]rences\s+de\s+|(?:votre|bon\s+de|n[°o]\s*de)\s+)?commandes?\b"
+        r"(?:nos\s+r[ée]f[ée]rences\s+de\s+|(?:votre|bon\s+de|n[°o]\s*de)\s+)?commandes?\b|n[°o]\s*cde\b"
         r"|order\s+(?:no|number)",
     ),
     (
@@ -37,7 +37,10 @@ _LABELS = (
         r"(?:montant\s+)?total\s+(?:net\s+)?h\.?t\b\.?|montant\s+(?:net|total)\s+h\.?t\b\.?"
         r"|base\s+totale\s+ht|total\s+hors\s+taxes?|^h\.t\.",
     ),
-    ("vat", r"total\s+(?:de\s+la\s+)?t\.?v\.?a\b\.?|montant\s+(?:de\s+la\s+)?tva\s+total"),
+    (
+        "vat",
+        r"total\s+(?:de\s+la\s+)?t\.?v\.?a\b\.?|montant\s+(?:de\s+la\s+)?tva\s+total(?!\s*(?:net\s+)?h\.?t)",
+    ),
     ("vat", r"tva\s+totale|^t\.v\.a\."),
     (
         "issue",
@@ -50,8 +53,8 @@ _LABELS = (
     ("siret", r"\bsiret\b"),
     ("vat_id", r"tva(?:\s+intracom\w*\.?)?\s*:"),
     ("iban", r"\biban\b"),
-    ("billed_to", r"factur[ée]e?\s+[àa](?!\s+régler)|bill(?:ed)?\s+to"),
-    ("delivered_to", r"livr[ée]e?\s+[àa]|adresse\s+de\s+livraison|ship\s+to"),
+    ("billed_to", r"factur[ée]e?\s*[àa](?!\w|\s+régler)|bill(?:ed)?\s+to"),
+    ("delivered_to", r"livr[ée]e?\s*[àa](?!\w)|adresse\s+de\s+livraison|ship\s+to"),
 )
 _LABEL = re.compile(
     r"(?i)(?<!\w)(?:" + "|".join(f"(?P<k{i}>{p})" for i, (_, p) in enumerate(_LABELS)) + ")"
@@ -154,11 +157,21 @@ class Sheet:
         return [c for c in self.labels if c.kind in kinds and c.line not in self.table_lines]
 
     def beside(self, label: Label) -> str:
-        """The text after a label, up to the next label of the line."""
+        """The first text after a label: up to a column gap or the next label of the line."""
+        line = self.lines[label.line]
         ends = [c.start for c in self.labels if c.line == label.line and c.start >= label.end]
-        rest = self.lines[label.line].text[label.end : min(ends, default=None)]
-        rest = re.sub(r"^\s*\([^)]*\)", "", rest)
-        return rest.lstrip(" :.-\u2013/").rstrip(" -\u2013")
+        end = min(ends, default=len(line.text))
+        cut = [
+            replace(word, text=word.text[max(label.end - a, 0) : end - a])
+            for a, b, word in _spans(line)
+            if b > label.end and a < end
+        ]
+        rest = Line(line.page, tuple(w for w in cut if w.text))
+        for segment in rest.segments() if rest.words else []:
+            value = re.sub(r"^\s*\([^)]*\)", "", segment.text)
+            if value := value.lstrip(" :.-\u2013/").rstrip(" -\u2013"):
+                return value
+        return ""
 
     def below(self, label: Label) -> str:
         """The first text under a label: for labels that head a column."""

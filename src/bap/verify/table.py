@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import ROUND_HALF_UP, Decimal
 
 from rapidfuzz.distance import Levenshtein
@@ -20,8 +20,9 @@ _HEADERS = {
     "unit": r"unit[ée]|u\.",
     "unit_price": r"p\.?u\.?(?:ht|net)?|prix",
     "vat_rate": r"tva|taux",
-    "order_reference": r"commande",
-    "net": r"montant|total|net",
+    "order_reference": r"commande|cde",
+    # A scan can lose the space in "Total HT".
+    "net": r"(?:montant|total|net)(?:ht)?",
 }
 # Second words of a header, which belong to the column before them.
 _TAILS = r"ht|net|ligne|unitaire|h\.t\.|des|marchandises"
@@ -29,8 +30,10 @@ _END = re.compile(
     r"(?i)^(?:tva\b|t\.v\.a|base\b|total|montant|h\.t\.|iban|emballage|frais|port\b|remise"
     r"|escompte|net\b|rabais|transport|pas d.escompte)"
 )
-_SUBLINE = re.compile(r"(?i)^r[ée]f\.\s*(\S+)(?:\s*[-\u2013]\s*commande\s+(\S+))?$")
-_NUMERIC = re.compile(r"-?\d[\d.,]*\s?(?:€|EUR|%)?")
+# The order number may wrap on to a line of its own.
+_SUBLINE = re.compile(r"(?i)^r[ée]f\.\s*(\S+)(\s*[-\u2013]\s*commande(?:\s+(\S+))?)?$")
+# With the spaces that separate thousands.
+_NUMERIC = re.compile(r"-?\d[\d.,]*(?:[ \u00a0\u202f]\d{3}[\d,]*)*\s?(?:€|EUR|%)?")
 _LEFT = ("article", "description", "unit", "order_reference")
 _NUMBERS = ("quantity", "unit_price", "vat_rate", "net")
 # Fields that a check reads: only these are reported as missing.
@@ -56,10 +59,20 @@ class Table:
     columns: frozenset[str]
 
 
+def _split(word: Word) -> list[Word]:
+    """A scan can read a rate and the amount after it as one word: "5,5% 50,40"."""
+    cut = re.search(r"%\s*(?=\d)", word.text)
+    if not cut:
+        return [word]
+    at = word.x0 + (word.x1 - word.x0) * cut.end() / len(word.text)
+    first = replace(word, text=word.text[: cut.start() + 1], x1=at)
+    return [first, replace(word, text=word.text[cut.end() :], x0=at)]
+
+
 def _tokens(words: Sequence[Word]) -> list[Token]:
     """Words, with the parts of one amount kept together."""
     groups: list[list[Word]] = []
-    for word in words:
+    for word in (part for whole in words for part in _split(whole)):
         if groups:
             last = groups[-1][-1]
             close = word.x0 - last.x1 < 0.8 * (word.y1 - word.y0)
@@ -81,13 +94,20 @@ def _header(line: Line) -> dict[str, tuple[float, float]]:
     columns: dict[str, tuple[float, float]] = {}
     previous = ""
     for word in line.words:
-        if previous and re.fullmatch(f"(?i)(?:{_TAILS})", word.text):
+        # A second word of a header, next to the first: "PU net", "Net HT".
+        close = previous and word.x0 - columns[previous][1] < word.y1 - word.y0
+        name = next((n for n, p in _HEADERS.items() if re.fullmatch(f"(?i)(?:{p})", word.text)), "")
+        # "Net" also names a column of its own, after any header but the price.
+        tail = not name or name in columns or previous == "unit_price"
+        if close and tail and re.fullmatch(f"(?i)(?:{_TAILS})", word.text):
             columns[previous] = (columns[previous][0], word.x1)
             continue
-        name = next((n for n, p in _HEADERS.items() if re.fullmatch(f"(?i)(?:{p})", word.text)), "")
         if name and name not in columns:
             columns[name] = (word.x0, word.x1)
             previous = name
+    # A stamp can cover one header: the column of the codes then stands in for the description.
+    if "description" not in columns and {"article", "unit_price", "net"} <= columns.keys():
+        columns["description"] = (columns["article"][1], columns["article"][1])
     return columns if {"description", "quantity"} <= columns.keys() else {}
 
 
@@ -103,17 +123,25 @@ def _column(token: Token, previous: Token | None, columns: dict[str, tuple[float
         edge = abs(token.x0 - x0) if name in _LEFT else abs(token.x1 - x1)
         return min(edge, abs((token.x0 + token.x1) - (x0 + x1)) / 2)
 
+    # A scan reads the litre "l" as "1".
+    if token.text == "1" and "unit" in columns and distance("unit") < token.height:
+        return "unit"
     if numeric:
         if "%" in token.text and "vat_rate" in columns:
             return "vat_rate"
         # An article code or an order number can look like a number, but has no comma.
         plain = not re.search(r"[,€%]|EUR", token.text)
-        names = [n for n in columns if n in _NUMBERS or (plain and n in ("article",))]
+        # A percent sign has gone to the rate column above, and money is no rate.
+        money = re.search(r"€|EUR|,\d\d", token.text) is not None
+        names = [n for n in columns if n in _NUMBERS or (plain and n == "article")]
+        if money and "net" in columns:
+            names = [n for n in names if n != "vat_rate"]
         if plain and "order_reference" in columns and len(token.text) > 6:
             names.append("order_reference")
         if names:
             best = min(names, key=distance)
-            if distance(best) < 3 * token.height:
+            # An amount with cents is no part of a description, however long it is.
+            if money or distance(best) < 3 * token.height:
                 return best
         return "description"
     if "unit" in columns and convert.unit(token.text) and distance("unit") < 2 * token.height:
@@ -143,6 +171,7 @@ def read_table(sheet: Sheet) -> Table:
     found: set[str] = set()
     columns: dict[str, tuple[float, float]] = {}
     page = 0
+    wrapped = False
     for i, line in enumerate(sheet.lines):
         if header := _header(line):
             columns, page = header, line.page
@@ -160,13 +189,21 @@ def read_table(sheet: Sheet) -> Table:
         if (sub := _SUBLINE.match(line.text)) and rows:
             rows[-1].cells["article"] = sub[1]
             found.add("article")
-            if sub[2]:
-                rows[-1].cells["order_reference"] = sub[2]
+            if sub[3]:
+                rows[-1].cells["order_reference"] = sub[3]
                 found.add("order_reference")
+            wrapped = bool(sub[2]) and not sub[3]
+            sheet.table_lines.add(i)
+            continue
+        if wrapped and len(line.words) == 1:
+            rows[-1].cells["order_reference"] = line.text
+            found.add("order_reference")
+            wrapped = False
             sheet.table_lines.add(i)
             continue
         cells = _cells(line, columns)
-        if "quantity" in cells and ("net" in cells or "unit_price" in cells):
+        # A scan can lose a figure that stands alone, so two of the three make a row.
+        if len(cells.keys() & {"quantity", "unit_price", "net"}) >= 2:
             rows.append(Row(cells))
         elif rows and set(cells) == {"description"}:
             if line.words[0].x0 < columns["description"][0] - 2 * line.height:
@@ -230,6 +267,10 @@ def adds_up(line: InvoiceLine) -> bool:
     return abs((quantity * price).quantize(Decimal("0.01"), ROUND_HALF_UP) - net) <= Decimal("0.01")
 
 
+def _digits(value: object) -> str:
+    return re.sub(r"\D", "", str(value))
+
+
 def _judge(
     path: str,
     key: str,
@@ -246,8 +287,6 @@ def _judge(
     printed = _printed(key, cell)
     if value == printed:
         return ok(path, "in its column")
-    if key == "unit":
-        return ok(path, "not judged") if printed is None else wrong(path, f"the column has {cell}")
     if isinstance(value, str):
         read, shown = squeezed(value), squeezed(cell)
         if read == shown:
@@ -256,8 +295,30 @@ def _judge(
         if read not in shown and Levenshtein.distance(read, shown) <= allowed:
             return not_found(path, f"the column reads {cell}")
     if confirmed and scanned:
+        if Levenshtein.distance(_digits(value), _digits(printed)) <= 1:
+            return ok(path, f"{confirmed}; the scan reads {cell}")
         return conflict(path, f"{confirmed}, but the column reads {cell}")
     return wrong(path, f"the column has {cell}")
+
+
+def _rates_by_base(page: InvoiceDoc) -> set[Decimal]:
+    """The rates whose lines, with the charges and allowances, add up to the base of their VAT
+    row: no line of them can have another rate."""
+    found: set[Decimal] = set()
+    for row in page.vat_table:
+        rate, base = row.rate.value, row.base.value
+        if rate is None or base is None:
+            continue
+        total = sum(
+            (line.net.value or Decimal(0) for line in page.lines if line.vat_rate.value == rate),
+            Decimal(0),
+        )
+        for a in page.adjustments:
+            if a.vat_rate.value == rate:
+                total += (a.amount.value or Decimal(0)) * (1 if a.kind == "charge" else -1)
+        if total == base:
+            found.add(rate)
+    return found
 
 
 def line_bindings(
@@ -267,6 +328,7 @@ def line_bindings(
     found: list[FieldBinding] = []
     places = _align(page.lines, rows)
     skipped = sorted(set(range(len(rows))) - set(places))
+    rates = _rates_by_base(page)
     for i, (line, place) in enumerate(zip(page.lines, places, strict=True)):
         other = xml.lines[i] if xml and i < len(xml.lines) else None
         shifted = bool(skipped) and place is not None and place > skipped[0]
@@ -282,7 +344,12 @@ def line_bindings(
                 confirmed = "equals the XML"
             elif key in ("quantity", "unit_price", "net") and adds_up(line):
                 confirmed = "quantity times price gives the net amount"
-            if shifted:
+            elif key == "vat_rate" and value in rates:
+                confirmed = "the lines of this rate add up to its base"
+            if key == "unit" or (key == "description" and line.article.value is not None):
+                # A flag holds the invoice, so what no check reads is not disputed.
+                found.append(ok(path, "not judged: no check reads it"))
+            elif shifted:
                 found.append(wrong(path, "an earlier row of the table was not read"))
             elif place is None and rows:
                 found.append(

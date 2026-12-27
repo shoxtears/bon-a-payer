@@ -1,0 +1,1207 @@
+{
+ "chosen_runs": [
+  "dev-final-llm-text-claude-haiku-5-5",
+  "dev-final-llm-vision-claude-haiku-5-5"
+ ],
+ "bars": {
+  "errors_caught": 0.8,
+  "clean_flagged": 0.05
+ },
+ "ranges": {
+  "0..499": {
+   "chosen": {
+    "invoices": 449,
+    "errors_caught": {
+     "hits": 26,
+     "total": 27,
+     "share": 0.963
+    },
+    "clean_flagged": {
+     "hits": 11,
+     "total": 431,
+     "share": 0.0255
+    },
+    "disputed_only": {
+     "errors_caught": {
+      "hits": 9,
+      "total": 27,
+      "share": 0.3333
+     },
+     "clean_flagged": {
+      "hits": 3,
+      "total": 431,
+      "share": 0.007
+     }
+    },
+    "by_kind": {
+     "missed": {
+      "hits": 17,
+      "total": 18,
+      "share": 0.9444
+     },
+     "wrong": {
+      "hits": 9,
+      "total": 9,
+      "share": 1.0
+     }
+    },
+    "by_field": {
+     "currency": {
+      "hits": 6,
+      "total": 6,
+      "share": 1.0
+     },
+     "ibans": {
+      "hits": 1,
+      "total": 2,
+      "share": 0.5
+     },
+     "lines.*.article": {
+      "hits": 2,
+      "total": 2,
+      "share": 1.0
+     },
+     "lines.*.order_reference": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "lines.*.quantity": {
+      "hits": 11,
+      "total": 11,
+      "share": 1.0
+     },
+     "lines.*.unit_price": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "lines.*.vat_rate": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "supplier.name": {
+      "hits": 2,
+      "total": 2,
+      "share": 1.0
+     },
+     "vat_table.*.rate": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     }
+    },
+    "flags_on_clean": {
+     "lines.*.article not_found": 4,
+     "lines.*.description not_found": 2,
+     "number not_found": 2,
+     "adjustments.*.amount not_found": 2,
+     "buyer.name not_found": 1,
+     "issue_date not_found": 1,
+     "issue_date wrong_field": 1,
+     "buyer.vat_id wrong_field": 1,
+     "lines.*.description wrong_field": 1,
+     "adjustments.*.kind not_found": 1
+    }
+   },
+   "other_runs": {
+    "invoices": 1854,
+    "errors_caught": {
+     "hits": 1057,
+     "total": 1766,
+     "share": 0.5985
+    },
+    "clean_flagged": {
+     "hits": 19,
+     "total": 1563,
+     "share": 0.0122
+    },
+    "disputed_only": {
+     "errors_caught": {
+      "hits": 279,
+      "total": 1766,
+      "share": 0.158
+     },
+     "clean_flagged": {
+      "hits": 4,
+      "total": 1563,
+      "share": 0.0026
+     }
+    },
+    "by_kind": {
+     "invented": {
+      "hits": 90,
+      "total": 188,
+      "share": 0.4787
+     },
+     "missed": {
+      "hits": 691,
+      "total": 924,
+      "share": 0.7478
+     },
+     "wrong": {
+      "hits": 276,
+      "total": 654,
+      "share": 0.422
+     }
+    },
+    "by_field": {
+     "adjustments.*.amount": {
+      "hits": 17,
+      "total": 21,
+      "share": 0.8095
+     },
+     "adjustments.*.kind": {
+      "hits": 3,
+      "total": 19,
+      "share": 0.1579
+     },
+     "adjustments.*.vat_rate": {
+      "hits": 0,
+      "total": 16,
+      "share": 0.0
+     },
+     "buyer.name": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "buyer.siren": {
+      "hits": 2,
+      "total": 2,
+      "share": 1.0
+     },
+     "buyer.vat_id": {
+      "hits": 3,
+      "total": 4,
+      "share": 0.75
+     },
+     "currency": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "ibans": {
+      "hits": 11,
+      "total": 15,
+      "share": 0.7333
+     },
+     "issue_date": {
+      "hits": 4,
+      "total": 6,
+      "share": 0.6667
+     },
+     "lines.*.article": {
+      "hits": 206,
+      "total": 248,
+      "share": 0.8306
+     },
+     "lines.*.description": {
+      "hits": 0,
+      "total": 3,
+      "share": 0.0
+     },
+     "lines.*.net": {
+      "hits": 85,
+      "total": 213,
+      "share": 0.3991
+     },
+     "lines.*.order_reference": {
+      "hits": 143,
+      "total": 199,
+      "share": 0.7186
+     },
+     "lines.*.quantity": {
+      "hits": 98,
+      "total": 253,
+      "share": 0.3874
+     },
+     "lines.*.unit_price": {
+      "hits": 67,
+      "total": 207,
+      "share": 0.3237
+     },
+     "lines.*.vat_rate": {
+      "hits": 70,
+      "total": 172,
+      "share": 0.407
+     },
+     "number": {
+      "hits": 33,
+      "total": 39,
+      "share": 0.8462
+     },
+     "order_references": {
+      "hits": 39,
+      "total": 43,
+      "share": 0.907
+     },
+     "supplier.name": {
+      "hits": 55,
+      "total": 58,
+      "share": 0.9483
+     },
+     "supplier.siren": {
+      "hits": 64,
+      "total": 65,
+      "share": 0.9846
+     },
+     "supplier.siret": {
+      "hits": 65,
+      "total": 71,
+      "share": 0.9155
+     },
+     "supplier.vat_id": {
+      "hits": 74,
+      "total": 80,
+      "share": 0.925
+     },
+     "total_gross": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "total_net": {
+      "hits": 1,
+      "total": 2,
+      "share": 0.5
+     },
+     "total_vat": {
+      "hits": 2,
+      "total": 2,
+      "share": 1.0
+     },
+     "vat_table.*.base": {
+      "hits": 4,
+      "total": 9,
+      "share": 0.4444
+     },
+     "vat_table.*.rate": {
+      "hits": 6,
+      "total": 9,
+      "share": 0.6667
+     },
+     "vat_table.*.tax": {
+      "hits": 2,
+      "total": 7,
+      "share": 0.2857
+     }
+    },
+    "flags_on_clean": {
+     "number not_found": 5,
+     "lines.*.article not_found": 5,
+     "buyer.name not_found": 4,
+     "buyer.vat_id wrong_field": 2,
+     "issue_date not_found": 2,
+     "lines.*.description not_found": 2,
+     "adjustments.*.amount not_found": 2,
+     "issue_date wrong_field": 1,
+     "lines.*.description wrong_field": 1,
+     "adjustments.*.kind not_found": 1
+    }
+   },
+   "all_runs": {
+    "invoices": 2303,
+    "errors_caught": {
+     "hits": 1083,
+     "total": 1793,
+     "share": 0.604
+    },
+    "clean_flagged": {
+     "hits": 30,
+     "total": 1994,
+     "share": 0.015
+    },
+    "disputed_only": {
+     "errors_caught": {
+      "hits": 288,
+      "total": 1793,
+      "share": 0.1606
+     },
+     "clean_flagged": {
+      "hits": 7,
+      "total": 1994,
+      "share": 0.0035
+     }
+    },
+    "by_kind": {
+     "invented": {
+      "hits": 90,
+      "total": 188,
+      "share": 0.4787
+     },
+     "missed": {
+      "hits": 708,
+      "total": 942,
+      "share": 0.7516
+     },
+     "wrong": {
+      "hits": 285,
+      "total": 663,
+      "share": 0.4299
+     }
+    },
+    "by_field": {
+     "adjustments.*.amount": {
+      "hits": 17,
+      "total": 21,
+      "share": 0.8095
+     },
+     "adjustments.*.kind": {
+      "hits": 3,
+      "total": 19,
+      "share": 0.1579
+     },
+     "adjustments.*.vat_rate": {
+      "hits": 0,
+      "total": 16,
+      "share": 0.0
+     },
+     "buyer.name": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "buyer.siren": {
+      "hits": 2,
+      "total": 2,
+      "share": 1.0
+     },
+     "buyer.vat_id": {
+      "hits": 3,
+      "total": 4,
+      "share": 0.75
+     },
+     "currency": {
+      "hits": 7,
+      "total": 7,
+      "share": 1.0
+     },
+     "ibans": {
+      "hits": 12,
+      "total": 17,
+      "share": 0.7059
+     },
+     "issue_date": {
+      "hits": 4,
+      "total": 6,
+      "share": 0.6667
+     },
+     "lines.*.article": {
+      "hits": 208,
+      "total": 250,
+      "share": 0.832
+     },
+     "lines.*.description": {
+      "hits": 0,
+      "total": 3,
+      "share": 0.0
+     },
+     "lines.*.net": {
+      "hits": 85,
+      "total": 213,
+      "share": 0.3991
+     },
+     "lines.*.order_reference": {
+      "hits": 144,
+      "total": 200,
+      "share": 0.72
+     },
+     "lines.*.quantity": {
+      "hits": 109,
+      "total": 264,
+      "share": 0.4129
+     },
+     "lines.*.unit_price": {
+      "hits": 68,
+      "total": 208,
+      "share": 0.3269
+     },
+     "lines.*.vat_rate": {
+      "hits": 71,
+      "total": 173,
+      "share": 0.4104
+     },
+     "number": {
+      "hits": 33,
+      "total": 39,
+      "share": 0.8462
+     },
+     "order_references": {
+      "hits": 39,
+      "total": 43,
+      "share": 0.907
+     },
+     "supplier.name": {
+      "hits": 57,
+      "total": 60,
+      "share": 0.95
+     },
+     "supplier.siren": {
+      "hits": 64,
+      "total": 65,
+      "share": 0.9846
+     },
+     "supplier.siret": {
+      "hits": 65,
+      "total": 71,
+      "share": 0.9155
+     },
+     "supplier.vat_id": {
+      "hits": 74,
+      "total": 80,
+      "share": 0.925
+     },
+     "total_gross": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "total_net": {
+      "hits": 1,
+      "total": 2,
+      "share": 0.5
+     },
+     "total_vat": {
+      "hits": 2,
+      "total": 2,
+      "share": 1.0
+     },
+     "vat_table.*.base": {
+      "hits": 4,
+      "total": 9,
+      "share": 0.4444
+     },
+     "vat_table.*.rate": {
+      "hits": 7,
+      "total": 10,
+      "share": 0.7
+     },
+     "vat_table.*.tax": {
+      "hits": 2,
+      "total": 7,
+      "share": 0.2857
+     }
+    },
+    "flags_on_clean": {
+     "lines.*.article not_found": 9,
+     "number not_found": 7,
+     "buyer.name not_found": 5,
+     "lines.*.description not_found": 4,
+     "adjustments.*.amount not_found": 4,
+     "issue_date not_found": 3,
+     "buyer.vat_id wrong_field": 3,
+     "issue_date wrong_field": 2,
+     "lines.*.description wrong_field": 2,
+     "adjustments.*.kind not_found": 2
+    }
+   },
+   "injected_swaps": {
+    "caught": {
+     "hits": 5106,
+     "total": 5109,
+     "share": 0.9994
+    },
+    "by_swap": {
+     "VAT and gross total": {
+      "hits": 431,
+      "total": 431,
+      "share": 1.0
+     },
+     "a line amount as net total": {
+      "hits": 375,
+      "total": 375,
+      "share": 1.0
+     },
+     "another date as issue date": {
+      "hits": 117,
+      "total": 118,
+      "share": 0.9915
+     },
+     "article codes of two lines": {
+      "hits": 381,
+      "total": 381,
+      "share": 1.0
+     },
+     "base and tax of a VAT row": {
+      "hits": 431,
+      "total": 431,
+      "share": 1.0
+     },
+     "delivery note as number": {
+      "hits": 125,
+      "total": 125,
+      "share": 1.0
+     },
+     "net amounts of two lines": {
+      "hits": 400,
+      "total": 400,
+      "share": 1.0
+     },
+     "net and gross total": {
+      "hits": 392,
+      "total": 392,
+      "share": 1.0
+     },
+     "quantities of two lines": {
+      "hits": 392,
+      "total": 392,
+      "share": 1.0
+     },
+     "quantity and unit price of a line": {
+      "hits": 429,
+      "total": 431,
+      "share": 0.9954
+     },
+     "supplier and buyer SIREN": {
+      "hits": 372,
+      "total": 372,
+      "share": 1.0
+     },
+     "supplier and buyer VAT number": {
+      "hits": 409,
+      "total": 409,
+      "share": 1.0
+     },
+     "supplier and buyer name": {
+      "hits": 431,
+      "total": 431,
+      "share": 1.0
+     },
+     "unit price and net amount of a line": {
+      "hits": 421,
+      "total": 421,
+      "share": 1.0
+     }
+    }
+   }
+  },
+  "500..799": {
+   "chosen": {
+    "invoices": 272,
+    "errors_caught": {
+     "hits": 8,
+     "total": 12,
+     "share": 0.6667
+    },
+    "clean_flagged": {
+     "hits": 6,
+     "total": 262,
+     "share": 0.0229
+    },
+    "disputed_only": {
+     "errors_caught": {
+      "hits": 1,
+      "total": 12,
+      "share": 0.0833
+     },
+     "clean_flagged": {
+      "hits": 2,
+      "total": 262,
+      "share": 0.0076
+     }
+    },
+    "by_kind": {
+     "missed": {
+      "hits": 6,
+      "total": 10,
+      "share": 0.6
+     },
+     "wrong": {
+      "hits": 2,
+      "total": 2,
+      "share": 1.0
+     }
+    },
+    "by_field": {
+     "adjustments.*.amount": {
+      "hits": 0,
+      "total": 1,
+      "share": 0.0
+     },
+     "lines.*.article": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "lines.*.net": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "lines.*.quantity": {
+      "hits": 1,
+      "total": 3,
+      "share": 0.3333
+     },
+     "lines.*.vat_rate": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "supplier.name": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "supplier.siret": {
+      "hits": 0,
+      "total": 1,
+      "share": 0.0
+     },
+     "vat_table.*.base": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "vat_table.*.rate": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "vat_table.*.tax": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     }
+    },
+    "flags_on_clean": {
+     "order_references not_found": 25,
+     "lines.*.article not_found": 24,
+     "lines.*.order_reference wrong_field": 24,
+     "lines.*.order_reference not_found": 4,
+     "lines.*.unit_price conflict": 1,
+     "issue_date not_found": 1,
+     "number not_found": 1
+    }
+   },
+   "other_runs": {
+    "invoices": 816,
+    "errors_caught": {
+     "hits": 120,
+     "total": 144,
+     "share": 0.8333
+    },
+    "clean_flagged": {
+     "hits": 15,
+     "total": 772,
+     "share": 0.0194
+    },
+    "disputed_only": {
+     "errors_caught": {
+      "hits": 3,
+      "total": 144,
+      "share": 0.0208
+     },
+     "clean_flagged": {
+      "hits": 6,
+      "total": 772,
+      "share": 0.0078
+     }
+    },
+    "by_kind": {
+     "missed": {
+      "hits": 116,
+      "total": 140,
+      "share": 0.8286
+     },
+     "wrong": {
+      "hits": 4,
+      "total": 4,
+      "share": 1.0
+     }
+    },
+    "by_field": {
+     "adjustments.*.amount": {
+      "hits": 0,
+      "total": 3,
+      "share": 0.0
+     },
+     "currency": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "lines.*.article": {
+      "hits": 3,
+      "total": 3,
+      "share": 1.0
+     },
+     "lines.*.net": {
+      "hits": 3,
+      "total": 3,
+      "share": 1.0
+     },
+     "lines.*.order_reference": {
+      "hits": 98,
+      "total": 110,
+      "share": 0.8909
+     },
+     "lines.*.quantity": {
+      "hits": 5,
+      "total": 11,
+      "share": 0.4545
+     },
+     "lines.*.vat_rate": {
+      "hits": 3,
+      "total": 3,
+      "share": 1.0
+     },
+     "supplier.name": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "supplier.siret": {
+      "hits": 2,
+      "total": 5,
+      "share": 0.4
+     },
+     "vat_table.*.base": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "vat_table.*.rate": {
+      "hits": 3,
+      "total": 3,
+      "share": 1.0
+     }
+    },
+    "flags_on_clean": {
+     "order_references not_found": 75,
+     "lines.*.article not_found": 72,
+     "lines.*.order_reference wrong_field": 72,
+     "lines.*.unit_price conflict": 3,
+     "issue_date not_found": 3,
+     "number not_found": 3
+    }
+   },
+   "all_runs": {
+    "invoices": 1088,
+    "errors_caught": {
+     "hits": 128,
+     "total": 156,
+     "share": 0.8205
+    },
+    "clean_flagged": {
+     "hits": 21,
+     "total": 1034,
+     "share": 0.0203
+    },
+    "disputed_only": {
+     "errors_caught": {
+      "hits": 4,
+      "total": 156,
+      "share": 0.0256
+     },
+     "clean_flagged": {
+      "hits": 8,
+      "total": 1034,
+      "share": 0.0077
+     }
+    },
+    "by_kind": {
+     "missed": {
+      "hits": 122,
+      "total": 150,
+      "share": 0.8133
+     },
+     "wrong": {
+      "hits": 6,
+      "total": 6,
+      "share": 1.0
+     }
+    },
+    "by_field": {
+     "adjustments.*.amount": {
+      "hits": 0,
+      "total": 4,
+      "share": 0.0
+     },
+     "currency": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "lines.*.article": {
+      "hits": 4,
+      "total": 4,
+      "share": 1.0
+     },
+     "lines.*.net": {
+      "hits": 4,
+      "total": 4,
+      "share": 1.0
+     },
+     "lines.*.order_reference": {
+      "hits": 98,
+      "total": 110,
+      "share": 0.8909
+     },
+     "lines.*.quantity": {
+      "hits": 6,
+      "total": 14,
+      "share": 0.4286
+     },
+     "lines.*.vat_rate": {
+      "hits": 4,
+      "total": 4,
+      "share": 1.0
+     },
+     "supplier.name": {
+      "hits": 2,
+      "total": 2,
+      "share": 1.0
+     },
+     "supplier.siret": {
+      "hits": 2,
+      "total": 6,
+      "share": 0.3333
+     },
+     "vat_table.*.base": {
+      "hits": 2,
+      "total": 2,
+      "share": 1.0
+     },
+     "vat_table.*.rate": {
+      "hits": 4,
+      "total": 4,
+      "share": 1.0
+     },
+     "vat_table.*.tax": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     }
+    },
+    "flags_on_clean": {
+     "order_references not_found": 100,
+     "lines.*.article not_found": 96,
+     "lines.*.order_reference wrong_field": 96,
+     "lines.*.unit_price conflict": 4,
+     "issue_date not_found": 4,
+     "number not_found": 4,
+     "lines.*.order_reference not_found": 4
+    }
+   },
+   "injected_swaps": {
+    "caught": {
+     "hits": 3166,
+     "total": 3168,
+     "share": 0.9994
+    },
+    "by_swap": {
+     "VAT and gross total": {
+      "hits": 262,
+      "total": 262,
+      "share": 1.0
+     },
+     "a line amount as net total": {
+      "hits": 239,
+      "total": 239,
+      "share": 1.0
+     },
+     "another date as issue date": {
+      "hits": 77,
+      "total": 77,
+      "share": 1.0
+     },
+     "article codes of two lines": {
+      "hits": 233,
+      "total": 233,
+      "share": 1.0
+     },
+     "base and tax of a VAT row": {
+      "hits": 262,
+      "total": 262,
+      "share": 1.0
+     },
+     "delivery note as number": {
+      "hits": 77,
+      "total": 77,
+      "share": 1.0
+     },
+     "net amounts of two lines": {
+      "hits": 245,
+      "total": 245,
+      "share": 1.0
+     },
+     "net and gross total": {
+      "hits": 253,
+      "total": 253,
+      "share": 1.0
+     },
+     "quantities of two lines": {
+      "hits": 242,
+      "total": 242,
+      "share": 1.0
+     },
+     "quantity and unit price of a line": {
+      "hits": 260,
+      "total": 262,
+      "share": 0.9924
+     },
+     "supplier and buyer SIREN": {
+      "hits": 244,
+      "total": 244,
+      "share": 1.0
+     },
+     "supplier and buyer VAT number": {
+      "hits": 252,
+      "total": 252,
+      "share": 1.0
+     },
+     "supplier and buyer name": {
+      "hits": 262,
+      "total": 262,
+      "share": 1.0
+     },
+     "unit price and net amount of a line": {
+      "hits": 258,
+      "total": 258,
+      "share": 1.0
+     }
+    }
+   }
+  },
+  "800..999": {
+   "chosen": {
+    "invoices": 187,
+    "errors_caught": {
+     "hits": 4,
+     "total": 4,
+     "share": 1.0
+    },
+    "clean_flagged": {
+     "hits": 10,
+     "total": 183,
+     "share": 0.0546
+    },
+    "disputed_only": {
+     "errors_caught": {
+      "hits": 1,
+      "total": 4,
+      "share": 0.25
+     },
+     "clean_flagged": {
+      "hits": 2,
+      "total": 183,
+      "share": 0.0109
+     }
+    },
+    "by_kind": {
+     "missed": {
+      "hits": 3,
+      "total": 3,
+      "share": 1.0
+     },
+     "wrong": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     }
+    },
+    "by_field": {
+     "currency": {
+      "hits": 2,
+      "total": 2,
+      "share": 1.0
+     },
+     "lines.*.unit_price": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "supplier.name": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     }
+    },
+    "flags_on_clean": {
+     "order_references not_found": 3,
+     "lines.*.description not_found": 3,
+     "issue_date wrong_field": 1,
+     "buyer.name not_found": 1,
+     "lines.*.vat_rate conflict": 1,
+     "adjustments.*.amount not_found": 1,
+     "number not_found": 1,
+     "lines.*.article not_found": 1
+    }
+   },
+   "other_runs": {
+    "invoices": 0,
+    "errors_caught": {
+     "hits": 0,
+     "total": 0,
+     "share": 0.0
+    },
+    "clean_flagged": {
+     "hits": 0,
+     "total": 0,
+     "share": 0.0
+    },
+    "disputed_only": {
+     "errors_caught": {
+      "hits": 0,
+      "total": 0,
+      "share": 0.0
+     },
+     "clean_flagged": {
+      "hits": 0,
+      "total": 0,
+      "share": 0.0
+     }
+    },
+    "by_kind": {},
+    "by_field": {},
+    "flags_on_clean": {}
+   },
+   "all_runs": {
+    "invoices": 187,
+    "errors_caught": {
+     "hits": 4,
+     "total": 4,
+     "share": 1.0
+    },
+    "clean_flagged": {
+     "hits": 10,
+     "total": 183,
+     "share": 0.0546
+    },
+    "disputed_only": {
+     "errors_caught": {
+      "hits": 1,
+      "total": 4,
+      "share": 0.25
+     },
+     "clean_flagged": {
+      "hits": 2,
+      "total": 183,
+      "share": 0.0109
+     }
+    },
+    "by_kind": {
+     "missed": {
+      "hits": 3,
+      "total": 3,
+      "share": 1.0
+     },
+     "wrong": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     }
+    },
+    "by_field": {
+     "currency": {
+      "hits": 2,
+      "total": 2,
+      "share": 1.0
+     },
+     "lines.*.unit_price": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     },
+     "supplier.name": {
+      "hits": 1,
+      "total": 1,
+      "share": 1.0
+     }
+    },
+    "flags_on_clean": {
+     "order_references not_found": 3,
+     "lines.*.description not_found": 3,
+     "issue_date wrong_field": 1,
+     "buyer.name not_found": 1,
+     "lines.*.vat_rate conflict": 1,
+     "adjustments.*.amount not_found": 1,
+     "number not_found": 1,
+     "lines.*.article not_found": 1
+    }
+   },
+   "injected_swaps": {
+    "caught": {
+     "hits": 2134,
+     "total": 2141,
+     "share": 0.9967
+    },
+    "by_swap": {
+     "VAT and gross total": {
+      "hits": 183,
+      "total": 183,
+      "share": 1.0
+     },
+     "a line amount as net total": {
+      "hits": 156,
+      "total": 156,
+      "share": 1.0
+     },
+     "another date as issue date": {
+      "hits": 50,
+      "total": 51,
+      "share": 0.9804
+     },
+     "article codes of two lines": {
+      "hits": 146,
+      "total": 148,
+      "share": 0.9865
+     },
+     "base and tax of a VAT row": {
+      "hits": 183,
+      "total": 183,
+      "share": 1.0
+     },
+     "delivery note as number": {
+      "hits": 54,
+      "total": 54,
+      "share": 1.0
+     },
+     "net amounts of two lines": {
+      "hits": 162,
+      "total": 162,
+      "share": 1.0
+     },
+     "net and gross total": {
+      "hits": 169,
+      "total": 169,
+      "share": 1.0
+     },
+     "quantities of two lines": {
+      "hits": 160,
+      "total": 160,
+      "share": 1.0
+     },
+     "quantity and unit price of a line": {
+      "hits": 179,
+      "total": 183,
+      "share": 0.9781
+     },
+     "supplier and buyer SIREN": {
+      "hits": 157,
+      "total": 157,
+      "share": 1.0
+     },
+     "supplier and buyer VAT number": {
+      "hits": 171,
+      "total": 171,
+      "share": 1.0
+     },
+     "supplier and buyer name": {
+      "hits": 183,
+      "total": 183,
+      "share": 1.0
+     },
+     "unit price and net amount of a line": {
+      "hits": 181,
+      "total": 181,
+      "share": 1.0
+     }
+    }
+   }
+  }
+ }
+}
