@@ -1,0 +1,155 @@
+"""What goes into the workflow, between it and its activities, and out of it."""
+
+from datetime import date
+from enum import StrEnum
+from typing import Annotated
+
+from pydantic import Field as Constraint
+
+from bap.contracts import (
+    CheckResult,
+    CurrencyCode,
+    Decision,
+    FinalState,
+    InvoiceDoc,
+    Mode,
+    Model,
+    Number,
+    OrderLink,
+    PostingState,
+)
+
+Text = Annotated[str, Constraint(min_length=1, pattern=r"\S")]
+
+
+class InvoiceInput(Model):
+    document: Annotated[str, Constraint(pattern=r"^[0-9a-f]{64}$")]
+    """SHA-256 of the file in the document store."""
+    received_on: date
+
+
+class InvoiceResult(Model):
+    state: FinalState
+    reason: str
+    reference: str | None = None
+    erp_entry_id: str | None = None
+
+
+class Values(Model):
+    """What a posting needs from the invoice. Also the corrections a person may make."""
+
+    supplier_id: Text | None = None
+    number: Text | None = None
+    issue_date: date | None = None
+    currency: CurrencyCode | None = None
+    total_net: Number | None = None
+    total_vat: Number | None = None
+    total_gross: Number | None = None
+
+    def missing(self) -> list[str]:
+        absent = [name for name, value in self if value is None]
+        if self.number is not None and not any(c.isalnum() for c in self.number):
+            absent.append("number")
+        return absent
+
+    def corrected(self, corrections: "Values") -> "Values":
+        return self.model_copy(update=corrections.model_dump(exclude_none=True))
+
+
+class Matched(Model):
+    values: Values
+    checks: tuple[CheckResult, ...]
+    link: OrderLink | None
+
+
+class Decided(Model):
+    decision: Decision
+    mode: Mode
+    kill_switch: bool
+
+
+class Review(Model):
+    approve: bool
+    name: Text
+    reason: Text
+    corrections: Values = Values()
+
+
+class LedgerEvidence(Model):
+    """A person's statement that the ERP's ledger of ``day`` is closed and can be read."""
+
+    name: Text
+    day: date
+    reason: Text
+
+
+class Note(Model):
+    """An entry of the audit trail that the workflow asks for."""
+
+    step: str
+    actor: str
+    action: str
+    data: str = "{}"
+    """A JSON object."""
+
+
+class PostingView(Model):
+    business_key: str
+    reference: str
+    state: PostingState
+    attempt: int
+    erp_entry_id: str | None
+    detail: str
+
+
+class Prepare(Model):
+    values: Values
+    doc: InvoiceDoc
+    link: OrderLink | None
+
+
+class Prepared(Model):
+    posting: PostingView | None = None
+    refusal: str = ""
+
+
+class Attempt(Model):
+    business_key: str
+    attempt: int
+
+
+class Dispatch(Attempt):
+    approved_by: str | None
+
+
+class Reconciled(Model):
+    posting: PostingView
+    wait: float
+    """Seconds until the next search, while the posting is still DISPATCHED."""
+
+
+class Resolve(Attempt):
+    evidence: LedgerEvidence
+
+
+class Resolved(Model):
+    posting: PostingView
+    refusal: str = ""
+
+
+class Phase(StrEnum):
+    READING = "reading"
+    AWAITING_REVIEW = "awaiting_review"
+    POSTING = "posting"
+    RECONCILING = "reconciling"
+    UNRESOLVED = "unresolved"
+    """Shown to a person, who answers with the ledger."""
+    DONE = "done"
+
+
+class Status(Model):
+    phase: Phase
+    detail: str = ""
+    decision: Decision | None = None
+    values: Values = Values()
+    reference: str | None = None

@@ -1,0 +1,33 @@
+"""Replays histories captured from real runs: the workflow code must still make the same steps.
+
+To capture them again: ``BAP_CAPTURE_HISTORIES=1 .venv/bin/pytest -m services tests/workflow``.
+"""
+
+from temporalio.client import WorkflowHistory
+from temporalio.contrib.pydantic import pydantic_data_converter
+from temporalio.worker import Replayer
+from workflow_harness import HISTORIES
+
+from bap.workflow.workflow import InvoiceWorkflow
+
+PATHS = {
+    "kill_switch",
+    "posted_after_review",
+    "posted_automatically",
+    "reconciled",
+    "rejected_by_erp",
+    "rejected_by_person",
+    "resubmitted",
+    "second_workflow",
+    "settled_by_ledger",
+    "shadow",
+}
+
+
+async def test_replay_of_captured_histories() -> None:
+    files = sorted(HISTORIES.glob("*.json"))
+    assert {file.stem for file in files} == PATHS
+    replayer = Replayer(workflows=[InvoiceWorkflow], data_converter=pydantic_data_converter)
+    for file in files:
+        history = WorkflowHistory.from_json(f"invoice-{file.stem}", file.read_text())
+        await replayer.replay_workflow(history)

@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down lint types test test-services test-chaos ci demo report
+.PHONY: help setup up down migrate worker lint types test test-services test-chaos ci demo report
 
 help: ## List the targets
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -12,6 +12,12 @@ up: ## Start Postgres and Temporal and wait until they are healthy
 
 down: ## Stop all services and keep the volumes
 	docker compose --profile observability down
+
+migrate: ## Apply the database migrations
+	.venv/bin/python -m bap.db.migrate
+
+worker: ## Run the Temporal worker
+	.venv/bin/python -m bap.workflow.worker
 
 lint: ## Check lint rules and formatting
 	.venv/bin/ruff check

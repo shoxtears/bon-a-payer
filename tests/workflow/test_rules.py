@@ -1,0 +1,132 @@
+"""The pure parts: the approval rule, the allocation and what identifies a posting."""
+
+from datetime import date
+from decimal import Decimal
+
+import pytest
+from erp_harness import posting
+from workflow_harness import checks, invoice_doc
+
+from bap.contracts import (
+    CheckStatus,
+    Field,
+    GoodsReceipt,
+    InvoiceLine,
+    OrderLine,
+    Outcome,
+    PurchaseOrder,
+    ReceiptLine,
+    RegisteredInvoice,
+    RegisteredLine,
+    Unit,
+)
+from bap.risk.decide import decide
+from bap.workflow.allocate import allocate
+from bap.workflow.posting import business_key, payload_hash, reference_for, values_of
+
+MISSING, FAILED = CheckStatus.MISSING, CheckStatus.FAILED
+
+
+@pytest.mark.parametrize(
+    ("statuses", "threshold", "outcome"),
+    [
+        ({}, 0, Outcome.APPROVE),
+        ({"price": MISSING}, 1, Outcome.APPROVE),
+        ({"price": MISSING}, 0, Outcome.HOLD),
+        ({"price": FAILED}, 10, Outcome.HOLD),
+        ({}, None, Outcome.HOLD),
+    ],
+)
+def test_decide(statuses: dict[str, CheckStatus], threshold: int | None, outcome: Outcome) -> None:
+    assert decide(checks(**statuses), threshold, None).outcome is outcome
+
+
+def order(number: str, day: int, article: str = "VIS-8") -> PurchaseOrder:
+    line = OrderLine(
+        article=article, description="Vis inox 8 mm", unit=Unit.PIECE, quantity=Decimal(1000)
+    )
+    return PurchaseOrder(
+        number=number, supplier_id="F001", ordered_on=date(2026, 11, day), lines=(line,)
+    )
+
+
+def receipt(order_number: str, accepted: int) -> GoodsReceipt:
+    line = ReceiptLine(article="VIS-8", accepted=Decimal(accepted))
+    return GoodsReceipt(
+        number=f"BR-{order_number}",
+        order_number=order_number,
+        received_on=date(2026, 11, 30),
+        lines=(line,),
+    )
+
+
+def billed(order_number: str, quantity: int) -> RegisteredLine:
+    return RegisteredLine(
+        order_number=order_number,
+        article="VIS-8",
+        quantity=Decimal(quantity),
+        unit_price=Decimal("0.12"),
+    )
+
+
+def line(quantity: int, **fields: object) -> InvoiceLine:
+    return InvoiceLine.model_validate(
+        {
+            "article": Field(value="VIS-8"),
+            "quantity": Field(value=Decimal(quantity)),
+            "unit_price": Field(value=Decimal("0.12")),
+        }
+        | fields
+    )
+
+
+def test_allocation_fills_the_oldest_order_first_up_to_what_is_unbilled() -> None:
+    earlier = RegisteredInvoice(
+        number="A",
+        supplier_id="F001",
+        issue_date=date(2026, 11, 20),
+        total_gross=Decimal(1),
+        lines=(billed("CDE-B", 40),),
+    )
+    orders = [order("CDE-A", 20), order("CDE-B", 3)]
+    receipts = [receipt("CDE-B", 100), receipt("CDE-A", 50)]
+
+    lines = allocate([line(100)], orders, receipts, [earlier])
+
+    assert lines == (billed("CDE-B", 60), billed("CDE-A", 40))
+
+
+def test_the_rest_goes_to_the_last_order_with_the_article() -> None:
+    orders = [order("CDE-1", 1), order("CDE-2", 2), order("CDE-3", 3, article="OTHER")]
+
+    lines = allocate([line(70), line(30)], orders, [receipt("CDE-1", 50)], [])
+
+    assert lines == (billed("CDE-1", 50), billed("CDE-2", 50))
+
+
+def test_a_line_without_a_code_is_identified_by_its_description() -> None:
+    nameless = line(5, article=Field(), description=Field(value="VIS  INOX, 8 mm"))
+    priced_by_net = line(4, unit_price=Field(), net=Field(value=Decimal("0.48")))
+
+    lines = allocate([nameless, priced_by_net], [order("CDE-1", 1)], [], [])
+
+    assert lines == (billed("CDE-1", 9),)
+
+
+def test_business_key_ignores_how_the_number_and_the_total_are_written() -> None:
+    plain = values_of(invoice_doc("FA-2026/101"), "F001")
+    spaced = values_of(invoice_doc("fa 2026 101"), "F001").model_copy(
+        update={"total_gross": Decimal("14.400")}
+    )
+
+    assert business_key(plain) == business_key(spaced) == "F001|FA2026101|EUR|14.4"
+
+
+def test_reference_and_hash_are_stable_and_distinct() -> None:
+    assert reference_for("a") == reference_for("a") != reference_for("b")
+    assert len(reference_for("a")) == 21
+    assert payload_hash(posting("x")) == payload_hash(posting("x")) != payload_hash(posting("y"))
+
+
+def test_a_number_without_letters_or_digits_is_missing() -> None:
+    assert values_of(invoice_doc("--/--"), "F001").missing() == ["number"]
