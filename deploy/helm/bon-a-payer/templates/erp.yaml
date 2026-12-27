@@ -45,6 +45,8 @@ spec:
           env:
             - name: BAP_ERP_LISTEN
               value: 0.0.0.0
+            - name: BAP_ALLOWED_HOSTS
+              value: erp
             # The demo loads its books and asks for faults.
             - name: BAP_ERP_ADMIN
               value: "1"

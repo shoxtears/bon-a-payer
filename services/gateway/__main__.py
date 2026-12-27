@@ -1,6 +1,7 @@
 """``python -m services.gateway``: serve on port 8202, configured by environment variables.
 
-It listens on 127.0.0.1 unless ``BAP_GATEWAY_LISTEN`` says otherwise, as in a pod of its own.
+It listens on 127.0.0.1 unless ``BAP_GATEWAY_LISTEN`` says otherwise, as in a pod of its own, where
+``BAP_ALLOWED_HOSTS`` also names its Service.
 """
 
 import logging
@@ -17,6 +18,10 @@ def main() -> None:
     mode = os.environ.get("BAP_GATEWAY_MODE", "replay")
     if mode not in ("live", "record", "replay"):
         raise SystemExit("BAP_GATEWAY_MODE must be live, record or replay")
+    named = os.environ.get("BAP_ALLOWED_HOSTS", "").split(",")
+    hosts = tuple(name.strip() for name in named if name.strip())
+    if any("*" in name for name in hosts):
+        raise SystemExit("BAP_ALLOWED_HOSTS takes host names, not patterns")
     settings = Settings(
         mode=mode,
         ledger=Path(os.environ.get("BAP_LEDGER", "var/spend.sqlite3")),
@@ -26,6 +31,7 @@ def main() -> None:
         ).expanduser(),
         upstream=os.environ.get("BAP_UPSTREAM_URL", "https://api.anthropic.com"),
         allow_contingency=os.environ.get("BAP_ALLOW_CONTINGENCY") == "1",
+        allowed_hosts=hosts,
     )
     port = int(os.environ.get("BAP_GATEWAY_PORT", "8202"))
     host = os.environ.get("BAP_GATEWAY_LISTEN", "127.0.0.1")

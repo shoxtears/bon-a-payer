@@ -11,16 +11,12 @@ spec:
   template:
     metadata:
       labels: {{- include "bap.selector" (dict "root" . "component" "worker") | nindent 8 }}
-      annotations:
-        checksum/forward: {{ .Files.Get "files/forward.py" | sha256sum }}
     spec:
       {{- include "bap.pod" 10001 | nindent 6 }}
-      # A dispatch starts to send within 5 s of its mark and the request ends 10 s later
-      # (Timing in posting_activities.py). The worker does not handle SIGTERM, so it is stopped
-      # after this time; a posting cut there is found again in the ERP.
+      # On SIGTERM the worker takes no new work, lets what runs end and exits within this time.
+      # A dispatch starts to send within 5 s of its mark and its request ends 10 s later
+      # (Timing in posting_activities.py). What is cut off anyway is found again in the ERP.
       terminationGracePeriodSeconds: 30
-      initContainers:
-        {{- include "bap.forwarder" (dict "root" . "routes" (list "8201:erp:8201" "8202:gateway:8202")) | nindent 8 }}
       containers:
         - name: worker
           {{- include "bap.image" . | nindent 10 }}
@@ -29,6 +25,10 @@ spec:
             {{- include "bap.databaseEnv" . | nindent 12 }}
             - name: BAP_DEMO
               value: "1"
+            - name: BAP_ERP_URL
+              value: http://erp:8201
+            - name: BAP_GATEWAY_URL
+              value: http://gateway:8202
             - name: BAP_TEMPORAL
               value: temporal:7233
             - name: BAP_TASK_QUEUE
@@ -52,8 +52,5 @@ spec:
         - name: documents
           persistentVolumeClaim:
             claimName: documents
-        - name: forward
-          configMap:
-            name: forwarder
         - name: tmp
           emptyDir: {}

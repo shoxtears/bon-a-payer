@@ -38,21 +38,6 @@ securityContext:
       key: url
 {{- end -}}
 
-{{/* A native sidecar: up before the container that needs it, and gone after it. */}}
-{{- define "bap.forwarder" -}}
-- name: forwarder
-  restartPolicy: Always
-  {{- include "bap.image" .root | nindent 2 }}
-  command: ["python", "/opt/forward/forward.py"]
-  args: {{ toJson .routes }}
-  resources: {{- toYaml .root.Values.resources.forwarder | nindent 4 }}
-  {{- include "bap.container" . | nindent 2 }}
-  volumeMounts:
-    - name: forward
-      mountPath: /opt/forward
-      readOnly: true
-{{- end -}}
-
 {{/* The probe names a Host that the ERP, the gateway and the interface answer to. */}}
 {{- define "bap.httpGet" -}}
 httpGet:

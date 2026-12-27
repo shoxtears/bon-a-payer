@@ -70,9 +70,8 @@ The interface is off (`ui.enabled: false`) until its image `bap-ui` exists.
   network plugin enforces it. A cluster whose plugin ignores NetworkPolicy leaves both open.
 - A NetworkPolicy sees ports, not paths. The API may reach the ERP to read the ledger, and so it
   could reach the write route and, in the demo, the admin routes. Only the worker books.
-- The ERP and the gateway answer only to the Host `127.0.0.1` or `localhost`. The API and worker
-  pods therefore call them on their own loopback address, where a small forwarder
-  (`files/forward.py`) passes the connection to the other pod.
+- The ERP and the gateway answer to the Host `127.0.0.1`, `localhost` and the names in
+  `BAP_ALLOWED_HOSTS`, which the chart sets to the name of each Service. Patterns are refused.
 - The API has no login either. It listens on the loopback address of its pod and has no Service.
   Reach it with `kubectl port-forward`.
 - "Out of the cluster" is written as port 443 on any public address. A NetworkPolicy cannot name
@@ -98,6 +97,6 @@ The interface is off (`ui.enabled: false`) until its image `bap-ui` exists.
 
 The demo certificate certifies nothing about real invoices.
 
-The worker does not handle `SIGTERM`. Kubernetes stops it after the grace period of 30 seconds, and
-until then it may take new work. A posting that is cut off is found again in the ERP, and the smoke
-test proves that path. A production worker should still drain before it exits.
+On `SIGTERM` the worker stops taking work, lets what runs end and exits within 30 seconds. A
+posting that is cut off anyway is found again in the ERP, and the smoke test proves that path by
+deleting the pod with a grace period of one second.

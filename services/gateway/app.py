@@ -39,6 +39,8 @@ class Settings:
     key_file: Path
     upstream: str = ANTHROPIC
     allow_contingency: bool = False
+    allowed_hosts: tuple[str, ...] = ()
+    """Answered to besides 127.0.0.1 and localhost."""
 
 
 class ApiError(Exception):
@@ -375,7 +377,9 @@ def create_app(settings: Settings) -> FastAPI:
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     # A web page that resolves its own name to 127.0.0.1 must not reach the gateway.
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    app.add_middleware(
+        TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", *settings.allowed_hosts]
+    )
 
     async def healthz() -> dict[str, str]:
         return {"status": "ok", "mode": gateway.mode}

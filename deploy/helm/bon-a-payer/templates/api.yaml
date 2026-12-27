@@ -26,14 +26,10 @@ spec:
   template:
     metadata:
       labels: {{- include "bap.selector" (dict "root" . "component" "api") | nindent 8 }}
-      annotations:
-        checksum/forward: {{ .Files.Get "files/forward.py" | sha256sum }}
     spec:
       {{- include "bap.pod" 10001 | nindent 6 }}
       # An answer to a review waits up to 20 s for the workflow.
       terminationGracePeriodSeconds: 30
-      initContainers:
-        {{- include "bap.forwarder" (dict "root" . "routes" (list "8201:erp:8201")) | nindent 8 }}
       containers:
         - name: api
           {{- include "bap.image" . | nindent 10 }}
@@ -42,6 +38,8 @@ spec:
             {{- include "bap.databaseEnv" . | nindent 12 }}
             - name: BAP_DEMO
               value: "1"
+            - name: BAP_ERP_URL
+              value: http://erp:8201
             - name: BAP_TEMPORAL
               value: temporal:7233
             - name: BAP_TASK_QUEUE
@@ -109,9 +107,6 @@ spec:
         - name: documents
           persistentVolumeClaim:
             claimName: documents
-        - name: forward
-          configMap:
-            name: forwarder
         - name: cache
           emptyDir: {}
         - name: tmp

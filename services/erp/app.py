@@ -30,6 +30,8 @@ class Settings:
     admin: bool = False
     commit_delay: float = 30.0
     """Longest time after which a booking whose response was lost can still appear."""
+    allowed_hosts: tuple[str, ...] = ()
+    """Answered to besides 127.0.0.1 and localhost."""
 
 
 class Fault(BaseModel):
@@ -205,7 +207,9 @@ def create_app(settings: Settings) -> ASGIApp:
         erp.store.close()
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    app.add_middleware(
+        TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", *settings.allowed_hosts]
+    )
 
     async def healthz() -> dict[str, str]:
         return {"status": "ok"}

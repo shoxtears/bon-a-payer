@@ -1,5 +1,5 @@
-# The application image: API, worker, ERP, gateway, migration and the forwarder. It is built
-# here and loaded into the cluster, so nothing is pulled.
+# The application image: API, worker, ERP, gateway and migration. It is built here and loaded
+# into the cluster, so nothing is pulled.
 image:
   repository: bap-demo
   tag: latest
@@ -40,9 +40,6 @@ resources:
   gateway:
     requests: {cpu: 25m, memory: 128Mi}
     limits: {cpu: 500m, memory: 384Mi}
-  forwarder:
-    requests: {cpu: 10m, memory: 24Mi}
-    limits: {cpu: 250m, memory: 64Mi}
   migrate:
     requests: {cpu: 50m, memory: 128Mi}
     limits: {cpu: 500m, memory: 384Mi}

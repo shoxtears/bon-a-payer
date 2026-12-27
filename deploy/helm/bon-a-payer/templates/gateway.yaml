@@ -45,6 +45,8 @@ spec:
           env:
             - name: BAP_GATEWAY_LISTEN
               value: 0.0.0.0
+            - name: BAP_ALLOWED_HOSTS
+              value: gateway
             - name: BAP_GATEWAY_MODE
               value: {{ ternary "live" "replay" (ne .Values.gateway.keySecret "") }}
             - name: BAP_RECORDINGS
