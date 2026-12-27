@@ -586,7 +586,7 @@ async def test_pages_are_images_with_their_size_in_points(
 
 async def test_errors_are_json_without_paths(system: System, tmp_path: Path) -> None:
     broken = context(system, tmp_path)
-    (tmp_path / "calibration.json").write_text("not json")
+    (tmp_path / "calibration.json").mkdir()  # reading it fails with an error that names the path
     async with http(broken) as api:
         failed = await api.get("/api/settings")
         unknown = await api.get("/api/invoices/" + "0" * 64)
