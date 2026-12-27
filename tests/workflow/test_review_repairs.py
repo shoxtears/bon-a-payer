@@ -132,6 +132,25 @@ async def test_a_dispatch_sends_only_what_was_checked(system: System) -> None:
     assert await system.state() is PostingState.READY
 
 
+async def test_a_corrected_number_does_not_make_an_invoice_its_own_rival(system: System) -> None:
+    env = as_workflow()
+    activities = system.posting_activities()
+    misread = order_for(system, values_of(invoice_doc(), "F001"))
+    first = await env.run(activities.prepare, misread)
+    corrected = order_for(system, misread.values.corrected(Values(number="FA-CORRECTED")))
+    second = await env.run(activities.prepare, corrected)
+    assert first.posting is not None
+    assert second.posting is not None
+    key = second.posting.business_key
+    assert first.posting.business_key != key
+
+    seen_by_itself = await system.database.requests_of_supplier("F001", key, "w")
+    seen_by_others = await system.database.requests_of_supplier("F001", key, "other")
+
+    assert seen_by_itself == []
+    assert [r.business_key for r in seen_by_others] == [first.posting.business_key]
+
+
 async def test_the_send_deadline_is_measured_by_the_database(system: System) -> None:
     """A suspended machine stops the process clock, and the age of the mark goes on."""
 

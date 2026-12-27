@@ -140,15 +140,22 @@ class Database:
         async with self._transaction() as connection:
             return await _posting(connection, business_key)
 
-    async def requests_of_supplier(self, supplier_id: str, except_key: str) -> list[PostingRequest]:
-        """What we have posted or may still post for this supplier."""
+    async def requests_of_supplier(
+        self, supplier_id: str, except_key: str, workflow_id: str
+    ) -> list[PostingRequest]:
+        """What we have posted or may still post for this supplier.
+
+        A READY row that this workflow left behind when a person corrected the number or the
+        total is this same invoice. It was not sent and will not be, so it does not count.
+        """
         async with self._transaction() as connection:
             cursor = await connection.execute(
                 "SELECT request FROM postings WHERE request->>'supplier_id' = %s"
                 " AND business_key <> %s"
                 " AND state IN ('ready', 'dispatched', 'unresolved', 'confirmed')"
+                " AND NOT (state = 'ready' AND workflow_id = %s)"
                 " ORDER BY created_at, business_key",
-                (supplier_id, except_key),
+                (supplier_id, except_key, workflow_id),
             )
             return [PostingRequest.model_validate(r["request"]) for r in await cursor.fetchall()]
 

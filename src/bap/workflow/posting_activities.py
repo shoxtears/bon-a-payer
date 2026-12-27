@@ -176,7 +176,7 @@ class PostingActivities:
         if row.state is not PostingState.READY:
             return Prepared(posting=view(row))
 
-        others = await self.database.requests_of_supplier(supplier_id, key)
+        others = await self.database.requests_of_supplier(supplier_id, key, owner[0])
         async with self._erp() as erp:
             records = await load_records(erp, supplier_id, named_orders(doc))
         books = rules.with_our_rows(records, others)
