@@ -10,6 +10,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { components } from "../../src/api/schema";
 import {
+  arrivals,
   confirm,
   dial,
   entry,
@@ -40,6 +41,7 @@ const SCENARIOS = [
   "stale",
   "no-demo",
   "erp-down",
+  "arrivals",
 ] as const;
 type Scenario = (typeof SCENARIOS)[number];
 
@@ -56,6 +58,7 @@ function reset(next: Scenario): void {
   timers = [];
   books = newBooks();
   if (next === "empty") books.invoices.clear();
+  if (next === "arrivals") arrivals(books);
   if (next === "uncertified") books.settings = dial(true, []);
   if (next === "stale") {
     books.settings = dial(false, ["the code that decides differs", "the models differ"]);
@@ -126,6 +129,7 @@ function review(invoice: Invoice, given: S["ReviewBody"], user: string): string 
     Object.entries(given.corrections ?? {}).filter(([, v]) => v !== null),
   );
   detail.values = { ...detail.values, ...corrections } as S["Values-Output"];
+  if (given.approve) detail.summary.approved_by = user;
   event(books, invoice, user, given.approve ? "approved" : "rejected", {
     kind: "review",
     question: given.question,

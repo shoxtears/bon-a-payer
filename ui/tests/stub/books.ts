@@ -146,6 +146,8 @@ export function received(books: Books, fixture: Fixture, age: number, by = "demo
         since: ago(age),
         posting_state: null,
         holder: null,
+        approved_by: null,
+        held_by: null,
       },
       question: null,
       attempt: null,
@@ -188,7 +190,7 @@ function decided(books: Books, invoice: Invoice, outcome: "approve" | "hold", ag
 }
 
 export function phase(invoice: Invoice, next: Phase, reason: string, age = 0): void {
-  Object.assign(invoice.detail.summary, { phase: next, reason, since: ago(age) });
+  Object.assign(invoice.detail.summary, { phase: next, reason, since: ago(age), held_by: null });
   invoice.detail.question = next === "awaiting_review" ? (invoice.detail.question ?? 1) : null;
   invoice.detail.attempt = next === "unresolved" ? (invoice.detail.posting?.attempt ?? 1) : null;
 }
@@ -196,6 +198,8 @@ export function phase(invoice: Invoice, next: Phase, reason: string, age = 0): v
 function ask(books: Books, invoice: Invoice, reason: string, age: number): void {
   decided(books, invoice, "hold", age + MINUTE);
   phase(invoice, "awaiting_review", reason, age);
+  const holding = invoice.detail.checks.find((c) => c.reason === reason);
+  invoice.detail.summary.held_by = holding?.name ?? null;
   event(books, invoice, "system", "asked", { kind: "review", question: 1, reason }, age);
 }
 
@@ -300,4 +304,17 @@ export function newBooks(): Books {
   event(books, twice, "system", "finished", { state: "discrepant", reason: found }, 49 * HOUR);
 
   return books;
+}
+
+/** A file that nothing has begun on, and one whose processing ended before the end. */
+export function arrivals(books: Books): void {
+  const [first, second] = fixtures.filter((f) => f.file.includes("spare") || f.file[0] === "0");
+  if (!first || !second) throw new Error("two fixtures are needed");
+  const waiting = received(books, { ...first, file: `new-${first.file}` }, MINUTE);
+  phase(waiting, "reading", "received, not started yet", MINUTE);
+  waiting.detail.values = null;
+  waiting.detail.checks = [];
+  const stopped = received(books, { ...second, file: `stopped-${second.file}` }, HOUR);
+  event(books, stopped, "system", "ended before it started", {}, HOUR);
+  phase(stopped, "gone", "the workflow of this invoice is gone", HOUR);
 }

@@ -926,6 +926,9 @@ export interface components {
             posting_state: components["schemas"]["PostingState"] | null;
             /** Holder */
             holder: string | null;
+            /** Approved By */
+            approved_by: string | null;
+            held_by: components["schemas"]["CheckName"] | null;
         };
         /** ValidationError */
         ValidationError: {

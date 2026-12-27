@@ -5,7 +5,7 @@ import { Failure } from "@/components/failure";
 import { allInvoices, isDemo, type S } from "@/lib/api";
 import { age, money } from "@/lib/format";
 import { myName } from "@/lib/name";
-import { PHASES } from "@/lib/text";
+import { phaseName } from "@/lib/text";
 
 export const metadata: Metadata = { title: "Reconciliation" };
 
@@ -26,7 +26,7 @@ export default async function Reconciliation() {
       {items.map((i) => (
         <li key={i.id}>
           <Link href={`/reconciliation/${i.id}`} prefetch={false}>
-            <span className={`phase-word phase-${i.phase}`}>{PHASES[i.phase]}</span>
+            <span className={`phase-word phase-${i.phase}`}>{phaseName(i.phase, i.reason)}</span>
             <span>{i.supplier ?? i.file_name}</span>
             <span className="figure">{money(i.total, i.currency)}</span>
             <code>{i.reference ?? ""}</code>

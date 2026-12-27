@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Failure } from "@/components/failure";
 import { QueueList } from "@/components/queue-list";
-import { allInvoices, type S } from "@/lib/api";
+import { Summary } from "@/components/summary";
+import { allInvoices, isDemo, type S } from "@/lib/api";
 import { age, money } from "@/lib/format";
+import { overview } from "@/lib/overview";
 import { headline } from "@/lib/text";
 
 export const metadata: Metadata = { title: "Queue" };
@@ -18,7 +20,7 @@ const TABS = [
 export default async function Queue({ searchParams }: PageProps<"/">) {
   const { view } = await searchParams;
   const tab = TABS.find((t) => t.view === view) ?? TABS[0];
-  const found = await allInvoices();
+  const [found, demo] = await Promise.all([allInvoices(), isDemo()]);
   if (!found.ok) return <Failure {...found} />;
 
   const of = (phase: S["Phase"]) => found.data.filter((i) => i.phase === phase);
@@ -40,6 +42,9 @@ export default async function Queue({ searchParams }: PageProps<"/">) {
   return (
     <>
       <h1 className="visually-hidden">Queue</h1>
+      {view === undefined && found.data.length > 0 && (
+        <Summary found={overview(found.data)} demo={demo} />
+      )}
       <nav className="tabs" aria-label="Queue">
         {TABS.map((t) => (
           <Link

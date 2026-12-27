@@ -293,6 +293,41 @@ main {
   display: none;
 }
 
+.overview {
+  margin-bottom: 1.5rem;
+}
+
+.overview > * + * {
+  margin-top: 0.6rem;
+}
+
+.headline {
+  max-width: 62ch;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.why {
+  columns: 2 22rem;
+  max-width: 52rem;
+}
+
+.why li {
+  break-inside: avoid;
+}
+
+.why .figure {
+  display: inline-block;
+  min-width: 2ch;
+  margin-right: 0.4rem;
+  font-weight: 600;
+}
+
+.rest a {
+  display: inline-block;
+  margin-right: 1rem;
+}
+
 /* --- queue ----------------------------------------------------------------------------------- */
 
 .tabs {

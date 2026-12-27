@@ -8,7 +8,7 @@ import { Live } from "@/components/live";
 import { allInvoices, call, isId, type S } from "@/lib/api";
 import { date, money, time } from "@/lib/format";
 import { myName } from "@/lib/name";
-import { headline, IN_FLIGHT, PHASES } from "@/lib/text";
+import { IN_FLIGHT, phaseDetail, phaseName } from "@/lib/text";
 
 export const metadata: Metadata = { title: "Invoice" };
 
@@ -54,10 +54,10 @@ export default async function Invoice({ params }: PageProps<"/invoices/[id]">) {
         </dl>
       </div>
       <p className={`phase phase-${summary.phase}`}>
-        <strong>{PHASES[summary.phase]}.</strong>{" "}
+        <strong>{phaseName(summary.phase, summary.reason)}.</strong>{" "}
         {summary.phase === "posted"
           ? `ERP entry ${posting?.erp_entry_id ?? "not reported"}, ${time(summary.since)}.`
-          : headline(summary.reason)}
+          : phaseDetail(summary.phase, summary.reason)}
         {(posting || IN_FLIGHT.includes(summary.phase)) && (
           <Link href={`/reconciliation/${id}`}>Follow the posting</Link>
         )}

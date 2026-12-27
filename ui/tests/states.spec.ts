@@ -222,3 +222,33 @@ test("no screen scrolls sideways at 390 px", async ({ page }) => {
   await open(page, "Manufacture Vexitnard SARL");
   await fits();
 });
+
+test("the first screen says what the system did and why invoices wait", async ({ page }) => {
+  await page.goto("/");
+  const overview = page.getByRole("region", { name: "What the system did" });
+  await expect(overview).toContainText("15 supplier invoices received.");
+  await expect(overview).toContainText("4 approved without a person");
+  await expect(overview).toContainText("9 wait for a person, because:");
+  await expect(overview).toContainText("1 the bank account is not the one on file");
+  await expect(overview).toContainText("1 the accounting system refused it");
+  await expect(overview).toContainText("the companies and the invoices are generated");
+  await open(page, "Fournitures Calovmont SARL");
+  await page.getByRole("textbox", { name: "Reason" }).fill(reason);
+  await page.getByRole("button", { name: "Approve" }).click();
+  await expect(page.locator("p.phase")).toContainText("Posted.");
+  await page.goto("/");
+  await expect(overview).toContainText("4 approved without a person");
+  await expect(overview).toContainText("1 posted after a person approved");
+});
+
+test("a file that has not started and one that stopped say so", async ({ page }) => {
+  await books("arrivals");
+  await page.goto("/reconciliation");
+  await page.getByRole("link", { name: /Received, not started yet/ }).click();
+  await expect(page.getByTestId("phase")).toHaveText("Received, not started yet");
+  await expect(page.getByText("The system starts it by itself.")).toBeVisible();
+  await page.goto("/exceptions");
+  const stopped = page.locator(".cases > li").filter({ hasText: "Stopped" });
+  await expect(stopped).toContainText("Send the file again");
+  await expect(stopped.getByRole("link")).toHaveCount(0);
+});

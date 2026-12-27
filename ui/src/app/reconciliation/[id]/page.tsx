@@ -8,7 +8,7 @@ import { Timeline } from "@/components/timeline";
 import { call, isId, type Result, type S } from "@/lib/api";
 import { date, money, time } from "@/lib/format";
 import { myName } from "@/lib/name";
-import { IN_FLIGHT, PHASES } from "@/lib/text";
+import { IN_FLIGHT, phaseDetail, phaseName } from "@/lib/text";
 
 export const metadata: Metadata = { title: "Posting" };
 
@@ -96,11 +96,11 @@ export default async function Posting({ params }: PageProps<"/reconciliation/[id
           <section aria-labelledby="state">
             <h2 id="state">Posting</h2>
             <p className={`phase phase-${summary.phase}`}>
-              <strong data-testid="phase">{PHASES[summary.phase]}</strong>
+              <strong data-testid="phase">{phaseName(summary.phase, summary.reason)}</strong>
             </p>
             {posting ? (
               <dl className="pairs">
-                {posting.label.toLowerCase() !== PHASES[summary.phase].toLowerCase() && (
+                {posting.label.toLowerCase() !== phaseName(summary.phase, summary.reason).toLowerCase() && (
                   <div>
                     <dt>State</dt>
                     <dd>{posting.label}</dd>
@@ -132,7 +132,9 @@ export default async function Posting({ params }: PageProps<"/reconciliation/[id
                 )}
               </dl>
             ) : (
-              <p className="note">{summary.reason || "No posting yet."}</p>
+              <p className="note">
+                {summary.reason ? phaseDetail(summary.phase, summary.reason) : "No posting yet."}
+              </p>
             )}
           </section>
           <section aria-labelledby="ledger">

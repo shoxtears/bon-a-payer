@@ -37,6 +37,24 @@ export const PHASES: Record<S["Phase"], string> = {
   gone: "Stopped",
 };
 
+const NOT_STARTED = "received, not started yet";
+
+/** A file that nothing has begun on is not "being read". */
+export function phaseName(phase: S["Phase"], reason: string): string {
+  return phase === "reading" && reason === NOT_STARTED ? "Received, not started yet" : PHASES[phase];
+}
+
+/** What follows the state of an invoice. */
+export function phaseDetail(phase: S["Phase"], reason: string): string {
+  if (phase === "gone") {
+    return "Processing of this file ended before it was finished. Send the file again to start over.";
+  }
+  if (phase === "reading" && reason === NOT_STARTED) {
+    return "Nothing has begun on this file. The system starts it by itself.";
+  }
+  return headline(reason);
+}
+
 export const IN_FLIGHT: readonly S["Phase"][] = ["reading", "posting", "reconciling"];
 
 const ACTIONS: Record<string, string> = {
@@ -68,6 +86,8 @@ const ACTIONS: Record<string, string> = {
   "searching the ERP": "Searching the ERP",
   "found once in the ERP": "Found once in the ERP",
   finished: "Finished",
+  "started by the sweeper": "Started by the periodic check",
+  "ended before it started": "Ended before it started",
 };
 
 export const actionName = (action: string): string => ACTIONS[action] ?? action;
