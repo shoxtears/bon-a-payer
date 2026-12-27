@@ -74,6 +74,9 @@ class Entry(Model):
     seed: int
     history_id: str
     sha256: str
+    """Of the invoice file."""
+    history_sha256: str
+    """Of the whole history: a change in the books or the labels leaves the file as it was."""
 
 
 class Manifest(Model):
@@ -85,6 +88,8 @@ class Manifest(Model):
     items: tuple[Entry, ...]
     sha256: str
     """Over the file hashes in order, one per line."""
+    history_sha256: str
+    """Over the history hashes in the same way."""
 
 
 @dataclass(frozen=True)
@@ -96,6 +101,10 @@ class Item:
 
 def sha256(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
+
+
+def history_sha256(history: History) -> str:
+    return sha256(history.model_dump_json().encode())
 
 
 def rendered(history: History) -> bytes:
@@ -152,7 +161,12 @@ def _entries(
 ) -> list[Entry]:
     position, seed = task
     return [
-        Entry(seed=seed, history_id=h.history_id, sha256=sha256(render_file(h)))
+        Entry(
+            seed=seed,
+            history_id=h.history_id,
+            sha256=sha256(render_file(h)),
+            history_sha256=history_sha256(h),
+        )
         for h in histories(name, seed, position, size)
     ]
 
@@ -181,6 +195,7 @@ def _manifest(name: str, size: int, protocol: str | None, entries: list[Entry]) 
         protocol=protocol,
         items=tuple(entries),
         sha256=sha256("\n".join(e.sha256 for e in entries).encode()),
+        history_sha256=sha256("\n".join(e.history_sha256 for e in entries).encode()),
     )
 
 
@@ -232,6 +247,8 @@ def dataset(name: str) -> Iterator[Item]:
             history = year[entry.history_id]
         else:
             history = histories(name, entry.seed, position, size)[0]
+        if history_sha256(history) != entry.history_sha256:
+            raise ManifestMismatch(f"{entry.history_id}: the history differs from the manifest")
         yield _item(folder / entry.history_id, history, entry.sha256)
 
 

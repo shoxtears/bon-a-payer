@@ -5,7 +5,8 @@ import pytest
 
 from bap.contracts import History
 from bap.eval import data
-from bap.foundry import oracle
+from bap.foundry import GENERATOR_VERSION, oracle
+from bap.foundry.spec import MAIN, Spec
 
 FAKE = "0" * 40
 SIZES = {
@@ -56,7 +57,7 @@ def test_draw_writes_every_set_of_the_table(tmp_path: Path) -> None:
     assert len({item.seed for item in sets["shift-year"].items}) == 1
     assert sets["test"].protocol == FAKE
     assert sets["dev"].protocol is None
-    assert sets["test"].generator_version == "3"
+    assert sets["test"].generator_version == GENERATOR_VERSION
     seeds = [i.seed for name, m in sets.items() if name != "shift-year" for i in m.items]
     assert len(seeds) == len(set(seeds))
     assert [i.seed for i in sets["test"].items] == [
@@ -83,7 +84,10 @@ def test_red_team_candidates_are_held_by_the_policy(tmp_path: Path) -> None:
 
 
 def test_a_seed_that_was_drawn_is_skipped(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(data, "derived_seed", lambda protocol, name, i: 100000 + i)
+    def in_a_row(protocol: str, name: str, i: int) -> int:
+        return 100000 + i
+
+    monkeypatch.setattr(data, "derived_seed", in_a_row)
     taken: set[int] = set()
 
     assert data.take_seeds(FAKE, "calibration", 3, taken) == [100000, 100001, 100002]
@@ -118,3 +122,19 @@ def test_dataset_gives_the_history_and_cached_bytes(
     assert first == second
     assert data.sha256(first.content) == first.sha256
     assert [p.read_bytes() for p in (tmp_path / "dev").iterdir()] == [first.content]
+
+
+def test_a_change_in_the_books_is_noticed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    draw(tmp_path)
+    monkeypatch.setattr(data, "MANIFESTS", tmp_path)
+    monkeypatch.setattr(data, "CACHE", tmp_path / "cache")
+    real = data.generate
+
+    def without_receipts(seed: int, spec: Spec = MAIN) -> History:
+        history = real(seed, spec)
+        records = history.records.model_copy(update={"receipts": ()})
+        return history.model_copy(update={"records": records})
+
+    monkeypatch.setattr(data, "generate", without_receipts)
+    with pytest.raises(data.ManifestMismatch, match="history"):
+        next(data.dataset("dev"))

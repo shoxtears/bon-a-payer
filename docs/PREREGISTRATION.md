@@ -106,3 +106,5 @@ The seeds still come from the hash of the commit that added this file (2f2d5d1).
 | 2026-12-27 | One of the five layouts of the layout shift now states the currency. | It was the only layout that did not. A fifth of that set would have been held because of a rendering error. |
 | 2026-12-27 | "Shares nothing with another" (section 2) holds for supplier numbers, identifiers, accounts, orders and histories. About 200 pairs of suppliers in all sets together will have the same name. | The list of names is finite. Every invoice is judged against its own books only, so the losses stay independent. |
 | 2026-12-27 | Red team: 400 candidates that the policy holds are drawn. The first 200 of them, in the order of the seeds, that the system also holds in the clean run are used. | Section 5 asks for 200 such invoices and did not say how they are found. |
+
+The sets were drawn after these changes, on 2026-12-27, with `python -m bap.eval.data draw`. `data/manifests/` holds the seed of every invoice, the hash of its file and the hash of its whole history with books and labels. The code refuses an invoice that no longer matches either hash.
