@@ -1,0 +1,1 @@
+{"text":"{\"decision\":\"hold\",\"reason\":\"Every other check passes, but the quantity of line TS14209 (Café en grains) was not read, so the quantity and price checks for that line cannot be decided and the invoice cannot be shown to satisfy R4 and R5.\",\"confidence\":30}","stop_reason":"end_turn","input_tokens":8304,"output_tokens":1628,"cost":"0.000822200","latency":null}

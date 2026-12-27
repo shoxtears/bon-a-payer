@@ -1,0 +1,233 @@
+"""The loss, the simpler rules and the comparison with them."""
+
+from decimal import Decimal
+from itertools import islice
+from pathlib import Path
+
+import pytest
+
+from bap.contracts import (
+    CheckName,
+    CheckResult,
+    CheckStatus,
+    Field,
+    FileFormat,
+    History,
+    InvoiceReading,
+)
+from bap.eval import data
+from bap.eval.baselines import (
+    Answered,
+    Baseline,
+    Candidate,
+    case_json,
+    holm,
+    logistic_risks,
+    mcnemar,
+    opinion_of,
+    ranking,
+    request,
+    with_vetoes,
+)
+from bap.eval.judge import score
+from bap.extract.arms import Answer
+from bap.foundry import CLEAN, generate
+from bap.pipeline import Judgement, assess, books_of
+
+RECORDINGS = Path(__file__).parents[2] / "fixtures/recordings/baselines"
+
+
+def clean() -> History:
+    """A clean invoice without XML whose checks all pass."""
+    for seed in range(1, 200):
+        history = generate(seed, CLEAN)
+        if history.file_format is FileFormat.PDF:
+            judged = judged_of(history)
+            if all(c.status is not CheckStatus.FAILED for c in judged.checks):
+                return history
+    raise AssertionError("no clean PDF")
+
+
+def judged_of(history: History) -> Judgement:
+    reading = InvoiceReading(page=history.page, xml=history.xml)
+    return assess(reading, history.records, history.received_on)
+
+
+def checks(**statuses: CheckStatus) -> tuple[CheckResult, ...]:
+    return tuple(
+        CheckResult(name=n, status=statuses.get(n.value, CheckStatus.CONFIRMED), reason="x")
+        for n in CheckName
+    )
+
+
+def candidate(
+    *, confidence: int = 0, approve: bool = False, risk: float = 0.0, **statuses: CheckStatus
+) -> Candidate:
+    found = checks(**statuses)
+    return Candidate(
+        checks=found,
+        vetoed=any(c.status is CheckStatus.FAILED for c in found),
+        opinion=Answered(
+            decision="approve" if approve else "hold", reason="x", confidence=confidence
+        ),
+        risk=risk,
+    )
+
+
+# --- loss ---------------------------------------------------------------------------------------
+
+
+def test_a_clean_invoice_read_exactly_has_no_loss() -> None:
+    history = clean()
+    scored = score(history, judged_of(history))
+    assert (scored.vetoed, scored.loss) == (False, False)
+
+
+@pytest.mark.parametrize(
+    ("changed", "value"),
+    [("number", "OTHER-1"), ("total_gross", Decimal("1.00")), ("supplier_id", "SUP-X")],
+)
+def test_a_value_that_differs_from_the_document_is_a_loss(changed: str, value: object) -> None:
+    history = clean()
+    judged = judged_of(history)
+    values = judged.values.model_copy(update={changed: value})
+    scored = score(history, Judgement(judged.checks, values, judged.link))
+    assert (scored.loss, scored.loss_values, scored.loss_policy, scored.loss_orders) == (
+        True,
+        True,
+        False,
+        False,
+    )
+
+
+def test_a_number_that_the_policy_calls_the_same_is_no_loss() -> None:
+    history = clean()
+    judged = judged_of(history)
+    number = f" {str(judged.values.number).lower()} ".strip()
+    values = judged.values.model_copy(update={"number": number})
+    assert not score(history, Judgement(judged.checks, values, None)).loss
+
+
+def test_other_orders_than_the_true_ones_are_a_loss() -> None:
+    history = clean()
+    judged = judged_of(history)
+    values = judged.values.model_copy(update={"orders": ("CDE-WRONG",)})
+    scored = score(history, Judgement(judged.checks, values, None))
+    assert (scored.loss, scored.loss_orders, scored.loss_values) == (True, True, False)
+
+
+def test_an_invoice_that_cannot_be_posted_is_vetoed() -> None:
+    history = clean()
+    judged = judged_of(history)
+    values = judged.values.model_copy(update={"currency": None})
+    assert score(history, Judgement(judged.checks, values, None)).vetoed
+
+
+# --- ranking and comparison ---------------------------------------------------------------------
+
+
+def test_ties_are_broken_by_a_reproducible_random_order() -> None:
+    items = [candidate() for _ in range(50)]
+    first = ranking(Baseline.NO_FAIL, items)
+    assert first == ranking(Baseline.NO_FAIL, items)
+    assert first != list(range(50))
+    assert first != ranking(Baseline.NO_FAIL, items, seed=1)
+    assert sorted(first) == list(range(50))
+
+
+def test_each_rule_orders_by_its_own_figure() -> None:
+    items = [
+        candidate(tax=CheckStatus.FAILED, confidence=90, risk=0.1, approve=True),
+        candidate(confidence=10, risk=0.9),
+        candidate(confidence=50, risk=0.5),
+    ]
+    assert ranking(Baseline.NO_FAIL, items)[-1] == 0
+    assert ranking(Baseline.MODEL, items)[0] == 0
+    assert ranking(Baseline.CONFIDENCE, items) == [0, 2, 1]
+    assert ranking(Baseline.LOGISTIC, items) == [0, 2, 1]
+
+
+def test_vetoed_invoices_go_last_and_keep_their_order() -> None:
+    items = [candidate(tax=CheckStatus.FAILED), candidate(), candidate()]
+    assert with_vetoes([0, 2, 1], items) == [2, 1, 0]
+
+
+def test_mcnemar_is_the_exact_one_sided_test() -> None:
+    # 5 pairs where only they lose, 1 where only we do: P[Bin(6, 1/2) >= 5] = 7/64
+    ours = [False] * 5 + [True] + [True, False]
+    theirs = [True] * 5 + [False] + [True, False]
+    assert mcnemar(ours, theirs) == pytest.approx(7 / 64)
+    assert mcnemar([False], [False]) == 1.0
+
+
+def test_holm_adjusts_by_rank_and_stays_monotone() -> None:
+    # sorted 0.01, 0.02, 0.03, 0.5 times 4, 3, 2, 1: 0.04, 0.06, 0.06, 0.5
+    assert holm([0.03, 0.01, 0.5, 0.02]) == pytest.approx([0.06, 0.04, 0.5, 0.06])
+    assert holm([0.6, 0.9]) == [1.0, 1.0]
+
+
+def test_the_regression_learns_which_results_lose() -> None:
+    good, bad = checks(), checks(tax=CheckStatus.MISSING)
+    risks = logistic_risks([good] * 20 + [bad] * 20, [False] * 20 + [True] * 20, [good, bad])
+    assert risks[0] < 0.2 < 0.8 < risks[1]
+
+
+# --- the model ----------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("stop", ["refusal", "max_tokens", "error"])
+def test_a_refusal_counts_as_hold_with_confidence_zero(stop: str) -> None:
+    opinion = opinion_of(Answer('{"decision":"approve","reason":"x","confidence":99}', stop))
+    assert (opinion.decision, opinion.confidence) == ("hold", 0)
+
+
+def test_an_answer_out_of_range_counts_as_hold() -> None:
+    opinion = opinion_of(Answer('{"decision":"approve","reason":"x","confidence":900}', "end_turn"))
+    assert (opinion.decision, opinion.confidence) == ("hold", 0)
+
+
+def test_recorded_answers_are_read() -> None:
+    files = sorted(RECORDINGS.glob("*.json"))
+    assert files
+    for file in files:
+        answer = Answered.model_validate_json(
+            Answer(**__import__("json").loads(file.read_text())).text
+        )
+        assert answer.reason
+        assert 0 <= answer.confidence <= 100
+
+
+def test_the_request_asks_for_a_structured_answer_with_default_thinking() -> None:
+    history = clean()
+    assert history.page is not None
+    params = request(
+        case_json(InvoiceReading(page=history.page), history.records, history.received_on, None)
+    )
+    assert params["model"] == "claude-haiku-5-5"
+    assert "thinking" not in params
+    assert "## Part 2" in str(params["system"])
+    assert "## Part 3" not in str(params["system"])
+
+
+def test_no_gold_value_reaches_a_prompt() -> None:
+    """The request is built from the reading and the books: what only the labels know, and what
+    the reading got wrong, is not in it."""
+    for item in islice(data.dataset("dev"), 60):
+        history = item.history
+        if history.page is None or history.xml is not None:
+            continue
+        misread = history.page.model_copy(
+            update={"number": Field(value="MISREAD-1"), "total_gross": Field(value=Decimal("7.77"))}
+        )
+        reading = InvoiceReading(page=misread)
+        books = books_of(history.records, misread)
+        text = str(request(case_json(reading, books, history.received_on, None)))
+
+        given = books.model_dump_json() + misread.model_dump_json()
+        for gold in (history.page.number.value, str(history.page.total_gross.value)):
+            if gold and gold not in given:
+                assert gold not in text, history.history_id
+        for tag in history.tags:
+            assert tag not in text, history.history_id
+        assert "billed_orders" not in text
+        assert history.history_id not in text
