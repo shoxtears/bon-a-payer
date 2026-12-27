@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 import bap
 from bap.risk.release import DECIDES, differences, release
 
@@ -24,7 +26,8 @@ def test_a_release_is_the_same_until_something_that_decides_changes(tmp_path: Pa
     root = package(tmp_path)
     before = release(root)
 
-    (root / "workflow" / "worker.py").write_text("x = 2\n")
+    (root / "eval").mkdir()
+    (root / "eval" / "report.py").write_text("x = 2\n")
     (root / "match" / "__pycache__").mkdir()
     (root / "match" / "__pycache__" / "code.pyc").write_bytes(b"0")
     assert differences(before, release(root)) == []
@@ -46,3 +49,23 @@ def test_models_and_calibration_data_are_named() -> None:
         "the calibration data differs",
     ]
     assert differences(now, release()) == []
+
+
+@pytest.mark.parametrize(
+    "name", ["workflow/workflow.py", "workflow/worker.py", "db/store.py", "db/schema.sql"]
+)
+def test_a_change_to_what_carries_a_decision_out_is_a_difference(tmp_path: Path, name: str) -> None:
+    root = package(tmp_path)
+    before = release(root)
+
+    (root / name).write_text("threshold = 10\n")
+
+    assert differences(before, release(root)) == ["the code that decides differs"]
+
+
+def test_another_version_of_a_library_is_a_difference() -> None:
+    now = release()
+    assert {"pypdfium2", "rapidocr", "pydantic", "numpy"} <= now.libraries.keys()
+    then = now.model_copy(update={"libraries": now.libraries | {"rapidocr": "0.1"}})
+
+    assert differences(now, then) == ["libraries: rapidocr differs"]

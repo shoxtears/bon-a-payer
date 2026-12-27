@@ -1,4 +1,5 @@
-"""What a certificate was made for: the code that decides, the prompts and the models.
+"""What a certificate was made for: the code that decides and posts, the prompts, the models and
+the libraries.
 
 ``bap.eval.confirm calibration`` writes a ``Release`` next to the certificates. Code that uses
 them compares it with ``release()``. It reads the installed package, so it works without git.
@@ -6,6 +7,7 @@ them compares it with ``release()``. It reads the installed package, so it works
 
 import hashlib
 from collections.abc import Mapping
+from importlib.metadata import version
 from pathlib import Path
 
 from pydantic import JsonValue
@@ -16,9 +18,10 @@ from bap.extract.arms import HAIKU, MAX_TOKENS, ModelArm
 from bap.orders.agent import MAX_OUTPUT_TOKENS, MAX_TURNS, SYSTEM_PROMPT, WALL_SECONDS
 from bap.orders.contained import HAIKU as AGENT_MODEL
 
-# Files and folders of the package.
+# Files and folders of the package that take part in a decision or carry it out.
 DECIDES = (
     "contracts.py",
+    "db",
     "erp_client.py",
     "extract",
     "match",
@@ -27,10 +30,25 @@ DECIDES = (
     "read",
     "risk",
     "verify",
-    "workflow/activities.py",
-    "workflow/allocate.py",
-    "workflow/models.py",
-    "workflow/posting.py",
+    "workflow",
+)
+# Installed distributions that read, decide or post.
+LIBRARIES = (
+    "anthropic",
+    "claude-agent-sdk",
+    "defusedxml",
+    "httpx",
+    "numpy",
+    "onnxruntime",
+    "pillow",
+    "psycopg",
+    "pydantic",
+    "pypdf",
+    "pypdfium2",
+    "rapidfuzz",
+    "rapidocr",
+    "schwifty",
+    "temporalio",
 )
 AGENT_PROMPT = "orders/agent.py:SYSTEM_PROMPT"
 
@@ -41,6 +59,8 @@ class Release(Model):
     prompts: dict[str, str]
     models: dict[str, str]
     settings: dict[str, JsonValue]
+    libraries: dict[str, str]
+    """Installed versions."""
     calibration_data: str | None = None
     """The hash of the rows that were calibrated on. None for the code that is installed."""
 
@@ -67,6 +87,7 @@ def release(package: Path = Path(bap.__file__).parent) -> Release:
         code=_sha256("".join(f"{n} {d}\n" for n, d in files.items()).encode()),
         prompts=prompts,
         models={"extraction": HAIKU, "order_agent": AGENT_MODEL},
+        libraries={name: version(name) for name in LIBRARIES},
         settings={
             "extraction": {
                 "router": "llm-text for a text layer, llm-vision for a scan",
@@ -91,6 +112,7 @@ def differences(a: Release, b: Release) -> list[str]:
         ("prompts", a.prompts, b.prompts),
         ("models", a.models, b.models),
         ("settings", a.settings, b.settings),
+        ("libraries", a.libraries, b.libraries),
     )
     for what, mine, theirs in pairs:
         found += [
