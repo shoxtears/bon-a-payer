@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 import bap
-from bap.risk.release import DECIDES, ROWS_RUN, differences, release
+from bap.risk.release import DECIDES, differences, release
 
 
 def package(root: Path) -> Path:
@@ -20,10 +20,6 @@ def package(root: Path) -> Path:
 
 def test_every_named_part_exists_in_the_package() -> None:
     assert [n for n in DECIDES if not (Path(bap.__file__).parent / n).exists()] == []
-
-
-def test_every_file_that_the_rows_run_is_one_that_decides() -> None:
-    assert release().files.keys() >= ROWS_RUN
 
 
 def test_a_release_is_the_same_until_something_that_decides_changes(tmp_path: Path) -> None:

@@ -394,18 +394,17 @@ def test_reissue_replaces_the_release_when_every_row_is_as_it_was(
     area, rows = calibrated(tmp_path)
     path = area.reports / "calibration.json"
     before = confirm.Calibration.model_validate_json(path.read_bytes())
-    # a file that the comparison runs
     older = before.release.model_copy(
         update={"code": "older", "files": before.release.files | {"risk/decide.py": "older"}}
     )
     results.write_report(area, "calibration", before.model_copy(update={"release": older}))
     reading(monkeypatch, rows)
 
-    confirm.reissue(area)
+    confirm.reissue(area, "read the diff; tests/risk")
 
     after = confirm.Calibration.model_validate_json(path.read_bytes())
     assert after.release == before.release
-    assert [(r.replaced.code, r.unrun, r.reviewed) for r in after.reissued] == [("older", (), None)]
+    assert [r.replaced.code for r in after.reissued] == ["older"]
     assert after.certificates == before.certificates
 
 
@@ -418,38 +417,39 @@ def test_reissue_changes_nothing_when_a_row_differs(
     reading(monkeypatch, [rows[0], row(1, vetoed=True), *rows[2:]])
 
     with pytest.raises(freeze.Refused, match="H-1: scored"):
-        confirm.reissue(area)
+        confirm.reissue(area, "read the diff")
 
     assert path.read_bytes() == before
 
 
-def test_reissue_needs_a_review_of_the_changed_files_that_it_does_not_run(
+def test_reissue_needs_a_written_review_and_names_what_changed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     area, rows = calibrated(tmp_path)
     path = area.reports / "calibration.json"
     report = confirm.Calibration.model_validate_json(path.read_bytes())
+    # judging an invoice runs decide.py, and the rows still cannot vouch for all of it
+    files = report.release.files | {"risk/decide.py": "older", "db/gone.py": "x"}
+    libraries = report.release.libraries | {"temporalio": "0.1"}
     older = report.release.model_copy(
-        update={
-            "code": "older",
-            "files": report.release.files | {"workflow/workflow.py": "older", "db/gone.py": "x"},
-            "libraries": report.release.libraries | {"temporalio": "0.1"},
-        }
+        update={"code": "older", "files": files, "libraries": libraries}
     )
     results.write_report(area, "calibration", report.model_copy(update={"release": older}))
     before = path.read_bytes()
     reading(monkeypatch, rows)
 
-    with pytest.raises(freeze.Refused, match=r"--reviewed: db/gone\.py, workflow/workflow\.py"):
-        confirm.reissue(area)
+    with pytest.raises(freeze.Refused, match=r"--reviewed: .*db/gone\.py, risk/decide\.py"):
+        confirm.reissue(area, None)
     assert path.read_bytes() == before
 
     confirm.reissue(area, "read the diff; tests/workflow")
 
     [entry] = confirm.Calibration.model_validate_json(path.read_bytes()).reissued
     assert entry.reviewed == "read the diff; tests/workflow"
-    assert entry.unrun == ("db/gone.py", "workflow/workflow.py")
-    assert entry.libraries == ("temporalio",)
+    assert entry.differences == (
+        "the code that decides differs: db/gone.py, risk/decide.py",
+        "libraries: temporalio differs",
+    )
 
 
 def test_reissue_refuses_rows_that_were_not_calibrated_on(
@@ -460,4 +460,4 @@ def test_reissue_refuses_rows_that_were_not_calibrated_on(
     reading(monkeypatch, rows[1:])
 
     with pytest.raises(freeze.Refused, match="not those that were calibrated on"):
-        confirm.reissue(area)
+        confirm.reissue(area, "read the diff")

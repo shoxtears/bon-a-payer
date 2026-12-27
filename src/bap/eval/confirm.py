@@ -26,7 +26,7 @@ from bap.risk.bounds import lower, upper
 from bap.risk.calibrate import THRESHOLDS, Certificate, Judged, dial
 from bap.risk.mcnemar import discordant, mcnemar_two_sided
 from bap.risk.prevalence import Interval, risk_at_prevalence
-from bap.risk.release import ROWS_RUN, Release, changed_files, release
+from bap.risk.release import Release, differences, release
 
 type Verdict = Literal["supported", "not supported", "insufficient evidence"]
 
@@ -138,12 +138,11 @@ class Reissue(results.Model):
     date: datetime
     replaced: Release
     """The release that the certificates were made for until then."""
-    reviewed: str | None
-    """What was checked, and by which tests, for the files that the comparison did not run."""
-    unrun: tuple[str, ...]
-    """Those files, among the changed ones."""
-    libraries: tuple[str, ...]
-    """Libraries whose version changed."""
+    differences: tuple[str, ...]
+    """What had changed since then, files and libraries by name."""
+    reviewed: str
+    """What was checked, and by which tests. Comparing rows runs the judging of an invoice and
+    not the steps that post it."""
 
 
 class Calibration(results.Report):
@@ -203,7 +202,7 @@ def reissued(
     stored: Sequence[InvoiceRow],
     fresh: Sequence[InvoiceRow],
     now: datetime,
-    reviewed: str | None = None,
+    reviewed: str | None,
 ) -> Calibration:
     """``old`` for the installed release, if the installed code judges the calibration set as
     the code did that made the certificates. ``stored`` are the rows of then, ``fresh`` of now.
@@ -217,26 +216,17 @@ def reissued(
     if dial(_judged(dev), _judged(fresh)) != old.certificates:
         raise freeze.Refused("the certificates come out different")
     new = release().model_copy(update={"calibration_data": data_sha256})
-    unrun = tuple(f for f in changed_files(old.release, new) if f not in ROWS_RUN)
-    if unrun and not reviewed:
+    changed = tuple(differences(old.release, new))
+    if not reviewed:
         raise freeze.Refused(
-            "comparing rows does not run these changed files, so say what was checked and by "
-            f"which tests with --reviewed: {', '.join(unrun)}"
+            "comparing rows does not run the steps that post, so say what was checked and by "
+            f"which tests with --reviewed: {'; '.join(changed) or 'nothing has changed'}"
         )
-    before, after = old.release.libraries, new.libraries
-    replaced = Reissue(
-        date=now,
-        replaced=old.release,
-        reviewed=reviewed,
-        unrun=unrun,
-        libraries=tuple(
-            sorted(n for n in before.keys() | after.keys() if before.get(n) != after.get(n))
-        ),
-    )
+    replaced = Reissue(date=now, replaced=old.release, differences=changed, reviewed=reviewed)
     return old.model_copy(update={"release": new, "reissued": (*old.reissued, replaced)})
 
 
-def reissue(area: results.Area, reviewed: str | None = None) -> Path:
+def reissue(area: results.Area, reviewed: str | None) -> Path:
     """Read the calibration set again from stored answers and replace the release."""
     old = _calibration_report(area)
     items = readings.items_of("calibration", area, require=access.require_logged)

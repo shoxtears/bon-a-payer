@@ -50,51 +50,6 @@ LIBRARIES = (
     "schwifty",
     "temporalio",
 )
-# The files that judging an invoice runs, so that comparing its rows checks them. Whatever else
-# DECIDES covers, a new file too, was not run by the comparison until it is named here.
-# pipeline.py and workflow/activities.py are not named: the rows run their helpers only, not the
-# steps of production (LiveSteps and the activities), so a change there needs a review.
-ROWS_RUN = frozenset(
-    {
-        "contracts.py",
-        "extract/arms.py",
-        "extract/build.py",
-        "extract/convert.py",
-        "extract/evidence.py",
-        "extract/layout.py",
-        "extract/router.py",
-        "match/__init__.py",
-        "match/bank.py",
-        "match/binding.py",
-        "match/case.py",
-        "match/duplicate.py",
-        "match/findings.py",
-        "match/hybrid.py",
-        "match/limits.py",
-        "match/normalise.py",
-        "match/orders.py",
-        "match/parties.py",
-        "match/placement.py",
-        "match/price.py",
-        "match/tax.py",
-        "match/values.py",
-        "orders/books.py",
-        "orders/model.py",
-        "orders/set_search.py",
-        "read/container.py",
-        "read/page.py",
-        "read/xml.py",
-        "risk/decide.py",
-        "verify/__init__.py",
-        "verify/header.py",
-        "verify/page.py",
-        "verify/parties.py",
-        "verify/table.py",
-        "workflow/allocate.py",
-        "workflow/models.py",
-        "workflow/posting.py",
-    }
-)
 AGENT_PROMPT = "orders/agent.py:SYSTEM_PROMPT"
 
 
@@ -153,15 +108,12 @@ def release(package: Path = Path(bap.__file__).parent) -> Release:
     )
 
 
-def changed_files(a: Release, b: Release) -> list[str]:
-    return sorted(n for n in a.files.keys() | b.files.keys() if a.files.get(n) != b.files.get(n))
-
-
 def differences(a: Release, b: Release) -> list[str]:
     """What does not match. The calibration data counts only when both name it."""
     found: list[str] = []
     if a.code != b.code:
-        named = ", ".join(changed_files(a, b))
+        names = sorted(a.files.keys() | b.files.keys())
+        named = ", ".join(n for n in names if a.files.get(n) != b.files.get(n))
         found.append("the code that decides differs" + (f": {named}" if named else ""))
     pairs: tuple[tuple[str, Mapping[str, object], Mapping[str, object]], ...] = (
         ("prompts", a.prompts, b.prompts),
