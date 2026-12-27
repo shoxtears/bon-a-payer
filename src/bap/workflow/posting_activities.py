@@ -163,8 +163,9 @@ class PostingActivities:
         # was misread once and corrected. The workflow id finds those rows.
         rows = await self.database.rows_of_workflow(owner[0], key)
         stopped = (PostingState.READY, PostingState.VOID, PostingState.REJECTED)
-        # Those that may be in the ledger first: they end the question.
-        for other in sorted(rows, key=lambda row: row.state in stopped):
+        in_flight = (PostingState.DISPATCHED, PostingState.UNRESOLVED)
+        # First what is in flight and must be followed, then what is in the ledger.
+        for other in sorted(rows, key=lambda r: (r.state not in in_flight, r.state in stopped)):
             match other.state:
                 case PostingState.READY | PostingState.VOID | PostingState.REJECTED:
                     if other.run_id == owner[1]:
@@ -175,6 +176,8 @@ class PostingActivities:
                         note = f"{_stopped(other, True)} (number {other.request.invoice_number})"
                         return Prepared(earlier=view(other), note=note)
                     await self._adopt_stopped(other, owner)
+                case PostingState.DISPATCHED | PostingState.UNRESOLVED:
+                    return await self._follow_other(other, owner)
                 case _:
                     return await self._refused(other, owner, _in_the_ledger(other))
         before = await self.database.posting(key)
@@ -245,11 +248,29 @@ class PostingActivities:
             )
             if row is None:
                 continue
+            if row.request.business_key != key and row.workflow_id == owner[0]:
+                # ``reserve`` wrote nothing: another row of ours may be in the ledger.
+                if row.state in in_flight:
+                    return await self._follow_other(row, owner)
+                if row.state in (PostingState.CONFIRMED, PostingState.DISCREPANT):
+                    return await self._refused(row, owner, _in_the_ledger(row))
+            unsent = row.state in (PostingState.VOID, PostingState.REJECTED)
+            if unsent and (row.workflow_id, row.run_id) != owner:
+                # Written since we looked, for example a rejection in another file: ask.
+                return Prepared(earlier=view(row), note=_stopped(row, row.workflow_id == owner[0]))
             if (row.workflow_id, row.run_id) != owner:
                 return await self._refused(row, owner)
             await self.probe(Point.PREPARE_AFTER)
             return Prepared(posting=view(row), payload_hash=checked)
         raise ApplicationError("the supplier's postings kept changing", type="BooksMoving")
+
+    async def _follow_other(self, row: Posting, owner: tuple[str, str]) -> Prepared:
+        """A posting of this file under another key may be in flight: follow it, send nothing."""
+        key, request = row.request.business_key, row.request
+        await self.database.take_over(key, *owner)
+        total = request.total_gross
+        note = f"under number {request.invoice_number} over {total.amount} {total.currency}"
+        return Prepared(posting=view(await self._current(key)), note=note)
 
     async def _stop(
         self,

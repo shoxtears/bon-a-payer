@@ -151,11 +151,15 @@ class Database:
             return [posting for posting in found if posting is not None]
 
     async def settled_of_supplier(self, supplier_id: str) -> frozenset[str]:
-        """The keys of our rows that the ERP has booked. They stay so."""
+        """The keys of our rows that the ERP shows as we hold them. They stay so.
+
+        A DISCREPANT row is not one: the ERP shows an entry that differs from our request, and
+        may not show the quantities the row holds.
+        """
         async with self._transaction() as connection:
             cursor = await connection.execute(
                 "SELECT business_key FROM postings WHERE request->>'supplier_id' = %s"
-                " AND state IN ('confirmed', 'discrepant')",
+                " AND state = 'confirmed'",
                 (supplier_id,),
             )
             return frozenset(str(row["business_key"]) for row in await cursor.fetchall())
@@ -239,6 +243,11 @@ class Database:
         one of this ``attempt`` under the next. ``person`` approved exactly that attempt; only
         then is a REJECTED row reopened, or a row of another run or workflow taken over. The
         other READY rows of this workflow become VOID.
+
+        A workflow never reserves while another row of it may be in the ledger. If one is
+        DISPATCHED, UNRESOLVED, CONFIRMED or DISCREPANT under another key, nothing is written and
+        that row is returned. The others are made VOID first: a dispatch that marks its row at
+        the same time has either done so, and is seen here, or finds no READY row.
         """
         key = request.business_key
         async with self._transaction() as connection:
@@ -254,6 +263,15 @@ class Database:
             assert current is not None
             if current["revision"] != revision:
                 return None
+            await _void_ready(connection, workflow_id, f"replaced by {key}", except_key=key)
+            cursor = await connection.execute(
+                "SELECT business_key FROM postings WHERE workflow_id = %s AND business_key <> %s"
+                " AND state IN ('dispatched', 'unresolved', 'confirmed', 'discrepant')"
+                " ORDER BY state IN ('confirmed', 'discrepant'), created_at LIMIT 1",
+                (workflow_id, key),
+            )
+            if (other := await cursor.fetchone()) is not None:
+                return await _posting(connection, str(other["business_key"]))
             await connection.execute(
                 "SELECT 1 FROM postings WHERE business_key = %s FOR UPDATE", (key,)
             )
@@ -307,7 +325,6 @@ class Database:
                 raise IllegalTransition(f"reference {request.reference} belongs to another key")
             if action:
                 await _insert_event(connection, _posting_event(posting, person or SYSTEM, action))
-            await _void_ready(connection, workflow_id, f"replaced by {key}", except_key=key)
             await connection.execute(
                 "UPDATE supplier_revisions SET revision = revision + 1 WHERE supplier_id = %s",
                 (request.supplier_id,),

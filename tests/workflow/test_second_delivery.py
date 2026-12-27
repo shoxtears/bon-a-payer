@@ -1,6 +1,7 @@
 """What a later delivery, a cancellation or a late activity finds. From the fourth review."""
 
 import asyncio
+import dataclasses
 from datetime import date
 from decimal import Decimal
 
@@ -15,12 +16,13 @@ from bap.contracts import (
     Field,
     FinalState,
     Mode,
+    PostingRequest,
     PostingState,
     RegisteredInvoice,
     RegisteredLine,
 )
 from bap.db.store import Database
-from bap.workflow.models import LedgerEvidence, Phase, Values
+from bap.workflow.models import Attempt, LedgerEvidence, Phase, Release, Resolve, Values
 from bap.workflow.posting import business_key, reference_for, values_of
 from bap.workflow.probes import Point, Probe
 from bap.workflow.workflow import InvoiceWorkflow
@@ -297,3 +299,164 @@ async def test_shadow_counts_an_unbooked_quantity_as_a_hold(system: System) -> N
         result = await handle.result()
 
     assert result.reason == "shadow mode: would hold"
+
+
+async def test_a_posting_marked_before_prepare_is_followed_and_a_release_asks_again(
+    system: System,
+) -> None:
+    """Run 1 ends with a READY row, and its dispatch marks it while run 2 waits for a person."""
+    misread = business_key(values_of(invoice_doc(MISREAD), "F001"))
+    reached = asyncio.Event()
+
+    async def stall(point: str) -> None:
+        if point == Point.DISPATCH_BEFORE and not reached.is_set():
+            reached.set()
+            await asyncio.Event().wait()
+
+    async with system.worker(stall):
+        first = await system.start(system.invoice(doc=invoice_doc(MISREAD)))
+        await reached.wait()
+        await first.terminate()
+        row = await system.database.posting(misread)
+        assert row is not None
+
+        second = await system.start(system.invoice(), workflow_id=first.id)
+        await system.until_detail(second, f"(number {MISREAD})")
+        marked = await system.database.transition(
+            misread,
+            PostingState.READY,
+            PostingState.DISPATCHED,
+            attempt=row.attempt,
+            payload_hash=row.payload_hash,
+        )
+        assert marked is not None
+        await system.approve(second)
+
+        status = await system.until(second, Phase.UNRESOLVED)
+        day = today(system)
+        system.erp.close_day()
+        evidence = LedgerEvidence(attempt=status.attempt, name="Claire", day=day, reason="read it")
+        await second.execute_update(InvoiceWorkflow.resolve, evidence)
+
+        # The approval was given about the old number: she is asked about the new one.
+        status = await system.until_detail(second, f"under number {MISREAD}")
+        assert "post this invoice as number FA-2026-101" in status.detail
+        assert await system.state(misread) is PostingState.VOID
+        assert system.sent() == 0
+
+        await system.approve(second)
+        assert (await second.result()).state is FinalState.POSTED
+
+    assert await system.state(misread) is PostingState.VOID
+    assert system.sent() == 1
+    assert len(entries(system)) == 1
+
+
+def another_run(invoice: Invoice) -> None:
+    info = invoice.environment.info
+    invoice.environment.info = dataclasses.replace(info, workflow_run_id="run2")
+
+
+@pytest.mark.parametrize("answered", [True, False], ids=["booked", "no answer"])
+async def test_a_dispatch_that_marks_during_prepare_stops_the_new_reservation(
+    system: System, answered: bool
+) -> None:
+    """The old dispatch marks after ``prepare`` has read the row as READY."""
+    load(system, books({"CDE-A": 200}))
+    old = Invoice(system, "a", bill("FA-1", 100, "0.120", "CDE-A"), system.posting_activities())
+    first = (await old.prepare()).posting
+    assert first is not None
+    if not answered:
+        system.erp.fault(first.reference, "lost_request")
+
+    class Late(Database):
+        async def take_over(self, business_key: str, workflow_id: str, run_id: str) -> None:
+            await old.dispatch()
+            await super().take_over(business_key, workflow_id, run_id)
+
+    activities = system.posting_activities()
+    activities.database = Late(system.database.dsn)
+    new = Invoice(system, "a", bill("FA-7", 100, "0.120", "CDE-A"), activities)
+    another_run(new)
+    asked = (await new.prepare()).earlier
+    assert asked is not None
+    attempt = Attempt(business_key=asked.business_key, attempt=asked.attempt)
+    new.order = new.order.model_copy(update={"approved_by": "Claire", "asked_about": attempt})
+
+    answer = await new.prepare()
+
+    if answered:
+        assert "already in the ledger as number FA-1, entry EC" in answer.refusal
+    else:
+        assert answer.posting is not None
+        assert answer.posting.business_key == first.business_key  # followed, not replaced
+        assert answer.posting.state is PostingState.DISPATCHED
+    await new.dispatch()
+    assert system.sent() == 1
+
+
+async def test_an_accepted_discrepancy_still_holds_its_quantities(system: System) -> None:
+    load(system, books({"CDE-A": 100}))
+    activities = system.posting_activities()
+    first = Invoice(system, "a", bill("FA-A", 100, "0.120", "CDE-A"), activities)
+    posting = (await first.prepare()).posting
+    assert posting is not None
+    system.erp.fault(posting.reference, "lost_request")
+    await first.dispatch()
+    sent = Attempt(business_key=posting.business_key, attempt=posting.attempt)
+    while True:
+        looked = await first.environment.run(activities.reconcile, sent)
+        if looked.posting.state is not PostingState.DISPATCHED:
+            break
+        await asyncio.sleep(0.5)
+    day = today(system)
+    # A person finds it in the ledger without its lines, and accepts that entry.
+    booking = {
+        "REF_LIBRE": posting.reference,
+        "CODE_FRS": "F001",
+        "NO_FACT": "FA-A",
+        "DT_FACT": "20261201",
+        "NO_CDES": ["CDE-A"],
+        "MT_HT": "12.00",
+        "MT_TVA": "2.40",
+        "MT_TTC": "14.40",
+        "DEV": "EUR",
+    }
+    number = system.erp.http.post("/api/ecritures", json=booking).json()["NO_ECR"]
+    system.erp.close_day()
+    evidence = LedgerEvidence(
+        attempt=posting.attempt, name="Claire", day=day, reason="read it", entry_id=number
+    )
+    order = Resolve(business_key=posting.business_key, attempt=posting.attempt, evidence=evidence)
+    resolved = await first.environment.run(activities.resolve_from_ledger, order)
+    assert resolved.posting.state is PostingState.DISCREPANT
+
+    second = Invoice(system, "c", bill("FA-C", 100, "0.118", "CDE-A"), activities)
+    answer = await second.prepare()
+
+    assert answer.posting is None
+    assert answer.changed
+
+
+async def test_a_rejection_in_another_file_asks_instead_of_refusing(system: System) -> None:
+    load(system, books({"CDE-A": 200}))
+    doc = bill("FA-A", 100, "0.120", "CDE-A")
+    rejecting = Invoice(system, "a", doc, system.posting_activities())
+
+    class Meanwhile(Database):
+        async def requests_of_supplier(
+            self, supplier_id: str, except_key: str, workflow_id: str
+        ) -> list[PostingRequest]:
+            release = Release(reason="rejected by Claire: no", rejected=(values_of(doc, "F001"),))
+            await rejecting.environment.run(rejecting.activities.release, release)
+            return await super().requests_of_supplier(supplier_id, except_key, workflow_id)
+
+    activities = system.posting_activities()
+    activities.database = Meanwhile(system.database.dsn)
+
+    answer = await Invoice(system, "b", doc, activities).prepare()
+
+    assert not answer.refusal
+    assert answer.earlier is not None
+    assert answer.earlier.state is PostingState.VOID
+    assert "rejected by Claire" in answer.note

@@ -33,5 +33,9 @@ prove nothing about what reached the ERP; the fault matrix does that.
   posting has one attempt.
 - Changing the order of steps needs a new captured history in `tests/workflow`, or old invoices
   cannot continue. The replay test fails first.
+- The replay test holds histories from before the patch `release`, two recorded on commit 2950e97
+  among them, and histories of the code from commit 2a7cc72 on. Code between 2338882 and 2a7cc72
+  ran only in tests: its histories are not kept replayable, and the five recorded then were
+  recorded again.
 - The compose file runs the Temporal development server. It is a single process with a local
   database and not meant for production.

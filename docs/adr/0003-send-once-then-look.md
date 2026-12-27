@@ -42,7 +42,9 @@ Option 3.
   read B on order 1 in between. A lock held over the ERP reads would also work, and was not taken:
   one slow ERP answer would stop every invoice of the supplier.
 - **Our rows that the ERP shows are known by the order of the reads.** `prepare` notes which rows
-  are `CONFIRMED` or `DISCREPANT`, then reads the ERP, which shows those. Every other row that may
+  are `CONFIRMED`, then reads the ERP, which shows those. A `DISCREPANT` row is added as well: the
+  entry a person accepted differs from our request and may not show its quantities, so the next
+  invoice for them asks a person. Every other row that may
   hold goods is added to the books, also one that is confirmed meanwhile: counted twice for a
   moment, it only asks a person. A row is never recognised in the ERP by its number and total,
   because another invoice can have both.
@@ -50,6 +52,11 @@ Option 3.
   from the document, and a corrected number, total or supplier changes it. If the file is already
   in the ledger under another key, it is refused and the refusal names the number and the entry.
   A reservation that an earlier run gave up under another key is shown to a person first.
+- **A workflow never reserves while another row of it may be in the ledger.** `reserve` checks
+  this in its own transaction, after it has made the workflow's other `READY` rows `VOID`, so a
+  late dispatch of an earlier run either shows its mark or finds nothing to send. A posting under
+  another key that is in flight is taken over and followed like one of our own. If the ledger
+  releases it, a person is asked about the corrected number before that is sent.
 - A billed quantity that the request does not hold goes to a person, with one sentence for each.
   Nothing incomplete is sent without that approval. A line whose unit price was not read is
   always such a sentence, with the price derived from its net amount.

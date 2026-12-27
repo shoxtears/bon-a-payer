@@ -70,6 +70,8 @@ class InvoiceWorkflow:
 
     @workflow.run
     async def run(self, invoice: InvoiceInput) -> InvoiceResult:
+        # Asked at the start: runs begun on code between the commits 2338882 and 2a7cc72, which
+        # ran only in tests, put the marker later and do not replay (ADR 0002).
         self._patched = workflow.patched(RELEASE)
         try:
             result = await self._process(invoice)
@@ -269,11 +271,14 @@ class InvoiceWorkflow:
                 why = prepared.note or f"an earlier run of this workflow left this posting {state}"
                 continue
             assert prepared.posting is not None
+            # Set when what is followed was posted under another key, before a correction.
+            other = prepared.note
 
             once = self._send_and_follow(prepared.posting, prepared.payload_hash, approved_by)
             # What may be in flight is followed to its end, a ledger answer included. A
             # cancellation takes effect afterwards.
-            posting, sent, released_by = await (_to_the_end(once) if self._patched else once)
+            ended = await (_to_the_end(once) if self._patched else once)
+            posting, sent, released_by = ended
 
             match posting.state:
                 case PostingState.CONFIRMED:
@@ -284,6 +289,12 @@ class InvoiceWorkflow:
                     # A person may have it sent again, or corrected, or reject it.
                     asked_about = _attempt(posting)
                     why = f"the ERP refused the invoice: {posting.detail}"
+                    if other:
+                        why = f"the ERP refused the posting {other}: {posting.detail}"
+                case _ if released_by is not None and other:
+                    # The person released another number than the one that would be sent now: ask.
+                    why = _released_another(other, values)
+                    await self._release(why)
                 case _ if released_by is not None:
                     # Released on the ledger. It is sent again after another look at the books.
                     approved_by = released_by
@@ -537,6 +548,11 @@ def _complete(*versions: Values) -> tuple[Values, ...]:
     """Those that have a key, once each."""
     whole = [v for v in versions if not v.missing()]
     return tuple(v for position, v in enumerate(whole) if v not in whole[:position])
+
+
+def _released_another(other: str, values: Values) -> str:
+    now = f"{values.number} over {values.total_gross} {values.currency}"
+    return f"the ledger released the posting {other}: post this invoice as number {now}?"
 
 
 def _attempt(posting: PostingView) -> Attempt:
