@@ -47,6 +47,9 @@ demo: ## Run the demo: needs Docker only, no API key
 	$(DEMO) exec -T api python -m bap.demo.seed
 	@echo "API: http://127.0.0.1:8200/api/docs"
 
+demo-certificate: ## Certify the demo's thresholds for the code as it is now (no key, no calls)
+	.venv/bin/python -m bap.demo.certify
+
 demo-down: ## Stop and remove the containers of the demo
 	$(DEMO) rm --stop --force worker gateway erp api
 

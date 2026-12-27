@@ -55,6 +55,13 @@ async def test_demo_routes_absent_without_flag(tmp_path: Path) -> None:
     assert added == {"/api/demo/crash-during-posting", "/api/demo/reset"}
 
 
+def test_the_demo_certificate_is_for_this_software() -> None:
+    found = worker.certification(FIXTURES / "calibration.json", worker.installed())
+
+    assert not found.differences, f"{found.reason}: run `make demo-certificate` and commit it"
+    assert any(c.threshold is not None for c in found.certificates)
+
+
 def test_the_demo_holds_what_it_promises() -> None:
     manifest = files.manifest(FIXTURES)
     groups = Counter(invoice.group for invoice in manifest.invoices)

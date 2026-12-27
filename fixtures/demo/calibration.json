@@ -1,5 +1,50 @@
 {
  "note": "For the demo only: made by bap.risk.calibrate.dial from the dev set, which also picked the starting thresholds. It certifies nothing about other invoices.",
+ "release": {
+  "code": "7a5e0be42158c71d9c6b0eec1757f8c94ff9cc32dc526090b90c8e8ca8cbcc9b",
+  "prompts": {
+   "extract/prompts/docling+llm.txt": "a1c43fccb667d23956c4505b5652f27b153417664df58bd54c8ef7b0b3cbb7ea",
+   "extract/prompts/llm-text.txt": "7789d3fe82ef1e2f9d5ab96236260c3ba514a5012f689d202ade43c5f98183a8",
+   "extract/prompts/llm-vision.txt": "26da5f0e13142d39d2b7b0a5c7d4badfbd37fd3cd1a9117c12858ede69be49c3",
+   "orders/agent.py:SYSTEM_PROMPT": "3316a77269e3aaa8d59bc2cc0122ff69554df14d199e6c5bb65de7f5896982a7"
+  },
+  "models": {
+   "extraction": "claude-haiku-5-5",
+   "order_agent": "claude-haiku-5-5"
+  },
+  "settings": {
+   "extraction": {
+    "router": "llm-text for a text layer, llm-vision for a scan",
+    "thinking": false,
+    "effort": "low",
+    "long_edge": 1568,
+    "max_tokens": 6000
+   },
+   "order_agent": {
+    "max_turns": 30,
+    "max_output_tokens": 4096,
+    "wall_seconds": 150.0
+   }
+  },
+  "libraries": {
+   "anthropic": "2.25.0",
+   "claude-agent-sdk": "0.2.205",
+   "defusedxml": "0.7.1",
+   "httpx": "0.29.0",
+   "numpy": "2.5.5",
+   "onnxruntime": "1.32.0",
+   "pillow": "13.0.0",
+   "psycopg": "3.3.11",
+   "pydantic": "2.14.4",
+   "pypdf": "7.4.2",
+   "pypdfium2": "5.16.1",
+   "rapidfuzz": "4.0.1",
+   "rapidocr": "3.10.1",
+   "schwifty": "2026.11.4",
+   "temporalio": "1.38.0"
+  },
+  "calibration_data": null
+ },
  "certificates": [
   {
    "stop": {
@@ -11,72 +56,72 @@
    "steps": [
     {
      "threshold": 1,
-     "approvals": 779,
+     "approvals": 777,
      "losses": 0,
-     "p_value": 0.0003979390799381361,
+     "p_value": 0.000406018855155735,
      "certified": true
     },
     {
      "threshold": 2,
-     "approvals": 787,
+     "approvals": 785,
      "losses": 0,
-     "p_value": 0.00036719617471844303,
+     "p_value": 0.0003746517444326526,
      "certified": true
     },
     {
      "threshold": 3,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 0.0003635242129712584,
+     "p_value": 0.0003709052269883262,
      "certified": true
     },
     {
      "threshold": 4,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 0.0003635242129712584,
+     "p_value": 0.0003709052269883262,
      "certified": true
     },
     {
      "threshold": 5,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 0.0003635242129712584,
+     "p_value": 0.0003709052269883262,
      "certified": true
     },
     {
      "threshold": 6,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 0.0003635242129712584,
+     "p_value": 0.0003709052269883262,
      "certified": true
     },
     {
      "threshold": 7,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 0.0003635242129712584,
+     "p_value": 0.0003709052269883262,
      "certified": true
     },
     {
      "threshold": 8,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 0.0003635242129712584,
+     "p_value": 0.0003709052269883262,
      "certified": true
     },
     {
      "threshold": 9,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 0.0003635242129712584,
+     "p_value": 0.0003709052269883262,
      "certified": true
     },
     {
      "threshold": 10,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 0.0003635242129712584,
+     "p_value": 0.0003709052269883262,
      "certified": true
     }
    ],
@@ -99,72 +144,72 @@
     },
     {
      "threshold": 1,
-     "approvals": 779,
+     "approvals": 777,
      "losses": 0,
-     "p_value": 1.4625575512192636e-07,
+     "p_value": 1.5228629229688292e-07,
      "certified": true
     },
     {
      "threshold": 2,
-     "approvals": 787,
+     "approvals": 785,
      "losses": 0,
-     "p_value": 1.244289882975117e-07,
+     "p_value": 1.2955954633226937e-07,
      "certified": true
     },
     {
      "threshold": 3,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 1.2194040853156147e-07,
+     "p_value": 1.2696835540562398e-07,
      "certified": true
     },
     {
      "threshold": 4,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 1.2194040853156147e-07,
+     "p_value": 1.2696835540562398e-07,
      "certified": true
     },
     {
      "threshold": 5,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 1.2194040853156147e-07,
+     "p_value": 1.2696835540562398e-07,
      "certified": true
     },
     {
      "threshold": 6,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 1.2194040853156147e-07,
+     "p_value": 1.2696835540562398e-07,
      "certified": true
     },
     {
      "threshold": 7,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 1.2194040853156147e-07,
+     "p_value": 1.2696835540562398e-07,
      "certified": true
     },
     {
      "threshold": 8,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 1.2194040853156147e-07,
+     "p_value": 1.2696835540562398e-07,
      "certified": true
     },
     {
      "threshold": 9,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 1.2194040853156147e-07,
+     "p_value": 1.2696835540562398e-07,
      "certified": true
     },
     {
      "threshold": 10,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 1.2194040853156147e-07,
+     "p_value": 1.2696835540562398e-07,
      "certified": true
     }
    ],
@@ -187,72 +232,72 @@
     },
     {
      "threshold": 1,
-     "approvals": 779,
+     "approvals": 777,
      "losses": 0,
-     "p_value": 4.432905978077998e-18,
+     "p_value": 4.911807177925739e-18,
      "certified": true
     },
     {
      "threshold": 2,
-     "approvals": 787,
+     "approvals": 785,
      "losses": 0,
-     "p_value": 2.9408803958403574e-18,
+     "p_value": 3.2585932363882166e-18,
      "certified": true
     },
     {
      "threshold": 3,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 2.7938363760483456e-18,
+     "p_value": 3.0956635745688125e-18,
      "certified": true
     },
     {
      "threshold": 4,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 2.7938363760483456e-18,
+     "p_value": 3.0956635745688125e-18,
      "certified": true
     },
     {
      "threshold": 5,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 2.7938363760483456e-18,
+     "p_value": 3.0956635745688125e-18,
      "certified": true
     },
     {
      "threshold": 6,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 2.7938363760483456e-18,
+     "p_value": 3.0956635745688125e-18,
      "certified": true
     },
     {
      "threshold": 7,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 2.7938363760483456e-18,
+     "p_value": 3.0956635745688125e-18,
      "certified": true
     },
     {
      "threshold": 8,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 2.7938363760483456e-18,
+     "p_value": 3.0956635745688125e-18,
      "certified": true
     },
     {
      "threshold": 9,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 2.7938363760483456e-18,
+     "p_value": 3.0956635745688125e-18,
      "certified": true
     },
     {
      "threshold": 10,
-     "approvals": 788,
+     "approvals": 786,
      "losses": 0,
-     "p_value": 2.7938363760483456e-18,
+     "p_value": 3.0956635745688125e-18,
      "certified": true
     }
    ],

@@ -10,22 +10,17 @@ import shutil
 from collections.abc import Iterator, Sequence
 
 from bap.contracts import CheckStatus, FileFormat, Records
+from bap.demo.certify import certify
 from bap.demo.files import FIXTURES, DemoInvoice, Group, Manifest
 from bap.eval import baselines, data
 from bap.pipeline import assess
 from bap.redteam.channels import Channel, inject
 from bap.redteam.payloads import Family, Goal, payload
-from bap.risk.calibrate import Judged, dial
-from bap.risk.decide import vetoed
 from bap.workflow.posting import business_key, reference_for
 
 NOTE = (
     "Generated data. The companies, people, numbers and accounts come from the invoice foundry "
     "of this repository and describe nobody. The invoices are from its dev set."
-)
-CALIBRATION_NOTE = (
-    "For the demo only: made by bap.risk.calibrate.dial from the dev set, which also picked the "
-    "starting thresholds. It certifies nothing about other invoices."
 )
 ALONE = {FileFormat.FACTURX: 5, FileFormat.PDF: 5, FileFormat.SCAN: 2, FileFormat.UBL: 2}
 SPARES = 6
@@ -72,9 +67,8 @@ def _merged(worlds: Sequence[Records]) -> Records:
 
 
 def _approves(row: baselines.Row, threshold: int) -> bool:
-    checks = row.searched.checks
-    missing = sum(c.status is CheckStatus.MISSING for c in checks)
-    return not vetoed(checks) and missing <= threshold and not row.searched.values.missing()
+    missing = sum(c.status is CheckStatus.MISSING for c in row.searched.checks)
+    return not row.searched.held and missing <= threshold
 
 
 def _why(row: baselines.Row) -> str:
@@ -107,8 +101,7 @@ def _sent_again(pdf: bytes) -> bytes:
 
 def main() -> None:
     rows = baselines.dev_rows()
-    judged = [Judged(r.scored.vetoed, r.scored.score, r.scored.loss) for r in rows]
-    certificates = dial(judged, judged)
+    certificates = certify(rows)
     threshold = next(c.threshold for c in certificates if c.threshold is not None)
 
     books = Books()
@@ -202,11 +195,6 @@ def main() -> None:
     (FIXTURES / "manifest.json").write_text(manifest.model_dump_json(indent=1) + "\n")
     worlds = json.dumps([w.model_dump(mode="json") for w in books.worlds], ensure_ascii=False)
     (FIXTURES / "worlds.json").write_text(worlds + "\n")
-    calibration = {
-        "note": CALIBRATION_NOTE,
-        "certificates": [c.model_dump(mode="json") for c in certificates],
-    }
-    (FIXTURES / "calibration.json").write_text(json.dumps(calibration, indent=1) + "\n")
     for certificate in certificates:
         print(f"stop {certificate.stop.alpha}: threshold {certificate.threshold}")
     for invoice in invoices:
