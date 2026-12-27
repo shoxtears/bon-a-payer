@@ -32,13 +32,12 @@ from temporalio.service import RPCError, RPCStatusCode
 
 from bap import telemetry
 from bap.contracts import Mode
-from bap.db.store import Event
 from bap.erp_client import ErpClient
 from bap.risk.calibrate import STOPS
 from bap.workflow import worker
 from bap.workflow.models import LedgerEvidence, Review
 from bap.workflow.workflow import InvoiceWorkflow
-from services.api import intake, models, pages, views
+from services.api import cases, intake, models, pages, views
 from services.api.context import Context
 
 MAX_UPLOAD = 50 * 1024 * 1024
@@ -169,20 +168,13 @@ class Api:
     async def hold(self, document: Id, body: models.HolderBody, user: User) -> Response:
         """Take a case under one's name, or give it back. Written to the audit trail."""
         row = await self._row(document)
-        if row.holder is not None and row.holder != user:
-            raise HTTPException(409, f"{row.holder} has this case")
         if body.held and row.phase is models.Phase.POSTED:
             raise HTTPException(409, "this invoice is posted: there is nothing left to do")
-        if body.held != (row.holder is not None):
-            await self.context.database.record(
-                Event(
-                    workflow_id=self.context.workflow_id(document),
-                    step=None,
-                    actor=user,
-                    action="taken" if body.held else "given back",
-                    data={},
-                )
-            )
+        workflow_id = self.context.workflow_id(document)
+        async with await psycopg.AsyncConnection.connect(self.dsn) as connection:
+            other = await cases.change(connection, document, workflow_id, user, body.held)
+        if other is not None:
+            raise HTTPException(409, f"{other} has this case")
         return Response(status_code=204)
 
     async def stream(

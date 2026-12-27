@@ -36,7 +36,7 @@ from bap.workflow import worker
 from bap.workflow.models import InvoiceInput
 from bap.workflow.steps import Recorded, RecordedSteps
 from bap.workflow.workflow import InvoiceWorkflow
-from services.api import views
+from services.api import cases, views
 from services.api.app import MAX_BODY, create_app
 from services.api.context import Context
 from services.api.schema import document as openapi_document
@@ -201,6 +201,7 @@ async def test_a_waiting_invoice_says_what_holds_it(system: System, api: httpx.A
 
     price = next(c for c in body["checks"] if c["name"] == "price")
     assert body["summary"]["reason"] == price["reason"]
+    assert body["summary"]["held_by"] == "price"
 
 
 async def _written(
@@ -238,6 +239,42 @@ async def test_the_list_says_since_when_and_who_has_a_case(
     assert taken.status_code == 204
     assert (item["holder"], item["posting_state"]) == ("Claire", None)
     assert item["since"] > item["received_at"]
+
+
+async def test_of_two_who_take_a_case_at_once_one_gets_it(system: System) -> None:
+    await _written(system, "9" * 64, ("finished", {"state": "discrepant", "reason": "twice"}))
+    dsn = system.database.dsn
+    async with (
+        await AsyncConnection.connect(dsn) as anna,
+        await AsyncConnection.connect(dsn) as claire,
+    ):
+        # Anna's change is made and not committed: Claire's statement has to wait for the row.
+        assert await cases.change(anna, "9" * 64, "9" * 64, "Anna", held=True) is None
+        second = asyncio.create_task(cases.change(claire, "9" * 64, "9" * 64, "Claire", held=True))
+        await asyncio.sleep(0.3)
+        assert not second.done()
+        await anna.commit()
+        assert await second == "Anna"
+
+    taken = [e for e in await views.events(dsn, "9" * 64) if e.action == "taken"]
+    assert [e.actor for e in taken] == ["Anna"]
+
+
+async def test_only_the_holder_gives_a_case_back(system: System, api: httpx.AsyncClient) -> None:
+    await _written(system, "8" * 64, ("finished", {"state": "discrepant", "reason": "twice"}))
+    path, anna = f"/api/invoices/{'8' * 64}/holder", {"X-User": "Anna"}
+
+    async def ask(held: bool, who: dict[str, str]) -> tuple[int, str]:
+        answered = await api.put(path, json={"held": held}, headers=who)
+        return answered.status_code, answered.text
+
+    assert await ask(True, CLAIRE) == (204, "")
+    assert await ask(True, CLAIRE) == (204, "")
+    assert await ask(True, anna) == (409, '{"detail":"Claire has this case"}')
+    assert await ask(False, anna) == (409, '{"detail":"Claire has this case"}')
+    assert await ask(False, CLAIRE) == (204, "")
+    trail = await views.events(system.database.dsn, "8" * 64)
+    assert [e.action for e in trail] == ["finished", "taken", "given back"]
 
 
 async def test_a_waiting_invoice_says_that_the_certificate_does_not_fit(
@@ -325,6 +362,7 @@ async def test_review_corrects_and_posts(system: System, api: httpx.AsyncClient)
         body = await until(api, invoice, "posted")
 
     assert body["values"]["number"] == "FA-2026-999"
+    assert body["summary"]["approved_by"] == "Claire"
     assert body["posting"]["request"]["invoice_number"] == "FA-2026-999"
     assert "Claire" in [e["actor"] for e in body["events"] if e["action"] == "approved"]
 

@@ -1,22 +1,15 @@
 """What the exceptions and control screens read, tested without services."""
 
-from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
-from pathlib import Path
 
-import httpx
 import pytest
-from temporalio.client import Client
 
-from bap.contracts import PostingState
-from bap.db.store import Database, Event
+from bap.contracts import CheckName, PostingState
 from bap.risk.calibrate import Certificate, Step, Stop
 from bap.workflow import worker
-from bap.workflow.documents import Documents
 from services.api import models, views
-from services.api.app import create_app, dial_stops
-from services.api.context import Context
+from services.api.app import dial_stops
 
 DOCUMENT = "a" * 64
 ASKED = datetime(2026, 12, 20, 8, 0, tzinfo=UTC)
@@ -41,6 +34,7 @@ def row(**changes: object) -> views.Row:
         "since": ASKED,
         "posting_state": None,
         "holder": None,
+        "approved_by": None,
     }
     return views.Row.model_validate(values | changes)
 
@@ -72,71 +66,16 @@ def test_the_dial_says_what_share_of_the_calibration_sample_goes_through() -> No
     assert (third.available, third.share) == (False, None)
 
 
-class Events(Database):
-    def __init__(self) -> None:
-        super().__init__("postgresql://unused")
-        self.recorded: list[Event] = []
-
-    async def record(self, event: Event) -> None:
-        self.recorded.append(event)
-
-
-async def take(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, found: views.Row, held: bool, user: str
-) -> tuple[httpx.Response, Events]:
-    database = Events()
-
-    async def summary(dsn: str, prefix: str, document: str) -> views.Row:
-        return found
-
-    monkeypatch.setattr(views, "summary", summary)
-    unused = Path("unused")
-    context = Context(
-        database=database,
-        documents=Documents(tmp_path),
-        temporal=await Client.connect("127.0.0.1:1", lazy=True),
-        task_queue="",
-        erp_url="",
-        calibration=unused,
-        page_cache=unused,
+@pytest.mark.parametrize(("status", "held_by"), [("failed", CheckName.PRICE), ("confirmed", None)])
+def test_the_summary_names_the_check_that_holds_a_waiting_invoice(
+    status: str, held_by: CheckName | None
+) -> None:
+    checks = [{"name": "price", "status": status, "reason": "too dear"}]
+    found = row(
+        phase=models.Phase.AWAITING_REVIEW,
+        reason="the checks hold the invoice",
+        question={"kind": "review", "checks": checks},
+        decided={"decision": {"threshold": 3}},
     )
-    app = create_app(replace(context))
-    transport = httpx.ASGITransport(app, raise_app_exceptions=False)
-    async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1") as api:
-        response = await api.put(
-            f"/api/invoices/{DOCUMENT}/holder", json={"held": held}, headers={"X-User": user}
-        )
-    return response, database
 
-
-@pytest.mark.parametrize(
-    ("holder", "held", "action"), [(None, True, "taken"), ("Anna", False, "given back")]
-)
-async def test_a_case_is_taken_and_given_back_in_the_audit_trail(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, holder: str | None, held: bool, action: str
-) -> None:
-    response, database = await take(tmp_path, monkeypatch, row(holder=holder), held, "Anna")
-
-    assert response.status_code == 204
-    assert [(e.actor, e.action, e.workflow_id) for e in database.recorded] == [
-        ("Anna", action, DOCUMENT)
-    ]
-
-
-@pytest.mark.parametrize("held", [True, False])
-async def test_a_case_that_another_person_has_stays_with_them(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, held: bool
-) -> None:
-    response, database = await take(tmp_path, monkeypatch, row(holder="Anna"), held, "Claire")
-
-    assert (response.status_code, response.json()) == (409, {"detail": "Anna has this case"})
-    assert database.recorded == []
-
-
-async def test_a_posted_invoice_is_no_case(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    found = row(phase=models.Phase.POSTED)
-
-    response, database = await take(tmp_path, monkeypatch, found, True, "Claire")
-
-    assert response.status_code == 409
-    assert database.recorded == []
+    assert found.summary().held_by == held_by

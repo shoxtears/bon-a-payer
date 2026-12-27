@@ -7,6 +7,7 @@ from enum import StrEnum
 from pydantic import JsonValue
 
 from bap.contracts import (
+    CheckName,
     CheckResult,
     Evidence,
     FieldBinding,
@@ -64,6 +65,10 @@ class Summary(Model):
     posting_state: PostingState | None
     holder: str | None
     """Who took the case. A name only: there is no login."""
+    approved_by: str | None
+    """The person who approved it. None for a posted invoice means that nobody had to."""
+    held_by: CheckName | None
+    """The check that keeps a waiting invoice for a person, when it is a check."""
 
 
 class HolderBody(Model):

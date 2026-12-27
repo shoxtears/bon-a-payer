@@ -2351,6 +2351,27 @@
               }
             ],
             "title": "Holder"
+          },
+          "approved_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
+          "held_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CheckName"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -2369,7 +2390,9 @@
           "reference",
           "since",
           "posting_state",
-          "holder"
+          "holder",
+          "approved_by",
+          "held_by"
         ],
         "title": "Summary"
       },

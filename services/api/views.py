@@ -11,6 +11,7 @@ from psycopg.rows import DictRow, dict_row
 from pydantic import JsonValue
 
 from bap.contracts import (
+    CheckName,
     CheckResult,
     CheckStatus,
     Evidence,
@@ -30,7 +31,7 @@ from services.api import models
 # cancelled starts over, and the questions of the run before are not open.
 _SUMMARIES = """
 SELECT i.seq, i.document, i.file_name, i.supplier, i.number, i.total, i.currency,
-       i.received_on, i.received_at, p.reference, p.state AS posting_state, h.holder,
+       i.received_on, i.received_at, p.reference, p.state AS posting_state, i.holder, a.approved_by,
        coalesce(f.at, q.at, i.received_at) AS since,
        CASE
            WHEN f.data IS NOT NULL THEN CASE f.data->>'state' WHEN 'posted' THEN 'posted'
@@ -69,9 +70,9 @@ LEFT JOIN LATERAL (
     SELECT reference, state, detail FROM postings WHERE workflow_id = %(prefix)s || i.document
     ORDER BY updated_at DESC LIMIT 1) p ON true
 LEFT JOIN LATERAL (
-    SELECT CASE action WHEN 'taken' THEN actor END AS holder FROM events
+    SELECT actor AS approved_by FROM events
     WHERE workflow_id = %(prefix)s || i.document AND id > s.since
-    AND action IN ('taken', 'given back') ORDER BY id DESC LIMIT 1) h ON true
+    AND action = 'approved' ORDER BY id DESC LIMIT 1) a ON true
 """
 
 _PHASES = {
@@ -108,13 +109,32 @@ class Row(Model):
     since: datetime
     posting_state: PostingState | None
     holder: str | None
+    approved_by: str | None
 
     def summary(self) -> models.Summary:
         return models.Summary(
             id=self.document,
             **self.model_dump(exclude={"seq", "document", "question", "decided", "reason"}),
             reason=self._shown_reason(),
+            held_by=self._held_by(),
         )
+
+    def _held_by(self) -> CheckName | None:
+        """The check whose sentence a waiting invoice shows."""
+        waiting = self.phase is models.Phase.AWAITING_REVIEW
+        if not waiting or self.reason != _HELD_BY_CHECKS or self.decided is None:
+            return None
+        if _Decided.model_validate(self.decided).certificate:
+            return None
+        holding = self._holding()
+        return holding[0].name if holding else None
+
+    def _holding(self) -> list[CheckResult]:
+        """The checks that hold what a person was asked about."""
+        asked = _Judged.model_validate(self.question or {}).checks
+        failed = [c for c in asked if c.status is CheckStatus.FAILED]
+        missing = [c for c in asked if c.status is CheckStatus.MISSING]
+        return failed + [c for c in missing if c.name in MONEY]
 
     def _shown_reason(self) -> str:
         """A waiting invoice says what holds it."""
@@ -124,11 +144,10 @@ class Row(Model):
         recorded = _Decided.model_validate(self.decided)
         if recorded.certificate:
             return Certification(differences=recorded.certificate).reason
-        asked = _Judged.model_validate(self.question or {}).checks
-        failed = [c for c in asked if c.status is CheckStatus.FAILED]
-        missing = [c for c in asked if c.status is CheckStatus.MISSING]
-        if holding := failed + [c for c in missing if c.name in MONEY]:
+        if holding := self._holding():
             return holding[0].reason
+        asked = _Judged.model_validate(self.question or {}).checks
+        missing = [c for c in asked if c.status is CheckStatus.MISSING]
         if recorded.decision.threshold is None:
             return "no threshold is certified at this stop of the dial"
         return missing[0].reason if missing else self.reason
