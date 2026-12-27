@@ -33,14 +33,16 @@ if TYPE_CHECKING:
     from opentelemetry.sdk.metrics.export import MetricReader
     from opentelemetry.sdk.trace import ReadableSpan, TracerProvider
     from opentelemetry.sdk.trace.export import SpanExporter
+    from starlette.types import ASGIApp
     from temporalio.client import Interceptor as ClientInterceptor
 
     from bap.db.store import Database
 
 ENDPOINT = "OTEL_EXPORTER_OTLP_ENDPOINT"
-EXPORT_TIMEOUT = 2.0
-"""Seconds. Exports run on their own thread; this bounds how long a stop waits for them."""
+COUNT_WITHIN = 2.0
+"""Seconds. For what a counter reads from the database after its activity."""
 FLUSH_WITHIN = 3.0
+"""Seconds that a stop waits for the exports. They run on their own threads until then."""
 SPAN_DELAY_MS = 1000
 """A process that is killed loses the spans of this last stretch."""
 
@@ -136,7 +138,7 @@ def start(
     if spans is None:
         from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
 
-        exporter = _scrubbed(OTLPSpanExporter(timeout=EXPORT_TIMEOUT))
+        exporter = _scrubbed(OTLPSpanExporter())
         delay = None if env.get("OTEL_BSP_SCHEDULE_DELAY") else SPAN_DELAY_MS
         tracers.add_span_processor(BatchSpanProcessor(exporter, schedule_delay_millis=delay))
     else:
@@ -145,7 +147,7 @@ def start(
         from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import OTLPMetricExporter
         from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
 
-        metrics = PeriodicExportingMetricReader(OTLPMetricExporter(timeout=EXPORT_TIMEOUT))
+        metrics = PeriodicExportingMetricReader(OTLPMetricExporter())
     meters = MeterProvider(resource=resource, metric_readers=[metrics], shutdown_on_exit=False)
     meter = meters.get_meter("bap")
     _running = _Running(tracers, meters, meter, _instruments(meter))
@@ -193,6 +195,31 @@ def instrument_app(app: FastAPI) -> None:
         excluded_urls="healthz",
         exclude_spans=["receive", "send"],
     )
+    _from_an_empty_context(app)
+
+
+def _from_an_empty_context(app: FastAPI) -> None:
+    """Outside the instrumentation: uvicorn can resume reading a connection from inside a
+    request, and the next request on it would then start inside that one's span.
+    """
+    from opentelemetry import context
+    from starlette.types import Receive, Scope, Send
+
+    build = app.build_middleware_stack
+
+    def build_apart() -> ASGIApp:
+        inner = build()
+
+        async def serve(scope: Scope, receive: Receive, send: Send) -> None:
+            token = context.attach(context.Context())
+            try:
+                await inner(scope, receive, send)
+            finally:
+                context.detach(token)
+
+        return serve
+
+    app.build_middleware_stack = build_apart
 
 
 def interceptors() -> list[ClientInterceptor]:
@@ -216,6 +243,8 @@ def activity_interceptors(database: Database) -> list[Interceptor]:
     if _running is None:
         return []
     _zero(_running.instruments)
+    # The zeros leave now, not with the first events. On a thread: the collector may be away.
+    threading.Thread(target=_running.meters.force_flush, daemon=True).start()
     return [_Counting(database, _running.instruments)]
 
 
@@ -288,7 +317,8 @@ def _instruments(meter: Meter) -> _Instruments:
 def _zero(instruments: _Instruments) -> None:
     """Every series exists from the start, so that its first event shows as an increase."""
     for state in FinalState:
-        instruments.invoices.add(0, {"state": state.value})
+        for approval in ("nobody", "person"):
+            instruments.invoices.add(0, {"state": state.value, "approved_by": approval})
     for check in CheckName:
         for result in CheckStatus:
             instruments.checks.add(0, {"check": check.value, "result": result.value})
@@ -322,7 +352,7 @@ class _Counted(ActivityInboundInterceptor):
         result: object = await super().execute_activity(input)
         # The activity is done. Nothing below may fail it or keep it waiting.
         try:
-            async with asyncio.timeout(EXPORT_TIMEOUT):
+            async with asyncio.timeout(COUNT_WITHIN):
                 await self._count(info.activity_type, input.args, result)
         except Exception as error:
             log.warning(
@@ -351,7 +381,10 @@ class _Counted(ActivityInboundInterceptor):
             )
         match step, args:
             case "record", [Note(action="finished") as note]:
-                instruments.invoices.add(1, {"state": str(json.loads(note.data)["state"])})
+                state = str(json.loads(note.data)["state"])
+                person = await self._asked_a_person()
+                approval = "person" if person else "nobody"
+                instruments.invoices.add(1, {"state": state, "approved_by": approval})
             case "decide", [Matched() as matched]:
                 for check in matched.checks:
                     labels = {"check": check.name.value, "result": check.status.value}
@@ -370,6 +403,14 @@ class _Counted(ActivityInboundInterceptor):
                         instruments.reconciliation_time.record(row.age, labels)
             case _:
                 pass
+
+    async def _asked_a_person(self) -> bool:
+        """A person answered for this run: a review, or the ledger of an unknown outcome."""
+        events = await self.root.database.events(str(activity.info().workflow_id))
+        actions = [event.action for event in events]
+        if "received" in actions:  # a file that is sent again starts over
+            actions = actions[len(actions) - actions[::-1].index("received") :]
+        return any(a in ("approved", "ledger accepted") for a in actions)
 
 
 # --- what leaves the process ---------------------------------------------------------------------

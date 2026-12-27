@@ -13,6 +13,7 @@ from typing import ClassVar
 import httpx
 import pytest
 import uvicorn
+from fastapi import FastAPI, Request
 from opentelemetry.sdk.metrics.export import InMemoryMetricReader
 from opentelemetry.sdk.trace import ReadableSpan
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
@@ -116,6 +117,8 @@ async def test_a_dead_collector_never_delays_or_fails_an_invoice(
         monkeypatch.setenv(telemetry.ENDPOINT, endpoint)
         monkeypatch.setenv("OTEL_METRIC_EXPORT_INTERVAL", "200")
         monkeypatch.setenv("OTEL_BSP_SCHEDULE_DELAY", "100")
+        # An export that the invoice waited for would hold it for a minute, at its first span.
+        monkeypatch.setenv("OTEL_EXPORTER_OTLP_TIMEOUT", "60")
         telemetry.start("worker")
         async with running_system(tmp_path) as system, system.worker():
             began = time.monotonic()
@@ -124,8 +127,7 @@ async def test_a_dead_collector_never_delays_or_fails_an_invoice(
             took = time.monotonic() - began
             assert system.sent() == 1
         assert result.state is FinalState.POSTED
-        # An export that the invoice waited for would cost its timeout of 2 s at every span.
-        assert took < 10
+        assert took < 45
         collector.settimeout(1)
         collector.accept()[0].close()  # it was tried
         began = time.monotonic()
@@ -147,6 +149,26 @@ async def _serving(app: object) -> AsyncIterator[str]:
     finally:
         server.should_exit = True
         await running
+
+
+async def test_requests_on_one_connection_are_traces_of_their_own() -> None:
+    """A server resumes reading from inside a request, and its context would stay."""
+    spans = InMemorySpanExporter()
+    telemetry.start("test", spans=spans, metrics=InMemoryMetricReader(), clients=False)
+    app = FastAPI()
+
+    async def take(request: Request) -> None:
+        await request.body()
+
+    app.post("/api/thing")(take)
+    telemetry.instrument_app(app)
+    async with _serving(app) as url, httpx.AsyncClient(base_url=url, trust_env=False) as client:
+        # Larger than what uvicorn buffers: it pauses and resumes the reading.
+        for _ in range(3):
+            (await client.post("/api/thing", content=b"x" * 300_000)).raise_for_status()
+    served = spans.get_finished_spans()
+    assert [(s.kind, s.parent) for s in served] == [(SpanKind.SERVER, None)] * 3
+    assert len({s.context.trace_id for s in served}) == 3
 
 
 class _Erp:
@@ -316,7 +338,7 @@ async def test_one_trace_per_invoice_and_no_invoice_content_leaves(tmp_path: Pat
         await _replay(traced_history, [])
         assert spans.get_finished_spans() == ()
 
-        assert _values(reader, "bap.invoices")[("posted",)] == 1
+        assert _values(reader, "bap.invoices")[("nobody", "posted")] == 1
         assert _values(reader, "bap.dispatches")[("unknown",)] == 1
         assert _values(reader, "bap.reconciliations")[("confirmed",)] == 1
         assert _values(reader, "bap.reconciliation.duration")[("confirmed",)] == 1

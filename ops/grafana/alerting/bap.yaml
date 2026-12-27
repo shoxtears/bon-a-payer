@@ -1,0 +1,57 @@
+# Two rules. No contact point is provisioned: Grafana shows them, and sends nothing.
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: bap
+    folder: Bon à payer
+    interval: 1m
+    rules:
+      - uid: bap-unresolved-old
+        title: A posting has been unresolved for more than 30 minutes
+        condition: C
+        for: 1m
+        noDataState: NoData
+        execErrState: Error
+        annotations:
+          summary: The outcome of a posting is unknown. See docs/OBSERVABILITY.md.
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: max(bap_postings_unresolved_age_seconds)
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [1800] }
+      - uid: bap-certificate
+        title: No certified threshold is in force
+        condition: C
+        for: 5m
+        noDataState: NoData
+        execErrState: Error
+        annotations:
+          summary: No invoice is posted without a person. See docs/OBSERVABILITY.md.
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: min(bap_certificate_valid)
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }
