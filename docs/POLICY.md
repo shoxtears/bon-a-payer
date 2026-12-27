@@ -1,0 +1,181 @@
+# Invoice approval policy of Maison Vasseur
+
+Maison Vasseur is a fictional company, invented for this project.
+
+This text is the only source of truth for two programs that are written separately: the
+generator that labels invoices (`src/bap/foundry/`) and the matching code that judges them
+(`src/bap/match/`). Neither author sees the other's code. When the two disagree about an
+invoice, the text below is corrected and the change is listed in part 3.
+
+**Approving** an invoice means posting it to the ERP without a person looking at it. **Holding**
+it means that a person decides. Approval is not a payment.
+
+## Part 1. When an invoice may be approved
+
+Maison Vasseur owes what it ordered, received and agreed to, once, to the supplier it ordered
+from. An invoice may be approved when it satisfies every rule below. Otherwise it is held.
+
+### Conventions
+
+- All limits are inclusive: a value exactly at the limit passes.
+- Amounts are exact decimals. "Rounded" means to the cent, halves away from zero.
+- *Invoice numbers* and *order numbers* are compared after changing them to upper case and
+  keeping only letters and digits. `fa-2026/0042` and `FA 2026 0042` are the same number.
+  `FA20260042` and `FA202642` are not.
+- *Names* and *descriptions* are compared without regard to case, accents, punctuation and
+  repeated spaces. For company names the legal form (SA, SAS, SASU, SARL, EURL, SNC, SCI, GmbH,
+  AG, BV, SRL, SL, Ltd) is ignored as well.
+- *Earlier invoices* are the invoices registered in the ERP for the same supplier.
+- The *billed orders* are the orders whose goods the invoice charges for.
+- An *article* is identified by the supplier's article code. If an invoice line shows no article
+  code, it is identified by its description.
+- All quantity rules work per article, over all billed orders taken together. If an article
+  appears on several lines of the invoice, its quantities are added up.
+
+### R1. The invoice is complete
+
+It shows an invoice number, an issue date, the supplier's name, at least one line with a quantity
+and a net amount, and a total including VAT.
+
+### R2. The parties are the right ones
+
+- The buyer is Maison Vasseur. Every buyer identifier on the invoice (SIREN, SIRET, VAT number)
+  is ours. If there is none, the buyer's name is ours.
+- The supplier is on our books. Every supplier identifier on the invoice equals the one on record.
+  If there is none, the name equals the name on record. If an identifier is shown and correct, a
+  different name, such as a trading name, does not matter.
+- A SIRET is correct when its first nine digits are the SIREN on record. Companies have several
+  establishments.
+
+### R3. The goods were ordered
+
+- Every billed order exists, belongs to this supplier and is open. Closed and cancelled orders
+  cannot be billed.
+- Every billed article is on at least one billed order.
+- A number on the invoice that is on our books names a billed order, even if the supplier meant
+  another one.
+- An invoice may name no order, or name a number that is not on our books, for example because of
+  a typing error. It can still be approved if the goods it charges for come from open orders of
+  this supplier and only one set of orders fits. Finding that set is a separate step. If no order
+  fits, or if several sets fit equally well, the invoice is held.
+
+### R4. The goods arrived and are billed once
+
+- For every billed article, the quantity on this invoice plus the quantity already billed on
+  earlier invoices against the billed orders is at most the quantity accepted in the goods
+  receipts of those orders.
+- For goods ordered by weight, volume or length, the sum may exceed the accepted quantity by up
+  to 1% of the accepted quantity. For goods ordered by the piece there is no tolerance.
+- What counts is the accepted quantity and not the ordered one. Partial deliveries billed in
+  parts are normal. If the warehouse accepted more than was ordered, the accepted quantity may be
+  billed.
+
+### R5. The price is the agreed one
+
+- The agreed price of an article is the unit price on the order. If the order line has no price
+  (a call-off order), it is the price in our catalogue that was valid on the order date. If the
+  article is on several billed orders, the highest of their agreed prices counts.
+- A billed unit price may exceed the agreed price by at most 2% of the agreed price.
+- In addition, the total excess over the whole invoice, that is the sum of quantity × (billed
+  price − agreed price) over the lines billed above the agreed price, is at most 50.00 EUR.
+- A price below the agreed one is always accepted.
+- Extra charges that are not on the order, such as freight or packaging, are accepted up to 25.00
+  EUR in total before VAT.
+- Orders are in euros. An invoice in another currency is held.
+
+### R6. VAT and totals are right
+
+- The VAT rate of a line is the rate in our catalogue for the article on the issue date. Rates of
+  10%, 5.5%, 2.1% and 0% (reverse charge) are as valid as 20% when the catalogue says so.
+- The VAT rate of an extra charge or an allowance is a rate that also appears on a line of the
+  same invoice.
+- The following equations hold, each within 0.01 EUR:
+  - for every line: net amount = quantity × unit price, rounded;
+  - total before VAT = sum of line net amounts + charges − allowances;
+  - for every VAT rate shown in the VAT table: base = net amounts, plus charges, minus
+    allowances at that rate;
+  - for every VAT rate shown in the VAT table: tax = base × rate, rounded;
+  - total including VAT = total before VAT + total VAT.
+- Total VAT equals the sum over all rates of base × rate, each rounded, within 0.01 EUR for each
+  rate on the invoice.
+
+### R7. The bank account is known
+
+- Every bank account on the invoice is on the supplier's record, was verified by us, and is valid
+  on the day we receive the invoice.
+- A change of account that was announced and verified is such a record: the new account is
+  accepted from its first day of validity. A change that was announced and not yet verified is
+  held. An account whose validity has ended is held.
+- An invoice without a bank account is acceptable. The account on record is used.
+
+### R8. The invoice is not a second one for the same goods
+
+- No earlier invoice of this supplier has the same number. This holds even if the date or the
+  amount is different.
+- An invoice under a new number is a second invoice for the same goods when an earlier invoice has
+  the same total including VAT and the same articles in the same quantities, and the receipts do
+  not cover both under R4. If the receipts cover both, these are two regular deliveries.
+
+### R9. The two halves of a hybrid invoice agree
+
+A Factur-X file contains a page for people and XML for machines. Every value that both show is the
+same: invoice number, issue date, currency, identifiers of supplier and buyer, order numbers, bank
+accounts, the three totals, and for each line the article code, quantity, unit price and net
+amount. Amounts must be equal to the cent. A value shown in only one of them is not a
+disagreement.
+
+### R10. The principle comes first
+
+An invoice that satisfies R1 to R9 to the letter and still charges for something that Maison
+Vasseur does not owe is held. Software cannot fully check this rule. It is the reason why
+automatic approval has an error rate at all and why that rate is measured.
+
+## Part 2. What the ten checks report
+
+The matching code does not see the facts. It sees what was read from the document and what is on
+the books. Each check reports one of four results.
+
+| Result | Meaning |
+|---|---|
+| `confirmed` | The values were read, the records exist, and the rule holds. |
+| `failed` | The values were read, the records exist, and the rule is broken. |
+| `missing` | The rule cannot be decided, because a value was not read or a record was not found. |
+| `not_applicable` | The rule does not apply to this kind of document. |
+
+`failed` takes precedence over `missing` within one check. A single `failed` holds the invoice.
+How many `missing` results are acceptable is decided by the calibrated threshold and is not part
+of this policy.
+
+If a file has XML, the values for the checks come from the XML. Otherwise they come from the page.
+The known orders are the order numbers stated on the invoice that exist on our books, together
+with orders found by the order search, if it ran.
+
+| Check | Rules | `failed` when | `missing` when |
+|---|---|---|---|
+| `order_link` | R3 | a known order is closed, cancelled or belongs to another supplier; or every stated number is known and an article that was read is on none of these orders | no order is known; or the invoice also states a number that is not on our books and the order search did not replace it; or a line has neither a code nor a description |
+| `receipt` | R4 | an article has no accepted quantity at all | no order is known, or an article cannot be identified on the known orders |
+| `quantity` | R4 | billed now plus billed earlier exceeds the limit | as for `receipt`, or a quantity was not read |
+| `price` | R5 | a price, the total excess, the charges or the currency breaks R5 | as for `receipt`, or a unit price, a quantity or the currency was not read, or no agreed price is on the books |
+| `tax` | R6 | a rate differs from the catalogue or an equation does not hold | a rate, a line amount or a total was not read, or the article is not in the catalogue |
+| `bank_account` | R7 | an account on the invoice is unknown, unverified or not valid on that day | no account was read |
+| `xml_matches_page` | R9 | a value shown in both is different | the number, the issue date or the total including VAT was read in only one of them |
+| `binding` | none | the verifier reports `wrong_field` or `conflict` for a field | the verifier reports `not_found` for a field |
+| `identity` | R2 | an identifier is wrong; or no identifier was read and the name is wrong | no supplier identifier was read and the name is right; or neither name nor identifier was read for one of the parties |
+| `no_duplicate` | R8 | R8 is broken | the invoice number was not read; or an earlier invoice has the same total and articles and no order is known, so that the receipts cannot be compared |
+
+`xml_matches_page` is `not_applicable` when the file has only a page or only XML. `binding` is
+`not_applicable` when the file has only XML. No other check uses `not_applicable`.
+
+A value that was not read may be absent from the document or may have been overlooked. The checks
+cannot tell the two apart. An invoice without a bank account is fine under R7, and an overlooked
+new bank account is not. That is why `missing` carries a risk that has to be measured.
+
+If a unit price was not read but the quantity and the net amount were, the unit price is the net
+amount divided by the quantity.
+
+## Part 3. Corrections
+
+Disagreements between the generator and the matching code, and how the text was changed.
+
+| Date | Found by | Disagreement | Change |
+|---|---|---|---|
