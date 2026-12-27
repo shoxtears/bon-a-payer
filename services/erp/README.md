@@ -8,12 +8,17 @@ from `bap`. `src/bap/erp_client.py` translates between its records and ours.
 .venv/bin/python -m services.erp.mcp_server   # read-only order tools over stdio
 ```
 
+The tool server answers for one supplier and does not start without knowing which. The order agent
+sets its two variables.
+
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `BAP_ERP_DB` | `var/erp.sqlite3` | The books. |
 | `BAP_ERP_PORT` | `8201` | |
 | `BAP_ERP_COMMIT_DELAY` | `30` | Seconds; see "Lost responses". |
 | `BAP_ERP_ADMIN` | off | `1` enables `/admin/*`. |
+| `BAP_SUPPLIER_ID` | none | Tool server only: the supplier it answers for. |
+| `BAP_REFUSED_READS` | none | Tool server only: the file that lists every refused read. |
 
 ## Interface
 
