@@ -108,16 +108,16 @@ def choose_start(dev: Sequence[Judged], stop: Stop, n: int) -> int:
 
 
 def calibrate(sample: Sequence[Judged], start: int, stop: Stop) -> Certificate:
-    """Test thresholds from ``start`` to looser ones and keep the last certified one that approved
-    more invoices than the one before.
+    """Test thresholds from ``start`` to looser ones up to the first that fails. The result is the
+    highest score among the invoices that the last certified threshold approves.
 
-    Without the second condition an invoice with more missing checks than any in the sample could
-    be approved. The guarantee holds for every certified threshold, so also for this choice.
-    Thresholds stricter than ``start`` are never tried: if the start fails, nothing is certified.
+    So no invoice is approved with more missing checks than one in the sample had. A threshold
+    that approves the same invoices of the sample has the same p-value, so the result passes the
+    same test. If ``start`` fails, nothing is certified and nothing stricter is tried.
     """
     tally = Counter(sample)
     steps: list[Step] = []
-    certified_threshold: int | None = None
+    last_certified: int | None = None
     for threshold in THRESHOLDS[start:]:
         approvals, losses = _count(tally, threshold)
         p = p_value(losses, approvals, stop.alpha)
@@ -133,12 +133,16 @@ def calibrate(sample: Sequence[Judged], start: int, stop: Stop) -> Certificate:
         )
         if not certified:
             break
-        if certified_threshold is None or approvals > steps[-2].approvals:
-            certified_threshold = threshold
+        last_certified = threshold
+    seen = [
+        judged.score
+        for judged in tally
+        if last_certified is not None and not judged.vetoed and judged.score <= last_certified
+    ]
     return Certificate(
         stop=stop,
         start=start,
-        threshold=certified_threshold,
+        threshold=max(seen, default=None),
         steps=tuple(steps),
         sample_size=len(sample),
     )

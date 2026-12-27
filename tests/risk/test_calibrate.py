@@ -169,6 +169,8 @@ def test_a_score_that_calibration_never_saw_is_not_approved() -> None:
     certificate = calibrate(invoices(0, 1000) + invoices(2, 100), 0, ONE_PERCENT)
     assert all(step.certified for step in certificate.steps)
     assert certificate.threshold == 2
+    # the start itself may be looser than anything in the sample
+    assert calibrate(invoices(0, 2100), 1, ONE_PERCENT).threshold == 0
 
 
 def test_power_table() -> None:
