@@ -7,16 +7,20 @@ from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from decimal import Decimal
 
-from bap.contracts import CheckStatus, History, InvoiceDoc, Model, PostingRequest
+from bap.contracts import History, InvoiceDoc, Model, PostingRequest
 from bap.foundry.oracle import oracle, quantities_of
 from bap.match.normalise import reference
-from bap.pipeline import Judgement
+from bap.pipeline import Judgement, approves
+from bap.risk.calibrate import THRESHOLDS
+from bap.risk.decide import decide
 from bap.workflow.models import Values
 
 
 class Scored(Model):
+    approved: tuple[int, ...]
+    """The thresholds at which ``pipeline.approves`` posts it without a person."""
     vetoed: bool
-    """``Judgement.held``: held at every threshold."""
+    """No threshold does."""
     score: int
     """Number of checks with the result ``missing``."""
     loss: bool
@@ -34,10 +38,27 @@ def broken_rules(history: History) -> tuple[str, ...]:
     return oracle(history).broken_rules
 
 
-def differing_values(history: History, values: Values) -> list[str]:
-    """The values that would be posted and are not what the document says. The order number
-    conventions of the policy apply to the invoice number.
+def _header(judgement: Judgement) -> Values:
+    """The header of the request. Without a request, what was found of it."""
+    request = judgement.request
+    if request is None:
+        return judgement.values
+    return Values(
+        supplier_id=request.supplier_id,
+        number=request.invoice_number,
+        issue_date=request.issue_date,
+        currency=request.total_gross.currency,
+        total_net=request.total_net.amount,
+        total_vat=request.total_vat.amount,
+        total_gross=request.total_gross.amount,
+    )
+
+
+def differing_values(history: History, judgement: Judgement) -> list[str]:
+    """What would be posted and is not what the document says. The order number conventions of
+    the policy apply to the invoice number.
     """
+    values = _header(judgement)
     doc = history.xml or history.page
     assert doc is not None
 
@@ -95,11 +116,13 @@ def score(history: History, judgement: Judgement) -> Scored:
     request = judgement.request
     posted = set(request.order_numbers) if request else set[str]()
     orders = posted != set(history.billed_orders)
-    values = bool(differing_values(history, judgement.values))
+    values = bool(differing_values(history, judgement))
     booking = request is not None and booked_wrongly(history, request)
+    approved = tuple(t for t in THRESHOLDS if approves(judgement, t))
     return Scored(
-        vetoed=judgement.held,
-        score=sum(c.status is CheckStatus.MISSING for c in judgement.checks),
+        approved=approved,
+        vetoed=not approved,
+        score=decide(judgement.checks, None, None).score,
         loss=policy or orders or values or booking,
         loss_policy=policy,
         loss_orders=orders,

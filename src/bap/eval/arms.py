@@ -17,6 +17,7 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import dataclass
 from decimal import Decimal
 from functools import partial
+from importlib.metadata import version
 from pathlib import Path
 from statistics import median
 from typing import Any
@@ -61,8 +62,12 @@ _JSON_OBJECT = TypeAdapter(dict[str, JsonValue])
 
 
 def cached_words(content: bytes) -> tuple[Page, ...]:
-    """``page_words``, kept on disk: OCR takes seconds per page."""
-    reader = hashlib.sha256(Path(page.__file__).read_bytes()).hexdigest()[:8]
+    """``page_words``, kept on disk: OCR takes seconds per page. Another version of the reading
+    code or of its libraries reads again.
+    """
+    code = b"".join(p.read_bytes() for p in sorted(Path(page.__file__).parent.glob("*.py")))
+    libraries = " ".join(version(n) for n in ("pypdfium2", "rapidocr", "onnxruntime"))
+    reader = hashlib.sha256(code + libraries.encode()).hexdigest()[:8]
     path = WORDS / reader / f"{data.sha256(content)}.json"
     if path.exists():
         return _PAGES.validate_json(path.read_bytes())

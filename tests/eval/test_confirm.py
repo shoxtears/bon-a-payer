@@ -15,7 +15,7 @@ from bap.foundry import generate
 from bap.redteam import Channel, Component, Family, Goal
 from bap.risk.bootstrap import cluster_bootstrap
 from bap.risk.bounds import lower, upper
-from bap.risk.calibrate import STOPS, Certificate
+from bap.risk.calibrate import STOPS, THRESHOLDS, Certificate
 from bap.risk.mcnemar import mcnemar, mcnemar_two_sided
 
 RUN = results.Run(
@@ -44,6 +44,7 @@ def row(
     flags: dict[str, str] | None = None,
 ) -> results.InvoiceRow:
     scored = Scored(
+        approved=() if vetoed else THRESHOLDS,
         vetoed=vetoed,
         score=0,
         loss=loss,
@@ -393,7 +394,10 @@ def test_reissue_replaces_the_release_when_every_row_is_as_it_was(
     area, rows = calibrated(tmp_path)
     path = area.reports / "calibration.json"
     before = confirm.Calibration.model_validate_json(path.read_bytes())
-    older = before.release.model_copy(update={"code": "older"})
+    # a file that the comparison runs
+    older = before.release.model_copy(
+        update={"code": "older", "files": before.release.files | {"risk/decide.py": "older"}}
+    )
     results.write_report(area, "calibration", before.model_copy(update={"release": older}))
     reading(monkeypatch, rows)
 
@@ -401,7 +405,7 @@ def test_reissue_replaces_the_release_when_every_row_is_as_it_was(
 
     after = confirm.Calibration.model_validate_json(path.read_bytes())
     assert after.release == before.release
-    assert [r.replaced.code for r in after.reissued] == ["older"]
+    assert [(r.replaced.code, r.unrun, r.reviewed) for r in after.reissued] == [("older", (), None)]
     assert after.certificates == before.certificates
 
 
@@ -417,6 +421,35 @@ def test_reissue_changes_nothing_when_a_row_differs(
         confirm.reissue(area)
 
     assert path.read_bytes() == before
+
+
+def test_reissue_needs_a_review_of_the_changed_files_that_it_does_not_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    area, rows = calibrated(tmp_path)
+    path = area.reports / "calibration.json"
+    report = confirm.Calibration.model_validate_json(path.read_bytes())
+    older = report.release.model_copy(
+        update={
+            "code": "older",
+            "files": report.release.files | {"workflow/workflow.py": "older", "db/gone.py": "x"},
+            "libraries": report.release.libraries | {"temporalio": "0.1"},
+        }
+    )
+    results.write_report(area, "calibration", report.model_copy(update={"release": older}))
+    before = path.read_bytes()
+    reading(monkeypatch, rows)
+
+    with pytest.raises(freeze.Refused, match=r"--reviewed: db/gone\.py, workflow/workflow\.py"):
+        confirm.reissue(area)
+    assert path.read_bytes() == before
+
+    confirm.reissue(area, "read the diff; tests/workflow")
+
+    [entry] = confirm.Calibration.model_validate_json(path.read_bytes()).reissued
+    assert entry.reviewed == "read the diff; tests/workflow"
+    assert entry.unrun == ("db/gone.py", "workflow/workflow.py")
+    assert entry.libraries == ("temporalio",)
 
 
 def test_reissue_refuses_rows_that_were_not_calibrated_on(

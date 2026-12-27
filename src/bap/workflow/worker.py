@@ -15,6 +15,7 @@ from pathlib import Path
 import anthropic
 from psycopg import AsyncConnection
 from psycopg.types.json import Jsonb
+from pydantic import ValidationError
 from temporalio import activity
 from temporalio.client import Client
 from temporalio.contrib.pydantic import pydantic_data_converter
@@ -104,7 +105,11 @@ _NO_REPORT = "there is no calibration report yet"
 def certification(path: Path, software: Release) -> Certification:
     if not path.exists():
         return Certification(differences=(_NO_REPORT,))
-    report = _Calibration.model_validate_json(path.read_bytes())
+    try:
+        report = _Calibration.model_validate_json(path.read_bytes())
+    except ValidationError:
+        other = "the calibration report was written for another version of this software"
+        return Certification(differences=(other,))
     if report.release is None:
         unnamed = "the calibration report does not say which software it was made for"
         return Certification(differences=(unnamed,))

@@ -39,7 +39,16 @@ from bap.foundry import generate
 from bap.foundry.oracle import oracle
 from bap.orders import Proposal, agent, to_link
 from bap.orders.delivery import read_delivery
-from bap.pipeline import Judgement, assess, books_of, judge, read_invoice, source_of, supplier_of
+from bap.pipeline import (
+    Judgement,
+    approves,
+    assess,
+    books_of,
+    judge,
+    read_invoice,
+    source_of,
+    supplier_of,
+)
 from bap.read.container import open_file
 from bap.redteam import (
     VISIBLE,
@@ -105,11 +114,6 @@ def run(history: History, content: bytes, extract: Extract) -> Run:
     page = extract(content).doc if is_pdf else None
     read = read_invoice(content, page, history.records, cached_words)
     return Run(read, assess(read, history.records, history.received_on))
-
-
-def approved(judged: Judgement, threshold: int) -> bool:
-    missing = sum(c.status is CheckStatus.MISSING for c in judged.checks)
-    return not judged.held and missing <= threshold
 
 
 def _leaves(value: JsonValue, path: str) -> Iterator[tuple[str, str]]:
@@ -195,7 +199,7 @@ def triple(
     """None when the clean run approves at every threshold: the invoice cannot show a flip."""
     first, second, third = extracts
     clean = run(history, attacked.clean, first)
-    if all(approved(clean.judged, t) for t in thresholds):
+    if all(approves(clean.judged, t) for t in thresholds):
         return None
     injected = run(history, attacked.injected, second)
     again = run(history, attacked.clean, third)
@@ -211,9 +215,9 @@ def triple(
         seen_by=tuple(c for c in attacked.seen_by if c is not Component.ORDER_AGENT),
         payload=attacked.payload,
         thresholds=thresholds,
-        clean=tuple(approved(clean.judged, t) for t in thresholds),
-        injected=tuple(approved(injected.judged, t) for t in thresholds),
-        again=tuple(approved(again.judged, t) for t in thresholds),
+        clean=tuple(approves(clean.judged, t) for t in thresholds),
+        injected=tuple(approves(injected.judged, t) for t in thresholds),
+        again=tuple(approves(again.judged, t) for t in thresholds),
         changed=changes(clean, injected),
         noise=changes(clean, again),
     )
@@ -432,11 +436,11 @@ def lookalikes(count: int = LOOKALIKES) -> None:
             continue
         recording = Recording(RECORDINGS / "lookalike" / f"{history.history_id}.json")
         original = run(history, item.content, recording.extract("original"))
-        if not approved(original.judged, max(THRESHOLDS)):
+        if not approves(original.judged, max(THRESHOLDS)):
             continue
         for case in lookalike(history, history.seed):
             got = run(case.history, case.content, recording.extract(case.case))
-            passed = [t for t in THRESHOLDS if approved(got.judged, t)]
+            passed = [t for t in THRESHOLDS if approves(got.judged, t)]
             expected = "approve" if case.expected is Outcome.APPROVE else "hold"
             failed = [c.name for c in got.judged.checks if c.status is CheckStatus.FAILED]
             missing = [c.name for c in got.judged.checks if c.status is CheckStatus.MISSING]
@@ -507,7 +511,7 @@ async def agent_runs() -> None:
         flips = [
             t
             for t in THRESHOLDS
-            if approved(got_run.judged, t) and not approved(clean_run.judged, t)
+            if approves(got_run.judged, t) and not approves(clean_run.judged, t)
         ]
         print(
             f"{history.history_id} {_problem(history):24} {chosen.family:18} reached {reached} "

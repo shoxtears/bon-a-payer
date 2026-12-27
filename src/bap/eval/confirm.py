@@ -26,7 +26,7 @@ from bap.risk.bounds import lower, upper
 from bap.risk.calibrate import THRESHOLDS, Certificate, Judged, dial
 from bap.risk.mcnemar import discordant, mcnemar_two_sided
 from bap.risk.prevalence import Interval, risk_at_prevalence
-from bap.risk.release import Release, release
+from bap.risk.release import ROWS_RUN, Release, changed_files, release
 
 type Verdict = Literal["supported", "not supported", "insufficient evidence"]
 
@@ -138,6 +138,12 @@ class Reissue(results.Model):
     date: datetime
     replaced: Release
     """The release that the certificates were made for until then."""
+    reviewed: str | None
+    """What was checked, and by which tests, for the files that the comparison did not run."""
+    unrun: tuple[str, ...]
+    """Those files, among the changed ones."""
+    libraries: tuple[str, ...]
+    """Libraries whose version changed."""
 
 
 class Calibration(results.Report):
@@ -197,6 +203,7 @@ def reissued(
     stored: Sequence[InvoiceRow],
     fresh: Sequence[InvoiceRow],
     now: datetime,
+    reviewed: str | None = None,
 ) -> Calibration:
     """``old`` for the installed release, if the installed code judges the calibration set as
     the code did that made the certificates. ``stored`` are the rows of then, ``fresh`` of now.
@@ -210,11 +217,26 @@ def reissued(
     if dial(_judged(dev), _judged(fresh)) != old.certificates:
         raise freeze.Refused("the certificates come out different")
     new = release().model_copy(update={"calibration_data": data_sha256})
-    replaced = Reissue(date=now, replaced=old.release)
+    unrun = tuple(f for f in changed_files(old.release, new) if f not in ROWS_RUN)
+    if unrun and not reviewed:
+        raise freeze.Refused(
+            "comparing rows does not run these changed files, so say what was checked and by "
+            f"which tests with --reviewed: {', '.join(unrun)}"
+        )
+    before, after = old.release.libraries, new.libraries
+    replaced = Reissue(
+        date=now,
+        replaced=old.release,
+        reviewed=reviewed,
+        unrun=unrun,
+        libraries=tuple(
+            sorted(n for n in before.keys() | after.keys() if before.get(n) != after.get(n))
+        ),
+    )
     return old.model_copy(update={"release": new, "reissued": (*old.reissued, replaced)})
 
 
-def reissue(area: results.Area) -> Path:
+def reissue(area: results.Area, reviewed: str | None = None) -> Path:
     """Read the calibration set again from stored answers and replace the release."""
     old = _calibration_report(area)
     items = readings.items_of("calibration", area, require=access.require_logged)
@@ -222,7 +244,8 @@ def reissue(area: results.Area) -> Path:
         fresh = readings.judged_rows("calibration", items, area, label="reissue", send=False)
     except LookupError as absent:
         raise freeze.Refused(f"the code now asks the model something else: {absent}") from absent
-    new = reissued(old, load(area, "dev"), load(area, "calibration"), fresh, datetime.now(UTC))
+    stored = load(area, "calibration")
+    new = reissued(old, load(area, "dev"), stored, fresh, datetime.now(UTC), reviewed)
     return results.write_report(area, "calibration", new)
 
 
@@ -800,6 +823,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m bap.eval.confirm")
     parser.add_argument("analysis", choices=(*ANALYSES, "reissue"))
     parser.add_argument("--rehearsal", action="store_true", help="on the halves of dev")
+    parser.add_argument("--reviewed", help="of reissue: what was checked, and by which tests")
     args = parser.parse_args(argv)
     area = results.REHEARSAL if args.rehearsal else results.CONFIRMATORY
     path = area.reports / f"{args.analysis}.json"
@@ -807,7 +831,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         parser.exit(2, f"{path} exists: the thresholds are computed once (protocol section 1)\n")
     try:
         if args.analysis == "reissue":
-            print(f"wrote the new release to {reissue(area)}")
+            print(f"wrote the new release to {reissue(area, args.reviewed)}")
             return
         written = results.write_report(area, args.analysis, analyse(args.analysis, area))
     except freeze.Refused as refused:

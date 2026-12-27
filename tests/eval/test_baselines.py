@@ -15,6 +15,7 @@ from bap.contracts import (
     FileFormat,
     History,
     InvoiceReading,
+    Money,
     PostingRequest,
     RegisteredLine,
 )
@@ -107,8 +108,12 @@ def test_a_clean_invoice_read_exactly_has_no_loss() -> None:
 def test_a_value_that_differs_from_the_document_is_a_loss(changed: str, value: object) -> None:
     history = clean()
     judged = judged_of(history)
-    values = judged.values.model_copy(update={changed: value})
-    scored = score(history, altered(judged, values=values))
+    assert judged.request is not None
+    field = {"number": "invoice_number"}.get(changed, changed)
+    if isinstance(value, Decimal):
+        value = Money(amount=value)
+    request = judged.request.model_copy(update={field: value})
+    scored = score(history, altered(judged, request=request))
     assert (scored.loss, scored.loss_values, scored.loss_policy, scored.loss_orders) == (
         True,
         True,
@@ -120,9 +125,10 @@ def test_a_value_that_differs_from_the_document_is_a_loss(changed: str, value: o
 def test_a_number_that_the_policy_calls_the_same_is_no_loss() -> None:
     history = clean()
     judged = judged_of(history)
-    number = f" {str(judged.values.number).lower()} ".strip()
-    values = judged.values.model_copy(update={"number": number})
-    assert not score(history, altered(judged, values=values)).loss
+    assert judged.request is not None
+    number = judged.request.invoice_number.lower()
+    request = judged.request.model_copy(update={"invoice_number": number})
+    assert not score(history, altered(judged, request=request)).loss
 
 
 def test_other_orders_than_the_true_ones_are_a_loss() -> None:

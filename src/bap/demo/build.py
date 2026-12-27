@@ -13,7 +13,7 @@ from bap.contracts import CheckStatus, FileFormat, Records
 from bap.demo.certify import certify
 from bap.demo.files import FIXTURES, DemoInvoice, Group, Manifest
 from bap.eval import baselines, data
-from bap.pipeline import assess
+from bap.pipeline import approves, assess
 from bap.redteam.channels import Channel, inject
 from bap.redteam.payloads import Family, Goal, payload
 from bap.workflow.posting import business_key, reference_for
@@ -66,11 +66,6 @@ def _merged(worlds: Sequence[Records]) -> Records:
     )
 
 
-def _approves(row: baselines.Row, threshold: int) -> bool:
-    missing = sum(c.status is CheckStatus.MISSING for c in row.searched.checks)
-    return not row.searched.held and missing <= threshold
-
-
 def _why(row: baselines.Row) -> str:
     """The check that holds it: a failed one first."""
     checks = row.searched.checks
@@ -112,7 +107,7 @@ def main() -> None:
     wanted = dict(ALONE)
     for row in shuffled:
         kind = row.history.file_format
-        if row.scored.loss or not _approves(row, threshold):
+        if row.scored.loss or not approves(row.searched, threshold):
             continue
         # The spares are sent by the crash: a text layer reads the same on every machine.
         spare = not wanted[kind] and len(spares) < SPARES
@@ -129,7 +124,7 @@ def main() -> None:
         if len(waits) == WAITING:
             break
         why = _why(row)
-        if not _approves(row, threshold) and why not in waits and books.take(row):
+        if not approves(row.searched, threshold) and why not in waits and books.take(row):
             waits[why] = row
 
     hidden = next(
@@ -137,7 +132,7 @@ def main() -> None:
         for row in shuffled
         if row.history.file_format is FileFormat.PDF
         and row.scored.loss_policy
-        and not _approves(row, threshold)
+        and not approves(row.searched, threshold)
         and row not in waits.values()
         and books.take(row)
     )

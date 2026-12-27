@@ -20,6 +20,7 @@ from bap.contracts import (
     InvoiceDoc,
     InvoiceReading,
     OrderLink,
+    Outcome,
     PostingRequest,
     Records,
     SupplierRecord,
@@ -33,7 +34,7 @@ from bap.orders import set_search, to_link
 from bap.read.container import open_file
 from bap.read.page import page_words
 from bap.read.xml import read_xml
-from bap.risk.decide import vetoed
+from bap.risk.decide import decide
 from bap.verify import verify
 from bap.workflow.activities import load_records, named_orders
 from bap.workflow.documents import Documents
@@ -56,8 +57,14 @@ class Judgement:
 
     @property
     def held(self) -> bool:
-        """Whether a person decides at every threshold."""
-        return vetoed(self.checks) or bool(self.values.missing()) or bool(self.unbooked)
+        """What holds an invoice beside the checks: nothing whole can be posted."""
+        return bool(self.values.missing()) or bool(self.unbooked)
+
+
+def approves(judged: Judgement, threshold: int | None) -> bool:
+    """Whether the invoice is posted without a person at this threshold."""
+    decided = decide(judged.checks, threshold, None)
+    return decided.outcome is Outcome.APPROVE and not judged.held
 
 
 def no_search(doc: InvoiceDoc, records: Records) -> OrderLink | None:

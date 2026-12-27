@@ -122,6 +122,17 @@ def test_a_report_that_names_no_software_certifies_nothing(tmp_path: Path) -> No
     )
 
 
+def test_a_report_of_an_older_version_certifies_nothing(tmp_path: Path) -> None:
+    path = tmp_path / "calibration.json"
+    older = release().model_dump_json(exclude={"files"})
+    path.write_text(f'{{"release": {older}, "certificates": []}}')
+
+    assert certification(path, release()).reason == (
+        "no threshold is certified for this software: "
+        "the calibration report was written for another version of this software"
+    )
+
+
 async def test_a_change_of_the_dial_and_its_event_are_one_transaction(database: Database) -> None:
     async with await AsyncConnection.connect(database.dsn) as connection:
         await connection.execute(

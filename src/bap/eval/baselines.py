@@ -297,11 +297,13 @@ def dev_rows() -> list[Row]:
 
 
 def _judged(scored: Scored) -> Judged:
-    return Judged(scored.vetoed, scored.score, scored.loss)
+    """For ``dial``, which approves from the score on: the lowest threshold that approves."""
+    score = scored.approved[0] if scored.approved else scored.score
+    return Judged(scored.vetoed, score, scored.loss)
 
 
 def approves(scored: Scored, threshold: int | None) -> bool:
-    return threshold is not None and not scored.vetoed and scored.score <= threshold
+    return threshold in scored.approved
 
 
 def pipeline_figures(rows: Sequence[Row], scores: Sequence[Scored]) -> dict[str, JsonValue]:
@@ -361,7 +363,7 @@ def explain(row: Row) -> dict[str, object]:
         "tags": list(history.tags),
         "score": row.scored.score,
         "broken_rules": list(broken_rules(history)),
-        "differing_values": differing_values(history, judged.values),
+        "differing_values": differing_values(history, judged),
         "posted_orders": list(judged.request.order_numbers if judged.request else ()),
         "not_booked": list(judged.unbooked),
         "true_orders": list(history.billed_orders),

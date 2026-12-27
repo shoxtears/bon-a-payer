@@ -29,12 +29,14 @@ from bap.extract.arms import PageReading
 from bap.pipeline import (
     Judgement,
     LiveSteps,
+    approves,
     assess,
     books_of,
     by_set_search,
     read_invoice,
     unlinked,
 )
+from bap.risk.calibrate import THRESHOLDS
 from bap.workflow import posting
 from bap.workflow.activities import ReadingActivities
 from bap.workflow.documents import Documents
@@ -154,7 +156,7 @@ def approvable() -> tuple[data.Item, Judgement]:
             continue
         reading = InvoiceReading(page=history.page, xml=history.xml)
         judged = assess(reading, history.records, history.received_on)
-        if not judged.held:
+        if approves(judged, 0):
             return item, judged
     raise AssertionError("no invoice of dev passes")
 
@@ -182,4 +184,4 @@ def test_a_line_that_the_allocation_drops_holds_the_invoice(
 
     assert dropped.checks == judged.checks
     assert dropped.unbooked
-    assert dropped.held
+    assert not approves(dropped, max(THRESHOLDS))

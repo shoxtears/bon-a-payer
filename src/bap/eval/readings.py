@@ -210,6 +210,7 @@ def _unreadable(history: History) -> Scored:
     """Held at every threshold."""
     policy = bool(broken_rules(history))
     return Scored(
+        approved=(),
         vetoed=True,
         score=0,
         loss=True,
@@ -248,7 +249,7 @@ def invoice_row(
         checks=row.searched.checks if row else (),
         scored=row.scored if row else _unreadable(history),
         broken_rules=broken_rules(history),
-        differing=tuple(differing_values(history, row.searched.values)) if row else (),
+        differing=tuple(differing_values(history, row.searched)) if row else (),
         posted_orders=request.order_numbers if request else (),
         header=row.searched.values if row else None,
         request=request,
