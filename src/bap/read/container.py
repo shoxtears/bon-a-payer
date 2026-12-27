@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pypdf import PdfReader
 from pypdf.generic import EmbeddedFile
 
+from bap.read.page import check_pages
 from bap.read.xml import UnreadableInvoice
 
 MAX_PDF_BYTES = 50 * 1024 * 1024
@@ -43,6 +44,7 @@ def _open_pdf(content: bytes) -> OpenedFile:
     if b"%%EOF" not in content[-1024:]:
         raise UnreadableInvoice("the PDF is truncated: no end-of-file marker")
     try:
+        check_pages(content)
         reader = PdfReader(io.BytesIO(content))
         attached = [f for f in reader.attachment_list if _is_invoice(f)]
         if len(attached) > 1:

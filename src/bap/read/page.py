@@ -11,19 +11,27 @@ Attachments are never opened here, so nothing from an embedded XML can reach a p
 import io
 import logging
 import math
-from collections.abc import Sequence
+from collections.abc import Generator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import cache
 from statistics import median
 
+import numpy as np
 import pypdfium2 as pdfium
 from pydantic import TypeAdapter
 from rapidocr import RapidOCR
 
 from bap.contracts import EvidenceSource
+from bap.read.xml import UnreadableInvoice
 
-# Long side of an A4 page at this scale: 1978 px. RapidOCR shrinks anything above 2000.
 OCR_SCALE = 2.35
+# The long side of an A4 page at OCR_SCALE. A larger page is scaled down to it, so that no page
+# costs more memory than an A4 one. RapidOCR shrinks anything above 2000.
+OCR_LONG_SIDE = 1979
+MAX_PAGES = 100
+# In points. A0 is 3,370 long.
+MIN_PAGE_SIDE, MAX_PAGE_SIDE = 1, 5000
 
 
 @dataclass(frozen=True)
@@ -46,21 +54,40 @@ class Page:
     """Visual lines from top to bottom, the words of each from left to right."""
 
 
-def page_words(content: bytes) -> tuple[Page, ...]:
+def check_pages(content: bytes) -> None:
+    """Refuse a PDF with more pages, or a larger or smaller one, than any invoice has."""
+    with _document(content):
+        pass
+
+
+@contextmanager
+def _document(content: bytes) -> Generator[pdfium.PdfDocument]:
+    """The opened PDF, after its pages passed the limits and before one is rendered."""
     document = pdfium.PdfDocument(content)
     try:
-        return tuple(_read(document[i]) for i in range(len(document)))
+        if len(document) > MAX_PAGES:
+            raise UnreadableInvoice(f"the PDF has {len(document)} pages, more than {MAX_PAGES}")
+        for i in range(len(document)):
+            sides = document.get_page_size(i)
+            if min(sides) < MIN_PAGE_SIDE or max(sides) > MAX_PAGE_SIDE:
+                raise UnreadableInvoice(
+                    f"page {i + 1} is {sides[0]:g} x {sides[1]:g} pt, and a side must have "
+                    f"{MIN_PAGE_SIDE} to {MAX_PAGE_SIDE} pt"
+                )
+        yield document
     finally:
         document.close()
+
+
+def page_words(content: bytes) -> tuple[Page, ...]:
+    with _document(content) as document:
+        return tuple(_read(document[i]) for i in range(len(document)))
 
 
 def page_images(content: bytes, long_edge: int) -> tuple[bytes, ...]:
     """Each page as a JPEG whose long side has ``long_edge`` pixels."""
-    document = pdfium.PdfDocument(content)
-    try:
+    with _document(content) as document:
         return tuple(_jpeg(document[i], long_edge) for i in range(len(document)))
-    finally:
-        document.close()
 
 
 def _jpeg(page: pdfium.PdfPage, long_edge: int) -> bytes:
@@ -156,11 +183,18 @@ def _engine() -> RapidOCR:
 
 def _ocr(page: pdfium.PdfPage) -> tuple[list[Word], float]:
     """The words of the rendered page and the slope of its lines of text."""
-    scale = OCR_SCALE
+    scale = min(OCR_SCALE, OCR_LONG_SIDE / max(page.get_size()))
     image = page.render(scale=scale).to_numpy()
+    # RapidOCR enlarges a narrow image by its short side, to gigabytes for a strip of a page.
+    # White at the right or the bottom moves no word.
+    height, width = image.shape[:2]
+    short = max(height, width) // 4
+    padding = ((0, max(short - height, 0)), (0, max(short - width, 0)), (0, 0))
+    image = np.pad(image, padding, constant_values=255)
     raw = getattr(_engine()(image, return_word_box=True), "word_results", ())
-    # A page on which nothing was found has one placeholder line without a box.
-    lines = _OCR_LINES.validate_python([[w for w in line if w[2] is not None] for line in raw])
+    # A page on which nothing was found has one placeholder in the place of a line of words.
+    found = [line for line in raw if line and isinstance(line[0], tuple | list)]
+    lines = _OCR_LINES.validate_python([[w for w in line if w[2] is not None] for line in found])
     words: list[Word] = []
     slopes: list[float] = []
     for line in lines:

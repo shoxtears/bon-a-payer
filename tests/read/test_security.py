@@ -6,6 +6,7 @@ import pytest
 from pypdf import PdfWriter
 
 from bap.read import UnreadableInvoice, open_file, read_xml
+from bap.read.page import page_images, page_words
 from tests.read.samples import CII, UBL
 
 
@@ -75,3 +76,31 @@ def test_truncated_file(kept: float) -> None:
 def test_broken_pdf() -> None:
     with pytest.raises(UnreadableInvoice):
         open_file(b"%PDF-1.7\nnothing here\n%%EOF\n")
+
+
+def blank(*sizes: tuple[float, float]) -> bytes:
+    writer = PdfWriter()
+    for width, height in sizes:
+        writer.add_blank_page(width, height)
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+@pytest.mark.parametrize(
+    ("content", "reason"),
+    [
+        (blank(*[(595, 842)] * 101), "101 pages"),
+        (blank((595, 842), (6000, 842)), "page 2"),
+        (blank((595, 0.5)), "page 1"),
+    ],
+    ids=["too many pages", "too large", "too small"],
+)
+def test_pages_are_limited_before_anything_renders_them(content: bytes, reason: str) -> None:
+    for reader in (open_file, page_words, lambda c: page_images(c, 1568)):
+        with pytest.raises(UnreadableInvoice, match=reason):
+            reader(content)
+
+
+def test_the_largest_allowed_file_opens() -> None:
+    assert open_file(blank(*[(3370, 2384)] * 100)).page_count == 100

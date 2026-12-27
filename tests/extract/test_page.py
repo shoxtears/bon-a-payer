@@ -4,7 +4,9 @@
 import io
 import unicodedata
 
+import numpy as np
 import pytest
+from pypdf import PdfWriter
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
@@ -77,3 +79,81 @@ def test_ocr_reads_a_small_scan() -> None:
     words = [w for line in only.lines for w in line]
     assert "".join(w.text for w in words).replace(" ", "") == "TotalHT12,50EUR"
     assert words[0].x0 == pytest.approx(20, abs=3)
+
+
+def scan_of(content: bytes, size: tuple[float, float]) -> bytes:
+    """A page of ``size`` that holds nothing but a picture of the first page of ``content``."""
+    [image] = page.page_images(content, 900)
+    buffer = io.BytesIO()
+    sheet = canvas.Canvas(buffer, pagesize=size, invariant=True)
+    sheet.drawImage(ImageReader(io.BytesIO(image)), 0, 0, width=size[0], height=size[1])
+    sheet.showPage()
+    sheet.save()
+    return buffer.getvalue()
+
+
+def with_a_blank_page(content: bytes) -> bytes:
+    writer = PdfWriter()
+    writer.append(io.BytesIO(content))
+    writer.add_blank_page(300, 200)
+    buffer = io.BytesIO()
+    writer.write(buffer)
+    return buffer.getvalue()
+
+
+def test_a_blank_page_has_no_words_and_hides_no_other_page() -> None:
+    text = pdf((20, 150, "Total HT"))
+    for content in (text, scan_of(text, (300, 200))):
+        first, second = page.page_words(with_a_blank_page(content))
+        assert first.lines
+        assert second.lines == ()
+
+
+class Seen:
+    word_results = ()
+    shape = (0, 0)
+
+    def __call__(
+        self, image: np.ndarray[tuple[int, ...], np.dtype[np.uint8]], return_word_box: bool
+    ) -> "Seen":
+        self.shape = image.shape[:2]
+        return self
+
+
+@pytest.mark.parametrize(
+    ("size", "long_side"),
+    [((595.276, 841.89), 1979), ((595, 842), 1979), ((5000, 5000), 1979), ((300, 200), 705)],
+    ids=["A4", "A4 rounded", "large", "small"],
+)
+def test_the_image_for_ocr_is_never_larger_than_that_of_an_a4_page(
+    size: tuple[float, float], long_side: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen = Seen()
+    monkeypatch.setattr(page, "_engine", lambda: seen)
+    writer = PdfWriter()
+    writer.add_blank_page(*size)
+    buffer = io.BytesIO()
+    writer.write(buffer)
+
+    page.page_words(buffer.getvalue())
+
+    assert max(seen.shape) == pytest.approx(long_side, abs=1)
+    assert max(seen.shape) <= 1979
+
+
+@pytest.mark.parametrize("size", [(5000, 1), (1, 5000)], ids=["wide", "tall"])
+def test_a_strip_of_a_page_is_widened_before_ocr(
+    size: tuple[float, float], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """RapidOCR enlarges a narrow image by its short side, to gigabytes for a strip."""
+    seen = Seen()
+    monkeypatch.setattr(page, "_engine", lambda: seen)
+    writer = PdfWriter()
+    writer.add_blank_page(*size)
+    buffer = io.BytesIO()
+    writer.write(buffer)
+
+    page.page_words(buffer.getvalue())
+
+    assert max(seen.shape) <= 1979
+    assert min(seen.shape) >= max(seen.shape) // 4
