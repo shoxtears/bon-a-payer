@@ -11,7 +11,10 @@ from pathlib import Path
 import httpx
 import pytest
 import uvicorn
+from psycopg import AsyncConnection
+from pydantic import JsonValue
 from reportlab.pdfgen.canvas import Canvas
+from temporalio.client import WorkflowExecutionStatus
 from workflow_harness import REFERENCE, System, checks, full_doc, invoice_doc
 
 from bap.contracts import (
@@ -26,12 +29,14 @@ from bap.contracts import (
     OrderLink,
     Records,
 )
+from bap.db.store import Event
 from bap.risk.calibrate import STOPS, Certificate
 from bap.risk.release import Release
 from bap.workflow import worker
 from bap.workflow.models import InvoiceInput
 from bap.workflow.steps import Recorded, RecordedSteps
 from bap.workflow.workflow import InvoiceWorkflow
+from services.api import views
 from services.api.app import MAX_BODY, create_app
 from services.api.context import Context
 from services.api.schema import document as openapi_document
@@ -163,17 +168,106 @@ async def test_the_demo_replaces_a_workflow_that_its_books_do_not_know(
     system: System, tmp_path: Path
 ) -> None:
     content = unique(system, b"an invoice")
-    orphan = await system.client.start_workflow(
-        InvoiceWorkflow.run,
-        InvoiceInput(document=system.documents.put(content), received_on=date(2026, 12, 2)),
-        id=system.documents.put(content),
-        task_queue="nobody-listens",
-    )
-    system.started.append(orphan)
+    document = system.documents.put(content)
+    given = InvoiceInput(document=document, received_on=date(2026, 12, 2))
+    orphan, development = [
+        await system.client.start_workflow(
+            InvoiceWorkflow.run, given, id=workflow_id, task_queue="nobody-listens"
+        )
+        for workflow_id in (f"demo-{document}", document)
+    ]
+    system.started += [orphan, development]
 
     async with system.worker(), http(replace(context(system, tmp_path), demo=True)) as api:
+        answer(system, content, Recorded(supplier_id="F001", xml=invoice_doc(), checks=checks()))
+        response = await api.post(
+            "/api/invoices",
+            files={"file": ("invoice.xml", content)},
+            data={"received_on": "2026-12-02"},
+            headers=CLAIRE,
+        )
+        assert response.json() == {"id": document, "new": True}
+        body = await until(api, document, "posted")
+        of_development = await development.describe()
+
+    assert of_development.status is WorkflowExecutionStatus.RUNNING
+    assert body["events"][0]["action"] == "uploaded"
+
+
+async def test_a_waiting_invoice_says_what_holds_it(system: System, api: httpx.AsyncClient) -> None:
+    async with system.worker():
+        invoice = await upload(system, api, b"held", held())
+        body = await until(api, invoice, "awaiting_review")
+
+    price = next(c for c in body["checks"] if c["name"] == "price")
+    assert body["summary"]["reason"] == price["reason"]
+
+
+async def _written(
+    system: System, document: str, *entries: tuple[str, dict[str, JsonValue]]
+) -> None:
+    """An invoice as the list reads it: its row and its events."""
+    async with await AsyncConnection.connect(system.database.dsn) as connection:
+        await connection.execute(
+            "INSERT INTO invoices (document, received_on) VALUES (%s, '2026-12-02')", (document,)
+        )
+    for action, data in entries:
+        event = Event(workflow_id=document, step=None, actor="system", action=action, data=data)
+        await system.database.record(event)
+
+
+async def test_the_list_shows_a_discrepant_invoice_as_itself(
+    system: System, api: httpx.AsyncClient
+) -> None:
+    await _written(system, "d" * 64, ("finished", {"state": "discrepant", "reason": "twice"}))
+
+    items = (await api.get("/api/invoices", params={"view": "discrepant"})).json()["items"]
+
+    assert [(i["phase"], i["reason"]) for i in items] == [("discrepant", "twice")]
+    assert await listed(api, "held") == []
+
+
+async def test_a_waiting_invoice_says_that_the_certificate_does_not_fit(
+    system: System, api: httpx.AsyncClient
+) -> None:
+    decision: dict[str, JsonValue] = {"threshold": None}
+    certificate: list[JsonValue] = ["the code that decides differs"]
+    await _written(
+        system,
+        "e" * 64,
+        ("decided", {"decision": decision, "certificate": certificate}),
+        ("asked", {"kind": "review", "question": 1, "reason": "the checks hold the invoice"}),
+    )
+    # Without its workflow the list would call it gone.
+    row = await views.summary(system.database.dsn, "", "e" * 64)
+
+    assert row is not None
+    assert row.summary().reason == (
+        "no threshold is certified for this software: the code that decides differs"
+    )
+
+
+async def test_a_cancelled_workflow_waiting_for_the_ledger_still_asks(
+    system: System, api: httpx.AsyncClient
+) -> None:
+    system.erp.fault(REFERENCE, "lost_request")
+    async with system.worker():
         invoice = await upload(system, api)
-        await until(api, invoice, "posted")
+        await until(api, invoice, "reconciling")
+        await system.client.get_workflow_handle(invoice).cancel()
+        body = await until(api, invoice, "unresolved")
+
+        assert (body["attempt"], body["summary"]["reason"] != "") == (1, True)
+        open_day = system.erp.close_day()
+        resolved = await api.post(
+            f"/api/invoices/{invoice}/resolve",
+            json={"attempt": 1, "day": open_day.isoformat(), "reason": "not there"},
+            headers=CLAIRE,
+        )
+        assert resolved.status_code == 200, resolved.text
+        ended = await until(api, invoice, "gone")
+
+    assert (ended["posting"]["state"], ended["posting"]["label"]) == ("void", "not sent")
 
 
 async def test_a_posted_invoice_is_listed_and_shows_its_trail(
@@ -202,7 +296,7 @@ async def test_review_corrects_and_posts(system: System, api: httpx.AsyncClient)
         invoice = await upload(system, api, recorded=held())
         body = await until(api, invoice, "awaiting_review")
         assert await listed(api, "review") == [invoice]
-        assert body["summary"]["reason"] == "the checks hold the invoice"
+        assert body["summary"]["reason"] == "recorded"  # the sentence of the failed check
 
         response = await api.post(
             f"/api/invoices/{invoice}/review",

@@ -12,6 +12,10 @@ from bap.erp_client import DEFAULT_URL
 from bap.workflow import worker
 from bap.workflow.documents import Documents
 
+DEMO_PREFIX = "demo-"
+"""Of the demo's workflow ids, so that its uploads never meet a workflow of the development
+system on the same Temporal server."""
+
 
 @dataclass(frozen=True)
 class Context:
@@ -24,6 +28,14 @@ class Context:
     page_cache: Path
     demo: bool = False
     allowed_hosts: tuple[str, ...] = ("127.0.0.1", "localhost")
+
+    @property
+    def prefix(self) -> str:
+        return DEMO_PREFIX if self.demo else ""
+
+    def workflow_id(self, document: str) -> str:
+        """Also the key of the invoice's events and postings."""
+        return self.prefix + document
 
 
 async def from_env(env: Mapping[str, str]) -> Context:

@@ -63,14 +63,14 @@ class Api:
         return self.context.database.dsn
 
     async def _row(self, document: str) -> views.Row:
-        row = await views.summary(self.dsn, document)
+        row = await views.summary(self.dsn, self.context.prefix, document)
         if row is None:
             raise HTTPException(404, "no such invoice")
         return await self._living(row)
 
     async def _living(self, row: views.Row) -> views.Row:
         """An unfinished invoice whose workflow no longer runs says so."""
-        if row.phase in (models.Phase.POSTED, models.Phase.HELD):
+        if row.phase in (models.Phase.POSTED, models.Phase.HELD, models.Phase.DISCREPANT):
             return row
         status = await intake.workflow_status(self.context, row.document)
         # Completed: the last events are about to be read.
@@ -109,7 +109,7 @@ class Api:
         limit: Annotated[int, Query(ge=1, le=100)] = 50,
     ) -> models.InvoiceList:
         """Newest first."""
-        rows = await views.summaries(self.dsn, view, _before(cursor), limit)
+        rows = await views.summaries(self.dsn, self.context.prefix, view, _before(cursor), limit)
         page = rows[:limit]
         living = await asyncio.gather(*(self._living(row) for row in page))
         following = _cursor(page[-1].seq) if len(rows) > limit else None
@@ -121,7 +121,7 @@ class Api:
         row = await self._row(document)
         content = self.context.documents.get(document)
         sizes = await asyncio.to_thread(pages.sizes, content)
-        return await views.detail(self.dsn, row, sizes)
+        return await views.detail(self.dsn, self.context.prefix, row, sizes)
 
     async def page(self, document: Id, number: int) -> Response:
         """One page at 150 dpi."""
@@ -139,7 +139,7 @@ class Api:
         """Approve or reject the open question, with corrections."""
         await self._row(document)
         review = Review(name=user, **dict(body))
-        handle = self.context.temporal.get_workflow_handle(document)
+        handle = self.context.temporal.get_workflow_handle(self.context.workflow_id(document))
         try:
             await handle.execute_update(  # pyright: ignore[reportUnknownMemberType]
                 InvoiceWorkflow.review, review, rpc_timeout=ANSWER_WITHIN
@@ -152,7 +152,7 @@ class Api:
         """Settle an unknown posting on the ERP's closed ledger."""
         await self._row(document)
         evidence = LedgerEvidence(name=user, **dict(body))
-        handle = self.context.temporal.get_workflow_handle(document)
+        handle = self.context.temporal.get_workflow_handle(self.context.workflow_id(document))
         try:
             state = await handle.execute_update(  # pyright: ignore[reportUnknownMemberType]
                 InvoiceWorkflow.resolve, evidence, rpc_timeout=ANSWER_WITHIN
@@ -172,7 +172,7 @@ class Api:
         async def send() -> AsyncGenerator[str]:
             last, quiet = last_event_id, 0.0
             while True:
-                found = await views.events(self.dsn, document, last)
+                found = await views.events(self.dsn, self.context.workflow_id(document), last)
                 for entry in found:
                     last = entry.id
                     yield f"id: {entry.id}\nevent: audit\ndata: {entry.model_dump_json()}\n\n"

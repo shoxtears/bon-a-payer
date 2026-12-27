@@ -18,7 +18,8 @@ _ALIVE = (WorkflowExecutionStatus.RUNNING, WorkflowExecutionStatus.COMPLETED)
 
 async def workflow_status(context: Context, document: str) -> WorkflowExecutionStatus | None:
     try:
-        description = await context.temporal.get_workflow_handle(document).describe()
+        handle = context.temporal.get_workflow_handle(context.workflow_id(document))
+        description = await handle.describe()
     except RPCError as error:
         if error.status is RPCStatusCode.NOT_FOUND:
             return None
@@ -46,7 +47,7 @@ async def receive(
         await context.temporal.start_workflow(
             InvoiceWorkflow.run,
             InvoiceInput(document=document, received_on=received_on),
-            id=document,
+            id=context.workflow_id(document),
             task_queue=context.task_queue,
             # The demo's books are emptied while Temporal keeps running: a workflow of a file
             # that they have never seen is a left over, and would not move again.
@@ -60,6 +61,12 @@ async def receive(
                 await connection.execute("DELETE FROM invoices WHERE document = %s", (document,))
         raise
     await context.database.record(
-        Event(workflow_id=document, step=None, actor=actor, action="uploaded", data={})
+        Event(
+            workflow_id=context.workflow_id(document),
+            step=None,
+            actor=actor,
+            action="uploaded",
+            data={},
+        )
     )
     return Received(id=document, new=new)

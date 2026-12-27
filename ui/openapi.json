@@ -1759,6 +1759,7 @@
           "unresolved",
           "posted",
           "held",
+          "discrepant",
           "gone"
         ],
         "title": "Phase"
@@ -1832,6 +1833,10 @@
           "state": {
             "$ref": "#/components/schemas/PostingState"
           },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
           "reference": {
             "type": "string",
             "title": "Reference"
@@ -1872,6 +1877,7 @@
         "type": "object",
         "required": [
           "state",
+          "label",
           "reference",
           "attempt",
           "erp_entry_id",
@@ -2489,6 +2495,7 @@
           "unresolved",
           "posted",
           "held",
+          "discrepant",
           "all"
         ],
         "title": "View"

@@ -14,7 +14,12 @@ from services.api import intake, models, views
 from services.api.context import Context, from_env
 
 ACTOR = "demo"
-SETTLED = (models.Phase.POSTED, models.Phase.HELD, models.Phase.AWAITING_REVIEW)
+SETTLED = (
+    models.Phase.POSTED,
+    models.Phase.HELD,
+    models.Phase.AWAITING_REVIEW,
+    models.Phase.DISCREPANT,
+)
 
 
 async def _set_up(context: Context, folder: Path) -> None:
@@ -38,7 +43,8 @@ async def settled(context: Context, documents: list[str], seconds: float = 300) 
     """Wait until each of them is posted, held or with a person."""
     async with asyncio.timeout(seconds):
         while True:
-            rows = [await views.summary(context.database.dsn, d) for d in documents]
+            dsn, prefix = context.database.dsn, context.prefix
+            rows = [await views.summary(dsn, prefix, d) for d in documents]
             found = [row for row in rows if row is not None and row.phase in SETTLED]
             if len(found) == len(documents):
                 return found
@@ -47,7 +53,8 @@ async def settled(context: Context, documents: list[str], seconds: float = 300) 
 
 async def seed(context: Context, folder: Path = files.FIXTURES) -> list[str]:
     """The ids of the invoices sent. Nothing happens when the demo already holds invoices."""
-    if await views.summaries(context.database.dsn, models.View.ALL, None, 1):
+    dsn = context.database.dsn
+    if await views.summaries(dsn, context.prefix, models.View.ALL, None, 1):
         return []
     await _set_up(context, folder)
     invoices = files.manifest(folder).invoices

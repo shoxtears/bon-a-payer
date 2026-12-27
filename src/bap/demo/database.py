@@ -1,6 +1,8 @@
 """The demo's own database on the shared server."""
 
-from psycopg import AsyncConnection, sql
+import contextlib
+
+from psycopg import AsyncConnection, errors, sql
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
 
@@ -12,7 +14,10 @@ async def create_database(dsn: str) -> None:
     async with await AsyncConnection.connect(server, autocommit=True) as connection:
         cursor = await connection.execute("SELECT 1 FROM pg_database WHERE datname = %s", (name,))
         if await cursor.fetchone() is None:
-            await connection.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+            # Another process may have created it since the look.
+            with contextlib.suppress(errors.DuplicateDatabase, errors.UniqueViolation):
+                create = sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name))
+                await connection.execute(create)
 
 
 async def empty_schema(dsn: str) -> None:

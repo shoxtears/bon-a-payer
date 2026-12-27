@@ -5,6 +5,7 @@ import contextlib
 import subprocess
 import sys
 import time
+import uuid
 from collections import Counter
 from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
@@ -12,11 +13,16 @@ from pathlib import Path
 import anthropic
 import httpx
 import pytest
+from psycopg import AsyncConnection, sql
+from psycopg.conninfo import make_conninfo
 from temporalio.client import Client
 from temporalio.service import RPCError
 
+from bap.db import DEFAULT_DSN as DSN
+from bap.db.migrate import migrate
 from bap.db.store import Database
 from bap.demo import crash, files, seed
+from bap.demo.database import create_database
 from bap.eval import data
 from bap.extract.router import Router
 from bap.read.container import open_file
@@ -53,6 +59,79 @@ async def test_demo_routes_absent_without_flag(tmp_path: Path) -> None:
     added = await paths(True) - await paths(False)
 
     assert added == {"/api/demo/crash-during-posting", "/api/demo/reset"}
+
+
+async def test_a_second_reset_or_crash_is_refused_while_one_runs(
+    tmp_path: Path, erp: Erp, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    done = asyncio.Event()
+
+    async def slow_seed(context: Context) -> list[str]:
+        await done.wait()
+        return []
+
+    user = {"X-User": "Claire"}
+    async with database_schema() as database:
+        await crash.prepare(database.dsn)
+        context = Context(
+            database=database,
+            documents=Documents(tmp_path / "documents"),
+            temporal=await worker.connect(TEMPORAL, identity="bap-test"),
+            task_queue=f"nobody-{time.monotonic_ns()}",
+            erp_url=erp.url,
+            calibration=FIXTURES / "calibration.json",
+            page_cache=tmp_path / "pages",
+            demo=True,
+        )
+        await seed._set_up(context, FIXTURES)  # pyright: ignore[reportPrivateUsage]
+        monkeypatch.setattr(seed, "seed", slow_seed)
+        transport = httpx.ASGITransport(create_app(context))
+        async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1") as api:
+
+            async def press(button: str) -> httpx.Response:
+                return await api.post(f"/api/demo/{button}", headers=user)
+
+            first, second = await asyncio.gather(press("reset"), press("reset"))
+            seeding = await press("crash-during-posting")
+            done.set()
+            await asyncio.sleep(0.1)
+            await seed._set_up(context, FIXTURES)  # pyright: ignore[reportPrivateUsage]
+            crashed = await press("crash-during-posting")
+            try:
+                during = await press("reset")
+                again = await press("crash-during-posting")
+            finally:
+                workflow_id = context.workflow_id(crashed.json()["id"])
+                await context.temporal.get_workflow_handle(workflow_id).terminate("test over")
+
+    assert sorted((first.status_code, second.status_code)) == [202, 409]
+    assert (seeding.status_code, seeding.json()["detail"]) == (
+        409,
+        "the demo is being reset: wait until it is done",
+    )
+    assert crashed.status_code == 200, crashed.text
+    says = "a crash during a posting is still under way: wait for it"
+    assert [(r.status_code, r.json()["detail"]) for r in (during, again)] == [(409, says)] * 2
+
+
+async def test_a_second_api_on_the_same_database_leaves_the_first_alone() -> None:
+    name = f"bap_test_{uuid.uuid4().hex}"
+    dsn = make_conninfo(DSN, dbname=name)
+
+    async def start() -> None:
+        await create_database(dsn)
+        await migrate(dsn)
+        await crash.prepare(dsn)
+
+    try:
+        await asyncio.gather(start(), start(), start())
+        await crash.arm(dsn, "demo-d")
+        await start()
+        assert await crash.under_way(dsn)
+    finally:
+        async with await AsyncConnection.connect(DSN, autocommit=True) as admin:
+            drop = sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)")
+            await admin.execute(drop.format(sql.Identifier(name)))
 
 
 def test_the_demo_certificate_is_for_this_software() -> None:
@@ -188,7 +267,8 @@ async def demo(tmp_path: Path, erp: Erp, replay: str) -> AsyncIterator[tuple[Con
             for document in [context.documents.put(files.content(i, FIXTURES)) for i in
                              files.manifest(FIXTURES).invoices]:  # fmt: skip
                 with contextlib.suppress(RPCError):  # not started, or finished
-                    await context.temporal.get_workflow_handle(document).terminate("test over")
+                    handle = context.temporal.get_workflow_handle(context.workflow_id(document))
+                    await handle.terminate("test over")
             supervisor.terminate()  # it takes its worker with it
             supervisor.wait(timeout=30)
 

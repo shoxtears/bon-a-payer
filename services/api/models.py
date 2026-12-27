@@ -30,6 +30,8 @@ class Phase(StrEnum):
     UNRESOLVED = "unresolved"
     POSTED = "posted"
     HELD = "held"
+    DISCREPANT = "discrepant"
+    """In the ledger, but not once and as sent. Never counted as posted."""
     GONE = "gone"
     """Not finished, and no workflow is running for it: it was cancelled, or it failed."""
 
@@ -39,12 +41,13 @@ class View(StrEnum):
     UNRESOLVED = "unresolved"
     POSTED = "posted"
     HELD = "held"
+    DISCREPANT = "discrepant"
     ALL = "all"
 
 
 class Summary(Model):
     id: str
-    """SHA-256 of the file, and the id of its workflow."""
+    """SHA-256 of the file. Its workflow has this id, with ``demo-`` before it in the demo."""
     file_name: str
     supplier: str | None
     number: str | None
@@ -92,6 +95,8 @@ class PageSize(Model):
 
 class PostingRow(Model):
     state: PostingState
+    label: str
+    """The state in the words that a person reads."""
     reference: str
     attempt: int
     erp_entry_id: str | None

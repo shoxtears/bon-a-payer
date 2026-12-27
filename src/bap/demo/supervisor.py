@@ -29,18 +29,18 @@ async def supervise(database: Database, stop: asyncio.Event) -> None:
     child = await _start()
     try:
         while not stop.is_set():
-            document = None
+            lost = None
             # The table is made by the API, and the database can be away for a moment.
             with contextlib.suppress(psycopg.Error):
-                document = await crash.advance(database.dsn, "sent", "lost")
-            if document is not None:
+                lost = await crash.advance(database.dsn, "sent", "lost")
+            if lost is not None:
                 child.kill()
                 await child.wait()
                 log.info("killed worker %s with SIGKILL", child.pid)
-                await crash.note(database, document, "worker lost", signal="SIGKILL")
+                await crash.note(database, lost, "worker lost", signal="SIGKILL")
                 await asyncio.sleep(AWAY)
-                await crash.advance(database.dsn, "lost", "back", document)
-                await crash.note(database, document, "worker back")
+                await crash.advance(database.dsn, "lost", "back", lost)
+                await crash.note(database, lost, "worker back")
                 child = await _start()
             elif child.returncode is not None:
                 log.warning("the worker ended with %s", child.returncode)

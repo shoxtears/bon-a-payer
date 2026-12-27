@@ -9,9 +9,20 @@ from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
 from pydantic import JsonValue
 
-from bap.contracts import CheckResult, Evidence, InvoiceDoc, InvoiceReading, Model, OrderLink
+from bap.contracts import (
+    CheckResult,
+    CheckStatus,
+    Evidence,
+    InvoiceDoc,
+    InvoiceReading,
+    Model,
+    OrderLink,
+    PostingState,
+)
+from bap.risk.decide import MONEY
 from bap.workflow.activities import named_orders
 from bap.workflow.models import Review, Values
+from bap.workflow.worker import Certification
 from services.api import models
 
 # Everything since the last reception: a file that is sent again after its workflow was
@@ -21,32 +32,33 @@ SELECT i.seq, i.document, i.file_name, i.supplier, i.number, i.total, i.currency
        i.received_on, i.received_at, p.reference,
        CASE
            WHEN f.data IS NOT NULL THEN CASE f.data->>'state' WHEN 'posted' THEN 'posted'
-                                        ELSE 'held' END
+                                        WHEN 'discrepant' THEN 'discrepant' ELSE 'held' END
            WHEN q.data->>'kind' = 'review' THEN 'awaiting_review'
            WHEN q.data->>'kind' = 'ledger' THEN 'unresolved'
            WHEN p.state = 'dispatched' THEN 'reconciling'
-           WHEN p.state IS NOT NULL OR EXISTS (
-               SELECT 1 FROM events WHERE workflow_id = i.document AND id > s.since
-               AND action = 'decided') THEN 'posting'
+           WHEN p.state IS NOT NULL OR d.data IS NOT NULL THEN 'posting'
            ELSE 'reading'
        END AS phase,
        coalesce(f.data->>'reason', q.data->>'reason', p.detail, '') AS reason,
-       q.data AS question
+       q.data AS question, d.data AS decided
 FROM invoices i
 CROSS JOIN LATERAL (
     SELECT coalesce(max(id), 0) AS since FROM events
-    WHERE workflow_id = i.document AND action = 'received') s
+    WHERE workflow_id = %(prefix)s || i.document AND action = 'received') s
 LEFT JOIN LATERAL (
-    SELECT data FROM events WHERE workflow_id = i.document AND id > s.since
+    SELECT data FROM events WHERE workflow_id = %(prefix)s || i.document AND id > s.since
     AND action = 'finished' ORDER BY id DESC LIMIT 1) f ON true
 LEFT JOIN LATERAL (
-    SELECT a.data FROM events a WHERE a.workflow_id = i.document AND a.id > s.since
+    SELECT a.data FROM events a WHERE a.workflow_id = %(prefix)s || i.document AND a.id > s.since
     AND a.action = 'asked' AND NOT EXISTS (
-        SELECT 1 FROM events b WHERE b.workflow_id = i.document AND b.id > a.id
+        SELECT 1 FROM events b WHERE b.workflow_id = a.workflow_id AND b.id > a.id
         AND b.action IN ('approved', 'rejected', 'ledger accepted'))
     ORDER BY a.id DESC LIMIT 1) q ON f.data IS NULL
 LEFT JOIN LATERAL (
-    SELECT reference, state, detail FROM postings WHERE workflow_id = i.document
+    SELECT data FROM events WHERE workflow_id = %(prefix)s || i.document AND id > s.since
+    AND action = 'decided' ORDER BY id DESC LIMIT 1) d ON true
+LEFT JOIN LATERAL (
+    SELECT reference, state, detail FROM postings WHERE workflow_id = %(prefix)s || i.document
     ORDER BY updated_at DESC LIMIT 1) p ON true
 """
 
@@ -55,7 +67,10 @@ _PHASES = {
     models.View.UNRESOLVED: models.Phase.UNRESOLVED,
     models.View.POSTED: models.Phase.POSTED,
     models.View.HELD: models.Phase.HELD,
+    models.View.DISCREPANT: models.Phase.DISCREPANT,
 }
+# What the workflow asks with when the decision was to hold.
+_HELD_BY_CHECKS = "the checks hold the invoice"
 
 
 class Row(Model):
@@ -72,12 +87,31 @@ class Row(Model):
     phase: models.Phase
     reason: str
     question: dict[str, JsonValue] | None
+    decided: dict[str, JsonValue] | None
 
     def summary(self) -> models.Summary:
         return models.Summary(
             id=self.document,
-            **self.model_dump(exclude={"seq", "document", "question"}),
+            **self.model_dump(exclude={"seq", "document", "question", "decided", "reason"}),
+            reason=self._shown_reason(),
         )
+
+    def _shown_reason(self) -> str:
+        """A waiting invoice says what holds it."""
+        waiting = self.phase is models.Phase.AWAITING_REVIEW
+        if not waiting or self.reason != _HELD_BY_CHECKS or self.decided is None:
+            return self.reason
+        recorded = _Decided.model_validate(self.decided)
+        if recorded.certificate:
+            return Certification(differences=recorded.certificate).reason
+        asked = _Judged.model_validate(self.question or {}).checks
+        failed = [c for c in asked if c.status is CheckStatus.FAILED]
+        missing = [c for c in asked if c.status is CheckStatus.MISSING]
+        if holding := failed + [c for c in missing if c.name in MONEY]:
+            return holding[0].reason
+        if recorded.decision.threshold is None:
+            return "no threshold is certified at this stop of the dial"
+        return missing[0].reason if missing else self.reason
 
 
 @asynccontextmanager
@@ -86,7 +120,9 @@ async def _connect(dsn: str) -> AsyncGenerator[AsyncConnection[DictRow]]:
         yield connection
 
 
-async def summaries(dsn: str, view: models.View, before: int | None, limit: int) -> list[Row]:
+async def summaries(
+    dsn: str, prefix: str, view: models.View, before: int | None, limit: int
+) -> list[Row]:
     """Newest first, one more than ``limit`` when there is a next page."""
     async with _connect(dsn) as connection:
         cursor = await connection.execute(
@@ -94,27 +130,27 @@ async def summaries(dsn: str, view: models.View, before: int | None, limit: int)
             " WHERE (%(phase)s::text IS NULL OR phase = %(phase)s)"
             " AND (%(before)s::bigint IS NULL OR seq < %(before)s)"
             " ORDER BY seq DESC LIMIT %(limit)s",
-            {"phase": _PHASES.get(view), "before": before, "limit": limit + 1},
+            {"prefix": prefix, "phase": _PHASES.get(view), "before": before, "limit": limit + 1},
         )
         return [Row.model_validate(row) for row in await cursor.fetchall()]
 
 
-async def summary(dsn: str, document: str) -> Row | None:
+async def summary(dsn: str, prefix: str, document: str) -> Row | None:
     async with _connect(dsn) as connection:
         cursor = await connection.execute(
-            f"{_SUMMARIES} WHERE i.document = %s",
-            (document,),
+            f"{_SUMMARIES} WHERE i.document = %(document)s",
+            {"prefix": prefix, "document": document},
         )
         row = await cursor.fetchone()
         return None if row is None else Row.model_validate(row)
 
 
-async def events(dsn: str, document: str, after: int = 0) -> list[models.AuditEntry]:
+async def events(dsn: str, workflow_id: str, after: int = 0) -> list[models.AuditEntry]:
     async with _connect(dsn) as connection:
         cursor = await connection.execute(
             "SELECT id, at, actor, action, data FROM events"
             " WHERE workflow_id = %s AND id > %s ORDER BY id",
-            (document, after),
+            (workflow_id, after),
         )
         return [models.AuditEntry.model_validate(row) for row in await cursor.fetchall()]
 
@@ -125,7 +161,10 @@ class _Stored(Model):
     posted_values: Values | None
 
 
-async def detail(dsn: str, row: Row, pages: tuple[models.PageSize, ...]) -> models.Detail:
+async def detail(
+    dsn: str, prefix: str, row: Row, pages: tuple[models.PageSize, ...]
+) -> models.Detail:
+    workflow_id = prefix + row.document
     async with _connect(dsn) as connection:
         cursor = await connection.execute(
             "SELECT reading, link, posted_values FROM invoices WHERE document = %s",
@@ -135,11 +174,13 @@ async def detail(dsn: str, row: Row, pages: tuple[models.PageSize, ...]) -> mode
         cursor = await connection.execute(
             "SELECT state, reference, attempt, erp_entry_id, detail, payload_hash, request,"
             " updated_at FROM postings WHERE workflow_id = %s ORDER BY updated_at DESC LIMIT 1",
-            (row.document,),
+            (workflow_id,),
         )
         found = await cursor.fetchone()
-    posting = None if found is None else models.PostingRow.model_validate(found)
-    trail = await events(dsn, row.document)
+    posting = None
+    if found is not None:
+        posting = models.PostingRow.model_validate(found | {"label": _label(found["state"])})
+    trail = await events(dsn, workflow_id)
     reading = stored.reading
     xml = None if reading is None else reading.xml
     page = None if reading is None else reading.page
@@ -169,6 +210,10 @@ async def detail(dsn: str, row: Row, pages: tuple[models.PageSize, ...]) -> mode
     )
 
 
+def _label(state: str) -> str:
+    return "not sent" if state == PostingState.VOID else state
+
+
 def _values(read: Values | None, trail: Sequence[models.AuditEntry]) -> Values | None:
     """With the corrections of the reviews since the last reception."""
     for entry in trail:
@@ -178,7 +223,17 @@ def _values(read: Values | None, trail: Sequence[models.AuditEntry]) -> Values |
 
 
 class _Judged(Model, extra="ignore"):
-    checks: tuple[CheckResult, ...]
+    checks: tuple[CheckResult, ...] = ()
+
+
+class _Threshold(Model, extra="ignore"):
+    threshold: int | None = None
+
+
+class _Decided(Model, extra="ignore"):
+    decision: _Threshold
+    certificate: tuple[str, ...] = ()
+    """Why nothing was certified for the worker's software, as the worker recorded it."""
 
 
 def _checks(trail: Sequence[models.AuditEntry]) -> tuple[CheckResult, ...]:
