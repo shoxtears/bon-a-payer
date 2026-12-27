@@ -57,8 +57,9 @@ def at_least(share: float) -> str:
 
 
 def at_most(share: float) -> str:
-    """An upper bound is never written below what was measured."""
-    return f"{math.ceil(share * 1000 - 1e-9) / 10:.1f}%"
+    """An upper bound is never written below what was measured. Below 1% it has two decimals."""
+    digits = 2 if share < 0.01 else 1
+    return f"{math.ceil(share * 100 * 10**digits - 1e-9) / 10**digits:.{digits}f}%"
 
 
 def p_value(p: float) -> str:
