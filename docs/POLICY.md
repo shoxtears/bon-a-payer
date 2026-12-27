@@ -100,8 +100,8 @@ and a net amount, and a total including VAT.
   - for every VAT rate shown in the VAT table: tax = base × rate, rounded;
   - total including VAT = total before VAT + total VAT.
 - Total VAT equals the sum over all rates of base × rate, each rounded, within 0.01 EUR for each
-  rate on the invoice. The base is the one in the VAT table, or the sum of the lines if the
-  invoice has no VAT table.
+  rate on the invoice. The base is the one in the VAT table. If the invoice has no VAT table, it
+  is the net amounts plus charges minus allowances at that rate.
 
 ### R7. The bank account is known
 
@@ -175,6 +175,11 @@ A value that was not read may be absent from the document or may have been overl
 cannot tell the two apart. An invoice without a bank account is fine under R7, and an overlooked
 new bank account is not. That is why `missing` carries a risk that has to be measured.
 
+If an order number was seen on the invoice but could not be read, and the order search did not
+replace it, the known orders may be incomplete. `order_link` then reports `missing`, and
+`receipt`, `quantity`, `price` and `no_duplicate` report `missing` where the known orders alone
+would make them `failed`.
+
 If a unit price was not read but the quantity and the net amount were, the unit price is the net
 amount divided by the quantity.
 
@@ -189,3 +194,5 @@ Disagreements between the generator and the matching code, and how the text was 
 | 2026-12-27 | author of the generator | R9: the page shows account A and the XML shows A and B | order numbers and accounts are compared as sets |
 | 2026-12-27 | author of the generator | R6: base of the total VAT when the VAT table is a cent off | the VAT table counts if there is one |
 | 2026-12-27 | author of the generator | R8: whose receipts decide when the two invoices name different orders | the receipts of the orders of both |
+| 2026-12-27 | author of the matching code | R6: without a VAT table, freight was missing from the base of the total VAT | charges and allowances are part of the base |
+| 2026-12-27 | author of the matching code | part 2: an order number that was seen but not read could turn into `failed` | the checks on orders report `missing` in that case |
