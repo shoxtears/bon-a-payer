@@ -15,7 +15,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 
 from bap.workflow.worker import connect
-from chaos.lane import ROOT, STUCK_AFTER, Job, Lane
+from chaos.lane import ROOT, STUCK_AFTER, Job, Lane, TemporalLost, temporal_alive
 from chaos.matrix import SYSTEMS, Group, cells, not_applicable
 from chaos.settings import TEMPORAL
 
@@ -23,6 +23,8 @@ from chaos.settings import TEMPORAL
 # take new work.
 MAX_LOAD = 12.0
 LANES_ALWAYS = 3
+# A Temporal that is gone this long will not come back by itself: stop, and be resumed.
+GIVE_UP_AFTER = 300.0
 SOURCES = ("chaos", "src/bap/workflow", "src/bap/db", "services/erp")
 # Changing these does not change what a run does.
 NOT_A_SOURCE = ("chaos/report.py", "chaos/runner.py", "chaos/__main__.py")
@@ -33,6 +35,11 @@ class Measured:
     seconds: float = 0.0
     temporal_peak_mib: float = 0.0
     errors: int = 0
+    repeated: int = 0
+    """Runs thrown away because Temporal did not answer, and run again."""
+    gave_up: bool = False
+    temporal_start_mib: float = 0.0
+    temporal_end_mib: float = 0.0
 
 
 def fingerprint() -> str:
@@ -85,6 +92,8 @@ async def temporal_mib() -> float:
     )  # fmt: skip
     out, _ = await process.communicate()
     used = out.decode().split("/")[0].strip()
+    if not used or used == "0B":  # the container is not running
+        return 0.0
     if used.endswith("GiB"):
         return float(used[:-3]) * 1024
     return float(used[:-3]) if used.endswith("MiB") else 0.0
@@ -107,6 +116,20 @@ async def run(todo: Sequence[Job], lanes: int, results: Path, code: str) -> Meas
     directory = Path(tempfile.mkdtemp(prefix="bap-chaos-"))
     started = time.monotonic()
     done = 0
+    measured.temporal_start_mib = await temporal_mib()
+
+    async def temporal_back() -> bool:
+        """Wait for Temporal before a run. False if it stayed away too long."""
+        if measured.gave_up:
+            return False
+        since = time.monotonic()
+        while not await temporal_alive(client):
+            if time.monotonic() - since > GIVE_UP_AFTER:
+                logging.error("Temporal is gone; stopping. The same command resumes the run.")
+                measured.gave_up = True
+                return False
+            await asyncio.sleep(2)
+        return True
 
     async def lane(number: int) -> None:
         nonlocal done
@@ -117,14 +140,23 @@ async def run(todo: Sequence[Job], lanes: int, results: Path, code: str) -> Meas
                 if number >= LANES_ALWAYS and os.getloadavg()[0] > MAX_LOAD:
                     await asyncio.sleep(15)
                     continue
+                if not await temporal_back():
+                    return
+                if queue.empty():
+                    return
                 job = queue.get_nowait()
                 try:
                     async with asyncio.timeout(STUCK_AFTER + 90):
                         record = await ours.run(job)
-                except Exception:
-                    measured.errors += 1
-                    logging.exception("the harness failed on %s", job.key)
+                except Exception as error:
                     await ours.reset()
+                    if isinstance(error, TemporalLost) or not await temporal_alive(client):
+                        logging.warning("no answer from Temporal; %s is run again", job.key)
+                        measured.repeated += 1
+                        queue.put_nowait(job)
+                    else:
+                        measured.errors += 1
+                        logging.exception("the harness failed on %s", job.key)
                     continue
                 line = json.dumps(asdict(record) | {"code": code})
                 with results.open("a") as out:
@@ -148,8 +180,9 @@ async def run(todo: Sequence[Job], lanes: int, results: Path, code: str) -> Meas
                 group.create_task(lane(number))
     finally:
         watcher.cancel()
+        measured.temporal_end_mib = await temporal_mib()
         measured.seconds = time.monotonic() - started
-        if not measured.errors:
+        if not measured.errors and not measured.gave_up:
             shutil.rmtree(directory, ignore_errors=True)
         else:
             logging.warning("the logs of the lanes are in %s", directory)

@@ -16,28 +16,43 @@ from chaos.matrix import SYSTEMS, Group
 
 LOCK = Path.home() / "Developer/Dev/portfolio-plans/heavy.lock"
 OWNER = "bon-a-payer"
+STOPS = (signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT)
 
 
 @contextlib.contextmanager
-def heavy_lock(wait: float = 60.0) -> Generator[None]:
-    """The machine's lock for heavy work, shared with other projects. Never takes another's."""
-    while True:
-        try:
-            LOCK.mkdir()
-            break
-        except FileExistsError:
-            logging.info("the heavy lock is taken; waiting")
-            time.sleep(wait)
+def heavy_lock(wait: float = 10.0) -> Generator[None]:
+    """The machine's lock for heavy work, shared with other projects. Never takes another's.
+
+    Tried often: another project leaves it free for no more than a minute or two.
+    """
+    taken = False
     try:
-        (LOCK / "owner").write_text(OWNER)
+        while not taken:
+            try:
+                LOCK.mkdir()
+                taken = True
+                (LOCK / "owner").write_text(OWNER)
+            except FileExistsError:
+                logging.debug("the heavy lock is taken")
+                time.sleep(wait)
         yield
     finally:
-        (LOCK / "owner").unlink(missing_ok=True)
-        LOCK.rmdir()
+        if taken:
+            (LOCK / "owner").unlink(missing_ok=True)
+            LOCK.rmdir()
 
 
-def _stop(*_: object) -> None:
+def _stop(number: int, _: object) -> None:
+    # A second signal must not cut the cleanup short.
+    signal.signal(number, signal.SIG_IGN)
     raise KeyboardInterrupt
+
+
+def stop_on_signals() -> None:
+    """A stop by signal unwinds the stack, so that the lock is released."""
+    for number in STOPS:
+        if signal.getsignal(number) != signal.SIG_IGN:  # nohup ignores the hangup
+            signal.signal(number, _stop)
 
 
 def main() -> int:
@@ -55,7 +70,7 @@ def main() -> int:
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
-    signal.signal(signal.SIGTERM, _stop)
+    stop_on_signals()
 
     reps = {Group.SINGLE: args.singles, Group.PAIR: args.pairs, Group.CANCEL: args.singles}
     patterns = [p for p in args.cells.split(",") if p]
@@ -67,6 +82,8 @@ def main() -> int:
     logging.info("%d runs wanted, %d to do", len(wanted), len(todo))
     # A part is light enough to run beside others; the whole matrix takes the machine.
     whole = not patterns and set(systems) == set(SYSTEMS)
+    if whole:
+        logging.info("waiting for the heavy lock")
     with heavy_lock() if whole else contextlib.nullcontext():
         measured = asyncio.run(runner.run(todo, args.lanes, args.results, code))
 

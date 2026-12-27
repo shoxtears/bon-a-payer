@@ -2,7 +2,8 @@
 
 A *single* cell strikes one fault at one point. A *pair* cell kills the worker at a point of the
 dispatch or of the reconciliation while the ERP misbehaves on the booking. A *cancel* cell
-cancels the workflow while it reconciles and, in all but one column, delivers the invoice again.
+cancels the workflow while it reconciles and, in all but one column, delivers the invoice again
+once the cancelled run has ended.
 The rows ``adopt`` are a new run taking up what an earlier run of the same workflow left.
 """
 
@@ -127,8 +128,9 @@ REDELIVERIES = {"redeliver_same": "same", "redeliver_new": "new"}
 RIVALS = ("rival_number", "rival_total")
 READ_FAULTS = {"reads_500": "500", "reads_timeout": "timeout"}
 COLUMNS = (KILL, *REDELIVERIES, *RIVALS, *BEHAVIOURS, *READ_FAULTS)
-# The other two are the first one's case in which the request never reached the ERP, the last
-# without the second delivery: nothing but the cancelled run has seen the invoice.
+# The other two are the first one's case in which the request never reached the ERP. The
+# cancelled run follows its posting and is unresolved: in one a person answers from the closed
+# ledger and the invoice is delivered again, in the other nobody answers.
 CANCELS = ("cancel", "cancel_lost_request", "cancel_no_redelivery")
 LOST_CANCELS = CANCELS[1:]
 

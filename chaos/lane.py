@@ -15,7 +15,7 @@ import time
 import uuid
 from collections.abc import AsyncGenerator
 from dataclasses import asdict, dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 from urllib.parse import quote
@@ -33,7 +33,7 @@ from bap.db.migrate import migrate
 from bap.db.store import Database
 from bap.erp_client import world_to_erp
 from bap.workflow.documents import Documents
-from bap.workflow.models import InvoiceInput, InvoiceResult, Phase, Review
+from bap.workflow.models import InvoiceInput, InvoiceResult, LedgerEvidence, Phase, Review
 from bap.workflow.posting import business_key, reference_for, values_of
 from bap.workflow.steps import Threshold
 from bap.workflow.workflow import InvoiceWorkflow
@@ -88,6 +88,17 @@ class _Line(BaseModel):
 _LINE = TypeAdapter(_Line)
 
 Handle = WorkflowHandle[InvoiceWorkflow, InvoiceResult]
+
+
+class TemporalLost(Exception):
+    """Temporal did not answer during a run: what the run shows says nothing."""
+
+
+async def temporal_alive(client: Client) -> bool:
+    try:
+        return await client.service_client.check_health(timeout=timedelta(seconds=10))
+    except (RPCError, TimeoutError, OSError):
+        return False
 
 
 @dataclass(frozen=True)
@@ -149,6 +160,9 @@ class _Run:
     struck_by_harness: bool = False
     taken_over: bool = False
     stuck: bool = False
+    temporal_lost: bool = False
+    closed_days: list[str] = field(default_factory=list[str])
+    """Ledger days closed during the run, for a person's answer and for the judge."""
 
 
 def free_port() -> int:
@@ -181,6 +195,7 @@ class Lane:
         self.client = client
         self.evidence = evidence
         self.name = f"chaos_{uuid.uuid4().hex[:12]}"
+        self.queue = self.name
         self.documents = Documents(directory / "documents")
         self.dsn = ""
         self.erp_port = free_port()
@@ -237,7 +252,7 @@ class Lane:
     async def _start_worker(self, system: str) -> None:
         args = (str(self.directory), self.dsn, self.proxy.url)
         if system == "workflow":
-            module = ("chaos.worker", *args, self.name)
+            module = ("chaos.worker", *args, self.queue)
         else:
             module = ("chaos.naive", *args, "search" if system == "search then retry" else "retry")
         self.worker = await self._spawn("worker.log", _environment(), *module)
@@ -264,8 +279,13 @@ class Lane:
         await self._supervise(run)
 
     async def reset(self) -> None:
-        """After a failure of the harness: a new worker for the next run."""
+        """After a failure of the harness: a new worker on a new task queue for the next run.
+
+        A workflow that could not be terminated must never run again: it would post into the
+        ledger of a later run.
+        """
         await self._stop_worker()
+        self.queue = f"{self.name}_{uuid.uuid4().hex[:6]}"
 
     # --- one run ------------------------------------------------------------------------------
 
@@ -275,14 +295,20 @@ class Lane:
             await self._start_worker(job.system)
         run = await self._prepare(job)
         started = time.monotonic()
+        watcher = None
         try:
             if job.system == "workflow":
+                watcher = asyncio.create_task(self._watch_temporal(run))
                 await self._drive_workflow(run)
+                if run.temporal_lost or not await temporal_alive(self.client):
+                    raise TemporalLost
             else:
                 await self._drive_loop(run)
             settled = time.monotonic() - started
             return await self._judge(run, settled)
         finally:
+            if watcher:
+                watcher.cancel()
             for _, handle in run.deliveries:
                 with contextlib.suppress(RPCError):  # it has finished
                     await handle.terminate("the run is over")
@@ -373,7 +399,7 @@ class Lane:
             InvoiceWorkflow.run,
             invoice.input,
             id=workflow_id,
-            task_queue=self.name,
+            task_queue=self.queue,
             id_reuse_policy=WorkflowIDReusePolicy.ALLOW_DUPLICATE,
         )
         assert handle.result_run_id is not None
@@ -427,6 +453,31 @@ class Lane:
                     review,
                 )
 
+    async def _answer_ledger(self, run: _Run, handle: Handle) -> None:
+        """Close the day and answer from it, as a person does about an unresolved posting."""
+        with contextlib.suppress(Exception):  # asked again in the next round
+            async with asyncio.timeout(20):
+                status = await handle.query(InvoiceWorkflow.status)
+                closed = await self.http.post("/admin/close-day")
+                closed.raise_for_status()
+                run.closed_days.append(closed.json()["JOUR"])
+                evidence = LedgerEvidence(
+                    attempt=status.attempt,
+                    name="Claire",
+                    day=date.fromisoformat(run.closed_days[-1]),
+                    reason="read the closed ledger",
+                )
+                await handle.execute_update(  # pyright: ignore[reportUnknownMemberType]
+                    InvoiceWorkflow.resolve,
+                    evidence,
+                )
+
+    async def _watch_temporal(self, run: _Run) -> None:
+        while True:
+            if not await temporal_alive(self.client):
+                run.temporal_lost = True
+            await asyncio.sleep(1)
+
     async def _take_over(self, run: _Run) -> None:
         """Terminate the first run while its posting is in flight and deliver it again."""
         first = run.deliveries[0][1]
@@ -442,11 +493,13 @@ class Lane:
         The person rejects, so that "waiting for a person" becomes a row in our database. In
         the cells about waiting the person first approves the first delivery.
         """
-        await self._start(run, run.invoice, f"{self.name}-{run.invoice.expected.number}")
+        await self._start(run, run.invoice, f"{self.queue}-{run.invoice.expected.number}")
         approved = False
         deadline = time.monotonic() + STUCK_AFTER
         while time.monotonic() < deadline:
             await asyncio.sleep(0.15)
+            if run.temporal_lost:
+                raise TemporalLost
             await self._supervise(run)
             if run.plan.takeover and not run.taken_over:
                 await self._take_over(run)
@@ -464,7 +517,10 @@ class Lane:
                 (self.directory / probe.DELIVERED).touch()
             again = run.plan.action == "cancel" and not run.plan.alone
             if again and run.delivered and len(run.deliveries) == 1:
-                if states == ["closed"]:
+                # A cancelled run follows its posting: it ends only after the ledger answer.
+                if states == ["unresolved"]:
+                    await self._answer_ledger(run, run.deliveries[0][1])
+                elif states == ["closed"]:
                     # Under the same id the new run takes over what was left unresolved;
                     # under a new id it is a second delivery and finds the invoice taken.
                     first = run.deliveries[0][1].id
@@ -581,22 +637,24 @@ class Lane:
         )
         return [(str(actor), str(action), _object(data)) for actor, action, data in rows]
 
-    async def _ledger(self) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
-        """Close the day, then the journal of that day and the ERP's audit trail."""
+    async def _ledger(self, run: _Run) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
+        """Close the day, then the journals of every day of the run and the ERP's audit trail."""
         closed = await self.http.post("/admin/close-day")
         closed.raise_for_status()
-        day = date.fromisoformat(closed.json()["JOUR"])
-        journal = await self.http.get(f"/api/journal/{day.isoformat()}")
-        journal.raise_for_status()
+        lines: list[dict[str, object]] = []
+        for day in [*run.closed_days, closed.json()["JOUR"]]:
+            journal = await self.http.get(f"/api/journal/{date.fromisoformat(day).isoformat()}")
+            journal.raise_for_status()
+            lines += journal.json()["LIGNES"]
         audit = (await self.http.get("/admin/audit")).json()["EVENTS"]
-        return journal.json()["LIGNES"], audit
+        return lines, audit
 
     async def _judge(self, run: _Run, settled: float) -> Record:
         await self._late_commits_land()
         # A copy or a rival that was never delivered has no records.
         expected = [run.invoice] + ([run.rival] if run.rival and run.delivered else [])
         books = [await self._books(run, invoice) for invoice in expected]
-        journal, audit = await self._ledger()
+        journal, audit = await self._ledger(run)
         ledger = [_entry(line) for line in journal]
         made = [invoice.expected for invoice in expected]
         commits = sum(event["event"] == "commit" for event in audit)
