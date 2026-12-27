@@ -1,0 +1,69 @@
+# Local services. Every port is bound to 127.0.0.1; images are pinned by the digest of
+# their multi-arch index.
+name: bap
+
+services:
+  postgres:
+    image: postgres:18.7-trixie@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
+    container_name: bap-postgres
+    environment:
+      POSTGRES_DB: bap
+      POSTGRES_USER: bap
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bap-local-only}
+    ports:
+      - "127.0.0.1:5442:5432"
+    volumes:
+      # Since Postgres 18 the data lives in a versioned subdirectory of this path.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # TCP, because the temporary server that runs during initdb listens only on the socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "bap", "-d", "bap"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 512m
+
+  temporal:
+    image: temporalio/temporal:1.11.0@sha256:6a61f3ebaed5f315cec908d140fc2837d2f81ff8bacd006cbbcb9ad7285ed1fa
+    container_name: bap-temporal
+    command:
+      - server
+      - start-dev
+      - --ip=0.0.0.0
+      - --db-filename=/home/temporal/temporal.db
+    ports:
+      - "127.0.0.1:7233:7233"
+      - "127.0.0.1:8233:8233"
+    volumes:
+      # The home directory belongs to the image's user, so a new volume is writable.
+      - temporal-data:/home/temporal
+    healthcheck:
+      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "127.0.0.1:7233"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 512m
+
+  grafana:
+    image: grafana/otel-lgtm:0.44.0@sha256:9fe7517699e00adb1573b52f5c6217813b1360090629e1f115e2d9f5721a53a2
+    container_name: bap-grafana
+    profiles: [observability]
+    ports:
+      - "127.0.0.1:3201:3000"
+      - "127.0.0.1:4327:4317"
+      - "127.0.0.1:4328:4318"
+    volumes:
+      - grafana-data:/data
+      - ./ops/grafana/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/bap.yaml:ro
+      - ./ops/grafana/dashboards:/otel-lgtm/grafana/conf/provisioning/dashboards/bap:ro
+    healthcheck:
+      test: ["CMD", "/otel-lgtm/docker/healthcheck.sh"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    mem_limit: 1536m
+
+volumes:
+  postgres-data:
+  temporal-data:
+  grafana-data:

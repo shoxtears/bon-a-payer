@@ -57,9 +57,18 @@ ignore = ["S101"]
 
 [tool.pyright]
 include = ["src"]
+venvPath = "."
+venv = ".venv"
 typeCheckingMode = "strict"
 pythonVersion = "3.13"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q --strict-markers"
+addopts = "-q --strict-markers --strict-config -m 'not services and not chaos'"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "services: needs the docker compose services",
+    "chaos: kills processes",
+]
+filterwarnings = ["error"]
