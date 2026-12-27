@@ -139,6 +139,7 @@ class _Run:
     """The copy or the rival that the plan asks for has been delivered."""
     kills: int = 0
     struck_by_harness: bool = False
+    taken_over: bool = False
     stuck: bool = False
 
 
@@ -319,6 +320,9 @@ class Lane:
         else:
             quantity = invoices.QUANTITIES[job.index % len(invoices.QUANTITIES)]
             invoice = self._invoice(number, quantity, chosen, rival=False)
+        # What earlier runs posted is gone from the ERP, so our rows of it must go too: the
+        # workflow counts its own postings as billed goods.
+        await self._sql("DELETE FROM postings")
         (await self.http.post("/admin/reset")).raise_for_status()
         world = world_to_erp(invoices.books())
         (await self.http.post("/admin/load", json=world)).raise_for_status()
@@ -369,7 +373,9 @@ class Lane:
                 await self._start(run, run.invoice, copy)
 
     async def _state(self, handle: Handle) -> str:
-        """``closed``, ``waiting``, ``unresolved`` or ``busy``. Only says when to act."""
+        """``closed``, ``waiting``, ``unresolved``, ``reconciling`` or ``busy``. Only says when
+        to act.
+        """
         try:
             async with asyncio.timeout(3):
                 if (await handle.describe()).status is not WorkflowExecutionStatus.RUNNING:
@@ -379,17 +385,32 @@ class Lane:
             return "busy"
         if phase is Phase.AWAITING_REVIEW:
             return "waiting"
-        return "unresolved" if phase is Phase.UNRESOLVED else "busy"
+        if phase in (Phase.UNRESOLVED, Phase.RECONCILING):
+            return phase.value
+        return "busy"
 
     async def _answer(self, handle: Handle, approve: bool) -> None:
-        review = Review(approve=approve, name="Claire", reason="looked at it")
+        """Answer the open question, as a person who has just read it."""
         # Refused or lost when the worker dies meanwhile; the next round asks again.
         with contextlib.suppress(Exception):
             async with asyncio.timeout(20):
+                status = await handle.query(InvoiceWorkflow.status)
+                review = Review(
+                    question=status.question, approve=approve, name="Claire", reason="looked at it"
+                )
                 await handle.execute_update(  # pyright: ignore[reportUnknownMemberType]
                     InvoiceWorkflow.review,
                     review,
                 )
+
+    async def _take_over(self, run: _Run) -> None:
+        """Terminate the first run while its posting is in flight and deliver it again."""
+        first = run.deliveries[0][1]
+        if await self._state(first) != "reconciling":
+            return
+        await first.terminate("an operator starts the invoice again")
+        run.taken_over = True
+        await self._start(run, run.invoice, first.id)
 
     async def _drive_workflow(self, run: _Run) -> None:
         """Until every delivery is finished or unresolved, with a person who answers reviews.
@@ -403,6 +424,9 @@ class Lane:
         while time.monotonic() < deadline:
             await asyncio.sleep(0.15)
             await self._supervise(run)
+            if run.plan.takeover and not run.taken_over:
+                await self._take_over(run)
+                continue
             strike = run.plan.strike
             struck = (self.directory / probe.STRUCK).exists()
             if strike and strike.action == "deliver" and struck and not run.delivered:
@@ -416,7 +440,10 @@ class Lane:
                 (self.directory / probe.DELIVERED).touch()
             if run.plan.action == "cancel" and run.delivered and len(run.deliveries) == 1:
                 if states == ["closed"]:
-                    again = f"{run.deliveries[0][1].id}-again"
+                    # Under the same id the new run takes over what was left unresolved;
+                    # under a new id it is a second delivery and finds the invoice taken.
+                    first = run.deliveries[0][1].id
+                    again = first if run.plan.behaviour == "lost_request" else f"{first}-again"
                     await self._start(run, run.invoice, again)
                 continue
             if all(state in ("closed", "unresolved") for state in states):
@@ -516,13 +543,16 @@ class Lane:
         postings = await self._sql(
             "SELECT state, attempt, detail FROM postings WHERE business_key = %s", invoice.key
         )
-        rows = await self._sql(
-            "SELECT actor, action, data FROM events WHERE workflow_id = ANY(%s) ORDER BY id",
-            [handle.id for of, handle in run.deliveries if of == invoice],
-        )
-        events = [(str(actor), str(action), _object(data)) for actor, action, data in rows]
+        events = await self._events([handle.id for of, handle in run.deliveries if of == invoice])
         books = books_of_workflow([str(state) for state, _, _ in postings], events)
         return books, events, {"postings": postings, "events": events}
+
+    async def _events(self, workflow_ids: list[str]) -> list[Event]:
+        rows = await self._sql(
+            "SELECT actor, action, data FROM events WHERE workflow_id = ANY(%s) ORDER BY id",
+            workflow_ids,
+        )
+        return [(str(actor), str(action), _object(data)) for actor, action, data in rows]
 
     async def _ledger(self) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
         """Close the day, then the journal of that day and the ERP's audit trail."""
@@ -546,7 +576,9 @@ class Lane:
         if commits != len(ledger) or sum(map(len, of_invoice)) != len(ledger):
             raise RuntimeError(f"the ledger is not the run's alone: {commits} {journal}")
         outcomes = [judge(e, b) for e, (b, _, _) in zip(of_invoice, books, strict=True)]
-        allowed = {breach for _, events, _ in books for breach in approved_breaches(events)}
+        allowed: set[Breach] = set()
+        for _, handle in run.deliveries:
+            allowed |= approved_breaches(await self._events([handle.id]))
         accepted = {("CDE-1", "VIS-8"): Decimal(invoices.ACCEPTED)}
         broken = [b for b in breaches(ledger, accepted) if b not in allowed]
         sends = sum(

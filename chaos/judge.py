@@ -59,8 +59,10 @@ class _Check(BaseModel):
     status: str
 
 
-class _Decision(BaseModel):
-    checks: list[_Check]
+class _Question(BaseModel):
+    kind: str
+    question: int
+    checks: list[_Check] = []
 
 
 def breaches(ledger: Sequence[Entry], accepted: Mapping[Place, Decimal]) -> list[Breach]:
@@ -79,14 +81,21 @@ def breaches(ledger: Sequence[Entry], accepted: Mapping[Place, Decimal]) -> list
 
 
 def approved_breaches(events: Sequence[Event]) -> set[Breach]:
-    """What a person approved while the check that shows it had failed."""
+    """What a person approved while the check that shows it had failed.
+
+    ``events`` are those of one workflow, oldest first. What the person saw is in the last
+    ``asked`` event before the ``approved`` event with the same question number.
+    """
     allowed: set[Breach] = set()
+    shown: dict[int, list[_Check]] = {}
     for actor, action, data in events:
-        if actor == "system" or action != "approved" or not data.get("decision"):
-            continue
-        for check in _Decision.model_validate(data["decision"]).checks:
-            if check.status == "failed" and check.name in _SHOWN_BY:
-                allowed.add(_SHOWN_BY[check.name])
+        if action == "asked" and data.get("kind") == "review":
+            question = _Question.model_validate(data)
+            shown[question.question] = question.checks
+        elif actor != "system" and action == "approved":
+            for check in shown.get(_Question.model_validate(data).question, []):
+                if check.status == "failed" and check.name in _SHOWN_BY:
+                    allowed.add(_SHOWN_BY[check.name])
     return allowed
 
 

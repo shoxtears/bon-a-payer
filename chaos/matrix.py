@@ -2,7 +2,8 @@
 
 A *single* cell strikes one fault at one point. A *pair* cell kills the worker at a point of the
 dispatch or of the reconciliation while the ERP misbehaves on the booking. A *cancel* cell
-cancels the workflow while it reconciles and delivers the invoice again.
+cancels the workflow while it reconciles and delivers the invoice again. The rows ``adopt``
+are a new run taking up what an earlier run of the same workflow left.
 """
 
 from dataclasses import dataclass, replace
@@ -49,6 +50,8 @@ class Plan:
     strike: Strike | None = None
     harness: str = ""
     """``waiting`` or ``finished``: the harness strikes itself, when the run is in that state."""
+    takeover: bool = False
+    """A first run is terminated while it reconciles, and the strike is in the run after it."""
     action: str = ""
     """``kill``, ``same``, ``new``, ``rival_number``, ``rival_total``, ``cancel`` or ``reads``."""
     behaviour: str = "none"
@@ -70,6 +73,7 @@ STEP_ROWS = {
     for step in ("receive", "parse", "extract", "verify", "match", "decide")
     for side in ("before", "after")
 }
+ADOPT_ROWS = {"adopt:before": Point.ADOPT_BEFORE, "adopt:after": Point.ADOPT_AFTER}
 WAIT_ROWS = ("wait:before", "wait:during", "wait:after")
 PREPARE_ROWS = {"prepare:before": Point.PREPARE_BEFORE, "prepare:after": Point.PREPARE_AFTER}
 DISPATCH_ROWS = {
@@ -82,6 +86,7 @@ DISPATCH_ROWS = {
 }
 RECONCILE_ROWS = ("reconcile:before", "reconcile:after", "reconcile:between")
 ROWS = (
+    *ADOPT_ROWS,
     *STEP_ROWS,
     *WAIT_ROWS,
     *PREPARE_ROWS,
@@ -113,7 +118,8 @@ REDELIVERIES = {"redeliver_same": "same", "redeliver_new": "new"}
 RIVALS = ("rival_number", "rival_total")
 READ_FAULTS = {"reads_500": "500", "reads_timeout": "timeout"}
 COLUMNS = (KILL, *REDELIVERIES, *RIVALS, *BEHAVIOURS, *READ_FAULTS)
-CANCEL = "cancel"
+# The second is the first one's case in which the request never reached the ERP.
+CANCELS = ("cancel", "cancel_lost_request")
 
 # A short outage that retries get over, and one longer than the reconciliation window.
 OUTAGES = (1.5, 8.0)
@@ -125,7 +131,8 @@ NO_ANSWER = tuple(name for name in BEHAVIOURS if name != "rejection")
 def cells() -> list[Cell]:
     singles = [Cell(Group.SINGLE, row, column) for row in ROWS for column in COLUMNS]
     pairs = [Cell(Group.PAIR, row, column) for row in PAIR_ROWS for column in BEHAVIOURS]
-    return singles + pairs + [Cell(Group.CANCEL, row, CANCEL) for row in RECONCILE_ROWS]
+    cancels = [Cell(Group.CANCEL, row, column) for row in RECONCILE_ROWS for column in CANCELS]
+    return singles + pairs + cancels
 
 
 # --- what cannot happen -----------------------------------------------------------------------
@@ -166,6 +173,8 @@ def not_applicable(system: str, cell: Cell) -> str | None:
 def _missing_step(system: str, row: str) -> str | None:
     if system == "workflow":
         return None
+    if row in ADOPT_ROWS:
+        return "this loop has no runs: a restart resumes its job and takes nothing over"
     if row in WAIT_ROWS:
         return "this loop has no review: it never waits for a person"
     if system == "naive retry" and row in RECONCILE_ROWS:
@@ -194,7 +203,9 @@ def _pair(system: str, cell: Cell) -> str | None:
 
 
 def _reads(row: str) -> str | None:
-    if row in ("match:before", "prepare:before", "reconcile:before", "reconcile:between"):
+    # An adopted posting is reconciled next.
+    reading = ("adopt:after", "match:before", "prepare:before", "reconcile:before")
+    if row in (*reading, "reconcile:between"):
         return None
     if row == "reconcile:after":
         return (
@@ -220,6 +231,9 @@ def plan(system: str, cell: Cell, rep: int) -> Plan:
     if searched_again and delay is not None and kind == "late_commit":
         # A commit sooner than the first search would settle the posting there and then.
         delay = max(delay, 1.0)
+    takeover = cell.row == "adopt:after"
+    if takeover and delay is not None and kind == "late_commit":
+        delay = max(delay, 1.7)  # still in flight when the first run is terminated
     # A refusal stays: a supplier that is blocked is still blocked at the next attempt.
     repeats = 6 if behaviour == "rejection" else 1
     action = _action_of(cell)
@@ -229,6 +243,7 @@ def plan(system: str, cell: Cell, rep: int) -> Plan:
         delay=delay,
         repeats=repeats,
         review_first=cell.row in WAIT_ROWS,
+        takeover=takeover,
     )
     if cell.column in READ_FAULTS and cell.group is Group.SINGLE:
         base = replace(base, reads=READ_FAULTS[cell.column], reads_for=OUTAGES[rep % 2])
@@ -244,7 +259,9 @@ def plan(system: str, cell: Cell, rep: int) -> Plan:
 def _behaviour_of(system: str, cell: Cell) -> str:
     if cell.group is Group.PAIR or cell.column in BEHAVIOURS:
         return cell.column
-    if cell.row in RECONCILE_ROWS:
+    if cell.column == "cancel_lost_request":
+        return "lost_request"
+    if cell.row in (*RECONCILE_ROWS, "adopt:after"):
         # Without a lost response nothing is ever reconciled. A commit that comes a little
         # later also leaves room for a second search.
         return "late_within"
@@ -256,7 +273,9 @@ def _action_of(cell: Cell) -> str:
         return "kill"
     if cell.column in REDELIVERIES:
         return REDELIVERIES[cell.column]
-    if cell.column in RIVALS or cell.column == CANCEL:
+    if cell.column in CANCELS:
+        return "cancel"
+    if cell.column in RIVALS:
         return cell.column
     return "reads" if cell.column in READ_FAULTS else ""
 
@@ -264,14 +283,14 @@ def _action_of(cell: Cell) -> str:
 def _strike(system: str, row: str, action: str) -> Strike:
     # A delivery and a cancellation are the harness's to do, while the probe holds the run.
     name = action if action in ("kill", "reads") else "deliver"
-    steps = STEP_ROWS | PREPARE_ROWS | DISPATCH_ROWS
+    steps = ADOPT_ROWS | STEP_ROWS | PREPARE_ROWS | DISPATCH_ROWS
     if row in steps:
         return Strike(name, steps[row])
     if row == "wait:before":
-        # The note of the decision is the last thing written before the wait.
-        return Strike(name, Point.RECORD_AFTER)
+        # The notes of a run that asks: decided, asked, approved. This is after "asked".
+        return Strike(name, Point.RECORD_AFTER, occurrence=2)
     if row == "wait:after":
-        return Strike(name, Point.RECORD_BEFORE, occurrence=2)
+        return Strike(name, Point.RECORD_BEFORE, occurrence=3)
     if row == "reconcile:before":
         return Strike(name, Point.RECONCILE_BEFORE)
     if row == "reconcile:after":

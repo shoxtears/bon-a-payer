@@ -79,12 +79,35 @@ def test_judge_detects_two_entries_with_one_number() -> None:
     assert breaches(ledger, ACCEPTED) == [Breach.NUMBER_TWICE]
 
 
+def asked(question: int, check: str, status: str = "failed") -> tuple[str, str, dict[str, object]]:
+    checks = [{"name": check, "status": status}]
+    return ("system", "asked", {"kind": "review", "question": question, "checks": checks})
+
+
+def answered(question: int, action: str = "approved") -> tuple[str, str, dict[str, object]]:
+    return ("Claire", action, {"kind": "review", "question": question})
+
+
 def test_judge_allows_what_a_person_approved_after_seeing_it() -> None:
-    failed = {"decision": {"checks": [{"name": "quantity", "status": "failed"}]}}
-    assert approved_breaches([("Claire", "approved", failed)]) == {Breach.OVER_BILLED}
-    assert approved_breaches([("Claire", "rejected", failed)]) == set()
-    other = {"decision": {"checks": [{"name": "bank_account", "status": "failed"}]}}
-    assert approved_breaches([("Claire", "approved", other)]) == set()
+    quantity = asked(1, "quantity")
+    assert approved_breaches([quantity, answered(1)]) == {Breach.OVER_BILLED}
+    assert approved_breaches([quantity, answered(1, "rejected")]) == set()
+    assert approved_breaches([asked(1, "bank_account"), answered(1)]) == set()
+    assert approved_breaches([asked(1, "quantity", "missing"), answered(1)]) == set()
+
+
+def test_judge_reads_only_the_question_that_was_answered() -> None:
+    # The quantity failed after the answer, or in a question that was not approved.
+    events = [asked(1, "bank_account"), answered(1), asked(2, "quantity")]
+    assert approved_breaches(events) == set()
+    assert approved_breaches([asked(1, "quantity"), asked(2, "tax"), answered(2)]) == set()
+    # A later run of the workflow counts its questions from one again.
+    events = [asked(1, "quantity"), asked(1, "tax"), answered(1)]
+    assert approved_breaches(events) == set()
+    # What a decision says is not what a person was shown.
+    decision = {"checks": [{"name": "quantity", "status": "failed"}]}
+    shown = {"kind": "review", "question": 1, "decision": decision}
+    assert approved_breaches([asked(1, "tax"), ("Claire", "approved", shown)]) == set()
 
 
 def test_judge_calls_a_posting_left_in_dispatched_stranded() -> None:

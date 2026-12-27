@@ -131,7 +131,7 @@ def recorded(number: str, billed: int, *, review_first: bool) -> Recorded:
         CheckResult(
             name=name,
             status=CheckStatus.FAILED
-            if review_first and name is CheckName.NO_DUPLICATE
+            if review_first and name is CheckName.BANK_ACCOUNT
             else CheckStatus.CONFIRMED,
             reason="recorded",
         )

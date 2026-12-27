@@ -20,14 +20,15 @@ from chaos.steps import ChaosSteps
 async def main(directory: Path, dsn: str, erp_url: str, task_queue: str) -> None:
     database = Database(dsn)
     probe = probe_of(directory)
+    steps = ChaosSteps(directory / "recorded")
     reading = ReadingActivities(
         database,
-        ChaosSteps(directory / "recorded"),
+        steps,
         Documents(directory / "documents"),
         erp_url,
         probe,
     )
-    posting = PostingActivities(database, erp_url, TIMING, probe)
+    posting = PostingActivities(database, steps, erp_url, TIMING, probe)
     client = await connect(TEMPORAL, identity="bap-chaos")
     watch = asyncio.create_task(watch_parent())
     await make_worker(client, task_queue, reading, posting).run()

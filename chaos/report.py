@@ -18,15 +18,22 @@ from bap.risk.bounds import upper
 from chaos.judge import Breach, Outcome
 from chaos.lane import ROOT, Job
 from chaos.matrix import SYSTEMS, Group, cells, not_applicable
-from chaos.runner import Measured
+from chaos.runner import LANES_ALWAYS, MAX_LOAD, Measured
 from chaos.settings import BACKOFF, TIMING
 
 _BREACHES = TypeAdapter(list[str])
-NOTE = (
+LOOPS_NOTE = (
+    "The naive loops run one job at a time, so their clean rival column holds by construction."
+)
+NOTES = [
     "The bound is the exact one-sided 95% Clopper-Pearson bound for the duplicate rate over the "
     "runs counted here. The cells and their repetitions are fixed by design: the runs are not a "
-    "random sample of the faults of production, so the bound says nothing about their frequency."
-)
+    "random sample of the faults of production, so the bound says nothing about their frequency.",
+    LOOPS_NOTE,
+    "In the rival cells the first invoice is held at the point until the second has gone as far "
+    "as it goes: the worst order of the two, which production meets far less often.",
+]
+NOT_CLEAN = ("duplicate", "lost", "inconsistent", *Breach, "rival_bad", "stuck")
 
 
 def _git(*args: str) -> str:
@@ -37,6 +44,13 @@ def _git(*args: str) -> str:
 def _images() -> list[str]:
     compose = (ROOT / "docker-compose.yml").read_text()
     return re.findall(r"image: ((?:postgres|temporalio/temporal):[^@\s]+)", compose)
+
+
+def source() -> dict[str, object]:
+    """The code a run is made with. Read before the run: others may commit while it runs."""
+    dirty = _git("status", "--porcelain", "--", "chaos", "src/bap/workflow", "src/bap/db",
+                 "services", "src/bap/erp_client.py", "src/bap/contracts.py")  # fmt: skip
+    return {"git_commit": _git("rev-parse", "HEAD").strip(), "uncommitted": dirty.splitlines()}
 
 
 def _counts(records: Sequence[dict[str, object]]) -> dict[str, object]:
@@ -63,6 +77,7 @@ def build(
     reps: dict[Group, int],
     lanes: int,
     code: str,
+    source: dict[str, object],
     measured: Measured,
 ) -> dict[str, object]:
     systems: dict[str, object] = {}
@@ -91,14 +106,16 @@ def build(
                 },
                 "duplicate_rate_upper_95": upper(duplicates, len(ours), 0.95),
             },
+            "not_clean": [
+                row["cell"]
+                for row in rows
+                if any(row.get(key) for key in (*NOT_CLEAN, "fault_not_reached"))
+            ],
             "cells": rows,
         }
-    dirty = _git("status", "--porcelain", "--", "chaos", "src/bap/workflow", "src/bap/db",
-                 "services", "src/bap/erp_client.py", "src/bap/contracts.py")  # fmt: skip
     return {
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "git_commit": _git("rev-parse", "HEAD").strip(),
-        "uncommitted_changes": dirty.splitlines(),
+        **source,
         "code_fingerprint": code,
         "command": "python -m chaos " + " ".join(sys.argv[1:]),
         "versions": {
@@ -113,12 +130,13 @@ def build(
             "loop_backoff_s": BACKOFF,
             "repetitions": {group.value: n for group, n in reps.items()},
             "lanes": lanes,
+            "lanes_above_load": [LANES_ALWAYS, MAX_LOAD],
         },
         "measured": asdict(measured)
         | {"note": "seconds and errors are those of the last start; a resumed run adds up"},
         "runs_wanted": len(wanted),
         "runs_done": len(records),
-        "note": NOTE,
+        "notes": NOTES,
         "systems": systems,
     }
 
@@ -135,4 +153,6 @@ def summary(body: dict[str, object]) -> str:
         totals = TypeAdapter(dict[str, object]).validate_python(system["totals"])
         del totals["by_group"]
         lines.append(f"{name}: {json.dumps(totals)}")
-    return "\n".join(lines)
+        not_clean = TypeAdapter(list[str]).validate_python(system["not_clean"])
+        lines.append(f"  not clean: {', '.join(not_clean) or 'none'}")
+    return "\n".join([*lines, LOOPS_NOTE])

@@ -62,6 +62,7 @@ def main() -> int:
     systems = [s.strip() for s in args.systems.split(",")]
     wanted = runner.jobs(reps, patterns, systems)
     code = runner.fingerprint()
+    source = report.source()
     todo = [job for job in wanted if job.key not in runner.finished(args.results, code)]
     logging.info("%d runs wanted, %d to do", len(wanted), len(todo))
     # A part is light enough to run beside others; the whole matrix takes the machine.
@@ -71,7 +72,7 @@ def main() -> int:
 
     done = runner.finished(args.results, code)
     records = [done[job.key] for job in wanted if job.key in done]
-    body = report.build(records, wanted, reps, args.lanes, code, measured)
+    body = report.build(records, wanted, reps, args.lanes, code, source, measured)
     report.write(args.out, body)
     print(report.summary(body))
     return 0 if len(records) == len(wanted) else 1

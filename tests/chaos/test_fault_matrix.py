@@ -2,6 +2,7 @@
 
 from chaos.matrix import (
     BEHAVIOURS,
+    CANCELS,
     COLUMNS,
     PAIR_ROWS,
     RECONCILE_ROWS,
@@ -21,8 +22,8 @@ def test_matrix_is_complete() -> None:
     assert singles == {(row, column) for row in ROWS for column in COLUMNS}
     pairs = {(c.row, c.column) for c in everything if c.group is Group.PAIR}
     assert pairs == {(row, column) for row in PAIR_ROWS for column in BEHAVIOURS}
-    cancels = {c.row for c in everything if c.group is Group.CANCEL}
-    assert cancels == set(RECONCILE_ROWS)
+    cancels = {(c.row, c.column) for c in everything if c.group is Group.CANCEL}
+    assert cancels == {(row, column) for row in RECONCILE_ROWS for column in CANCELS}
     for system in SYSTEMS:
         for cell in everything:
             reason = not_applicable(system, cell)
@@ -35,4 +36,4 @@ def test_matrix_is_complete() -> None:
 def test_every_row_and_column_can_happen_somewhere() -> None:
     applies = [c for c in cells() if not_applicable("workflow", c) is None]
     assert {c.row for c in applies} == set(ROWS)
-    assert {c.column for c in applies} == {*COLUMNS, "cancel"}
+    assert {c.column for c in applies} == {*COLUMNS, *CANCELS}

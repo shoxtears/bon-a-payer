@@ -19,6 +19,10 @@ from chaos.lane import ROOT, Job, Lane
 from chaos.matrix import SYSTEMS, Group, cells, not_applicable
 from chaos.settings import TEMPORAL
 
+# A loaded machine stretches the deadlines of the protocol: above this load only a few lanes
+# take new work.
+MAX_LOAD = 12.0
+LANES_ALWAYS = 3
 SOURCES = ("chaos", "src/bap/workflow", "src/bap/db", "services/erp")
 # Changing these does not change what a run does.
 NOT_A_SOURCE = ("chaos/report.py", "chaos/runner.py", "chaos/__main__.py")
@@ -110,6 +114,9 @@ async def run(todo: Sequence[Job], lanes: int, results: Path, code: str) -> Meas
             directory / str(number), client, results.parent / "evidence"
         ).running() as ours:
             while not queue.empty():
+                if number >= LANES_ALWAYS and os.getloadavg()[0] > MAX_LOAD:
+                    await asyncio.sleep(15)
+                    continue
                 job = queue.get_nowait()
                 try:
                     async with asyncio.timeout(180):
