@@ -4,10 +4,10 @@ The only module of the pipeline and its evaluation that asks the oracle.
 """
 
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from decimal import Decimal
 
-from bap.contracts import CheckStatus, History, Model, PostingRequest
+from bap.contracts import CheckStatus, History, InvoiceDoc, Model, PostingRequest
 from bap.foundry.oracle import oracle, quantities_of
 from bap.match.normalise import reference
 from bap.pipeline import Judgement
@@ -24,7 +24,9 @@ class Scored(Model):
     loss_orders: bool
     loss_values: bool
     loss_booking: bool
-    """The request loses or invents quantity, or books on an order that is not a true one."""
+    """The request books another quantity of an article at a unit price than the document bills,
+    or books on an order that is not a true one.
+    """
 
 
 def broken_rules(history: History) -> tuple[str, ...]:
@@ -54,11 +56,27 @@ def differing_values(history: History, values: Values) -> list[str]:
     return [name for name, posted, stated in pairs if posted != stated]
 
 
-def _per_article(rows: Iterable[tuple[str, Decimal]]) -> dict[str, Decimal]:
-    total: defaultdict[str, Decimal] = defaultdict(Decimal)
-    for article, quantity in rows:
-        total[article.strip()] += quantity
-    return {article: quantity for article, quantity in total.items() if quantity}
+# An article and a unit price. Decimals are equal by value: 1.50 is 1.5.
+type _Billed = tuple[str, Decimal | None]
+
+
+def _totals(rows: Iterable[tuple[str, Decimal | None, Decimal]]) -> dict[_Billed, Decimal]:
+    total: defaultdict[_Billed, Decimal] = defaultdict(Decimal)
+    for article, price, quantity in rows:
+        total[article.strip(), price] += quantity
+    return {billed: quantity for billed, quantity in total.items() if quantity}
+
+
+def _lines_of(history: History, doc: InvoiceDoc) -> Iterator[tuple[str, Decimal | None, Decimal]]:
+    """Article, unit price and quantity of every line that states a quantity."""
+    for line in doc.lines:
+        price = line.unit_price.value
+        if price is None and line.net.value is not None and line.quantity.value:
+            price = line.net.value / line.quantity.value
+        # one line at a time: the oracle names its article
+        alone = quantities_of(history, doc.model_copy(update={"lines": (line,)}))
+        for article, quantity in alone.items():
+            yield article, price, quantity
 
 
 def booked_wrongly(history: History, request: PostingRequest) -> bool:
@@ -67,10 +85,9 @@ def booked_wrongly(history: History, request: PostingRequest) -> bool:
     """
     doc = history.xml or history.page
     assert doc is not None
-    billed = _per_article(quantities_of(history, doc).items())
-    booked = _per_article((row.article, row.quantity) for row in request.lines)
+    booked = _totals((row.article, row.unit_price, row.quantity) for row in request.lines)
     elsewhere = any(row.order_number not in history.billed_orders for row in request.lines)
-    return booked != billed or elsewhere
+    return booked != _totals(_lines_of(history, doc)) or elsewhere
 
 
 def score(history: History, judgement: Judgement) -> Scored:

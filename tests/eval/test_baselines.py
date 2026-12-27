@@ -148,6 +148,30 @@ def test_a_request_that_loses_or_invents_quantity_is_a_loss(delta: Decimal) -> N
     assert (scored.loss_policy, scored.loss_orders, scored.loss_values) == (False, False, False)
 
 
+def test_a_wrong_unit_price_is_a_loss() -> None:
+    history = clean()
+    judged = judged_of(history)
+    assert judged.request is not None
+    first, *rest = judged.request.lines
+    doubled = first.model_copy(update={"unit_price": first.unit_price * 2})
+
+    scored = score(history, booking(judged, doubled, *rest))
+
+    assert (scored.loss, scored.loss_booking) == (True, True)
+
+
+def test_prices_are_compared_by_value() -> None:
+    history = clean()
+    judged = judged_of(history)
+    assert judged.request is not None
+    padded = [
+        row.model_copy(update={"unit_price": row.unit_price.quantize(Decimal("0.000001"))})
+        for row in judged.request.lines
+    ]
+
+    assert not score(history, booking(judged, *padded)).loss
+
+
 def test_a_line_booked_on_an_order_that_is_not_true_is_a_loss() -> None:
     history = clean()
     judged = judged_of(history)
