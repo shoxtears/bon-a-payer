@@ -1,10 +1,13 @@
 """The scoring of the three searches, and the closed set."""
 
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
 from bap.eval import orders
+from bap.foundry import challenge
+from bap.orders import Delivery, Method
 
 
 def row(true: tuple[str, ...], proposed: tuple[str, ...], kind: str = "no_number") -> orders.Row:
@@ -47,3 +50,25 @@ def test_the_calibration_set_is_refused_while_closed(
         orders.main(["--set", "calibration"])
     assert stop.value.code == 2
     assert "closed" in capsys.readouterr().err
+
+
+async def test_an_unidentified_supplier_counts_as_none_and_starts_no_agent(
+    tmp_path: Path,
+) -> None:
+    history = challenge(30_000).history
+    doc = history.xml or history.page
+    assert doc is not None
+    case = orders.Case(history, doc, "no_number", ("A",), Delivery(), history.records, None)
+
+    rows = [orders._without_model(m, case) for m in (Method.FUZZY, Method.SET_SEARCH)]
+    # no recording, no gateway: a started agent would fail here
+    rows += await orders._with_agent(
+        [case], "model", tmp_path, live=False, limit=Decimal(0), label="x"
+    )
+
+    assert [(r.method, r.proposed, r.identified) for r in rows] == [
+        (Method.FUZZY, (), False),
+        (Method.SET_SEARCH, (), False),
+        (Method.AGENT, (), False),
+    ]
+    assert list(tmp_path.iterdir()) == []
