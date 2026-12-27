@@ -1,7 +1,10 @@
 """``python -m bap.eval.orders``: the three order searches on the challenge sets (H7).
 
-Every method gets the invoice as it truly reads, the books, and what the file says about the
-delivery. ``true_orders`` is used to score and for nothing else.
+Every method gets the invoice, the books and what the file says about the delivery. With
+``--reading system`` the invoice is what the frozen extraction arm read, which is what decides
+H7; an unidentified supplier then counts as "none" for every method and starts no agent. With
+``--reading true`` it is the invoice as it truly reads. ``true_orders`` is used to score and for
+nothing else.
 
 The agent answers from ``fixtures/recordings/orders/`` unless ``--live`` is given, which spends
 money through the gateway and records the runs.
@@ -11,7 +14,8 @@ import argparse
 import asyncio
 import tempfile
 import time
-from collections.abc import Iterator, Sequence
+from collections.abc import Sequence
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
@@ -19,9 +23,12 @@ from pathlib import Path
 import httpx
 from pydantic import BaseModel, TypeAdapter
 
-from bap.contracts import History, InvoiceDoc, InvoiceReading, Model
+from bap.contracts import History, InvoiceDoc, InvoiceReading, Model, Records
 from bap.erp_client import world_to_erp
-from bap.eval.data import SetClosed, dataset
+from bap.eval import arms, data, readings
+from bap.eval.arms import cached_words
+from bap.eval.freeze import Refused
+from bap.eval.results import CONFIRMATORY, REHEARSAL, Area, Run
 from bap.foundry import challenge
 from bap.foundry.render import render
 from bap.match.case import build_case
@@ -30,13 +37,13 @@ from bap.orders import Delivery, Method, Proposal, agent, fuzzy, set_search
 from bap.orders.agent import GATEWAY, LABEL
 from bap.orders.contained import HAIKU
 from bap.orders.delivery import read_delivery
+from bap.pipeline import books_of, read_invoice, source_of, supplier_of
 from bap.risk.bounds import upper
 from services.erp import shapes
 from services.erp.store import Store
 
 DEV_SEEDS = range(30_000, 30_100)
 RECORDINGS = Path("fixtures/recordings/orders")
-REPORT = Path("reports/order_search_calibration.json")
 PARALLEL = 4
 
 
@@ -47,6 +54,9 @@ class Case:
     kind: str
     true_orders: tuple[str, ...]
     delivery: Delivery
+    records: Records
+    """The books as the methods get them."""
+    supplier: str | None
 
 
 class Row(Model):
@@ -59,6 +69,8 @@ class Row(Model):
     latency: float
     turns: int
     evidence: tuple[str, ...] = ()
+    identified: bool = True
+    """False when no supplier was identified, and no method ran."""
 
     @property
     def exact(self) -> bool:
@@ -80,7 +92,9 @@ class Summary(Model):
 
 
 class Results(BaseModel):
+    run: Run
     set: str
+    reading: str
     model: str
     summaries: dict[str, dict[str, Summary]]
     """Method, then case kind."""
@@ -113,22 +127,52 @@ def summarise(rows: Sequence[Row]) -> dict[str, Summary]:
     return {name: _summary(group) for name, group in groups.items()}
 
 
-def _case(history: History, content: bytes) -> Case:
-    drawn = challenge(history.seed)
+def _items(name: str, area: Area) -> list[data.Item]:
+    """The files of the cases. In a rehearsal the dev seeds are split by parity."""
+    if not area.rehearsal:
+        return readings.items_of(f"orders-{name}", area)
+    seeds = [s for s in DEV_SEEDS if name == "dev" or s % 2 == readings.HALVES[name]]
+    items: list[data.Item] = []
+    for seed in seeds:
+        history = challenge(seed).history
+        content = render(history).content
+        items.append(data.Item(history, content, data.sha256(content)))
+    return items
+
+
+def _case(
+    item: data.Item, delivery: Delivery, records: Records, doc: InvoiceDoc, supplier: str | None
+) -> Case:
+    drawn = challenge(item.history.seed)
+    return Case(item.history, doc, drawn.case, drawn.true_orders, delivery, records, supplier)
+
+
+def _true_case(item: data.Item, delivery: Delivery) -> Case:
+    history = item.history
     doc = history.xml or history.page
     assert doc is not None  # the contract requires one of the two
-    return Case(history, doc, drawn.case, drawn.true_orders, read_delivery(content))
+    found = build_case(InvoiceReading(page=doc), history.records, history.received_on, None)
+    assert found.supplier is not None  # every challenge invoice names its supplier
+    return _case(item, delivery, history.records, doc, found.supplier.supplier_id)
 
 
-def cases(name: str) -> Iterator[Case]:
-    if name == "dev":
-        for seed in DEV_SEEDS:
-            history = challenge(seed).history
-            yield _case(history, render(history).content)
-    else:
-        # ``dataset`` refuses a closed set before anything is drawn
-        for item in dataset(f"orders-{name}"):
-            yield _case(item.history, item.content)
+def cases(name: str, area: Area, reading: str, *, label: str, first: int | None) -> list[Case]:
+    items = _items(name, area)[:first]
+    with ProcessPoolExecutor(readings.WORKERS) as pool:
+        deliveries = list(pool.map(read_delivery, [i.content for i in items]))
+    if reading == "true":
+        return [_true_case(i, d) for i, d in zip(items, deliveries, strict=True)]
+    tag = f"{'rehearsal-' if area.rehearsal else ''}orders-{name}"
+    pages = readings.read_pages(items, label=label, pending=arms.ANSWERS / f"pending-{tag}.json")
+    found: list[Case] = []
+    for item, delivery in zip(items, deliveries, strict=True):
+        history = item.history
+        page = pages.get(history.history_id)
+        read = read_invoice(item.content, page and page.doc, history.records, cached_words)
+        doc = source_of(read)
+        books = books_of(history.records, doc)
+        found.append(_case(item, delivery, books, doc, supplier_of(doc, books.suppliers)))
+    return found
 
 
 def _row(case: Case, found: Proposal, latency: float) -> Row:
@@ -142,11 +186,14 @@ def _row(case: Case, found: Proposal, latency: float) -> Row:
         latency=round(latency, 3),
         turns=found.turns,
         evidence=found.evidence,
+        identified=case.supplier is not None,
     )
 
 
 def _without_model(method: Method, case: Case) -> Row:
-    records = case.history.records
+    records = case.records
+    if case.supplier is None:
+        return _row(case, Proposal(method=method), 0.0)
     started = time.perf_counter()
     if method is Method.FUZZY:
         found = fuzzy(case.doc, records, case.delivery)
@@ -155,10 +202,10 @@ def _without_model(method: Method, case: Case) -> Row:
     return _row(case, found, time.perf_counter() - started)
 
 
-def spent(base_url: str = GATEWAY) -> Decimal:
+def spent(base_url: str = GATEWAY, label: str = LABEL) -> Decimal:
     """What the gateway has counted for this label, reservations included."""
     answer = httpx.get(f"{base_url}/spend", trust_env=False).raise_for_status().json()
-    mine = TypeAdapter(dict[str, Decimal]).validate_python(answer["by_label"].get(LABEL, {}))
+    mine = TypeAdapter(dict[str, Decimal]).validate_python(answer["by_label"].get(label, {}))
     return sum(mine.values(), Decimal(0))
 
 
@@ -167,17 +214,19 @@ class OverLimit(Exception):
 
 
 async def _with_agent(
-    chosen: Sequence[Case], model: str, folder: Path, *, live: bool, limit: Decimal
+    chosen: Sequence[Case], model: str, folder: Path, *, live: bool, limit: Decimal, label: str
 ) -> list[Row]:
     slots = asyncio.Semaphore(PARALLEL)
 
     async def one(case: Case) -> Row:
         file = folder / f"{case.history.seed}.json"
+        supplier = case.supplier
+        if supplier is None:
+            return _row(case, Proposal(method=Method.AGENT), 0.0)
         async with slots:
             run_live = live and not file.exists()  # a recorded run is not paid for twice
-            if run_live and (so_far := spent()) >= limit:
-                raise OverLimit(f"{so_far} USD spent under {LABEL}, the limit is {limit}")
-            supplier = _supplier(case)
+            if run_live and (so_far := spent(label=label)) >= limit:
+                raise OverLimit(f"{so_far} USD spent under {label}, the limit is {limit}")
             with tempfile.TemporaryDirectory(prefix="bap-erp-") as books:
                 db = Path(books) / "erp.sqlite3"
                 _load(db, case.history)
@@ -187,6 +236,7 @@ async def _with_agent(
                     db,
                     delivery=case.delivery,
                     model=model,
+                    label=label,
                     record=file if run_live else None,
                     replay=None if run_live else file,
                 )
@@ -197,15 +247,6 @@ async def _with_agent(
     return [task.result() for task in tasks]
 
 
-def _supplier(case: Case) -> str:
-    """The supplier as the checks identify it, from what the invoice shows."""
-    found = build_case(
-        InvoiceReading(page=case.doc), case.history.records, case.history.received_on, None
-    ).supplier
-    assert found is not None  # every challenge invoice names its supplier
-    return found.supplier_id
-
-
 def _load(db: Path, history: History) -> None:
     store = Store(db)
     store.load(shapes.World.model_validate(world_to_erp(history.records)))
@@ -213,7 +254,7 @@ def _load(db: Path, history: History) -> None:
 
 
 def _print(results: Results) -> None:
-    print(f"set {results.set}, agent model {results.model}")
+    print(f"set {results.set}, reading {results.reading}, agent model {results.model}")
     print("method      cases kind            exact  proposed wrong abstain  USD/case   s  turns")
     for method, kinds in results.summaries.items():
         for kind, s in kinds.items():
@@ -226,35 +267,64 @@ def _print(results: Results) -> None:
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m bap.eval.orders")
     parser.add_argument("--set", default="dev", choices=("dev", "calibration", "test"))
+    parser.add_argument("--reading", default="true", choices=("system", "true"))
     parser.add_argument("--methods", nargs="+", default=list(Method), type=Method)
     parser.add_argument("--model", default=HAIKU, help="the model of the agent")
     parser.add_argument("--first", type=int, help="only the first cases of the set")
     parser.add_argument("--live", action="store_true", help="call the model and record")
     parser.add_argument("--limit-usd", type=Decimal, default=Decimal("1.80"))
+    parser.add_argument("--label", default=LABEL, help="of the calls at the gateway")
+    parser.add_argument("--rehearsal", action="store_true", help="dev cases in place of the set")
     parser.add_argument("--out", type=Path, help="the results as JSON")
     args = parser.parse_args(argv)
 
+    area = REHEARSAL if args.rehearsal or args.set == "dev" else CONFIRMATORY
     try:
-        stream = cases(args.set)
-        chosen = [case for _, case in zip(range(args.first or 10_000), stream, strict=False)]
-    except SetClosed as closed:
-        parser.exit(2, f"{closed}\n")
+        chosen = cases(args.set, area, args.reading, label=args.label, first=args.first)
+    except Refused as refused:
+        parser.exit(2, f"{refused}\n")
+    source = "dev" if area.rehearsal else args.set
+    recordings = RECORDINGS / (source if args.reading == "true" else f"{source}-system")
+    if area.rehearsal and args.reading == "system":  # not evidence, so not committed
+        recordings = area.reports.parent / "recordings" / "orders"
     rows: dict[Method, list[Row]] = {}
     for method in args.methods:
         if method is Method.AGENT:
-            folder = RECORDINGS / args.set / args.model
-            run = _with_agent(chosen, args.model, folder, live=args.live, limit=args.limit_usd)
+            run = _with_agent(
+                chosen,
+                args.model,
+                recordings / args.model,
+                live=args.live,
+                limit=args.limit_usd,
+                label=args.label,
+            )
             rows[method] = asyncio.run(run)
         else:
             rows[method] = [_without_model(method, case) for case in chosen]
+    every = [row for r in rows.values() for row in r]
+    header = readings.run_header(
+        area,
+        [
+            readings.set_info(
+                f"orders-{args.set}",
+                area,
+                ["ok" if c.supplier else "unidentified_supplier" for c in chosen],
+            )
+        ],
+        sum((row.cost for row in every), Decimal(0)),
+        [row.latency for row in every if row.method == Method.AGENT],
+    )
     results = Results(
+        run=header,
         set=args.set,
+        reading=args.reading,
         model=args.model,
         summaries={m: summarise(r) for m, r in rows.items()},
-        rows=[row for r in rows.values() for row in r],
+        rows=every,
     )
-    out = args.out or (REPORT if args.set == "calibration" else None)
-    if out:
+    suffix = "" if args.reading == "system" else "_true"
+    written = area.reports / f"order_search_{args.set}{suffix}.json"
+    if out := args.out or (None if args.set == "dev" else written):
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(results.model_dump_json(indent=1) + "\n")
     _print(results)
