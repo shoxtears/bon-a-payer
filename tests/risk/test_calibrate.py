@@ -147,7 +147,7 @@ def test_zero_approvals_never_certify() -> None:
 
 def test_start_not_certified_gives_none() -> None:
     sample = invoices(0, 1000) + invoices(2, 500, losses=100)
-    assert calibrate(sample, 0, ONE_PERCENT).threshold == 1
+    assert calibrate(sample, 0, ONE_PERCENT).threshold == 0
     certificate = calibrate(sample, 2, ONE_PERCENT)
     assert certificate.threshold is None
     assert [step.threshold for step in certificate.steps] == [2]
@@ -165,10 +165,10 @@ def test_the_sequence_stops_at_the_first_rejection_and_keeps_the_last_certified(
     ]
 
 
-def test_without_a_rejection_the_loosest_threshold_is_certified() -> None:
-    certificate = calibrate(invoices(0, 1000), 0, ONE_PERCENT)
-    assert certificate.threshold == 10
-    assert len(certificate.steps) == 11
+def test_a_score_that_calibration_never_saw_is_not_approved() -> None:
+    certificate = calibrate(invoices(0, 1000) + invoices(2, 100), 0, ONE_PERCENT)
+    assert all(step.certified for step in certificate.steps)
+    assert certificate.threshold == 2
 
 
 def test_power_table() -> None:

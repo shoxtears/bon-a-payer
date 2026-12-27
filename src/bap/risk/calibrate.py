@@ -59,7 +59,8 @@ class Certificate(Model):
     stop: Stop
     start: int
     threshold: int | None
-    """The loosest certified threshold. None means that every invoice is held."""
+    """The loosest certified threshold that calibration has seen at work: a looser one that
+    approved no further invoice there does not count. None means that every invoice is held."""
     steps: tuple[Step, ...]
     sample_size: int
 
@@ -107,8 +108,11 @@ def choose_start(dev: Sequence[Judged], stop: Stop, n: int) -> int:
 
 
 def calibrate(sample: Sequence[Judged], start: int, stop: Stop) -> Certificate:
-    """Test thresholds from ``start`` to looser ones and keep the last certified one.
+    """Test thresholds from ``start`` to looser ones and keep the last certified one that approved
+    more invoices than the one before.
 
+    Without the second condition an invoice with more missing checks than any in the sample could
+    be approved. The guarantee holds for every certified threshold, so also for this choice.
     Thresholds stricter than ``start`` are never tried: if the start fails, nothing is certified.
     """
     tally = Counter(sample)
@@ -129,7 +133,8 @@ def calibrate(sample: Sequence[Judged], start: int, stop: Stop) -> Certificate:
         )
         if not certified:
             break
-        certified_threshold = threshold
+        if certified_threshold is None or approvals > steps[-2].approvals:
+            certified_threshold = threshold
     return Certificate(
         stop=stop,
         start=start,
