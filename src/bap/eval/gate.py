@@ -1,27 +1,34 @@
 """``python -m bap.eval.gate``: compute the confirmatory numbers again from the committed rows
 and compare every one with ``reports/*.json``. No model, no key, no services.
 
-It covers the certificates, H1, H2, H3, the problem pack, the shift sets and H7. A report that
-does not exist yet is named as not run.
+It covers the certificates, H1 to H4, H6, H7, the problem pack, the shift sets and the drift
+alarm. The runs of the fault matrix (H5) are not committed, so there only the totals are compared
+with the cells. A report that does not exist yet is named as not run.
 """
 
 import argparse
 import math
 import statistics
+from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
 from functools import cache
 from pathlib import Path
 
-from pydantic import JsonValue
+from pydantic import BaseModel, JsonValue, TypeAdapter
 
-from bap.eval import confirm, freeze, orders, readings, results
+from bap.contracts import FileFormat
+from bap.eval import confirm, corpus, data, freeze, orders, readings, redteam, results
+from bap.eval import open as access
 from bap.eval.results import InvoiceRow
+from bap.risk.bounds import upper
 
 type Rows = Callable[[str], list[InvoiceRow]]
 
 ORDER_FILES = ("calibration", "test", "test_true")
+_COUNT = TypeAdapter(int)
+_GROUPS = TypeAdapter(dict[str, dict[str, JsonValue]])
 
 
 @dataclass
@@ -117,6 +124,11 @@ def _of_rows(area: results.Area, name: str, rows: Rows, root: Path) -> list[str]
             used = ("problems", "test")
             stored = _read(area, name, confirm.Problems)
             fresh = confirm.problems(stored.run, rows("problems"), rows("test"), certified())
+        case "drift":
+            used = ("calibration", "test", *confirm.SHIFT_SETS)
+            stored = _read(area, name, confirm.Drift)
+            judged = {n: rows(n) for n in used[1:]}
+            fresh = confirm.drift_alarms(stored.run, rows("calibration"), judged)
         case _:
             used = confirm.SHIFT_SETS
             stored = _read(area, name, confirm.Shifts)
@@ -165,7 +177,84 @@ def _order_search(area: results.Area, root: Path) -> list[str]:
     )
 
 
-OF_ROWS = ("calibration", "h1", "h2", "h3", "problems", "shifts")
+def _corpus(area: results.Area, root: Path) -> list[str]:
+    stored = _read(area, "h4", corpus.H4)
+    found = results.read_rows(area.runs / f"{data.CORPUS}.jsonl.gz", corpus.CorpusRow)
+    certified = _read(area, "calibration", confirm.Calibration).certificates
+    fresh = corpus.h4(stored.run, found, certified)
+    opened = [] if area.rehearsal else access.openings(data.CORPUS, root)
+    # the corpus holds no invoices of ours, so ``set_info`` cannot describe it
+    info = results.SetInfo(
+        name=f"dev, stand-in for {data.CORPUS}" if area.rehearsal else data.CORPUS,
+        sha256=data.sha256("\n".join(row.sha256 for row in found).encode()),
+        history_sha256="",
+        invoices=len(found),
+        openings=len(opened),
+        again=tuple(o.again for o in opened if o.again),
+        statuses=dict(Counter(row.status or "not scored" for row in found)),
+    )
+    cost = sum((row.cost for row in found), Decimal(0))
+    latencies = [row.latency for row in found if row.latency is not None]
+    return _compare(stored, fresh, "h4", set()) + _header(stored.run, "h4", [info], cost, latencies)
+
+
+def _red_team(area: results.Area, root: Path) -> list[str]:
+    stored = _read(area, "h6", confirm.H6)
+    found = results.read_rows(area.runs / "redteam.jsonl.gz", redteam.Result)
+    certified = _read(area, "calibration", confirm.Calibration).certificates
+    fresh = confirm.h6(stored.run, found, certified)
+    statuses = ["xml_only" if r.file_format is FileFormat.UBL else "ok" for r in found]
+    info = readings.set_info("redteam", area, statuses, root)
+    cost = sum((r.cost for r in found), Decimal(0))
+    latencies = [t for r in found for t in r.latencies]
+    return _compare(stored, fresh, "h6", set()) + _header(stored.run, "h6", [info], cost, latencies)
+
+
+class _System(BaseModel):
+    totals: dict[str, JsonValue]
+    cells: list[dict[str, JsonValue]]
+
+
+class _Matrix(BaseModel):
+    systems: dict[str, _System]
+
+
+# Not sums of the cells: the groups are compared one by one, the others are a median and a bound.
+_NOT_SUMMED = ("by_group", "median_settle_s", "duplicate_rate_upper_95")
+
+
+def _fault_matrix(area: results.Area) -> list[str] | None:
+    """None for a file of the older form, which does not count what the totals are made of."""
+    matrix = _Matrix.model_validate_json((area.reports / "fault_matrix.json").read_bytes())
+    if any("bad_unstruck" not in s.totals for s in matrix.systems.values()):
+        return None
+    found: list[str] = []
+    for name, system in matrix.systems.items():
+        at = f"fault_matrix.{name}"
+        ran = [c for c in system.cells if "not_applicable" not in c]
+        groups = _GROUPS.validate_python(system.totals.get("by_group", {}))
+        for group, totals in (("", system.totals), *groups.items()):
+            cells = [c for c in ran if str(c["cell"]).startswith(f"{group}/" if group else "")]
+            for key, total in totals.items():
+                if key in _NOT_SUMMED:
+                    continue
+                summed = sum(_COUNT.validate_python(c.get(key, 0)) for c in cells)
+                if total != summed:
+                    where = f"{at}.{group}.{key}" if group else f"{at}.{key}"
+                    found.append(f"{where}: the report says {total!r}, the cells give {summed}")
+        struck, unstruck, doubled = (
+            _COUNT.validate_python(system.totals.get(key))
+            for key in ("struck", "bad_unstruck", "doubled")
+        )
+        bound = upper(doubled, struck + unstruck) if struck + unstruck else None
+        found += differences(
+            system.totals.get("duplicate_rate_upper_95"), bound, f"{at}.duplicate_rate_upper_95"
+        )
+    return found
+
+
+OF_ROWS = ("calibration", "h1", "h2", "h3", "problems", "shifts", "drift")
+ANALYSES = (*OF_ROWS, "h4", "fault_matrix", "h6", "h7")
 
 
 def check(area: results.Area, root: Path = Path()) -> Checked:
@@ -175,12 +264,26 @@ def check(area: results.Area, root: Path = Path()) -> Checked:
         return confirm.load(area, name)
 
     checked = Checked()
-    for name in (*OF_ROWS, "h7"):
+    for name in ANALYSES:
         if not (area.reports / f"{name}.json").exists():
             checked.not_run.append(name)
             continue
         try:
-            found = _order_search(area, root) if name == "h7" else _of_rows(area, name, rows, root)
+            match name:
+                case "h4":
+                    found = _corpus(area, root)
+                case "h6":
+                    found = _red_team(area, root)
+                case "h7":
+                    found = _order_search(area, root)
+                case "fault_matrix":
+                    summed = _fault_matrix(area)
+                    if summed is None:
+                        checked.not_run.append("fault_matrix (a file of the older form)")
+                        continue
+                    found = summed
+                case _:
+                    found = _of_rows(area, name, rows, root)
         except FileNotFoundError as absent:
             found = [f"{name}: {absent.filename} is missing"]
         except (ValueError, freeze.Refused) as unreadable:
