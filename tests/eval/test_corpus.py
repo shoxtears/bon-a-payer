@@ -12,7 +12,14 @@ from anthropic.types.message_create_params import MessageCreateParamsNonStreamin
 from pypdf import PdfReader, PdfWriter
 from reportlab.pdfgen.canvas import Canvas
 
-from bap.contracts import CheckStatus, EvidenceSource, Field, InvoiceDoc, InvoiceReading
+from bap.contracts import (
+    CheckStatus,
+    EvidenceSource,
+    Field,
+    InvoiceDoc,
+    InvoiceLine,
+    InvoiceReading,
+)
 from bap.eval import arms, corpus, data, freeze, readings
 from bap.eval import open as access
 from bap.eval.fields import Outcome
@@ -27,7 +34,11 @@ FIXTURES = Path(__file__).parents[2] / "fixtures" / "zugferd"
 
 
 def test_a_field_the_xml_does_not_state_is_not_scored() -> None:
-    xml = InvoiceDoc(number=Field[str](value="R-1"), currency=Field[str](value="EUR"))
+    # a unit is stated and read by no check
+    line = InvoiceLine(article=Field[str](value="A-1"), unit=Field[str](value="C62"))
+    xml = InvoiceDoc(
+        number=Field[str](value="R-1"), currency=Field[str](value="EUR"), lines=(line,)
+    )
     read = InvoiceDoc(
         number=Field[str](value="R-1"),
         total_gross=Field[Decimal](value=Decimal("12.00")),
@@ -36,7 +47,11 @@ def test_a_field_the_xml_does_not_state_is_not_scored() -> None:
 
     compared = corpus.compare(xml, read)
 
-    assert compared.supported == {"number": Outcome.CORRECT, "currency": Outcome.MISSED}
+    assert compared.supported == {
+        "number": Outcome.CORRECT,
+        "currency": Outcome.MISSED,
+        "lines.0.article": Outcome.MISSED,
+    }
     assert compared.not_in_xml == ("total_gross", "ibans.DE08700901001234567890")
 
 

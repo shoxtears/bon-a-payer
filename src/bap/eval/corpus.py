@@ -105,13 +105,14 @@ def fetch(source: str = REPOSITORY, folder: Path = data.CORPUS_FILES) -> int:
 @dataclass(frozen=True)
 class Compared:
     supported: dict[str, Outcome]
-    """By field path: the fields for which the XML states a value."""
+    """By field path: the fields that a check reads and for which the XML states a value."""
     not_in_xml: tuple[str, ...]
     """What was read where the XML says nothing. No error."""
 
 
 def compare(xml: InvoiceDoc, read: InvoiceDoc) -> Compared:
-    outcomes = fields.score(xml, read).fields
+    scored = fields.score(xml, read).fields
+    outcomes = {path: o for path, o in scored.items() if fields.relevant(path, xml)}
     stated = (Outcome.CORRECT, Outcome.WRONG, Outcome.MISSED)
     return Compared(
         supported={path: o for path, o in outcomes.items() if o in stated},

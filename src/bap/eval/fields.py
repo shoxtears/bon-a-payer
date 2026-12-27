@@ -70,7 +70,7 @@ def _sets(doc: InvoiceDoc) -> Iterator[tuple[str, str]]:
                 yield f"{name}.{value}", name
 
 
-def _relevant(path: str, gold: InvoiceDoc) -> bool:
+def relevant(path: str, gold: InvoiceDoc) -> bool:
     """Units and labels are read by no check; a description only when there is no code."""
     parts = path.split(".")
     if parts[0] == "adjustments":
@@ -104,7 +104,7 @@ def score(gold: InvoiceDoc, reading: InvoiceDoc) -> Score:
     right = all(
         outcome in (Outcome.CORRECT, Outcome.ABSENT)
         for path, outcome in fields.items()
-        if _relevant(path, gold)
+        if relevant(path, gold)
     )
     return Score(fields, right and not line_count_error, line_count_error)
 
