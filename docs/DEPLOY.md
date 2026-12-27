@@ -33,6 +33,10 @@ The smoke test (`deploy/smoke.py`) checks four things:
 Each run uses two of the six spare invoices. After three runs, start over with
 `make deploy-local-down`.
 
+The chart replaces the worker without versioning, so it cannot do the upgrade of
+[UPGRADE.md](UPGRADE.md). After a change of the workflow, start over with
+`make deploy-local-down`.
+
 ## The API key
 
 Without a key the gateway replays recorded model answers, and no pod may leave the cluster. To let
@@ -48,6 +52,9 @@ make deploy-local KEY_SECRET=bap-api-key
 Every model call then costs money, those of the smoke test included. Give `KEY_SECRET` on every
 later `make deploy-local`; without it the gateway goes back to replay. `deploy-local-down` deletes
 the Secret with the cluster.
+
+The gateway's cap counts per cluster: its ledger is on the cluster's volume, so a new cluster starts
+at zero. A limit for all clusters belongs on the key itself.
 
 ## What is in the cluster
 

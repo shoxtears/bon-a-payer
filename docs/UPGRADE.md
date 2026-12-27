@@ -86,8 +86,13 @@ No step of either path edits a history by hand.
   320 MiB on macOS. The wait has no limit, so neither has this. A deployment every week with
   waits of two weeks means three builds running.
 - The old image must be kept as it was, libraries included.
-- A waiting invoice whose workers are stopped is not lost. It does not move: its status cannot
-  be read and an answer is not taken until a worker of its build polls again.
+- A waiting invoice whose workers are stopped is not lost. It does not move until a worker of
+  its build polls again. Temporal still reports it as running, so the interface shows its last
+  phase from the database and nothing unusual: an open question stays in the queue, and each
+  answer ends with 503 after 20 seconds.
+- A build with a `DISPATCHED` or `UNRESOLVED` posting needs its workers back first. Nobody
+  reconciles such a posting without them. With telemetry on, the only sign is the alert after
+  30 minutes.
 - Fixing a fault in the old code does not reach its invoices by itself. It takes a new build
   and the override above.
 - The API and the sweeper are not versioned. They must be able to start, answer and ask after

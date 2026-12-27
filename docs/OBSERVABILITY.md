@@ -88,7 +88,7 @@ There is no drift metric or alarm: production code computes none.
 | Oldest unresolved posting | time since its dispatch | Orange after 2 minutes: find its trace. Red after 30: the alert. The ledger of that day has to be closed and someone has to answer |
 | Invoices waiting for a person | open questions: `awaiting_review` and `unresolved` | Work the queue in the interface |
 | Oldest one waiting | how long the longest has waited | If it grows from day to day, nobody works the queue |
-| May it post alone? | mode, kill switch, certificate | `shadow` and `assisted` never post alone. Kill switch `ON`: nothing is sent; find who turned it on in the audit trail. Certificate `NOT VALID`: the stop of the dial has no threshold for the code that runs; the settings page says why. Calibrate again or go back to the certified build |
+| May it post alone? | mode, kill switch, certificate | `shadow` and `assisted` never post alone. Kill switch `ON`: nothing is sent; find who turned it on in the audit trail. Certificate `NOT VALID`: the stop of the dial has no threshold for the build of the API; the workers can run another one during an upgrade or after a rollback. The settings page says why. Calibrate again or go back to the certified build |
 | Posted alone, share of ended | posted without a person, of all runs that ended in the range | A fall means more goes to people: see the checks |
 | How runs ended | posted, held, discrepant, and whether a person approved | `discrepant`: the ERP holds something else than we sent. Settle it in the ERP |
 | Checks that did not confirm | which checks failed or could not be judged | One check that rises alone points to a change: a supplier's layout, master data, or the ERP |
