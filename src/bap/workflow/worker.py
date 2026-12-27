@@ -1,6 +1,7 @@
 """``python -m bap.workflow.worker``: the workflow with the real reading and judging steps."""
 
 import asyncio
+import contextlib
 import functools
 import hashlib
 import json
@@ -8,7 +9,7 @@ import os
 import re
 import signal
 import sys
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
@@ -27,8 +28,6 @@ from temporalio.worker import Worker, WorkerDeploymentConfig
 from bap import telemetry
 from bap.contracts import (
     CheckResult,
-    FieldBinding,
-    InvoiceDoc,
     InvoiceReading,
     Model,
     OrderLink,
@@ -184,19 +183,17 @@ class WorkerSteps(LiveSteps):
         # pdfium must not be entered by two threads at once.
         self._pdf = asyncio.Lock()
 
-    async def read_xml(self, document: str) -> InvoiceDoc | None:
+    async def _reading[**P, T](self, run: Callable[P, T], *args: P.args, **kwargs: P.kwargs) -> T:
         async with self._pdf:
-            return await super().read_xml(document)
-
-    async def read_page(self, document: str) -> InvoiceDoc | None:
-        async with self._pdf:
-            return await super().read_page(document)
-
-    async def verify_bindings(
-        self, document: str, xml: InvoiceDoc | None, page: InvoiceDoc | None
-    ) -> tuple[FieldBinding, ...]:
-        async with self._pdf:
-            return await super().verify_bindings(document, xml, page)
+            thread = asyncio.create_task(super()._reading(run, *args, **kwargs))
+            try:
+                await asyncio.wait([thread])
+            finally:
+                # A cancelled activity does not stop its thread: the lock stays until it ends.
+                while not thread.done():
+                    with contextlib.suppress(asyncio.CancelledError):
+                        await asyncio.wait([thread])
+            return thread.result()
 
     async def run_checks(
         self,

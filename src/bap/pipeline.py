@@ -177,14 +177,18 @@ class LiveSteps:
         self.search = find_orders
         self.threshold = threshold or Threshold()
 
+    async def _reading[**P, T](self, run: Callable[P, T], *args: P.args, **kwargs: P.kwargs) -> T:
+        """Run a step that opens the file, in a thread."""
+        return await asyncio.to_thread(run, *args, **kwargs)
+
     async def read_xml(self, document: str) -> InvoiceDoc | None:
-        return await asyncio.to_thread(xml_of, self.documents.get(document))
+        return await self._reading(xml_of, self.documents.get(document))
 
     async def read_page(self, document: str) -> InvoiceDoc | None:
         content = self.documents.get(document)
         if open_file(content).media_type != "application/pdf":
             return None
-        return (await asyncio.to_thread(self.arm.extract, content)).doc
+        return (await self._reading(self.arm.extract, content)).doc
 
     async def verify_bindings(
         self, document: str, xml: InvoiceDoc | None, page: InvoiceDoc | None
@@ -195,7 +199,7 @@ class LiveSteps:
         async with ErpClient(self.erp_url) as erp:
             supplier_id = supplier_of(source, await erp.suppliers())
             records = await load_records(erp, supplier_id, named_orders(source))
-        words = await asyncio.to_thread(self.words, self.documents.get(document))
+        words = await self._reading(self.words, self.documents.get(document))
         return verify(page, words, xml, records)
 
     async def identify_supplier(

@@ -1,6 +1,8 @@
 """The worker's steps: the certified threshold at the stop of the dial, and what they keep."""
 
+import asyncio
 import json
+import threading
 from collections.abc import AsyncIterator
 from datetime import date
 from decimal import Decimal
@@ -12,6 +14,7 @@ from psycopg import AsyncConnection, errors
 from temporalio.testing import ActivityEnvironment
 from workflow_harness import database_schema, full_doc
 
+from bap import pipeline
 from bap.contracts import InvoiceReading
 from bap.db.store import Database
 from bap.extract.arms import PageReading
@@ -188,3 +191,34 @@ async def test_what_was_read_is_kept_for_the_interface(tmp_path: Path, database:
             doc.total_gross.value,
             "FA-9\\u0000",
         )
+
+
+async def test_a_cancelled_reading_keeps_pdfium_until_its_thread_has_ended(
+    tmp_path: Path, database: Database, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    entered: list[bytes] = []
+    done = threading.Event()
+
+    def slow(content: bytes) -> None:
+        entered.append(content)
+        done.wait(10)
+
+    monkeypatch.setattr(pipeline, "xml_of", slow)
+    steps = worker_steps(tmp_path, database)
+    document = steps.documents.put(b"an invoice")
+    first = asyncio.create_task(steps.read_xml(document))
+    async with asyncio.timeout(10):
+        while not entered:
+            await asyncio.sleep(0.01)
+    first.cancel()
+    await asyncio.sleep(0.05)
+    first.cancel()  # a second time, while it waits for the thread
+    second = asyncio.create_task(steps.read_xml(document))
+    await asyncio.sleep(0.2)
+    beside = len(entered) - 1
+    done.set()
+    with pytest.raises(asyncio.CancelledError):
+        await first
+    await second
+
+    assert (beside, len(entered)) == (0, 2)
