@@ -122,7 +122,7 @@ class Prepared(Model):
     note: str = ""
     """What stopped that row, for the question."""
     changed: tuple[CheckResult, ...] = ()
-    """The ten checks as they are now, when they are worse than what was seen: nothing is sent."""
+    """The checks as they are now, when they are worse than what was seen: nothing is sent."""
     not_booked: tuple[str, ...] = ()
     """Billed quantities that the request does not hold, not yet shown to the person."""
 

@@ -35,7 +35,7 @@ Option 3.
   and younger than the deadline by the clock of the database. The process clock is checked too.
 - **Look, then reserve if nothing has changed.** `prepare` reads the ERP once, with no lock held.
   Then it reads our other rows of the supplier (`READY`, `DISPATCHED`, `UNRESOLVED`, `CONFIRMED`,
-  `DISCREPANT`) with the supplier's revision, runs the ten checks on both, and writes the `READY`
+  `DISCREPANT`) with the supplier's revision, runs the eleven checks on both, and writes the `READY`
   row in one short transaction only if the revision has not moved. A reservation is written only
   for what is dispatched next. The reason: a rule that reserved first and then moved its own row
   let three invoices share two units. A took order 1, B moved from order 1 to order 2, and C had

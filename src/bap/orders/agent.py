@@ -1,6 +1,6 @@
 """The order-finding agent: Claude Agent SDK, three read tools of the ERP, nothing else.
 
-It proposes orders and approves nothing: the proposal goes back through the ten checks.
+It proposes orders and approves nothing: the proposal goes back through the eleven checks.
 Docs: docs/adr/0001 (containment) and 0006 (this search).
 """
 

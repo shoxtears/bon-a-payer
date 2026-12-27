@@ -1,4 +1,4 @@
-"""From a file and the books to the ten checks, for the workflow and for the evaluation.
+"""From a file and the books to the eleven checks, for the workflow and for the evaluation.
 
 ``judge`` is the pure part. ``LiveSteps`` runs it in the workflow, ``assess`` in the
 evaluation: the same books, the same order search and the same checks.

@@ -28,7 +28,10 @@ def check(history: History) -> None:
     assert (opened.media_type == "application/pdf") == (history.file_format is FileFormat.FACTURX)
     assert history.xml
     read = read_xml(opened.xml)
-    assert values(read.model_dump()) == values(history.xml.model_dump()), history.history_id
+    # The type code is in the file only: the generator's documents do not carry it.
+    assert read.document_type.value == "380"
+    stated = read.model_dump(exclude={"document_type"})
+    assert values(stated) == values(history.xml.model_dump()), history.history_id
 
 
 @pytest.mark.parametrize("start", range(0, 300, CHUNK))

@@ -33,7 +33,7 @@ def drawn(count: int, rng: np.random.Generator) -> list[tuple[CheckResult, ...]]
     """Each check fails and is missing at its own rate, from never to one in ten."""
     columns: list[list[CheckResult]] = []
     for position, name in enumerate(CheckName):
-        failed, missing = 0.01 * position, 0.01 * (9 - position)
+        failed, missing = 0.01 * position, 0.01 * (len(CheckName) - 1 - position)
         picks = rng.choice(3, size=count, p=[1 - failed - missing, failed, missing])
         columns.append([RESULTS[name, STATUSES[pick]] for pick in picks.tolist()])
     return list(zip(*columns, strict=True))

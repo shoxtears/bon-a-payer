@@ -1,4 +1,4 @@
-"""The ten checks of part 2 of docs/POLICY.md."""
+"""The eleven checks of part 2 of docs/POLICY.md."""
 
 from datetime import date
 from decimal import localcontext
@@ -10,6 +10,7 @@ from .binding import check_binding
 from .case import build_case
 from .duplicate import check_no_duplicate
 from .hybrid import check_xml_matches_page
+from .kind import check_document_type
 from .limits import EMAX, EMIN, PRECISION
 from .orders import check_order_link, check_quantity, check_receipt
 from .parties import check_identity
@@ -22,10 +23,11 @@ __all__ = ["run_checks"]
 def run_checks(
     reading: InvoiceReading, records: Records, received_on: date, link: OrderLink | None = None
 ) -> tuple[CheckResult, ...]:
-    """The ten checks in the order of ``CheckName``."""
+    """The eleven checks in the order of ``CheckName``."""
     with localcontext(prec=PRECISION, Emax=EMAX, Emin=EMIN):
         case = build_case(reading, records, received_on, link)
         results = (
+            check_document_type(reading),
             check_order_link(case),
             check_receipt(case),
             check_price(case),

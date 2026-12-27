@@ -59,7 +59,7 @@ Handle = WorkflowHandle[InvoiceWorkflow, InvoiceResult]
 
 
 def checks(**statuses: CheckStatus) -> tuple[CheckResult, ...]:
-    """The ten checks, confirmed unless named."""
+    """The eleven checks, confirmed unless named."""
     return tuple(
         CheckResult(
             name=name, status=statuses.get(name.value, CheckStatus.CONFIRMED), reason="recorded"

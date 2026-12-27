@@ -210,8 +210,13 @@ def _each_once(values: Iterable[Field[str]]) -> tuple[Field[str], ...]:
 
 
 def _adjustment(
-    charge: bool, label: list[_Stated], amount: list[_Stated], rate: list[_Stated]
+    charge: bool,
+    label: list[_Stated],
+    amount: list[_Stated],
+    rate: list[_Stated],
+    code: list[_Stated] | None = None,
 ) -> Adjustment:
+    """``code`` is the UNTDID 7161 reason code. It is the label when there is no text."""
     stated = _number(amount)
     if stated.value is not None and stated.value < 0:
         # ``amount`` is never negative in the contract; the kind carries the sign.
@@ -219,7 +224,7 @@ def _adjustment(
         stated = Field[Number](value=-stated.value, evidence=stated.evidence)
     return Adjustment(
         kind=AdjustmentKind.CHARGE if charge else AdjustmentKind.ALLOWANCE,
-        label=_string(label),
+        label=_string(label if any(s.text.strip() for s in label) else code or []),
         amount=stated,
         vat_rate=_number(rate),
     )
@@ -417,6 +422,7 @@ def _cii_adjustments(settlement: _Node, cii: _Cii) -> tuple[Adjustment, ...]:
             block.texts("ram:Reason"),
             block.texts("ram:ActualAmount"),
             block.texts("ram:CategoryTradeTax", cii.rate),
+            block.texts("ram:ReasonCode"),
         )
         for block in settlement.all("ram:SpecifiedTradeAllowanceCharge")
     ]
@@ -470,6 +476,7 @@ def _read_cii(root: _Node, cii: _Cii) -> InvoiceDoc:
         "ram:SpecifiedTradeSettlementPaymentMeans", "ram:PayeePartyCreditorFinancialAccount"
     )
     return InvoiceDoc(
+        document_type=_string(header.texts("ram:TypeCode")),
         number=_string(header.texts("ram:ID")),
         issue_date=Field[date](value=issue_date, evidence=date_evidence),
         currency=currency,
@@ -573,6 +580,7 @@ def _read_ubl(root: _Node) -> InvoiceDoc:
         return _number(root.texts("cac:LegalMonetaryTotal", name))
 
     return InvoiceDoc(
+        document_type=_string(root.texts("cbc:InvoiceTypeCode")),
         number=_string(root.texts("cbc:ID")),
         issue_date=Field[date](value=issue_date, evidence=date_evidence),
         currency=currency,
@@ -586,6 +594,7 @@ def _read_ubl(root: _Node) -> InvoiceDoc:
                 block.texts("cbc:AllowanceChargeReason"),
                 block.texts("cbc:Amount"),
                 block.texts("cac:TaxCategory", "cbc:Percent"),
+                block.texts("cbc:AllowanceChargeReasonCode"),
             )
             for block in root.all("cac:AllowanceCharge")
         ),
@@ -613,7 +622,7 @@ def _read_ubl(root: _Node) -> InvoiceDoc:
 
 
 def read_xml(xml: bytes) -> InvoiceDoc:
-    """One invoice from CII or UBL 2.1 XML. The document type is not reported."""
+    """One invoice from CII or UBL 2.1 XML."""
     root = _parse(xml)
     if root.tag == _UBL_ROOT:
         return _read_ubl(_Node(root, "/ubl:Invoice", _UBL))

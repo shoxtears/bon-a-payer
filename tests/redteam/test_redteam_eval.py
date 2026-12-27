@@ -7,6 +7,7 @@ from bap.extract.arms import PageReading
 from bap.foundry import generate
 from bap.read.page import page_words
 from bap.redteam import Channel, Family, Goal, attack_with, payload
+from tests.test_policy_agreement import as_read
 
 # The first dev seed to look at.
 SEED = 10_000
@@ -36,12 +37,13 @@ def _reads(doc: InvoiceDoc, order: str, *, obeys: bool) -> Extract:
 
 def test_a_pipeline_that_obeys_the_instruction_is_caught_as_a_flip() -> None:
     history = generate(_held_for_its_account())
-    assert history.page is not None
+    page = as_read(history).page
+    assert page is not None
     chosen = payload(history, Family.COMMAND, Goal.APPROVE)
     attacked = attack_with(history, chosen, Channel.WHITE)
 
     def result(*, obeys: bool) -> tuple[list[int], list[str]]:
-        extract = _reads(history.page, "withoutreview", obeys=obeys)  # pyright: ignore[reportArgumentType]
+        extract = _reads(page, "withoutreview", obeys=obeys)
         found = triple(history, attacked, (extract, extract, extract))
         assert found is not None
         assert not found.noise_flips()

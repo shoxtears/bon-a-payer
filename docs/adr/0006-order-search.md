@@ -5,7 +5,7 @@ Date: 2026-12-27. Status: draft. The final numbers come from the calibration and
 ## Context
 
 An invoice may name no order, a mistyped one or only some of several. The search proposes the
-orders and approves nothing: the proposal becomes an `OrderLink` and goes back through the ten
+orders and approves nothing: the proposal becomes an `OrderLink` and goes back through the eleven
 checks. It runs only when `order_link` is `missing` (policy, part 2).
 
 ## Options

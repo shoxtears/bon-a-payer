@@ -148,6 +148,9 @@ class VatRow(Model):
 class InvoiceDoc(Model):
     """The content of one invoice, from one source (the page or the XML)."""
 
+    document_type: Field[str] = Constraint(default=Field[str](), exclude_if=lambda f: f == Field())
+    """What the document says it is. XML: the type code. Page: the headings and what stands
+    beside them, one per line. Left out when unread, so that older records keep their bytes."""
     number: Field[str] = Field[str]()
     issue_date: Field[date] = Field[date]()
     currency: Field[CurrencyCode] = Field[CurrencyCode]()
@@ -351,6 +354,7 @@ class OrderLink(Model):
 
 
 class CheckName(StrEnum):
+    DOCUMENT_TYPE = "document_type"
     ORDER_LINK = "order_link"
     RECEIPT = "receipt"
     PRICE = "price"
@@ -396,9 +400,12 @@ class Decision(Model):
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
-        names = [check.name for check in self.checks]
-        if sorted(names) != sorted(CheckName):
-            raise ValueError("a decision needs each of the ten checks exactly once")
+        names = sorted(check.name for check in self.checks)
+        # Decisions recorded before version 2 have no document type. ``decide`` never
+        # approves without one; recorded ones have to replay.
+        before = sorted(set(CheckName) - {CheckName.DOCUMENT_TYPE})
+        if names != sorted(CheckName) and names != before:
+            raise ValueError("a decision needs each of the eleven checks exactly once")
         missing = sum(check.status is CheckStatus.MISSING for check in self.checks)
         if missing != self.score:
             raise ValueError(f"score is {self.score} but {missing} checks are missing")

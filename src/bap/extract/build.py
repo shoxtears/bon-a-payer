@@ -18,6 +18,7 @@ from bap.contracts import (
 )
 from bap.extract import convert, printed
 from bap.extract.evidence import Match, Words
+from bap.extract.title import headings
 from bap.read.page import Page
 
 
@@ -132,12 +133,16 @@ def build(values: printed.Printed, pages: Sequence[Page]) -> Built:
     # An order number or an account that was reported and is not on the page stays in its list
     # as an unread field, so that the checks on it report missing.
     references = (number for number in dict.fromkeys(values.po) if number.strip())
+    supplier, buyer = builder.party(values.s), builder.party(values.b)
     doc = InvoiceDoc(
+        # The names as the model reported them: a name that the page words did not confirm is
+        # still no heading.
+        document_type=headings(pages, (values.s.n, values.b.n)),
         number=builder.text(values.no),
         issue_date=builder.field(values.date, convert.day),
         currency=builder.field(values.cur, convert.currency),
-        supplier=builder.party(values.s),
-        buyer=builder.party(values.b),
+        supplier=supplier,
+        buyer=buyer,
         order_references=tuple(map(builder.text, references)),
         lines=builder.lines(values.l),
         adjustments=tuple(

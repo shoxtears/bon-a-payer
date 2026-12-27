@@ -1,4 +1,4 @@
-"""Turns the ten check results into approve or hold."""
+"""Turns the eleven check results into approve or hold."""
 
 from collections.abc import Sequence
 from decimal import Decimal
@@ -7,6 +7,7 @@ from bap.contracts import CheckName, CheckResult, CheckStatus, Decision, Outcome
 
 MONEY = frozenset(
     {
+        CheckName.DOCUMENT_TYPE,
         CheckName.ORDER_LINK,
         CheckName.RECEIPT,
         CheckName.QUANTITY,
@@ -19,8 +20,9 @@ MONEY = frozenset(
 
 
 def vetoed(checks: Sequence[CheckResult]) -> bool:
-    """Held at every threshold: a check failed, or one of ``MONEY`` could not be decided."""
-    return any(
+    """Held at every threshold: a check failed, one of ``MONEY`` could not be decided, or the
+    results were made without ``document_type``, by the software before version 2."""
+    return all(c.name is not CheckName.DOCUMENT_TYPE for c in checks) or any(
         check.status is CheckStatus.FAILED
         or (check.name in MONEY and check.status is CheckStatus.MISSING)
         for check in checks

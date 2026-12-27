@@ -38,6 +38,7 @@ from bap.extract.arms import Answer
 from bap.foundry import CLEAN, generate
 from bap.pipeline import Judgement, assess, books_of
 from bap.workflow.models import Values
+from tests.test_policy_agreement import as_read
 
 RECORDINGS = Path(__file__).parents[2] / "fixtures/recordings/baselines"
 
@@ -54,7 +55,7 @@ def clean() -> History:
 
 
 def judged_of(history: History) -> Judgement:
-    reading = InvoiceReading(page=history.page, xml=history.xml)
+    reading = as_read(history)
     return assess(reading, history.records, history.received_on)
 
 

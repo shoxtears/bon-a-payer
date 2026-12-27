@@ -243,6 +243,7 @@ def worlds(draw: st.DrawFn) -> World:
     )
     halves = draw(st.sampled_from(["page", "xml", "both"]))
     reading = InvoiceReading(
-        page=doc if halves != "xml" else None, xml=doc if halves != "page" else None
+        page=doc.model_copy(update={"document_type": text("Facture")}) if halves != "xml" else None,
+        xml=doc.model_copy(update={"document_type": text("380")}) if halves != "page" else None,
     )
     return World(reading=reading, records=records)

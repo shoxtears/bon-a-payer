@@ -1,7 +1,7 @@
 """Twenty-four invoices, one for each kind of problem and twelve with a harmless oddity.
 
 Three opinions must agree on each: the verdict from reading the invoice against the policy
-(``fixtures/gate1.json``), the generator's label, and the ten checks. Then the same invoices go
+(``fixtures/gate1.json``), the generator's label, and the eleven checks. Then the same invoices go
 through the workflow, with the generated document in place of a model's reading.
 """
 
@@ -17,7 +17,6 @@ from bap.contracts import (
     CheckStatus,
     FinalState,
     History,
-    InvoiceReading,
     LinkSource,
     Model,
     OrderLink,
@@ -30,6 +29,7 @@ from bap.match import run_checks
 from bap.workflow.activities import load_records
 from bap.workflow.models import InvoiceInput, Phase
 from bap.workflow.steps import Recorded
+from tests.test_policy_agreement import as_read
 
 sys.path.append(str(Path(__file__).parent / "workflow"))
 from workflow_harness import Handle, System, running_system
@@ -62,7 +62,7 @@ def history_of(verdict: Verdict) -> History:
 def judged(history: History, truth: Truth, records: Records) -> Recorded:
     """The generated document as reading, the checks on it, and an order search that finds the
     true orders if the invoice hides them."""
-    reading = InvoiceReading(page=history.page, xml=history.xml)
+    reading = as_read(history)
     answer = Recorded(
         supplier_id=history.records.suppliers[0].supplier_id,
         xml=history.xml,

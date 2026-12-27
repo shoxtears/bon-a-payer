@@ -119,6 +119,7 @@ def invoice(
     taxes = {rate: cent(base * rate / 100) for rate, base in bases.items()}
     vat = sum(taxes.values(), Decimal(0))
     return InvoiceDoc(
+        document_type=text("Facture"),
         number=text("FA-2026/0042"),
         issue_date=day(ISSUED),
         currency=text("EUR"),

@@ -14,8 +14,10 @@ from bap.contracts import (
     CheckName,
     CheckResult,
     CheckStatus,
+    Field,
     FileFormat,
     History,
+    InvoiceDoc,
     InvoiceReading,
     LinkSource,
     OrderLink,
@@ -41,12 +43,22 @@ RULES = {
 }
 
 
+def _typed(doc: InvoiceDoc | None, stated: str) -> InvoiceDoc | None:
+    return doc and doc.model_copy(update={"document_type": Field[str](value=stated)})
+
+
+def as_read(history: History) -> InvoiceReading:
+    """A perfect reading. The generator makes ordinary invoices only, so the title and the type
+    code, which its documents do not carry, are those of one."""
+    return InvoiceReading(page=_typed(history.page, "Facture"), xml=_typed(history.xml, "380"))
+
+
 def judge(history: History, truth: Truth) -> tuple[CheckResult, ...]:
     """The checks with a perfect reading and an order search that finds the only fitting set."""
     found = None
     if history.billed_orders and "R3" not in truth.broken_rules:
         found = OrderLink(order_numbers=history.billed_orders, source=LinkSource.PERSON)
-    reading = InvoiceReading(page=history.page, xml=history.xml)
+    reading = as_read(history)
     return run_checks(reading, history.records, history.received_on, found)
 
 

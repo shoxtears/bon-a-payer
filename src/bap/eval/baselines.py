@@ -84,7 +84,9 @@ def _bare(value: JsonValue) -> JsonValue:
 
 def document(doc: InvoiceDoc) -> JsonValue:
     """The values of a document, without the evidence."""
-    return _bare(doc.model_dump(mode="json", exclude_defaults=True))
+    # Without the title and type code: the stored answers of (b) and (c) keep their keys.
+    dumped = doc.model_dump(mode="json", exclude_defaults=True, exclude={"document_type"})
+    return _bare(dumped)
 
 
 def _dumped(models: Sequence[Model]) -> list[JsonValue]:
@@ -159,7 +161,7 @@ def ask(
     return [found[key] for key in keys]
 
 
-# --- (d): a regression on the ten results ----------------------------------------------------
+# --- (d): a regression on the eleven results ----------------------------------------------------
 
 
 def _one_hot(checks: Sequence[CheckResult]) -> list[float]:

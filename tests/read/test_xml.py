@@ -225,3 +225,19 @@ def test_a_price_that_cannot_be_divided_is_not_read(price: bytes, basis: bytes) 
 
     assert unit_price.value is None
     assert len(unit_price.evidence) == 2
+
+
+@pytest.mark.parametrize(("xml", "element"), [(CII, "ram:TypeCode"), (UBL, "cbc:InvoiceTypeCode")])
+def test_the_document_type_code_is_read(xml: bytes, element: str) -> None:
+    assert read_xml(xml).document_type.value == "380"
+    other = xml.replace(f"<{element}>380<".encode(), f"<{element}>386<".encode())
+    assert read_xml(other).document_type.value == "386"
+    absent = xml.replace(f"<{element}>380</{element}>".encode(), b"")
+    assert read_xml(absent).document_type.value is None
+
+
+def test_a_reason_code_is_the_label_of_a_charge_without_text() -> None:
+    xml = CII.replace(b"<ram:Reason>Port</ram:Reason>", b"<ram:ReasonCode>FC</ram:ReasonCode>")
+    (charge,) = (a for a in read_xml(xml).adjustments if a.kind is AdjustmentKind.CHARGE)
+    assert charge.label.value == "FC"
+    assert (charge.label.evidence[0].xpath or "").endswith("ram:ReasonCode")

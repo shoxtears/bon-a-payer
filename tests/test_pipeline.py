@@ -17,7 +17,6 @@ from bap.contracts import (
     CheckStatus,
     FileFormat,
     InvoiceDoc,
-    InvoiceReading,
     OrderLink,
     Records,
 )
@@ -42,6 +41,7 @@ from bap.workflow.activities import ReadingActivities
 from bap.workflow.documents import Documents
 from bap.workflow.models import InvoiceInput
 from bap.workflow.posting import build_request
+from tests.test_policy_agreement import as_read
 
 sys.path.append(str(Path(__file__).parent / "erp"))
 from erp_harness import Erp
@@ -58,7 +58,7 @@ class Recorded:
 
 
 def page_of(position: int, item: data.Item) -> InvoiceDoc | None:
-    page = item.history.page
+    page = as_read(item.history).page
     if page is None or position % 3:
         return page
     lines = tuple(
@@ -154,7 +154,7 @@ def approvable() -> tuple[data.Item, Judgement]:
         history = item.history
         if history.page is None:
             continue
-        reading = InvoiceReading(page=history.page, xml=history.xml)
+        reading = as_read(history)
         judged = assess(reading, history.records, history.received_on)
         if approves(judged, 0):
             return item, judged
@@ -178,7 +178,7 @@ def test_a_line_that_the_allocation_drops_holds_the_invoice(
     item, judged = approvable()
     history = item.history
     monkeypatch.setattr(posting, "allocate", lambda *_: ())
-    reading = InvoiceReading(page=history.page, xml=history.xml)
+    reading = as_read(history)
 
     dropped = assess(reading, history.records, history.received_on)
 
