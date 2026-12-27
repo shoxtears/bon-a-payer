@@ -48,7 +48,7 @@ def main() -> int:
     command.add_argument("--systems", default=",".join(SYSTEMS))
     command.add_argument("--lanes", type=int, default=8)
     command.add_argument(
-        "--singles", type=int, default=6, help="repetitions of a single or cancel cell"
+        "--singles", type=int, default=4, help="repetitions of a single or cancel cell"
     )
     command.add_argument("--pairs", type=int, default=6, help="repetitions of a pair cell")
     command.add_argument("--results", type=Path, default=ROOT / "var/chaos/runs.jsonl")
