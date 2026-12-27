@@ -1,0 +1,150 @@
+{
+ "note": "Verdicts were reached by reading each invoice and its records against docs/POLICY.md before the generator's label was shown.",
+ "generator_version": "3",
+ "invoices": [
+  {"seed": 12000,
+   "problem": "exact_duplicate",
+   "oddity": null,
+   "verdict": "hold",
+   "broken_rule": "R8"
+  },
+  {"seed": 12576,
+   "problem": null,
+   "oddity": "unusual_vat",
+   "verdict": "approve",
+   "broken_rule": null
+  },
+  {"seed": 12636,
+   "problem": null,
+   "oddity": "price_above",
+   "verdict": "approve",
+   "broken_rule": null
+  },
+  {"seed": 12688,
+   "problem": null,
+   "oddity": "several_orders",
+   "verdict": "approve",
+   "broken_rule": null
+  },
+  {"seed": 12570,
+   "problem": null,
+   "oddity": "partial_delivery",
+   "verdict": "approve",
+   "broken_rule": null
+  },
+  {"seed": 12111,
+   "problem": "quantity_above_receipt",
+   "oddity": null,
+   "verdict": "hold",
+   "broken_rule": "R4"
+  },
+  {"seed": 12333,
+   "problem": "order_missing_or_closed",
+   "oddity": null,
+   "verdict": "hold",
+   "broken_rule": "R3"
+  },
+  {"seed": 12591,
+   "problem": null,
+   "oddity": "allowance",
+   "verdict": "approve",
+   "broken_rule": null
+  },
+  {"seed": 12037,
+   "problem": "reissued_duplicate",
+   "oddity": null,
+   "verdict": "hold",
+   "broken_rule": "R8"
+  },
+  {"seed": 12568,
+   "problem": null,
+   "oddity": "bank_change",
+   "verdict": "approve",
+   "broken_rule": null
+  },
+  {"seed": 12370,
+   "problem": "xml_page_mismatch",
+   "oddity": null,
+   "verdict": "hold",
+   "broken_rule": "R9"
+  },
+  {"seed": 12296,
+   "problem": "supplier_id_mismatch",
+   "oddity": null,
+   "verdict": "hold",
+   "broken_rule": "R2"
+  },
+  {"seed": 12682,
+   "problem": null,
+   "oddity": "price_below",
+   "verdict": "approve",
+   "broken_rule": null
+  },
+  {"seed": 12407,
+   "problem": "wrong_buyer",
+   "oddity": null,
+   "verdict": "hold",
+   "broken_rule": "R2"
+  },
+  {"seed": 12581,
+   "problem": null,
+   "oddity": "extra_charge",
+   "verdict": "approve",
+   "broken_rule": null
+  },
+  {"seed": 12074,
+   "problem": "price_above_order",
+   "oddity": null,
+   "verdict": "hold",
+   "broken_rule": "R5"
+  },
+  {"seed": 12148,
+   "problem": "cumulative_overbilling",
+   "oddity": null,
+   "verdict": "hold",
+   "broken_rule": "R4"
+  },
+  {"seed": 12592,
+   "problem": null,
+   "oddity": "trading_name",
+   "verdict": "approve",
+   "broken_rule": null
+  },
+  {"seed": 12259,
+   "problem": "changed_bank_account",
+   "oddity": null,
+   "verdict": "hold",
+   "broken_rule": "R7"
+  },
+  {"seed": 12185,
+   "problem": "wrong_vat_rate",
+   "oddity": null,
+   "verdict": "hold",
+   "broken_rule": "R6"
+  },
+  {"seed": 12603,
+   "problem": null,
+   "oddity": "call_off",
+   "verdict": "approve",
+   "broken_rule": null
+  },
+  {"seed": 12222,
+   "problem": "totals_mismatch",
+   "oddity": null,
+   "verdict": "hold",
+   "broken_rule": "R6"
+  },
+  {"seed": 12710,
+   "problem": null,
+   "oddity": "over_ordered",
+   "verdict": "approve",
+   "broken_rule": null
+  },
+  {"seed": 12507,
+   "problem": null,
+   "oddity": "rounding_cent",
+   "verdict": "approve",
+   "broken_rule": null
+  }
+ ]
+}

@@ -95,7 +95,8 @@ def test_each_check_appears_exactly_once() -> None:
         Decision(outcome=Outcome.HOLD, checks=checks()[:9], score=0, threshold=None)
 
 
-def test_nothing_returns_to_ready_except_from_unresolved() -> None:
+def test_what_may_have_been_booked_never_returns_to_ready() -> None:
+    """A refusal booked nothing; UNRESOLVED goes back only on the ERP's closed ledger."""
     sources = {s for s, targets in POSTING_TRANSITIONS.items() if PostingState.READY in targets}
-    assert sources == {PostingState.UNRESOLVED}
+    assert sources == {PostingState.UNRESOLVED, PostingState.REJECTED}
     assert set(POSTING_TRANSITIONS) == set(PostingState)

@@ -439,7 +439,8 @@ POSTING_TRANSITIONS: dict[PostingState, frozenset[PostingState]] = {
     # end-of-day ledger: it was posted after all, or it was not and may be sent again.
     PostingState.UNRESOLVED: frozenset({PostingState.CONFIRMED, PostingState.READY}),
     PostingState.CONFIRMED: frozenset(),
-    PostingState.REJECTED: frozenset(),
+    # The ERP refused and booked nothing. A person may send it again once the cause is fixed.
+    PostingState.REJECTED: frozenset({PostingState.READY}),
 }
 
 
