@@ -6,9 +6,11 @@ import hashlib
 import json
 import os
 import re
+import signal
+import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -18,8 +20,9 @@ from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 from temporalio import activity
 from temporalio.client import Client
+from temporalio.common import VersioningBehavior, WorkerDeploymentVersion
 from temporalio.contrib.pydantic import pydantic_data_converter
-from temporalio.worker import Worker
+from temporalio.worker import Worker, WorkerDeploymentConfig
 
 from bap.contracts import (
     CheckResult,
@@ -51,6 +54,10 @@ TASK_QUEUE = "bap-invoices"
 CALIBRATION = Path("reports/calibration.json")
 DEMO_CALIBRATION = Path("fixtures/demo/calibration.json")
 GATEWAY_URL = "http://127.0.0.1:8202"
+SHUTDOWN_LIMIT = timedelta(seconds=20)
+"""How long running activities may take to finish after SIGTERM. A dispatch starts to send
+within 5 s of its mark and its request ends 10 s later (``Timing``), so 20 s let it record the
+answer. The rest of a grace period of 30 s is for cancelling what is left and for the exit."""
 
 
 # --- the certified thresholds and the dial -------------------------------------------------------
@@ -79,6 +86,17 @@ def installed() -> Release:
 
 def release_hash(software: Release) -> str:
     return hashlib.sha256(software.model_dump_json().encode()).hexdigest()
+
+
+def build_id() -> str:
+    """Names this worker to Temporal: the hash that the audit trail records as ``release``.
+
+    It covers the code of the workflow and of its activities, the prompts, models, settings and
+    libraries. A pinned workflow keeps its activities on workers of the same build, so all of
+    them have to be in it. The thresholds and the dial are data and are not in it: workers that
+    differ only there are one version.
+    """
+    return release_hash(installed())
 
 
 @dataclass(frozen=True)
@@ -272,8 +290,19 @@ async def connect(address: str, identity: str | None = None) -> Client:
 
 
 def make_worker(
-    client: Client, task_queue: str, reading: ReadingActivities, posting: PostingActivities
+    client: Client,
+    task_queue: str,
+    reading: ReadingActivities,
+    posting: PostingActivities,
+    *,
+    versioned: bool = False,
+    graceful: timedelta = timedelta(),
 ) -> Worker:
+    """``versioned``: Temporal routes by build ID, and every invoice stays on the build that
+    began it. Such a worker gets no new invoice until its build is made current
+    (``docs/UPGRADE.md``).
+    """
+    behavior = VersioningBehavior.PINNED if versioned else VersioningBehavior.UNSPECIFIED
     return Worker(
         client,
         task_queue=task_queue,
@@ -295,7 +324,30 @@ def make_worker(
             posting.resolve_from_ledger,
         ],
         interceptors=[Heartbeats()],
+        graceful_shutdown_timeout=graceful,
+        deployment_config=WorkerDeploymentConfig(
+            version=WorkerDeploymentVersion(deployment_name=task_queue, build_id=build_id()),
+            use_worker_versioning=versioned,
+            default_versioning_behavior=behavior,
+        ),
     )
+
+
+async def serve(worker: Worker) -> None:
+    """Run until SIGTERM or SIGINT. Then take no new work and let running activities finish.
+
+    A process 1 without a handler ignores SIGTERM and would be killed after the grace period.
+    """
+    stop = asyncio.Event()
+    for number in (signal.SIGTERM, signal.SIGINT):
+        asyncio.get_running_loop().add_signal_handler(number, stop.set)
+    running = asyncio.create_task(worker.run())
+    stopping = asyncio.create_task(stop.wait())
+    await asyncio.wait((running, stopping), return_when=asyncio.FIRST_COMPLETED)
+    if stop.is_set():
+        await worker.shutdown()
+    stopping.cancel()
+    await running
 
 
 async def run(env: Mapping[str, str], probe: Probe = no_probe) -> None:
@@ -320,7 +372,20 @@ async def run(env: Mapping[str, str], probe: Probe = no_probe) -> None:
     posting = PostingActivities(database, steps, erp_url, Timing(commit_delay=delay), probe)
     client = await connect(env.get("BAP_TEMPORAL", "127.0.0.1:7233"))
     task_queue = env.get("BAP_TASK_QUEUE", TASK_QUEUE)
-    await make_worker(client, task_queue, reading, posting).run()
+    versioned = env.get("BAP_WORKER_VERSIONING") == "1"
+    worker = make_worker(
+        client, task_queue, reading, posting, versioned=versioned, graceful=SHUTDOWN_LIMIT
+    )
+    await serve(worker)
+
+
+async def _main(probe: Probe) -> None:
+    await run(os.environ, probe)
+    # A model call runs in a thread, which cannot be cancelled: the interpreter would wait for
+    # it beyond the grace period. Its activity has been reported and is tried again.
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(0)
 
 
 if __name__ == "__main__":
@@ -329,4 +394,4 @@ if __name__ == "__main__":
         from bap.demo.crash import probe_for
 
         probe = probe_for(os.environ)
-    asyncio.run(run(os.environ, probe))
+    asyncio.run(_main(probe))
