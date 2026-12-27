@@ -179,7 +179,10 @@ _OCR_LINES = TypeAdapter(list[list[tuple[str, float, _Quad]]])
 def _engine() -> RapidOCR:
     # The models are part of the wheel, so nothing is downloaded at run time.
     logging.getLogger("RapidOCR").setLevel(logging.ERROR)
-    return RapidOCR(params={"Global.log_level": "error"})
+    # ONNX Runtime takes every core by default. Under load a scan then takes twice as long
+    # as with four threads; the words and boxes are the same.
+    threads = {"EngineConfig.onnxruntime.intra_op_num_threads": 4}
+    return RapidOCR(params={"Global.log_level": "error", **threads})
 
 
 def _ocr(page: pdfium.PdfPage) -> tuple[list[Word], float]:
