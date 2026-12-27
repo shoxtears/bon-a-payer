@@ -6,4 +6,6 @@
 !services
 !reports
 !fixtures/demo
+!ops/upgrade
+ops/upgrade/*.patch
 **/__pycache__

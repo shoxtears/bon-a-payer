@@ -26,6 +26,8 @@ COPY --from=build /app/.venv .venv
 COPY services services
 COPY reports reports
 COPY fixtures/demo fixtures/demo
+# The steps of docs/UPGRADE.md run in the image of the new build.
+COPY ops/upgrade ops/upgrade
 ENV PATH=/app/.venv/bin:$PATH PYTHONPATH=/app PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 # The worker names the version of each library that reads, decides or posts, and does not start
 # without one of them.
