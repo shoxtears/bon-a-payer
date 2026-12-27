@@ -45,6 +45,7 @@ TOOLS = tuple(f"mcp__erp__{name}" for name in ("search_open_orders", "get_order"
 MAX_TURNS = 30
 MAX_OUTPUT_TOKENS = 4096
 WALL_SECONDS = 150.0
+OUT_OF_TOKENS = "output token maximum"
 BUDGET_USD = {HAIKU: 0.03, "claude-sonnet-5-6": 0.20}
 
 SYSTEM_PROMPT = """\
@@ -218,7 +219,9 @@ async def _run(
         except AgentRunFailed:
             raise
         except Exception as failure:  # the SDK raises plain exceptions for failed runs
-            if result is None or result.subtype == "success":
+            if OUT_OF_TOKENS in str(failure):
+                error = "output token limit"
+            elif result is None or result.subtype == "success":
                 raise AgentRunFailed(f"{type(failure).__name__}: {failure}") from failure
     if error is None:
         if result is None or (result.is_error and result.subtype == "success"):

@@ -4,6 +4,8 @@ import json
 import os
 import sqlite3
 import stat
+import sys
+from collections.abc import AsyncIterator
 from decimal import Decimal
 from pathlib import Path
 
@@ -194,3 +196,17 @@ async def test_agent_environment_is_contained(
     assert "ANTHROPIC_BASE_URL=http://127.0.0.1:9\n" in seen
     assert f"HOME={workdir}\n" in seen
     assert "x-bap-label: order-agent" in seen
+
+
+async def test_running_out_of_output_tokens_is_an_abstention(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def cut_off(**_: object) -> AsyncIterator[object]:
+        raise RuntimeError("API Error: Claude's response exceeded the 4096 output token maximum.")
+        yield
+
+    # the function ``agent`` hides the module of the same name
+    monkeypatch.setattr(sys.modules["bap.orders.agent"], "query", cut_off)
+    db = erp_database(tmp_path / "erp.sqlite3")
+    proposal = await agent(DOC, SUPPLIER, db)
+    assert (proposal.order_numbers, proposal.evidence) == ((), ("output token limit",))
