@@ -79,10 +79,28 @@ and a net amount, and a total including VAT.
 
 - The agreed price of an article is the unit price on the order. If the order line has no price
   (a call-off order), it is the price in our catalogue that was valid on the order date. If the
-  article is on several billed orders, the highest of their agreed prices counts.
+  article is on several billed orders, the highest of their agreed prices counts for the next two
+  limits.
 - A billed unit price may exceed the agreed price by at most 2% of the agreed price.
 - In addition, the total excess over the whole invoice, that is the sum of quantity × (billed
   price − agreed price) over the lines billed above the agreed price, is at most 50.00 EUR.
+- An article may not cost more than the billed orders agreed for it together. This cost is found by
+  placing the billed quantity on the billed orders that list the article, each unit at the agreed
+  price of the order that takes it:
+  - An order has room for what R4 still allows on it alone: the quantity accepted on it, with the
+    1% for goods by weight, volume or length, minus what was billed against it earlier. It is never
+    less than zero.
+  - A line that names one of these orders fills the room of that order first.
+  - All other quantities, and what found no room there, fill the remaining room, the order with the
+    highest agreed price first. At equal prices the older order comes first, then the lower number.
+  - What finds no room on any of them counts at the lowest of the agreed prices. R4 holds such an
+    invoice.
+
+  The amount billed for the article, the sum of quantity × billed price over its lines, is at most
+  2% above this cost. Over all articles that cost more than this, the amounts above add up to at
+  most 50.00 EUR.
+- The posting books every quantity on the order where this rule places it, and what found no room on
+  the order with the lowest agreed price.
 - A price below the agreed one is always accepted, but a unit price is never negative.
 - Extra charges that are not on the order, such as freight or packaging, are accepted up to 25.00
   EUR in total before VAT.
@@ -169,7 +187,7 @@ with orders found by the order search, if it ran.
 | `order_link` | R3 | a known order is closed, cancelled or belongs to another supplier; or every stated number is known and an article that was read is on none of these orders | no order is known; or the invoice also states a number that is not on our books and the order search did not replace it; or a line has neither a code nor a description |
 | `receipt` | R4 | an article has no accepted quantity at all | no order is known, or an article cannot be identified on the known orders |
 | `quantity` | R4 | billed now plus billed earlier exceeds the limit | as for `receipt`, or a quantity was not read |
-| `price` | R5 | a price, the total excess, the charges or the currency breaks R5 | as for `receipt`, or a unit price, a quantity or the currency was not read, or no agreed price is on the books |
+| `price` | R5 | a price, the cost of an article, the total excess, the charges or the currency breaks R5 | as for `receipt`, or a unit price, a quantity or the currency was not read, or no agreed price is on the books |
 | `tax` | R6 | a rate differs from the catalogue or an equation does not hold | a rate, a line amount or a total was not read, or the article is not in the catalogue |
 | `bank_account` | R7 | an account on the invoice is unknown, unverified or not valid on that day | no account was read |
 | `xml_matches_page` | R9 | a value shown in both is different | the number, the issue date or the total including VAT was read in only one of them |
@@ -217,3 +235,4 @@ Disagreements between the generator and the matching code, and how the text was 
 | 2026-12-27 | author of the reader | R7: five invoices of the public ZUGFeRD corpus state a national account number beside the IBAN | it is an account of its own; the text now says so and the check does not change |
 | 2026-12-27 | code review | R6: a VAT row at an invented rate of 50,000,000% on a base of 0.01 added 5,000 EUR to the total, and every equation held | a rate that no line has must have an empty row |
 | 2026-12-27 | code review | R3: an order of another supplier, written with spaces for hyphens, counted as unknown and the order search replaced it | the text does not change; the books are now searched by letters and digits |
+| 2026-12-27 | architecture review | R5: 100 pieces at 1.00 on one order and 1 piece at 100.00 on another. An invoice over both could bill 101 pieces at 100.00, because only the highest agreed price was compared | an article costs at most what the billed orders agreed for it together, and the booking uses the same placement |
