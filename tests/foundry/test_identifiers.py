@@ -1,6 +1,6 @@
 from schwifty import IBAN
 
-from bap.foundry import generate
+from bap.foundry import CLEAN, generate
 from bap.foundry import identifiers as ids
 
 # Company numbers are the valid examples in the doctests of python-stdnum (fr.siren, fr.siret,
@@ -34,7 +34,7 @@ def test_eu_vat_check_digits_match_published_examples() -> None:
 def test_generated_identifiers_are_valid() -> None:
     countries: set[str] = set()
     for seed in range(600):
-        history = generate(seed)
+        history = generate(seed, CLEAN)
         supplier = history.records.suppliers[0]
         company = supplier.company
         assert company.vat_id is not None

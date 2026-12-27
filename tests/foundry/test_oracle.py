@@ -3,6 +3,8 @@
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
+import pytest
+
 from bap.contracts import (
     Adjustment,
     AdjustmentKind,
@@ -313,3 +315,39 @@ def test_parties() -> None:
     assert _broken(_history(doc.model_copy(update={"supplier": by_name}))) == ()
     wrong = PartyFields(name=_text("Comptoir Brobac SAS"), siret=_text("99999999900011"))
     assert _broken(_history(doc.model_copy(update={"supplier": wrong}))) == ("R2",)
+
+
+def _with_twin_order(history: History, accepted: str) -> History:
+    """A second open order for the same article, with its own receipt."""
+    records = history.records
+    twin = records.orders[0].model_copy(update={"number": "PO-2"})
+    receipt = records.receipts[0].model_copy(
+        update={
+            "number": "GR-2",
+            "order_number": "PO-2",
+            "lines": (ReceiptLine(article="A1", accepted=Decimal(accepted)),),
+        }
+    )
+    records = records.model_copy(
+        update={"orders": (*records.orders, twin), "receipts": (*records.receipts, receipt)}
+    )
+    return history.model_copy(update={"records": records})
+
+
+@pytest.mark.parametrize("stated", [(), ("PO-9",)], ids=["no number", "unknown number"])
+def test_two_fitting_sets_are_held(stated: tuple[str, ...]) -> None:
+    doc = _doc().model_copy(update={"order_references": tuple(map(_text, stated))})
+    assert _broken(_history(doc)) == ()
+    assert _broken(_with_twin_order(_history(doc), "1000")) == ("R3",)
+    # The twin received too little to cover the invoice, so only one set fits.
+    assert _broken(_with_twin_order(_history(doc), "9")) == ()
+
+
+def test_a_named_order_needs_no_search() -> None:
+    assert _broken(_with_twin_order(_history(_doc()), "1000")) == ()
+
+
+def test_total_vat_without_a_table_uses_the_lines() -> None:
+    bare = {"vat_table": ()}
+    assert _broken(_history(_doc(vat_off="0.01").model_copy(update=bare))) == ()
+    assert _broken(_history(_doc(vat_off="0.02").model_copy(update=bare))) == ("R6",)

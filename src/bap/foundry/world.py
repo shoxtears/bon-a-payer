@@ -1,7 +1,7 @@
 """One independent world per seed: a supplier, its books and the invoice it sends.
 
 ``generate`` builds a clean world with the harmless oddities of the plan. Every clean history
-satisfies the policy. The problem operators will change that world when the plan has one.
+satisfies the policy. If the plan has a problem, an operator then changes that world.
 """
 
 import random
@@ -22,7 +22,6 @@ from bap.contracts import (
     History,
     InvoiceDoc,
     InvoiceLine,
-    Number,
     OrderLine,
     OrderStatus,
     PartyFields,
@@ -35,14 +34,14 @@ from bap.contracts import (
     Unit,
     VatRow,
 )
+from bap.foundry import corrupt, heldout, wordlists
 from bap.foundry import identifiers as ids
-from bap.foundry import wordlists
-from bap.foundry.kinds import Oddity, Problem
-from bap.foundry.spec import MAIN, Spec
+from bap.foundry.amounts import CENT, Totals, add_up, cents, num
+from bap.foundry.kinds import HeldOut, Oddity, Problem
+from bap.foundry.spec import MAIN, PRICE_RAISE, Spec
 
-GENERATOR_VERSION = "1"
+GENERATOR_VERSION = "2"
 
-CENT = Decimal("0.01")
 MILLI = Decimal("0.001")
 NORMAL_RATES = (Decimal("5.5"), Decimal(20))
 EU_COUNTRIES = ("DE", "BE", "IT", "ES")
@@ -66,7 +65,7 @@ class Plan:
     file_format: FileFormat
     layout: str | None
     country: str
-    problem: Problem | None
+    problem: Problem | HeldOut | None
     oddities: frozenset[Oddity]
     no_bank_account: bool
     no_supplier_ids: bool
@@ -76,7 +75,7 @@ class Plan:
 
 
 @dataclass(frozen=True)
-class _Item:
+class Item:
     """An article of this supplier, with its catalogue price."""
 
     code: str
@@ -90,7 +89,7 @@ class _Item:
 class _Line:
     """One billed article and what stands behind it on the books."""
 
-    item: _Item
+    item: Item
     order: int
     quantity: Decimal  # billed now
     agreed: Decimal
@@ -116,28 +115,50 @@ class _Books:
 
 
 @dataclass(frozen=True)
-class _Totals:
-    nets: tuple[Decimal, ...]
-    vat_table: tuple[tuple[Decimal, Decimal, Decimal], ...]  # rate, base, tax
-    net: Decimal
-    vat: Decimal
-    gross: Decimal
+class Profile:
+    """What stays the same for one supplier over many invoices."""
+
+    supplier: SupplierRecord  # with its accounts
+    price_list: tuple[Item, ...]
+    order_style: str
+    invoice_style: str
 
 
-def draw_plan(seed: int, spec: Spec = MAIN) -> Plan:
-    rng = random.Random(f"plan:{seed}")  # noqa: S311
-    formats = {
-        FileFormat.FACTURX: spec.format_facturx,
+@dataclass(frozen=True)
+class Position:
+    """Where an invoice stands in a supplier's year."""
+
+    received_on: date
+    first_order: int  # next sequence numbers of the supplier's styles
+    first_invoice: int
+    taken_orders: frozenset[str]
+
+
+def _file_format(rng: random.Random, spec: Spec, problem: Problem | HeldOut | None) -> FileFormat:
+    """A mismatch needs a hybrid file. The other histories have fewer of those, so that the
+    mix over all histories is the one in the spec."""
+    if problem is Problem.XML_PAGE_MISMATCH:
+        return FileFormat.FACTURX
+    hybrid = 0.0
+    if Problem.XML_PAGE_MISMATCH in spec.problems:
+        hybrid = spec.problem_rate / len(spec.problems)
+    weights = {
+        FileFormat.FACTURX: max(spec.format_facturx - hybrid, 0.0),
         FileFormat.UBL: spec.format_ubl,
         FileFormat.PDF: spec.format_pdf,
         FileFormat.SCAN: spec.format_scan,
     }
-    file_format = rng.choices(list(formats), weights=list(formats.values()))[0]
+    return rng.choices(list(weights), weights=list(weights.values()))[0]
+
+
+def draw_plan(seed: int, spec: Spec = MAIN) -> Plan:
+    rng = random.Random(f"plan:{seed}")  # noqa: S311
+    has_problem = rng.random() < spec.problem_rate
+    problem = rng.choice(spec.problems) if has_problem else None
+    file_format = _file_format(rng, spec, problem)
     layout = None if file_format is FileFormat.UBL else rng.choice(spec.layouts)
     eu = rng.random() < spec.eu_supplier
     country = rng.choice(EU_COUNTRIES) if eu else "FR"
-    has_problem = rng.random() < spec.problem_rate
-    problem = rng.choice(spec.problems) if has_problem else None
 
     no_bank = rng.random() < spec.absent_bank_account
     no_ids = rng.random() < spec.absent_supplier_ids
@@ -188,8 +209,41 @@ def draw_plan(seed: int, spec: Spec = MAIN) -> Plan:
 def generate(seed: int, spec: Spec = MAIN) -> History:
     """The history of ``seed``. The same seed and spec give the same history."""
     plan = draw_plan(seed, spec)
-    # plan.problem is not applied yet: the problem operators go here.
-    return _clean_history(seed, plan)
+    history = build(seed, plan)
+    rng = random.Random(f"problem:{seed}")  # noqa: S311
+    if plan.problem:
+        return apply_problem(plan.problem, history, rng)
+    if rng.random() < spec.price_raise:
+        return _raise_supplier_prices(history, rng)
+    return history
+
+
+def apply_problem(kind: Problem | HeldOut, history: History, rng: random.Random) -> History:
+    if isinstance(kind, Problem):
+        history = corrupt.apply(kind, history, rng)
+    else:
+        history = heldout.apply(kind, history, rng)
+    return history.model_copy(update={"tags": tuple(sorted((*history.tags, f"problem:{kind}")))})
+
+
+def _raise_supplier_prices(history: History, rng: random.Random) -> History:
+    """The supplier bills some lines at new prices that nobody agreed to."""
+    doc = corrupt.document(history)
+    chosen = rng.sample(range(len(doc.lines)), rng.randint(1, max(1, len(doc.lines) // 2)))
+    low, high = (int(share * 1000) for share in PRICE_RAISE)
+    raised = {i: 1 + Decimal(rng.randint(low, high)) / 1000 for i in chosen}
+
+    def edit(d: InvoiceDoc) -> InvoiceDoc:
+        lines = list(d.lines)
+        for i, factor in raised.items():
+            price = lines[i].unit_price.value
+            assert price
+            new = (price * factor).quantize(_decimals(price), ROUND_HALF_UP)
+            lines[i] = lines[i].model_copy(update={"unit_price": num(new)})
+        return d.model_copy(update={"lines": tuple(lines)})
+
+    history = corrupt.change_amounts(history, edit)
+    return history.model_copy(update={"tags": (*history.tags, "shift:price_raise")})
 
 
 # --- Supplier ---------------------------------------------------------------------------------
@@ -210,7 +264,7 @@ def _root_name(index: int) -> str:
     return f"{trade} {start}{middle}{link}{end}"
 
 
-def _supplier(rng: random.Random, seed: int, country: str) -> SupplierRecord:
+def supplier_record(rng: random.Random, seed: int, country: str) -> SupplierRecord:
     # Both multipliers are coprime with their modulus, so no two seeds below 320,000 share a
     # name, and no two below 10,000,000 share a company or account number.
     name = f"{_root_name((seed * 104_729 + 7_919) % 320_000)} {rng.choice(LEGAL_FORMS[country])}"
@@ -234,33 +288,14 @@ def _supplier(rng: random.Random, seed: int, country: str) -> SupplierRecord:
     )
 
 
-def _iban(rng: random.Random, seed: int, country: str, rank: int) -> str:
-    """The ``rank``-th account of the supplier, at a bank that does not exist."""
-    core = f"{(seed * 7_368_787 + 1_234_567) % 10_000_000:07d}"
-
-    def digits(length: int) -> str:
-        return f"{rng.randrange(10**length):0{length}d}"
-
-    match country:
-        case "FR":
-            return ids.french_iban("99" + digits(3), digits(5), f"{core}{rank}{digits(3)}")
-        case "DE":
-            return ids.german_iban("999" + digits(5), f"{core}{rank}{digits(2)}")
-        case "BE":
-            return ids.belgian_iban(f"99{rank}", core)
-        case "IT":
-            return ids.italian_iban("99" + digits(3), digits(5), f"{core}{rank}{digits(4)}")
-        case _:
-            return ids.spanish_iban("99" + digits(2), digits(4), f"{core}{rank}{digits(2)}")
-
-
 def _accounts(
     rng: random.Random, seed: int, plan: Plan, received_on: date
 ) -> tuple[tuple[BankAccount, ...], tuple[str, ...]]:
     """The accounts on record, and the ones the invoice shows."""
 
     def account(rank: int, start: date, end: date | None = None) -> BankAccount:
-        iban = _iban(rng, seed, plan.country, rank)
+        core = f"{(seed * 7_368_787 + 1_234_567) % 10_000_000:07d}"
+        iban = ids.fictitious_iban(rng, plan.country, core, rank)
         return BankAccount(iban=iban, valid_from=start, valid_to=end)
 
     first_day = date(2021, 1, 1) + timedelta(days=rng.randrange(1500))
@@ -308,24 +343,12 @@ def _codes(rng: random.Random, count: int) -> list[str]:
     return [style.format(n=n, p=prefix, t=n // 1000, u=n % 1000) for n in numbers]
 
 
-def _items(rng: random.Random, plan: Plan, lines: int) -> list[_Item]:
-    """The supplier's catalogue. The first ``lines`` items are the ones billed."""
-    eu = plan.country != "FR"
-    normal = [a for a in wordlists.ARTICLES if eu or Decimal(a[4]) in NORMAL_RATES]
-    unusual = [a for a in wordlists.ARTICLES if Decimal(a[4]) not in NORMAL_RATES]
-    billed = rng.sample(normal, lines)
-    if not eu and Oddity.UNUSUAL_VAT in plan.oddities:
-        for position, article in enumerate(rng.sample(unusual, min(lines, rng.randint(1, 2)))):
-            billed[position] = article
-    if Oddity.OVER_RECEIPT in plan.oddities and billed[0][0] == Unit.PIECE:
-        # The tolerance exists for measured goods only, so the first line must be one.
-        # A French line keeps its kind of rate; for the EU every rate is the same.
-        pool = unusual if not eu and billed[0] in unusual else normal
-        billed[0] = rng.choice([a for a in pool if a[0] != Unit.PIECE and a not in billed])
-    others = rng.sample([a for a in normal if a not in billed], rng.randint(8, 20))
-    chosen = billed + others
+def price_list(
+    rng: random.Random, articles: Sequence[tuple[str, str, str, str, str]], eu: bool
+) -> list[Item]:
+    """A supplier's codes and prices for these articles. EU suppliers bill without VAT."""
     return [
-        _Item(
+        Item(
             code=code,
             description=description,
             unit=Unit(unit),
@@ -333,9 +356,28 @@ def _items(rng: random.Random, plan: Plan, lines: int) -> list[_Item]:
             vat_rate=Decimal(0) if eu else Decimal(rate),
         )
         for code, (unit, description, low, high, rate) in zip(
-            _codes(rng, len(chosen)), chosen, strict=True
+            _codes(rng, len(articles)), articles, strict=True
         )
     ]
+
+
+def _items(
+    rng: random.Random, plan: Plan, lines: int, pool: Sequence[Item]
+) -> tuple[list[Item], list[Item]]:
+    """The articles billed, and others for the orders that are not."""
+    usual = (Decimal(0), *NORMAL_RATES)
+    normal = [a for a in pool if a.vat_rate in usual]
+    unusual = [a for a in pool if a.vat_rate not in usual]
+    billed = rng.sample(normal, lines)
+    if unusual and Oddity.UNUSUAL_VAT in plan.oddities:
+        for position, item in enumerate(rng.sample(unusual, min(lines, rng.randint(1, 2)))):
+            billed[position] = item
+    if Oddity.OVER_RECEIPT in plan.oddities and billed[0].unit is Unit.PIECE:
+        # The tolerance exists for measured goods only, so the first line must be one.
+        choices = unusual if billed[0] in unusual else normal
+        billed[0] = rng.choice([a for a in choices if a.unit is not Unit.PIECE and a not in billed])
+    free = [a for a in normal if a not in billed]
+    return billed, rng.sample(free, min(len(free), rng.randint(8, 20)))
 
 
 def _quantity(rng: random.Random, unit: Unit) -> Decimal:
@@ -351,17 +393,19 @@ def _decimals(value: Decimal) -> Decimal:
     return Decimal(1).scaleb(exponent)
 
 
-def _billed_lines(rng: random.Random, plan: Plan) -> tuple[list[_Line], list[_Item]]:
+def _billed_lines(
+    rng: random.Random, plan: Plan, pool: Sequence[Item]
+) -> tuple[list[_Line], list[Item]]:
     odd = plan.oddities
     count = rng.randint(15, 25) if rng.random() < 0.05 else rng.randint(1, 12)
     if Oddity.SEVERAL_ORDERS in odd or {Oddity.PRICE_ABOVE, Oddity.PRICE_BELOW} <= odd:
         count = max(count, 2)
     orders = rng.randint(2, min(3, count)) if Oddity.SEVERAL_ORDERS in odd else 1
     of_order = sorted([*range(orders), *(rng.randrange(orders) for _ in range(count - orders))])
-    items = _items(rng, plan, count)
+    items, others = _items(rng, plan, count, pool)
 
     lines: list[_Line] = []
-    for item, order in zip(items[:count], of_order, strict=True):
+    for item, order in zip(items, of_order, strict=True):
         quantity = _quantity(rng, item.unit)
         if Oddity.OVER_ORDERED in odd and not lines:
             quantity = max(quantity, Decimal(2))  # so that less than this can be ordered
@@ -390,7 +434,7 @@ def _billed_lines(rng: random.Random, plan: Plan) -> tuple[list[_Line], list[_It
         share = Decimal(rng.randint(3, 9)).scaleb(-3)
         excess = max((line.quantity * share).quantize(MILLI, ROUND_DOWN), MILLI)
         line.accepted_now = line.quantity - excess
-    return lines, items[count:]
+    return lines, others
 
 
 def _raise_prices(rng: random.Random, lines: list[_Line]) -> None:
@@ -436,38 +480,7 @@ def _set_ordered_quantities(
         line.ordered = accepted - max((accepted * Decimal("0.05")).quantize(step, ROUND_DOWN), step)
 
 
-# --- Amounts ----------------------------------------------------------------------------------
-
-
-def _round(amount: Decimal) -> Decimal:
-    return amount.quantize(CENT, ROUND_HALF_UP)
-
-
-def _totals(
-    lines: Sequence[tuple[Decimal, Decimal, Decimal]],  # quantity, unit price, VAT rate
-    adjustments: Sequence[tuple[AdjustmentKind, Decimal, Decimal]] = (),  # kind, amount, rate
-    off: tuple[str, int, Decimal] | None = None,  # which equation, position, how much
-) -> _Totals:
-    """Add up an invoice. ``off`` leaves exactly one equation short or over."""
-
-    def shift(equation: str, position: int = 0) -> Decimal:
-        if off is None or off[0] != equation or off[1] != position:
-            return Decimal(0)
-        return off[2]
-
-    nets = tuple(_round(q * p) + shift("line", i) for i, (q, p, _) in enumerate(lines))
-    bases: dict[Decimal, Decimal] = {}
-    for net, (_, _, rate) in zip(nets, lines, strict=True):
-        bases[rate] = bases.get(rate, Decimal(0)) + net
-    for kind, amount, rate in adjustments:
-        bases[rate] += amount if kind is AdjustmentKind.CHARGE else -amount
-    table = tuple(
-        (rate, base, _round(base * rate / 100) + shift("tax", i))
-        for i, (rate, base) in enumerate(sorted(bases.items()))
-    )
-    net = sum(bases.values(), Decimal(0)) + shift("total_net")
-    vat = sum((tax for _, _, tax in table), Decimal(0))
-    return _Totals(nets, table, net, vat, net + vat + shift("total_gross"))
+# --- Charges and allowances -------------------------------------------------------------------
 
 
 def _adjustments(
@@ -478,15 +491,15 @@ def _adjustments(
     if Oddity.EXTRA_CHARGE in plan.oddities:
         total = Decimal(2500 if rng.random() < 0.1 else rng.randint(450, 2500)).scaleb(-2)
         labels = rng.sample(("Frais de port", "Emballage"), rng.choices((1, 2), (4, 1))[0])
-        first = total if len(labels) == 1 else _round(total * Decimal("0.6"))
+        first = total if len(labels) == 1 else cents(total * Decimal("0.6"))
         for label, amount in zip(labels, (first, total - first), strict=False):
             result.append((AdjustmentKind.CHARGE, label, amount, rng.choice(rates)))
     if Oddity.ALLOWANCE in plan.oddities:
         rate = rng.choice(rates)
         net = sum(
-            (_round(x.quantity * x.price) for x in lines if x.item.vat_rate == rate), Decimal(0)
+            (cents(x.quantity * x.price) for x in lines if x.item.vat_rate == rate), Decimal(0)
         )
-        amount = max(_round(net * Decimal(rng.randint(10, 50)).scaleb(-3)), CENT)
+        amount = max(cents(net * Decimal(rng.randint(10, 50)).scaleb(-3)), CENT)
         result.append((AdjustmentKind.ALLOWANCE, "Remise commerciale", amount, rate))
     return result
 
@@ -494,37 +507,37 @@ def _adjustments(
 # --- Numbers and dates ------------------------------------------------------------------------
 
 
-def _order_numbers(rng: random.Random, count: int) -> list[str]:
-    style = rng.choice(
-        (
-            "PO-2026-{n:05d}",
-            "BC26-{n:04d}",
-            "CMD/2026/{n:04d}",
-            "MV-{n:06d}",
-            "45{n:08d}",
-            "BC-2026-{n:04d}",
-            "ACH26-{n:05d}",
-            "2026/BC/{n:04d}",
-        )
-    )
-    return [style.format(n=n) for n in rng.sample(range(100, 9999), count)]
+ORDER_STYLES = (
+    "PO-2026-{n:05d}",
+    "BC26-{n:04d}",
+    "CMD/2026/{n:04d}",
+    "MV-{n:06d}",
+    "45{n:08d}",
+    "BC-2026-{n:04d}",
+    "ACH26-{n:05d}",
+    "2026/BC/{n:04d}",
+)
+INVOICE_STYLES = (
+    "FA-2026-{n:04d}",
+    "F2026/{n:04d}",
+    "2026-{n:06d}",
+    "INV-{n:06d}",
+    "FAC 26 {n:04d}",
+    "26FA{n:05d}",
+    "VF26.{n:05d}",
+    "{n:08d}",
+)
 
 
-def _invoice_numbers(rng: random.Random, count: int) -> list[str]:
+def _order_numbers(rng: random.Random, style: str, count: int, first: int | None) -> list[str]:
+    sequence = rng.sample(range(100, 9999), count) if first is None else range(first, first + count)
+    return [style.format(n=n) for n in sequence]
+
+
+def _invoice_numbers(rng: random.Random, style: str, count: int, first: int | None) -> list[str]:
     """In increasing order."""
-    style = rng.choice(
-        (
-            "FA-2026-{n:04d}",
-            "F2026/{n:04d}",
-            "2026-{n:06d}",
-            "INV-{n:06d}",
-            "FAC 26 {n:04d}",
-            "26FA{n:05d}",
-            "VF26.{n:05d}",
-            "{n:08d}",
-        )
-    )
-    return [style.format(n=n) for n in sorted(rng.sample(range(1, 9999), count))]
+    sequence = rng.sample(range(1, 9999), count) if first is None else range(first, first + count)
+    return [style.format(n=n) for n in sorted(sequence)]
 
 
 def _mistype(rng: random.Random, number: str, taken: set[str]) -> str:
@@ -551,7 +564,7 @@ def _days(rng: random.Random, low: int, high: int) -> timedelta:
 # --- Orders -----------------------------------------------------------------------------------
 
 
-def _order_line(item: _Item, quantity: Decimal, price: Decimal | None) -> OrderLine:
+def _order_line(item: Item, quantity: Decimal, price: Decimal | None) -> OrderLine:
     return OrderLine(
         article=item.code,
         description=item.description,
@@ -568,7 +581,7 @@ def _other_orders(
     numbers: list[str],
     invoice_numbers: list[str],
     lines: list[_Line],
-    others: list[_Item],
+    others: list[Item],
     received_on: date,
 ) -> None:
     """Orders that this invoice does not bill.
@@ -583,7 +596,8 @@ def _other_orders(
         status = rng.choices(
             (OrderStatus.OPEN, OrderStatus.CLOSED, OrderStatus.CANCELLED), weights=(6, 3, 1)
         )[0]
-        ordered_on = max(date(2026, 1, 2), received_on - _days(rng, 5, 150))
+        floor = min(date(2026, 1, 2), received_on - timedelta(days=20))
+        ordered_on = max(floor, received_on - _days(rng, 5, 150))
         delivered_on = min(received_on, ordered_on + _days(rng, 1, 20))
         own = rng.sample(others, rng.randint(1, min(8, len(others))))
         order_lines = [_order_line(i, _quantity(rng, i.unit), i.price) for i in own]
@@ -609,7 +623,7 @@ def _other_orders(
                 )
                 for i, x in zip(own, order_lines, strict=False)
             )
-            total = _totals(
+            total = add_up(
                 [(x.quantity, i.price, i.vat_rate) for i, x in zip(own, order_lines, strict=False)]
             )
             books.invoices.append(
@@ -637,7 +651,7 @@ def _other_orders(
 def _catalogue(
     rng: random.Random,
     supplier_id: str,
-    items: list[_Item],
+    items: list[Item],
     revised: dict[str, date],
 ) -> tuple[CatalogueEntry, ...]:
     """``revised`` gives the day on which the price of an article went up."""
@@ -673,10 +687,6 @@ def _text(value: str | None) -> Field[str]:
     return Field[str](value=value)
 
 
-def _num(value: Decimal) -> Field[Number]:
-    return Field[Number](value=value)
-
-
 def _document(
     rng: random.Random,
     plan: Plan,
@@ -685,9 +695,10 @@ def _document(
     number: str,
     issue_date: date,
     order_numbers: list[str],  # all on the books, the billed ones first
+    taken_orders: frozenset[str],
     lines: list[_Line],
     adjustments: list[tuple[AdjustmentKind, str, Decimal, Decimal]],
-    totals: _Totals,
+    totals: Totals,
     ibans: tuple[str, ...],
 ) -> InvoiceDoc:
     """What the invoice states."""
@@ -707,7 +718,7 @@ def _document(
     stated: list[str] = [] if plan.no_order_number else list(order_numbers[: lines[-1].order + 1])
     if plan.mistyped_order_number:
         wrong = rng.randrange(len(stated))
-        stated[wrong] = _mistype(rng, stated[wrong], set(order_numbers))
+        stated[wrong] = _mistype(rng, stated[wrong], set(order_numbers) | taken_orders)
     on_lines = len(stated) > 1
 
     return InvoiceDoc(
@@ -723,57 +734,80 @@ def _document(
             InvoiceLine(
                 article=_text(x.item.code),
                 description=_text(x.item.description),
-                quantity=_num(x.quantity),
+                quantity=num(x.quantity),
                 unit=_text(UNIT_CODES[x.item.unit]),
-                unit_price=_num(x.price),
-                vat_rate=_num(x.item.vat_rate),
-                net=_num(net),
+                unit_price=num(x.price),
+                vat_rate=num(x.item.vat_rate),
+                net=num(net),
                 order_reference=_text(stated[x.order] if on_lines else None),
             )
             for x, net in zip(lines, totals.nets, strict=True)
         ),
         adjustments=tuple(
-            Adjustment(kind=kind, label=_text(label), amount=_num(amount), vat_rate=_num(rate))
+            Adjustment(kind=kind, label=_text(label), amount=num(amount), vat_rate=num(rate))
             for kind, label, amount, rate in adjustments
         ),
         vat_table=tuple(
-            VatRow(rate=_num(rate), base=_num(base), tax=_num(tax))
+            VatRow(rate=num(rate), base=num(base), tax=num(tax))
             for rate, base, tax in totals.vat_table
         ),
-        total_net=_num(totals.net),
-        total_vat=_num(totals.vat),
-        total_gross=_num(totals.gross),
+        total_net=num(totals.net),
+        total_vat=num(totals.vat),
+        total_gross=num(totals.gross),
         ibans=tuple(_text(iban) for iban in ibans),
     )
 
 
-def _clean_history(seed: int, plan: Plan) -> History:
+def build(
+    seed: int, plan: Plan, profile: Profile | None = None, place: Position | None = None
+) -> History:
+    """A clean history. A profile and a position place it in one supplier's year."""
     rng = random.Random(f"world:{seed}")  # noqa: S311
-    supplier = _supplier(rng, seed, plan.country)
-    lines, others = _billed_lines(rng, plan)
+    if profile:
+        supplier = profile.supplier
+        pool: Sequence[Item] = profile.price_list
+        order_style, invoice_style = profile.order_style, profile.invoice_style
+    else:
+        supplier = supplier_record(rng, seed, plan.country)
+        pool = price_list(rng, wordlists.ARTICLES, plan.country != "FR")
+        order_style, invoice_style = rng.choice(ORDER_STYLES), rng.choice(INVOICE_STYLES)
+    lines, others = _billed_lines(rng, plan, pool)
     earlier = _earlier_deliveries(rng, plan, lines)
     _set_ordered_quantities(rng, plan, lines, earlier)
 
     # Numbers. The billed orders come first.
     billed_count = lines[-1].order + 1
     order_count = max(billed_count, rng.randint(1, 4))
-    order_numbers = _order_numbers(rng, order_count)
+    first_order = place.first_order if place else None
+    order_numbers = _order_numbers(rng, order_style, order_count, first_order)
     billed = tuple(order_numbers[:billed_count])
-    spare = _invoice_numbers(rng, len(earlier) + 1 + order_count - billed_count)
+    spare = _invoice_numbers(
+        rng,
+        invoice_style,
+        len(earlier) + 1 + order_count - billed_count,
+        place.first_invoice if place else None,
+    )
     number = spare.pop()
     earlier_numbers = spare[: len(earlier)]
     other_numbers = spare[len(earlier) :]
 
     # Dates: order, one receipt per delivery, issue, reception of the invoice.
-    start = date(2026, 1, 1) + _days(rng, 4, 270)
-    ordered_on = [start + _days(rng, 0, 5) for _ in billed]
+    spread = [_days(rng, 0, 5) for _ in billed]
+    gaps = [_days(rng, 1, 8) for _ in range(len(earlier) + 1)]
+    to_issue, to_reception = _days(rng, 0, 10), _days(rng, 0, 15)
+    if place:
+        start = place.received_on - max(spread) - sum(gaps, timedelta()) - to_issue
+        start -= to_reception
+    else:
+        start = date(2026, 1, 1) + _days(rng, 4, 270)
+    ordered_on = [start + extra for extra in spread]
     delivered_on: list[date] = []
     day = max(ordered_on)
-    for _ in range(len(earlier) + 1):
-        day += _days(rng, 1, 8)
+    for gap in gaps:
+        day += gap
         delivered_on.append(day)
-    issue_date = day + _days(rng, 0, 10)
-    received_on = issue_date + _days(rng, 0, 15)
+    issue_date = day + to_issue
+    received_on = issue_date + to_reception
 
     books = _Books()
     for order, (order_number, order_day) in enumerate(zip(billed, ordered_on, strict=True)):
@@ -807,14 +841,14 @@ def _clean_history(seed: int, plan: Plan) -> History:
     adjustments = _adjustments(rng, plan, lines)
     amounts = [(x.quantity, x.price, x.item.vat_rate) for x in lines]
     charged = [(kind, amount, rate) for kind, _, amount, rate in adjustments]
-    totals = _totals(amounts, charged)
+    totals = add_up(amounts, charged)
     if Oddity.ROUNDING_CENT in plan.oddities:
         taxed = [("tax", i) for i, (rate, _, _) in enumerate(totals.vat_table) if rate]
         equations = [("line", rng.randrange(len(lines))), ("total_net", 0), ("total_gross", 0)]
         if taxed:
             equations.append(rng.choice(taxed))
         equation, position = rng.choice(equations)
-        totals = _totals(amounts, charged, (equation, position, rng.choice((CENT, -CENT))))
+        totals = add_up(amounts, charged, (equation, position, rng.choice((CENT, -CENT))))
 
     # Earlier invoices for the billed orders.
     for position, (delivery, earlier_number) in enumerate(
@@ -825,7 +859,7 @@ def _clean_history(seed: int, plan: Plan) -> History:
         gross = (
             totals.gross
             if identical
-            else _totals([(q, x.price, x.item.vat_rate) for x, q in parts]).gross
+            else add_up([(q, x.price, x.item.vat_rate) for x, q in parts]).gross
         )
         books.invoices.append(
             RegisteredInvoice(
@@ -856,17 +890,24 @@ def _clean_history(seed: int, plan: Plan) -> History:
         received_on,
     )
 
-    revised = {
-        x.item.code: order_day + _days(rng, 1, (issue_date - order_day).days)
-        for x in lines
-        for order_day in (ordered_on[x.order],)
-        if x.call_off and rng.random() < 0.5
-    }
-    items = [x.item for x in lines] + others
-    accounts, shown_ibans = _accounts(rng, seed, plan, received_on)
+    if profile:
+        # A supplier in a stream keeps its prices and its accounts.
+        revised: dict[str, date] = {}
+        items = list(pool)
+        shown_ibans = () if plan.no_bank_account else tuple(a.iban for a in supplier.accounts)
+    else:
+        revised = {
+            x.item.code: order_day + _days(rng, 1, (issue_date - order_day).days)
+            for x in lines
+            for order_day in (ordered_on[x.order],)
+            if x.call_off and rng.random() < 0.5
+        }
+        items = [x.item for x in lines] + others
+        accounts, shown_ibans = _accounts(rng, seed, plan, received_on)
+        supplier = supplier.model_copy(update={"accounts": accounts})
     records = Records(
         buyer=BUYER,
-        suppliers=(supplier.model_copy(update={"accounts": accounts}),),
+        suppliers=(supplier,),
         catalogue=_catalogue(rng, supplier.supplier_id, items, revised),
         orders=tuple(rng.sample(books.orders, len(books.orders))),
         receipts=tuple(books.receipts),
@@ -880,6 +921,7 @@ def _clean_history(seed: int, plan: Plan) -> History:
         number=number,
         issue_date=issue_date,
         order_numbers=order_numbers,
+        taken_orders=place.taken_orders if place else frozenset(),
         lines=lines,
         adjustments=adjustments,
         totals=totals,

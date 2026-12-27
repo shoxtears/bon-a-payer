@@ -1,8 +1,33 @@
 """The rates of a distribution of histories."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from decimal import Decimal
 
-from bap.foundry.kinds import Problem
+from bap.foundry.kinds import HeldOut, Problem
+
+
+@dataclass(frozen=True)
+class Sizes:
+    """How far outside its limit a problem goes: just outside, or clearly wrong."""
+
+    near: tuple[Decimal, Decimal]
+    far: tuple[Decimal, Decimal]
+
+
+NEAR_LIMIT_SHARE = 0.3  # of the problems with a size
+
+# Billed price over the agreed one, as a share of it. The limit is 0.02.
+PRICE_EXCESS = Sizes((Decimal("0.02"), Decimal("0.04")), (Decimal("0.10"), Decimal("0.30")))
+# Charges above the 25.00 EUR limit, in EUR.
+CHARGE_EXCESS = Sizes((Decimal("0.01"), Decimal("1.00")), (Decimal("5.00"), Decimal("200.00")))
+# Quantity beyond what may be billed, as a share of the accepted quantity (measured goods).
+QUANTITY_EXCESS = Sizes((Decimal("0.0005"), Decimal("0.01")), (Decimal("0.05"), Decimal("0.50")))
+# The same for goods counted by the piece, in pieces.
+PIECE_EXCESS = Sizes((Decimal(1), Decimal(1)), (Decimal(6), Decimal(40)))
+# How far one equation is off, in EUR. The limit is 0.01.
+TOTALS_OFF = Sizes((Decimal("0.02"), Decimal("0.02")), (Decimal("0.10"), Decimal("500.00")))
+# Shifted prices: how much a supplier raised them.
+PRICE_RAISE = (Decimal("0.03"), Decimal("0.15"))
 
 
 @dataclass(frozen=True)
@@ -19,7 +44,9 @@ class Spec:
     eu_supplier: float = 0.06
 
     problem_rate: float = 0.20
-    problems: tuple[Problem, ...] = tuple(Problem)  # equal weight
+    problems: tuple[Problem | HeldOut, ...] = tuple(Problem)  # equal weight
+    # Share of otherwise clean invoices on which the supplier raised some prices.
+    price_raise: float = 0.0
 
     # Values that a document does not state.
     absent_bank_account: float = 0.12
@@ -48,3 +75,16 @@ class Spec:
 
 
 MAIN = Spec()
+
+
+def forced(spec: Spec, kind: Problem | HeldOut | None) -> Spec:
+    """``spec`` with every history carrying ``kind``, or none carrying a problem."""
+    if kind is None:
+        return replace(spec, problem_rate=0.0)
+    return replace(spec, problem_rate=1.0, problems=(kind,))
+
+
+CLEAN = forced(MAIN, None)
+SHIFT_LAYOUTS = replace(MAIN, layouts=tuple(f"S{i:02d}" for i in range(1, 6)))
+SHIFT_PRICES = replace(MAIN, price_raise=0.4)
+SHIFT_HELDOUT = replace(MAIN, problems=tuple(HeldOut))

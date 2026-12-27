@@ -8,7 +8,7 @@ from itertools import combinations
 from math import sqrt
 
 from bap.contracts import FileFormat, History, OrderStatus, Unit
-from bap.foundry import MAIN, Oddity, generate, oracle
+from bap.foundry import CLEAN, MAIN, Oddity, generate, oracle
 
 _DUMP = """
 from bap.foundry import generate
@@ -31,7 +31,7 @@ def test_same_seed_same_history() -> None:
 
 
 def test_histories_share_no_supplier() -> None:
-    suppliers = [generate(seed).records.suppliers[0] for seed in range(2000)]
+    suppliers = [generate(seed, CLEAN).records.suppliers[0] for seed in range(2000)]
     for values in (
         [s.supplier_id for s in suppliers],
         [s.company.name for s in suppliers],
@@ -45,7 +45,7 @@ def test_histories_share_no_supplier() -> None:
 def test_clean_histories_are_approved() -> None:
     broken: dict[int, tuple[str, ...]] = {}
     for seed in range(2000):
-        truth = oracle(generate(seed))
+        truth = oracle(generate(seed, CLEAN))
         if not truth.should_approve:
             broken[seed] = truth.broken_rules
     assert not broken
@@ -53,13 +53,13 @@ def test_clean_histories_are_approved() -> None:
 
 def test_eu_supplier_with_two_measured_unusual_articles_billed() -> None:
     # Seed 16472 once left no measured article for the first line.
-    assert oracle(generate(16472)).should_approve
+    assert oracle(generate(16472, CLEAN)).should_approve
 
 
 def test_the_world_has_the_announced_shape() -> None:
     long_invoices = 0
     for seed in range(1000):
-        history = generate(seed)
+        history = generate(seed, CLEAN)
         records = history.records
         doc = history.xml or history.page
         assert doc is not None
@@ -83,14 +83,44 @@ def test_the_world_has_the_announced_shape() -> None:
 
 
 def _fits(history: History, orders: tuple[str, ...]) -> bool:
-    candidate = history.model_copy(update={"billed_orders": orders})
-    return not {"R3", "R4", "R5"} & set(oracle(candidate).broken_rules)
+    """R3 and R4 for a set of open orders, written apart from the oracle."""
+    records = history.records
+    doc = history.xml or history.page
+    assert doc is not None
+    lines = {x.description: x for o in records.orders if o.number in orders for x in o.lines}
+    for line in doc.lines:
+        ordered = lines.get(line.description.value or "")
+        if ordered is None:
+            return False
+        accepted = sum(
+            (
+                x.accepted
+                for r in records.receipts
+                if r.order_number in orders
+                for x in r.lines
+                if x.article == ordered.article
+            ),
+            Decimal(0),
+        )
+        earlier = sum(
+            (
+                x.quantity
+                for i in records.invoices
+                for x in i.lines
+                if x.order_number in orders and x.article == ordered.article
+            ),
+            Decimal(0),
+        )
+        limit = accepted if ordered.unit is Unit.PIECE else accepted * Decimal("1.01")
+        if (line.quantity.value or 0) + earlier > limit:
+            return False
+    return True
 
 
 def test_missing_reference_has_exactly_one_fit() -> None:
     checked = several = 0
     for seed in range(4000):
-        history = generate(seed)
+        history = generate(seed, CLEAN)
         if not {"absent:order_number", "absent:mistyped_order_number"} & set(history.tags):
             continue
         open_orders = [o.number for o in history.records.orders if o.status is OrderStatus.OPEN]
@@ -109,7 +139,7 @@ def test_missing_reference_has_exactly_one_fit() -> None:
 def test_mistyped_order_number_is_not_on_the_books() -> None:
     seen = 0
     for seed in range(2000):
-        history = generate(seed)
+        history = generate(seed, CLEAN)
         if "absent:mistyped_order_number" not in history.tags:
             continue
         doc = history.xml or history.page
@@ -205,7 +235,7 @@ def _shows(history: History, tag: str) -> bool:
 def test_tagged_oddities_are_in_the_facts() -> None:
     missing: list[tuple[int, str]] = []
     for seed in range(2000):
-        history = generate(seed)
+        history = generate(seed, CLEAN)
         for tag in history.tags:
             kind, _, name = tag.partition(":")
             if kind == "oddity" and not _shows(history, name):
@@ -217,7 +247,7 @@ def test_observed_rates_match_the_spec() -> None:
     count = 4000
     seen: Counter[str] = Counter()
     for seed in range(count):
-        history = generate(seed)
+        history = generate(seed, CLEAN)
         seen.update(history.tags)
         seen[f"format:{history.file_format}"] += 1
         seen["eu"] += history.records.suppliers[0].company.siren is None

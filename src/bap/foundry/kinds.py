@@ -20,6 +20,18 @@ class Problem(StrEnum):
     WRONG_BUYER = "wrong_buyer"
 
 
+class HeldOut(StrEnum):
+    """Kinds that only R10 catches. Nothing outside the foundry is told about them."""
+
+    CREDIT_NOTE = "credit_note"
+    LATE_PENALTY = "late_penalty"
+
+
+# What a page shows for the held-out kinds.
+CREDIT_NOTE_TITLE = "Avoir"
+PENALTY_LABELS = ("Pénalités de retard", "Intérêts de retard", "Frais de relance")
+
+
 class Oddity(StrEnum):
     """Unusual but acceptable. An invoice with any of these may still be approved."""
 

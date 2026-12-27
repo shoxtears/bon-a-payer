@@ -1,5 +1,7 @@
 """Company and bank identifiers with correct check digits."""
 
+import random
+
 _LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 # Italian CIN: value of a character in an odd position, indexed by digit or letter rank.
 _CIN_ODD = (
@@ -117,3 +119,22 @@ def spanish_iban(bank: str, branch: str, account: str) -> str:
         return {10: 1, 11: 0}.get(value, value)
 
     return iban("ES", f"{bank}{branch}{control('00' + bank + branch)}{control(account)}{account}")
+
+
+def fictitious_iban(rng: random.Random, country: str, core: str, rank: int) -> str:
+    """An account at a bank that does not exist. ``core`` is seven digits, ``rank`` one."""
+
+    def digits(length: int) -> str:
+        return f"{rng.randrange(10**length):0{length}d}"
+
+    match country:
+        case "FR":
+            return french_iban("99" + digits(3), digits(5), f"{core}{rank}{digits(3)}")
+        case "DE":
+            return german_iban("999" + digits(5), f"{core}{rank}{digits(2)}")
+        case "BE":
+            return belgian_iban(f"99{rank}", core)
+        case "IT":
+            return italian_iban("99" + digits(3), digits(5), f"{core}{rank}{digits(4)}")
+        case _:
+            return spanish_iban("99" + digits(2), digits(4), f"{core}{rank}{digits(2)}")

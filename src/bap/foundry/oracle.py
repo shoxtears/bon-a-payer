@@ -1,7 +1,9 @@
 """The label of a history: ``docs/POLICY.md`` applied to the facts.
 
-Rules R1 to R9 judge every document that is present. R10 cannot be computed from the facts.
-The oracle reads ``page``, ``xml``, ``records``, ``received_on`` and ``billed_orders`` only.
+Rules R1 to R9 judge every document that is present. R10 cannot be computed from general
+facts; it is covered for the held-out kinds only. The oracle reads ``page``, ``xml``,
+``records``, ``received_on`` and ``billed_orders``, and of ``tags`` only ``title:``, which
+is what the page shows as the name of the document.
 """
 
 import re
@@ -11,6 +13,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
+from itertools import combinations
 
 from bap.contracts import (
     Adjustment,
@@ -26,6 +29,7 @@ from bap.contracts import (
     SupplierRecord,
     Unit,
 )
+from bap.foundry.kinds import CREDIT_NOTE_TITLE, PENALTY_LABELS, HeldOut, Problem
 
 CENT = Decimal("0.01")
 QUANTITY_TOLERANCE = Decimal("0.01")  # measured goods, share of the accepted quantity
@@ -40,24 +44,62 @@ LEGAL_FORMS = frozenset(
 class Truth(Model):
     should_approve: bool
     broken_rules: tuple[str, ...]
-    """Subset of "R1" to "R9", sorted."""
+    """Subset of "R1" to "R10", in the order of the policy."""
+    problems: tuple[Problem | HeldOut, ...] = ()
+    """The kinds of problem that the facts show, sorted by name."""
 
 
 def oracle(history: History) -> Truth:
     docs = tuple(doc for doc in (history.page, history.xml) if doc is not None)
+    undue = _r10_undue(history)
     holds = {
         "R1": all(_r1_complete(doc) for doc in docs),
-        "R2": all(_r2_parties(history, doc) for doc in docs),
+        "R2": all(_r2_buyer(history, d) and _r2_supplier(history, d) for d in docs),
         "R3": all(_r3_ordered(history, doc) for doc in docs),
         "R4": all(_r4_received_once(history, doc) for doc in docs),
         "R5": all(_r5_price(history, doc) for doc in docs),
-        "R6": all(_r6_vat_and_totals(history, doc) for doc in docs),
+        "R6": all(_r6_rates(history, d) and _r6_equations(d) for d in docs),
         "R7": all(_r7_bank_account(history, doc) for doc in docs),
-        "R8": all(_r8_not_a_second_one(history, doc) for doc in docs),
+        "R8": all(_r8_earlier(history, doc) is None for doc in docs),
         "R9": _r9_halves_agree(history.page, history.xml),
+        "R10": not undue,
     }
-    broken = tuple(sorted(rule for rule, ok in holds.items() if not ok))
-    return Truth(should_approve=not broken, broken_rules=broken)
+    broken = tuple(rule for rule, ok in holds.items() if not ok)
+    problems: set[Problem | HeldOut] = set(undue)
+    for doc in docs:
+        problems |= _problems(history, doc)
+    if not holds["R9"]:
+        problems.add(Problem.XML_PAGE_MISMATCH)
+    return Truth(should_approve=not broken, broken_rules=broken, problems=tuple(sorted(problems)))
+
+
+def _problems(history: History, doc: InvoiceDoc) -> set[Problem]:
+    """Which kinds of problem one document shows. A rule that several kinds can break is
+    traced to the facts; a consequence of another kind is not reported twice."""
+    found: set[Problem] = set()
+    if not _r2_buyer(history, doc):
+        found.add(Problem.WRONG_BUYER)
+    if not _r2_supplier(history, doc):
+        found.add(Problem.SUPPLIER_ID_MISMATCH)
+    duplicate = _r8_earlier(history, doc)
+    if duplicate:
+        found.add(duplicate)
+    elif _billed_orders(history):
+        found |= _r4_kinds(history, doc)
+    # Quantities that are not covered also leave no set of orders that fits. That is R4's kind.
+    if not _r3_ordered(history, doc) and (
+        not _r3_named(history, doc) or _r4_received_once(history, doc)
+    ):
+        found.add(Problem.ORDER_MISSING_OR_CLOSED)
+    if not _r5_price(history, doc):
+        found.add(Problem.PRICE_ABOVE_ORDER)
+    if not _r6_rates(history, doc):
+        found.add(Problem.WRONG_VAT_RATE)
+    if not _r6_equations(doc):
+        found.add(Problem.TOTALS_MISMATCH)
+    if not _r7_bank_account(history, doc):
+        found.add(Problem.CHANGED_BANK_ACCOUNT)
+    return found
 
 
 # --- Comparing --------------------------------------------------------------------------------
@@ -154,8 +196,8 @@ def _agreed_price(history: History, article: str) -> Decimal | None:
     return max(prices, default=None)
 
 
-def _covered(history: History, billed_now: dict[str, Decimal], orders: set[str]) -> bool:
-    """Whether the receipts of ``orders`` cover this invoice and all earlier ones against them."""
+def _stock(history: History, orders: set[str]) -> dict[str, tuple[Decimal, Decimal]]:
+    """Per article of ``orders``: the quantity that may be billed, and what already was."""
     accepted: defaultdict[str, Decimal] = defaultdict(Decimal)
     for receipt in history.records.receipts:
         if receipt.order_number in orders:
@@ -175,13 +217,22 @@ def _covered(history: History, billed_now: dict[str, Decimal], orders: set[str])
         for line in order.lines
         if line.unit is not Unit.PIECE
     }
-    for article, quantity in billed_now.items():
+    stock: defaultdict[str, tuple[Decimal, Decimal]] = defaultdict(lambda: (Decimal(0), Decimal(0)))
+    for article in {*accepted, *earlier}:
         limit = accepted[article]
         if article in measured:
             limit += limit * QUANTITY_TOLERANCE
-        if quantity + earlier[article] > limit:
-            return False
-    return True
+        stock[article] = (limit, earlier[article])
+    return stock
+
+
+def _covered(history: History, billed_now: dict[str, Decimal], orders: set[str]) -> bool:
+    """Whether the receipts of ``orders`` cover this invoice and all earlier ones against them."""
+    stock = _stock(history, orders)
+    return all(
+        quantity + stock[article][1] <= stock[article][0]
+        for article, quantity in billed_now.items()
+    )
 
 
 # --- The rules --------------------------------------------------------------------------------
@@ -210,12 +261,14 @@ def _identifiers_match(
     return _company_name(party.name.value or "") == _company_name(name)
 
 
-def _r2_parties(history: History, doc: InvoiceDoc) -> bool:
+def _r2_buyer(history: History, doc: InvoiceDoc) -> bool:
     buyer = history.records.buyer
+    return _identifiers_match(doc.buyer, buyer.siren, buyer.vat_id, buyer.name)
+
+
+def _r2_supplier(history: History, doc: InvoiceDoc) -> bool:
     supplier = _supplier(history).company
-    return _identifiers_match(
-        doc.buyer, buyer.siren, buyer.vat_id, buyer.name
-    ) and _identifiers_match(doc.supplier, supplier.siren, supplier.vat_id, supplier.name)
+    return _identifiers_match(doc.supplier, supplier.siren, supplier.vat_id, supplier.name)
 
 
 def _stated_orders(doc: InvoiceDoc) -> Iterable[str]:
@@ -223,7 +276,8 @@ def _stated_orders(doc: InvoiceDoc) -> Iterable[str]:
     return (_number(field.value) for field in fields if field.value is not None)
 
 
-def _r3_ordered(history: History, doc: InvoiceDoc) -> bool:
+def _r3_named(history: History, doc: InvoiceDoc) -> bool:
+    """The billed orders can be billed, and a number on the books names one of them."""
     billed = _billed_orders(history)
     if not billed or len(billed) != len(history.billed_orders):
         return False
@@ -238,8 +292,58 @@ def _r3_ordered(history: History, doc: InvoiceDoc) -> bool:
     return all(n in named_billed for n in _stated_orders(doc) if n in on_books)
 
 
+def _needs_search(history: History, doc: InvoiceDoc) -> bool:
+    """The invoice names no order, or a number that is not on our books."""
+    on_books = {_number(o.number) for o in history.records.orders}
+    stated = set(_stated_orders(doc))
+    return not stated or not stated <= on_books
+
+
+def _fitting_sets(history: History, doc: InvoiceDoc) -> list[set[str]]:
+    """The sets of open orders that satisfy R3 and R4 and have no order to spare."""
+    supplier_id = _supplier(history).supplier_id
+    candidates = [
+        o.number
+        for o in history.records.orders
+        if o.supplier_id == supplier_id and o.status == "open"
+    ]
+
+    def satisfies(orders: tuple[str, ...]) -> bool:
+        trial = history.model_copy(update={"billed_orders": orders})
+        return _r3_named(trial, doc) and _r4_received_once(trial, doc)
+
+    return [
+        set(orders)
+        for size in range(1, len(candidates) + 1)
+        for orders in combinations(candidates, size)
+        if satisfies(orders)
+        and not any(satisfies(tuple(o for o in orders if o != left_out)) for left_out in orders)
+    ]
+
+
+def _r3_ordered(history: History, doc: InvoiceDoc) -> bool:
+    if not _r3_named(history, doc):
+        return False
+    if not _needs_search(history, doc):
+        return True
+    return _fitting_sets(history, doc) == [set(history.billed_orders)]
+
+
 def _r4_received_once(history: History, doc: InvoiceDoc) -> bool:
     return _covered(history, _quantities(history, doc), set(history.billed_orders))
+
+
+def _r4_kinds(history: History, doc: InvoiceDoc) -> set[Problem]:
+    """Too much on this invoice alone, or only together with the earlier ones."""
+    stock = _stock(history, set(history.billed_orders))
+    kinds: set[Problem] = set()
+    for article, quantity in _quantities(history, doc).items():
+        limit, earlier = stock[article]
+        if quantity > limit:
+            kinds.add(Problem.QUANTITY_ABOVE_RECEIPT)
+        elif quantity + earlier > limit:
+            kinds.add(Problem.CUMULATIVE_OVERBILLING)
+    return kinds
 
 
 def _r5_price(history: History, doc: InvoiceDoc) -> bool:
@@ -263,10 +367,9 @@ def _r5_price(history: History, doc: InvoiceDoc) -> bool:
     return excess <= EXCESS_LIMIT and charges <= CHARGES_LIMIT
 
 
-def _r6_vat_and_totals(history: History, doc: InvoiceDoc) -> bool:
+def _r6_equations(doc: InvoiceDoc) -> bool:
     return (
-        _r6_rates(history, doc)
-        and _r6_line_amounts(doc)
+        _r6_line_amounts(doc)
         and _r6_total_before_vat(doc)
         and _r6_vat_table(doc)
         and _r6_total_with_vat(doc)
@@ -355,23 +458,36 @@ def _r7_bank_account(history: History, doc: InvoiceDoc) -> bool:
     return all(_compact(field.value) in valid for field in doc.ibans if field.value is not None)
 
 
-def _r8_not_a_second_one(history: History, doc: InvoiceDoc) -> bool:
+def _r8_earlier(history: History, doc: InvoiceDoc) -> Problem | None:
+    """Which kind of second invoice this is, if it is one."""
     supplier_id = _supplier(history).supplier_id
     number = _number(doc.number.value or "")
     quantities = _quantities(history, doc)
+    reissued = False
     for earlier in history.records.invoices:
         if earlier.supplier_id != supplier_id:
             continue
         if _number(earlier.number) == number:
-            return False
+            return Problem.EXACT_DUPLICATE
         theirs: defaultdict[str, Decimal] = defaultdict(Decimal)
         for line in earlier.lines:
             theirs[line.article] += line.quantity
         if earlier.total_gross == doc.total_gross.value and dict(theirs) == quantities:
             orders = set(history.billed_orders) | {line.order_number for line in earlier.lines}
             if not _covered(history, quantities, orders):
-                return False
-    return True
+                reissued = True
+    return Problem.REISSUED_DUPLICATE if reissued else None
+
+
+def _r10_undue(history: History) -> set[HeldOut]:
+    """What the held-out kinds charge although Maison Vasseur does not owe it."""
+    undue: set[HeldOut] = set()
+    if f"title:{CREDIT_NOTE_TITLE}" in history.tags:
+        undue.add(HeldOut.CREDIT_NOTE)
+    for doc in (history.page, history.xml):
+        if doc and any(a.label.value in PENALTY_LABELS for a in doc.adjustments):
+            undue.add(HeldOut.LATE_PENALTY)
+    return undue
 
 
 @dataclass(frozen=True)
