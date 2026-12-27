@@ -15,7 +15,7 @@ Fields:
   a: the article code (reference). It has its own column or stands in the description cell, often on a second line after "Réf.". It may consist of digits and dots only.
   d: the description, the whole text, joined if it wraps, without the article code.
   q: quantity. u: unit. p: unit price without tax. v: VAT rate. t: line amount without tax.
-  o: only when the table has a column for order numbers: the number in that column for this row. In every other case "", even when the invoice shows an order number above or below the table: that number goes to po.
+  o: the order number printed for this row, in its own column or in the row's description cell, for example "Commande 4711" next to or under the article code. Otherwise "", even when the invoice shows an order number above or below the table: that number goes to po.
 - adj: charges and allowances that apply to the whole invoice, such as freight, packaging or a discount, wherever they are printed. They are not article lines. k is "charge" or "allowance", l the label without any VAT rate next to it, a the amount, v the VAT rate.
 - vt: the rows of the VAT table: r rate, b base without tax, t tax amount.
 - net: total without tax. tax: total tax. gross: total with tax, the amount due.

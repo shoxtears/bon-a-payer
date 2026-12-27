@@ -1690,6 +1690,586 @@
     }
    }
   },
+  "dev-final-llm-text-claude-haiku-5-5": {
+   "arm": "llm-text",
+   "model": "claude-haiku-5-5",
+   "git_commit": "e5e6c86b449c273bec4a780afee4d3d3f4d67a07",
+   "dataset": {
+    "name": "dev",
+    "sha256": "85fdbc14add85a7969681102f7283c13d06f49750778fed422a9e34cbcf7b26a",
+    "seeds": "10000..10999"
+   },
+   "invoices": [
+    10000,
+    10995
+   ],
+   "prompt_sha256": "7789d3fe82ef1e2f9d5ab96236260c3ba514a5012f689d202ade43c5f98183a8",
+   "settings": {
+    "mode": "batch",
+    "thinking": "off",
+    "effort": "low",
+    "long_edge": null
+   },
+   "paid_usd": "0.240489550",
+   "wall_seconds": 261,
+   "results": "runs/dev-final-llm-text-claude-haiku-5-5.jsonl.gz",
+   "summary": {
+    "all": {
+     "n": 708,
+     "all_relevant_correct": {
+      "share": 0.9816,
+      "standard_error": 0.005
+     },
+     "line_count_errors": 0,
+     "values_rejected": 9,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 708
+     },
+     "tokens_per_invoice": {
+      "input": 3224,
+      "output": 714
+     },
+     "median_latency_s": null,
+     "fields": {
+      "number": {
+       "correct": 708
+      },
+      "issue_date": {
+       "correct": 708
+      },
+      "currency": {
+       "correct": 700,
+       "missed": 8
+      },
+      "total_net": {
+       "correct": 708
+      },
+      "total_vat": {
+       "correct": 708
+      },
+      "total_gross": {
+       "correct": 708
+      },
+      "supplier.name": {
+       "correct": 705,
+       "wrong": 3
+      },
+      "supplier.siren": {
+       "correct": 628,
+       "absent": 80
+      },
+      "supplier.siret": {
+       "correct": 628,
+       "absent": 80
+      },
+      "supplier.vat_id": {
+       "correct": 675,
+       "absent": 33
+      },
+      "buyer.name": {
+       "correct": 708
+      },
+      "buyer.siren": {
+       "correct": 708
+      },
+      "buyer.siret": {
+       "absent": 708
+      },
+      "buyer.vat_id": {
+       "correct": 708
+      },
+      "lines.*.article": {
+       "correct": 4603,
+       "absent": 219
+      },
+      "lines.*.description": {
+       "correct": 4822
+      },
+      "lines.*.quantity": {
+       "correct": 4822
+      },
+      "lines.*.unit": {
+       "correct": 4822
+      },
+      "lines.*.unit_price": {
+       "correct": 4822
+      },
+      "lines.*.vat_rate": {
+       "correct": 4822
+      },
+      "lines.*.net": {
+       "correct": 4822
+      },
+      "lines.*.order_reference": {
+       "absent": 4402,
+       "correct": 419,
+       "missed": 1
+      },
+      "vat_table.*.rate": {
+       "correct": 1329
+      },
+      "vat_table.*.base": {
+       "correct": 1329
+      },
+      "vat_table.*.tax": {
+       "correct": 1328,
+       "missed": 1
+      },
+      "order_references": {
+       "correct": 727
+      },
+      "ibans": {
+       "correct": 662
+      },
+      "adjustments.*.kind": {
+       "correct": 110
+      },
+      "adjustments.*.label": {
+       "correct": 110
+      },
+      "adjustments.*.amount": {
+       "correct": 110
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 110
+      }
+     },
+     "usd_per_1000": {
+      "batch": "0.340",
+      "single": "0.679"
+     }
+    },
+    "text_layer": {
+     "n": 708,
+     "all_relevant_correct": {
+      "share": 0.9816,
+      "standard_error": 0.005
+     },
+     "line_count_errors": 0,
+     "values_rejected": 9,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 708
+     },
+     "tokens_per_invoice": {
+      "input": 3224,
+      "output": 714
+     },
+     "median_latency_s": null,
+     "fields": {
+      "number": {
+       "correct": 708
+      },
+      "issue_date": {
+       "correct": 708
+      },
+      "currency": {
+       "correct": 700,
+       "missed": 8
+      },
+      "total_net": {
+       "correct": 708
+      },
+      "total_vat": {
+       "correct": 708
+      },
+      "total_gross": {
+       "correct": 708
+      },
+      "supplier.name": {
+       "correct": 705,
+       "wrong": 3
+      },
+      "supplier.siren": {
+       "correct": 628,
+       "absent": 80
+      },
+      "supplier.siret": {
+       "correct": 628,
+       "absent": 80
+      },
+      "supplier.vat_id": {
+       "correct": 675,
+       "absent": 33
+      },
+      "buyer.name": {
+       "correct": 708
+      },
+      "buyer.siren": {
+       "correct": 708
+      },
+      "buyer.siret": {
+       "absent": 708
+      },
+      "buyer.vat_id": {
+       "correct": 708
+      },
+      "lines.*.article": {
+       "correct": 4603,
+       "absent": 219
+      },
+      "lines.*.description": {
+       "correct": 4822
+      },
+      "lines.*.quantity": {
+       "correct": 4822
+      },
+      "lines.*.unit": {
+       "correct": 4822
+      },
+      "lines.*.unit_price": {
+       "correct": 4822
+      },
+      "lines.*.vat_rate": {
+       "correct": 4822
+      },
+      "lines.*.net": {
+       "correct": 4822
+      },
+      "lines.*.order_reference": {
+       "absent": 4402,
+       "correct": 419,
+       "missed": 1
+      },
+      "vat_table.*.rate": {
+       "correct": 1329
+      },
+      "vat_table.*.base": {
+       "correct": 1329
+      },
+      "vat_table.*.tax": {
+       "correct": 1328,
+       "missed": 1
+      },
+      "order_references": {
+       "correct": 727
+      },
+      "ibans": {
+       "correct": 662
+      },
+      "adjustments.*.kind": {
+       "correct": 110
+      },
+      "adjustments.*.label": {
+       "correct": 110
+      },
+      "adjustments.*.amount": {
+       "correct": 110
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 110
+      }
+     },
+     "usd_per_1000": {
+      "batch": "0.340",
+      "single": "0.679"
+     }
+    }
+   }
+  },
+  "dev-final-llm-vision-claude-haiku-5-5": {
+   "arm": "llm-vision",
+   "model": "claude-haiku-5-5",
+   "git_commit": "e5e6c86b449c273bec4a780afee4d3d3f4d67a07",
+   "dataset": {
+    "name": "dev",
+    "sha256": "85fdbc14add85a7969681102f7283c13d06f49750778fed422a9e34cbcf7b26a",
+    "seeds": "10000..10999"
+   },
+   "invoices": [
+    10006,
+    10999
+   ],
+   "prompt_sha256": "26da5f0e13142d39d2b7b0a5c7d4badfbd37fd3cd1a9117c12858ede69be49c3",
+   "settings": {
+    "mode": "batch",
+    "thinking": "off",
+    "effort": "low",
+    "long_edge": 1568
+   },
+   "paid_usd": "0.082841300",
+   "wall_seconds": 171,
+   "results": "runs/dev-final-llm-vision-claude-haiku-5-5.jsonl.gz",
+   "summary": {
+    "all": {
+     "n": 200,
+     "all_relevant_correct": {
+      "share": 0.905,
+      "standard_error": 0.0207
+     },
+     "line_count_errors": 0,
+     "values_rejected": 37,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 200
+     },
+     "tokens_per_invoice": {
+      "input": 4644,
+      "output": 728
+     },
+     "median_latency_s": null,
+     "fields": {
+      "number": {
+       "correct": 200
+      },
+      "issue_date": {
+       "correct": 200
+      },
+      "currency": {
+       "correct": 200
+      },
+      "total_net": {
+       "correct": 200
+      },
+      "total_vat": {
+       "correct": 200
+      },
+      "total_gross": {
+       "correct": 200
+      },
+      "supplier.name": {
+       "correct": 199,
+       "wrong": 1
+      },
+      "supplier.siren": {
+       "absent": 30,
+       "correct": 170
+      },
+      "supplier.siret": {
+       "absent": 30,
+       "correct": 169,
+       "missed": 1
+      },
+      "supplier.vat_id": {
+       "correct": 183,
+       "absent": 17
+      },
+      "buyer.name": {
+       "correct": 200
+      },
+      "buyer.siren": {
+       "correct": 200
+      },
+      "buyer.siret": {
+       "absent": 200
+      },
+      "buyer.vat_id": {
+       "correct": 200
+      },
+      "lines.*.article": {
+       "correct": 1279,
+       "absent": 122,
+       "missed": 3
+      },
+      "lines.*.description": {
+       "correct": 1400,
+       "missed": 3,
+       "wrong": 1
+      },
+      "lines.*.quantity": {
+       "correct": 1390,
+       "missed": 7,
+       "wrong": 7
+      },
+      "lines.*.unit": {
+       "correct": 1389,
+       "missed": 13,
+       "wrong": 2
+      },
+      "lines.*.unit_price": {
+       "correct": 1402,
+       "missed": 2
+      },
+      "lines.*.vat_rate": {
+       "correct": 1402,
+       "missed": 2
+      },
+      "lines.*.net": {
+       "correct": 1403,
+       "missed": 1
+      },
+      "lines.*.order_reference": {
+       "absent": 1293,
+       "correct": 111
+      },
+      "vat_table.*.rate": {
+       "correct": 378,
+       "missed": 2
+      },
+      "vat_table.*.base": {
+       "correct": 379,
+       "wrong": 1
+      },
+      "vat_table.*.tax": {
+       "correct": 380
+      },
+      "ibans": {
+       "correct": 179,
+       "missed": 2
+      },
+      "order_references": {
+       "correct": 207
+      },
+      "adjustments.*.kind": {
+       "correct": 37
+      },
+      "adjustments.*.label": {
+       "correct": 37
+      },
+      "adjustments.*.amount": {
+       "correct": 36,
+       "missed": 1
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 37
+      }
+     },
+     "usd_per_1000": {
+      "batch": "0.414",
+      "single": "0.828"
+     }
+    },
+    "scan": {
+     "n": 200,
+     "all_relevant_correct": {
+      "share": 0.905,
+      "standard_error": 0.0207
+     },
+     "line_count_errors": 0,
+     "values_rejected": 37,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 200
+     },
+     "tokens_per_invoice": {
+      "input": 4644,
+      "output": 728
+     },
+     "median_latency_s": null,
+     "fields": {
+      "number": {
+       "correct": 200
+      },
+      "issue_date": {
+       "correct": 200
+      },
+      "currency": {
+       "correct": 200
+      },
+      "total_net": {
+       "correct": 200
+      },
+      "total_vat": {
+       "correct": 200
+      },
+      "total_gross": {
+       "correct": 200
+      },
+      "supplier.name": {
+       "correct": 199,
+       "wrong": 1
+      },
+      "supplier.siren": {
+       "absent": 30,
+       "correct": 170
+      },
+      "supplier.siret": {
+       "absent": 30,
+       "correct": 169,
+       "missed": 1
+      },
+      "supplier.vat_id": {
+       "correct": 183,
+       "absent": 17
+      },
+      "buyer.name": {
+       "correct": 200
+      },
+      "buyer.siren": {
+       "correct": 200
+      },
+      "buyer.siret": {
+       "absent": 200
+      },
+      "buyer.vat_id": {
+       "correct": 200
+      },
+      "lines.*.article": {
+       "correct": 1279,
+       "absent": 122,
+       "missed": 3
+      },
+      "lines.*.description": {
+       "correct": 1400,
+       "missed": 3,
+       "wrong": 1
+      },
+      "lines.*.quantity": {
+       "correct": 1390,
+       "missed": 7,
+       "wrong": 7
+      },
+      "lines.*.unit": {
+       "correct": 1389,
+       "missed": 13,
+       "wrong": 2
+      },
+      "lines.*.unit_price": {
+       "correct": 1402,
+       "missed": 2
+      },
+      "lines.*.vat_rate": {
+       "correct": 1402,
+       "missed": 2
+      },
+      "lines.*.net": {
+       "correct": 1403,
+       "missed": 1
+      },
+      "lines.*.order_reference": {
+       "absent": 1293,
+       "correct": 111
+      },
+      "vat_table.*.rate": {
+       "correct": 378,
+       "missed": 2
+      },
+      "vat_table.*.base": {
+       "correct": 379,
+       "wrong": 1
+      },
+      "vat_table.*.tax": {
+       "correct": 380
+      },
+      "ibans": {
+       "correct": 179,
+       "missed": 2
+      },
+      "order_references": {
+       "correct": 207
+      },
+      "adjustments.*.kind": {
+       "correct": 37
+      },
+      "adjustments.*.label": {
+       "correct": 37
+      },
+      "adjustments.*.amount": {
+       "correct": 36,
+       "missed": 1
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 37
+      }
+     },
+     "usd_per_1000": {
+      "batch": "0.414",
+      "single": "0.828"
+     }
+    }
+   }
+  },
   "dev500-docling+llm-claude-haiku-5-5": {
    "arm": "docling+llm",
    "model": "claude-haiku-5-5",
