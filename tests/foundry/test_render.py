@@ -103,40 +103,14 @@ def failed_rules(business_rules: dict[str, object], syntax: str, xml: bytes) -> 
     return failed
 
 
-def rule_ids(failures: set[str]) -> set[str]:
-    return {f.split("]")[0].lstrip("[").split(" ")[0] for f in failures}
-
-
-def unavoidable(history: History) -> set[str]:
-    """Rules a truthful XML of a clean history cannot meet (see the task report)."""
-    doc = history.xml
-    assert doc
-    rules: set[str] = set()
-    nets = sum((line.net.value or 0 for line in doc.lines), Decimal(0))
-    for a in doc.adjustments:
-        sign = 1 if a.kind == "charge" else -1
-        nets += sign * (a.amount.value or 0)
-    assert doc.total_net.value is not None
-    assert doc.total_vat.value is not None
-    if doc.total_net.value != nets:
-        rules.add("BR-CO-13")
-    if doc.total_gross.value != doc.total_net.value + doc.total_vat.value:
-        rules.add("BR-CO-15")
-    foreign = history.records.suppliers[0].company.siren is None
-    if foreign and doc.supplier.vat_id.value is None:
-        rules |= {"BR-IC-02", "BR-IC-03", "BR-IC-04"}
-    return rules
-
-
 def clean_histories(file_format: FileFormat) -> list[History]:
     spec = only(CLEAN, file_format)
     home = [generate(seed, spec) for seed in range(60)]
-    abroad = [generate(seed, replace(spec, eu_supplier=0.999)) for seed in range(100, 120)]
+    abroad = [generate(seed, replace(spec, eu_supplier=1.0)) for seed in range(100, 120)]
     return home + abroad
 
 
 def test_facturx_validates(business_rules: dict[str, object]) -> None:
-    clean = 0
     for history in clean_histories(FileFormat.FACTURX):
         rendered = render(history)
         pdf = open_pdf(rendered)
@@ -146,25 +120,20 @@ def test_facturx_validates(business_rules: dict[str, object]) -> None:
         xml = bytes(attachment.get_data())
         facturx.xml_check_xsd(xml, flavor="factur-x", level="en16931")
         failures = failed_rules(business_rules, "cii", xml)
-        assert rule_ids(failures) <= unavoidable(history), (history.seed, failures)
-        clean += not failures
+        assert not failures, (history.seed, failures)
         for marker in (b"pdfaid:part>3<", b"pdfaid:conformance>B<", b"/OutputIntent", b"/ID"):
             assert marker in rendered.content
         assert b"/Helvetica" not in rendered.content
-    assert clean >= 60
 
 
 def test_ubl_validates(business_rules: dict[str, object]) -> None:
-    clean = 0
     for history in clean_histories(FileFormat.UBL):
         rendered = render(history)
         assert rendered.media_type == "application/xml"
         assert rendered.filename.endswith(".xml")
         facturx.xml_check_xsd(rendered.content, flavor="ubl-2.1", level="invoice")
         failures = failed_rules(business_rules, "ubl", rendered.content)
-        assert rule_ids(failures) <= unavoidable(history), (history.seed, failures)
-        clean += not failures
-    assert clean >= 60
+        assert not failures, (history.seed, failures)
 
 
 @pytest.mark.parametrize("file_format", [FileFormat.FACTURX, FileFormat.UBL])
@@ -183,7 +152,7 @@ def test_credit_note_has_its_own_document_type(
         assert b"TypeCode>381<" in xml
         assert "Avoir" in page_text(rendered)
         syntax = "cii"
-    assert rule_ids(failed_rules(business_rules, syntax, xml)) <= unavoidable(history)
+    assert not failed_rules(business_rules, syntax, xml)
 
 
 # --- Pages ------------------------------------------------------------------------------------

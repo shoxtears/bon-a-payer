@@ -40,7 +40,7 @@ from bap.foundry.amounts import CENT, Totals, add_up, cents, num
 from bap.foundry.kinds import HeldOut, Oddity, Problem
 from bap.foundry.spec import MAIN, PRICE_RAISE, Spec
 
-GENERATOR_VERSION = "2"
+GENERATOR_VERSION = "3"
 
 MILLI = Decimal("0.001")
 NORMAL_RATES = (Decimal("5.5"), Decimal(20))
@@ -161,7 +161,9 @@ def draw_plan(seed: int, spec: Spec = MAIN) -> Plan:
     country = rng.choice(EU_COUNTRIES) if eu else "FR"
 
     no_bank = rng.random() < spec.absent_bank_account
-    no_ids = rng.random() < spec.absent_supplier_ids
+    has_xml = file_format in (FileFormat.FACTURX, FileFormat.UBL)
+    # EN 16931 asks for the seller's VAT number on a supply between EU countries.
+    no_ids = rng.random() < spec.absent_supplier_ids and not (eu and has_xml)
     order_draw = rng.random()
     no_order = order_draw < spec.absent_order_number
     mistyped = not no_order and order_draw < spec.absent_order_number + spec.mistyped_order_number
@@ -172,7 +174,9 @@ def draw_plan(seed: int, spec: Spec = MAIN) -> Plan:
         Oddity.BANK_CHANGE: spec.bank_change,
         Oddity.PARTIAL_DELIVERY: spec.partial_delivery,
         # EU suppliers are unusual already, so French ones make up the rest of the rate.
-        Oddity.UNUSUAL_VAT: (spec.unusual_vat - spec.eu_supplier) / (1 - spec.eu_supplier),
+        Oddity.UNUSUAL_VAT: 0.0
+        if eu
+        else (spec.unusual_vat - spec.eu_supplier) / (1 - spec.eu_supplier),
         Oddity.EXTRA_CHARGE: spec.extra_charge,
         Oddity.ALLOWANCE: spec.allowance,
         Oddity.TRADING_NAME: spec.trading_name,
@@ -844,7 +848,10 @@ def build(
     totals = add_up(amounts, charged)
     if Oddity.ROUNDING_CENT in plan.oddities:
         taxed = [("tax", i) for i, (rate, _, _) in enumerate(totals.vat_table) if rate]
-        equations = [("line", rng.randrange(len(lines))), ("total_net", 0), ("total_gross", 0)]
+        equations = [("line", rng.randrange(len(lines)))]
+        if plan.file_format in (FileFormat.PDF, FileFormat.SCAN):
+            # EN 16931 has no tolerance for the totals, so XML files keep them exact.
+            equations += [("total_net", 0), ("total_gross", 0)]
         if taxed:
             equations.append(rng.choice(taxed))
         equation, position = rng.choice(equations)
