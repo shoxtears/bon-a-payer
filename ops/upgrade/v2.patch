@@ -1,0 +1,68 @@
+diff -ruN a/bap/db/migrations/005_decided_outcome.sql b/bap/db/migrations/005_decided_outcome.sql
+--- a/bap/db/migrations/005_decided_outcome.sql
++++ b/bap/db/migrations/005_decided_outcome.sql
+@@ -0,0 +1,2 @@
++-- What the software decided, for the list of the interface. Version 1 neither reads nor writes it.
++ALTER TABLE invoices ADD COLUMN decided_outcome text;
+diff -ruN a/bap/db/store.py b/bap/db/store.py
+--- a/bap/db/store.py
++++ b/bap/db/store.py
+@@ -117,6 +117,15 @@
+                 connection, _settings_event(actor, "kill switch changed", old.kill_switch, on)
+             )
+ 
++    async def stamp_outcome(self, document: str, received_on: date, outcome: str) -> None:
++        async with self._transaction() as connection:
++            await connection.execute(
++                "INSERT INTO invoices (document, received_on, decided_outcome)"
++                " VALUES (%s, %s, %s) ON CONFLICT (document)"
++                " DO UPDATE SET decided_outcome = EXCLUDED.decided_outcome",
++                (document, received_on, outcome),
++            )
++
+     # --- audit trail --------------------------------------------------------------------------
+ 
+     async def record(self, event: Event) -> None:
+diff -ruN a/bap/workflow/activities.py b/bap/workflow/activities.py
+--- a/bap/workflow/activities.py
++++ b/bap/workflow/activities.py
+@@ -193,6 +193,10 @@
+         return Decided(decision=decision, mode=settings.mode, kill_switch=settings.kill_switch)
+ 
+     @activity.defn
++    async def stamp(self, invoice: InvoiceInput, outcome: str) -> None:
++        await self.database.stamp_outcome(invoice.document, invoice.received_on, outcome)
++
++    @activity.defn
+     async def record(self, note: Note) -> None:
+         await self.probe(Point.RECORD_BEFORE)
+         info = activity.info()
+diff -ruN a/bap/workflow/worker.py b/bap/workflow/worker.py
+--- a/bap/workflow/worker.py
++++ b/bap/workflow/worker.py
+@@ -308,6 +308,7 @@
+             reading.match,
+             reading.decide,
+             reading.record,
++            reading.stamp,
+             posting.adopt,
+             posting.prepare,
+             posting.dispatch,
+diff -ruN a/bap/workflow/workflow.py b/bap/workflow/workflow.py
+--- a/bap/workflow/workflow.py
++++ b/bap/workflow/workflow.py
+@@ -169,6 +169,14 @@
+                 raise
+             return _held(f"the invoice could not be read or checked: {error.cause}")
+ 
++        # New in version 2: a step that no history of version 1 has.
++        await workflow.execute_activity_method(
++            ReadingActivities.stamp,
++            args=[invoice, decided.decision.outcome.value],
++            start_to_close_timeout=SHORT,
++            heartbeat_timeout=HEARTBEAT_TIMEOUT,
++            retry_policy=KEEP,
++        )
+         approves = decided.decision.outcome is Outcome.APPROVE
+         missing = matched.values.missing()
+         if decided.mode is Mode.SHADOW:

@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down migrate worker lint types test test-services test-chaos chaos ci gate demo demo-down report ui ui-test
+.PHONY: help setup up down migrate worker lint types test test-services test-chaos upgrade-demo chaos ci gate demo demo-down report ui ui-test
 
 help: ## List the targets
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -34,6 +34,9 @@ test-services: ## Run the tests that need the compose services (make up first)
 
 test-chaos: ## Run the tests that kill processes
 	.venv/bin/pytest -m chaos
+
+upgrade-demo: ## Upgrade and roll back the worker with invoices in flight (make up first)
+	.venv/bin/pytest -p no:xdist -m "" tests/workflow/test_upgrade.py -s
 
 chaos: ## Run the whole fault matrix and write reports/fault_matrix.json (make up first)
 	.venv/bin/python -m chaos run --out reports/fault_matrix.json
