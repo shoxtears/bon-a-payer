@@ -11,6 +11,11 @@ from workflow_harness import HISTORIES
 from bap.workflow.workflow import InvoiceWorkflow
 
 PATHS = {
+    "approved_with_an_unbooked_quantity",
+    "cancelled_before_dispatch",
+    "discrepant",
+    "replaced_a_rejected_posting",
+    "replaced_a_void_posting",
     "adopted_from_an_earlier_run",
     "cancelled_in_flight",
     "changed_before_posting",

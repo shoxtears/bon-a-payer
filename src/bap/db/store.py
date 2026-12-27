@@ -1,6 +1,6 @@
 """Reads and writes of our database. Each method is one transaction."""
 
-from collections.abc import AsyncGenerator, Mapping
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from datetime import date
 
@@ -62,7 +62,8 @@ _TRANSITION = """
 WITH current AS (SELECT mode, kill_switch FROM settings FOR SHARE)
 UPDATE postings AS p SET
     state = %(target)s,
-    attempt = p.attempt + CASE WHEN %(target)s = 'ready' THEN 1 ELSE 0 END,
+    -- A new attempt, so that a late execution of an older one finds nothing.
+    attempt = p.attempt + CASE WHEN %(target)s IN ('ready', 'void') THEN 1 ELSE 0 END,
     detail = %(detail)s,
     erp_entry_id = coalesce(%(entry)s, p.erp_entry_id),
     dispatched_at = CASE WHEN %(target)s = 'dispatched' THEN now() ELSE p.dispatched_at END,
@@ -71,9 +72,6 @@ UPDATE postings AS p SET
     updated_at = now()
 FROM current
 WHERE p.business_key = %(key)s AND p.state = %(source)s AND p.attempt = %(attempt)s
-  -- A refused posting is reopened only by the workflow that owns it.
-  AND (%(source)s <> 'rejected'
-       OR (p.workflow_id = %(workflow)s AND p.run_id = %(run)s))
   AND (%(target)s <> 'dispatched'
        OR (p.payload_hash = %(hash)s AND NOT current.kill_switch
            AND (current.mode = 'automatic'
@@ -140,74 +138,137 @@ class Database:
         async with self._transaction() as connection:
             return await _posting(connection, business_key)
 
+    async def revision(self, supplier_id: str) -> int:
+        """Read it before the rows of the supplier, and hand it to ``reserve``."""
+        async with self._transaction() as connection:
+            cursor = await connection.execute(
+                "SELECT revision FROM supplier_revisions WHERE supplier_id = %s", (supplier_id,)
+            )
+            row = await cursor.fetchone()
+            return 0 if row is None else int(row["revision"])
+
     async def requests_of_supplier(
         self, supplier_id: str, except_key: str, workflow_id: str
     ) -> list[PostingRequest]:
         """What we have posted or may still post for this supplier.
 
-        A READY row that this workflow left behind when a person corrected the number or the
-        total is this same invoice. It was not sent and will not be, so it does not count.
+        VOID and REJECTED rows hold no goods. A READY row of this workflow under another key
+        is this same invoice before a correction, and ``reserve`` retires it.
         """
         async with self._transaction() as connection:
             cursor = await connection.execute(
                 "SELECT request FROM postings WHERE request->>'supplier_id' = %s"
                 " AND business_key <> %s"
-                " AND state IN ('ready', 'dispatched', 'unresolved', 'confirmed')"
+                " AND state IN ('ready', 'dispatched', 'unresolved', 'confirmed', 'discrepant')"
                 " AND NOT (state = 'ready' AND workflow_id = %s)"
                 " ORDER BY created_at, business_key",
                 (supplier_id, except_key, workflow_id),
             )
             return [PostingRequest.model_validate(r["request"]) for r in await cursor.fetchall()]
 
-    async def prepare(
+    async def reserve(
         self,
         request: PostingRequest,
         payload_hash: str,
         workflow_id: str,
         run_id: str,
+        *,
+        revision: int,
         attempt: int | None,
-    ) -> tuple[Posting, bool]:
-        """Create the READY row, or write into our READY row of this ``attempt``.
+        person: str | None,
+    ) -> Posting | None:
+        """Make the READY row that is dispatched next, in one transaction.
 
-        Also say whether this call wrote it. The row returned may belong to another workflow or
-        have moved on; it is then left as it is.
+        None: the supplier's revision has moved, so the request was built on rows that are no
+        longer all. Otherwise the row of the key, which is READY for this run if this call
+        wrote it. It creates the row, rewrites our own READY row, or reopens a VOID or REJECTED
+        one of this ``attempt`` under the next. ``person`` approved exactly that attempt; only
+        then is a REJECTED row reopened, or a row of another run or workflow taken over. The
+        other READY rows of this workflow become VOID.
         """
-        values: Mapping[str, object] = {
-            "key": request.business_key,
-            "reference": request.reference,
-            "hash": payload_hash,
-            "request": Jsonb(request.model_dump(mode="json")),
-            "workflow": workflow_id,
-            "run": run_id,
-            "attempt": attempt,
-        }
+        key = request.business_key
         async with self._transaction() as connection:
-            cursor = await connection.execute(
-                """
-                INSERT INTO postings
-                    (business_key, state, reference, payload_hash, request, workflow_id, run_id)
-                VALUES (%(key)s, 'ready', %(reference)s, %(hash)s, %(request)s,
-                        %(workflow)s, %(run)s)
-                ON CONFLICT DO NOTHING
-                """,
-                values,
+            await connection.execute(
+                "INSERT INTO supplier_revisions (supplier_id) VALUES (%s) ON CONFLICT DO NOTHING",
+                (request.supplier_id,),
             )
-            created = wrote = cursor.rowcount == 1
-            if not created:
+            cursor = await connection.execute(
+                "SELECT revision FROM supplier_revisions WHERE supplier_id = %s FOR UPDATE",
+                (request.supplier_id,),
+            )
+            current = await cursor.fetchone()
+            assert current is not None
+            if current["revision"] != revision:
+                return None
+            await connection.execute(
+                "SELECT 1 FROM postings WHERE business_key = %s FOR UPDATE", (key,)
+            )
+            before = await _posting(connection, key)
+            values: dict[str, object] = {
+                "key": key,
+                "reference": request.reference,
+                "hash": payload_hash,
+                "request": Jsonb(request.model_dump(mode="json")),
+                "workflow": workflow_id,
+                "run": run_id,
+            }
+            if before is None:
                 cursor = await connection.execute(
-                    "UPDATE postings SET payload_hash = %(hash)s, request = %(request)s,"
-                    " updated_at = now() WHERE business_key = %(key)s AND state = 'ready'"
-                    " AND workflow_id = %(workflow)s AND run_id = %(run)s"
-                    " AND attempt = %(attempt)s",
+                    """
+                    INSERT INTO postings (business_key, state, reference, payload_hash, request,
+                                          workflow_id, run_id)
+                    VALUES (%(key)s, 'ready', %(reference)s, %(hash)s, %(request)s,
+                            %(workflow)s, %(run)s)
+                    ON CONFLICT DO NOTHING
+                    """,
                     values,
                 )
-                wrote = cursor.rowcount == 1
-            posting = await _posting(connection, request.business_key)
+                action = "posting created"
+            else:
+                mine = (before.workflow_id, before.run_id) == (workflow_id, run_id)
+                allowed = {
+                    PostingState.READY: mine
+                    or (person is not None and before.workflow_id == workflow_id),
+                    PostingState.VOID: mine or person is not None,
+                    PostingState.REJECTED: person is not None,
+                }.get(before.state, False)
+                if not allowed or before.attempt != attempt:
+                    return before
+                values["attempt"] = before.attempt + (
+                    before.state is not PostingState.READY or not mine
+                )
+                await connection.execute(
+                    "UPDATE postings SET state = 'ready', attempt = %(attempt)s,"
+                    " payload_hash = %(hash)s, request = %(request)s, workflow_id = %(workflow)s,"
+                    " run_id = %(run)s, detail = '', updated_at = now()"
+                    " WHERE business_key = %(key)s",
+                    values,
+                )
+                if before.state is not PostingState.READY:
+                    action = f"{before.state} -> ready"
+                else:
+                    action = "" if mine else "posting taken over"
+            posting = await _posting(connection, key)
             if posting is None:
                 raise IllegalTransition(f"reference {request.reference} belongs to another key")
-            if created:
-                await _insert_event(connection, _posting_event(posting, SYSTEM, "posting created"))
-            return posting, wrote
+            if action:
+                await _insert_event(connection, _posting_event(posting, person or SYSTEM, action))
+            await _void_ready(connection, workflow_id, f"replaced by {key}", except_key=key)
+            await connection.execute(
+                "UPDATE supplier_revisions SET revision = revision + 1 WHERE supplier_id = %s",
+                (request.supplier_id,),
+            )
+            return posting
+
+    async def release(self, workflow_id: str, reason: str) -> None:
+        """Give up the goods this workflow holds and has not sent, and say why."""
+        async with self._transaction() as connection:
+            await _void_ready(connection, workflow_id, reason)
+            await connection.execute(
+                "UPDATE postings SET detail = %s WHERE workflow_id = %s AND state = 'void'"
+                " AND detail NOT LIKE 'replaced by %%'",
+                (_text(reason), workflow_id),
+            )
 
     async def take_over(self, business_key: str, workflow_id: str, run_id: str) -> None:
         """Hand the row of an earlier run of this workflow to this run."""
@@ -258,20 +319,18 @@ class Database:
         settle_day: date | None = None,
         person_approved: bool = False,
         payload_hash: str | None = None,
-        owner: tuple[str, str] | None = None,
     ) -> Posting | None:
-        """The only way a posting changes state. None means that this call changed nothing.
+        """Every change of state except those of ``reserve``. None means nothing changed.
 
         A move to DISPATCHED also needs the kill switch off, a mode that allows the send, and
-        ``payload_hash`` of what was checked, which the row must still hold.
-        A move out of REJECTED needs a person as actor, and ``owner``, the workflow and run that
-        the row must belong to.
+        ``payload_hash`` of what was checked, which the row must still hold. READY is reached
+        here only from UNRESOLVED, when the ledger releases a posting.
         """
-        if target not in POSTING_TRANSITIONS[source]:
+        released = source is PostingState.UNRESOLVED
+        if target not in POSTING_TRANSITIONS[source] or (
+            target is PostingState.READY and not released
+        ):
             raise IllegalTransition(f"{source} -> {target}")
-        if source is PostingState.REJECTED and (actor == SYSTEM or owner is None):
-            raise IllegalTransition("only a person reopens a refused posting, for its own workflow")
-        workflow_id, run_id = owner or (None, None)
         async with self._transaction() as connection:
             cursor = await connection.execute(
                 _TRANSITION,
@@ -285,8 +344,6 @@ class Database:
                     "entry": erp_entry_id,
                     "day": settle_day,
                     "person": person_approved,
-                    "workflow": workflow_id,
-                    "run": run_id,
                 },
             )
             if await cursor.fetchone() is None:
@@ -296,21 +353,6 @@ class Database:
             await _insert_event(connection, _posting_event(posting, actor, f"{source} -> {target}"))
             return posting
 
-    async def withdraw(self, business_key: str, attempt: int) -> None:
-        """Make a dispatch of this attempt impossible, if it has not happened yet."""
-        async with self._transaction() as connection:
-            cursor = await connection.execute(
-                "UPDATE postings SET attempt = attempt + 1, updated_at = now()"
-                " WHERE business_key = %s AND state = 'ready' AND attempt = %s",
-                (business_key, attempt),
-            )
-            if cursor.rowcount:
-                posting = await _posting(connection, business_key)
-                assert posting is not None
-                await _insert_event(
-                    connection, _posting_event(posting, SYSTEM, "attempt withdrawn, not sent")
-                )
-
     async def set_settle_day(self, business_key: str, attempt: int, day: date) -> None:
         async with self._transaction() as connection:
             await connection.execute(
@@ -318,6 +360,21 @@ class Database:
                 " AND attempt = %s AND state = 'unresolved' AND settle_day IS NULL",
                 (day, business_key, attempt),
             )
+
+
+async def _void_ready(
+    connection: AsyncConnection[DictRow], workflow_id: str, detail: str, except_key: str = ""
+) -> None:
+    cursor = await connection.execute(
+        "UPDATE postings SET state = 'void', attempt = attempt + 1, detail = %s,"
+        " updated_at = now() WHERE workflow_id = %s AND state = 'ready' AND business_key <> %s"
+        " RETURNING business_key",
+        (_text(detail), workflow_id, except_key),
+    )
+    for row in await cursor.fetchall():
+        posting = await _posting(connection, row["business_key"])
+        assert posting is not None
+        await _insert_event(connection, _posting_event(posting, SYSTEM, "ready -> void"))
 
 
 async def _locked_settings(connection: AsyncConnection[DictRow]) -> Settings:

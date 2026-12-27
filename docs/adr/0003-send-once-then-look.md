@@ -33,14 +33,30 @@ Option 3.
 - A dispatch that stalled between the mark and the send does not send any more once its deadline has
   passed. Directly before the send it reads the row again: still `DISPATCHED`, still this attempt,
   and younger than the deadline by the clock of the database. The process clock is checked too.
-- **Reserve first, then look.** Before every dispatch, `prepare` writes our `READY` row, then reads
-  our other rows of the supplier (`READY`, `DISPATCHED`, `UNRESOLVED`, `CONFIRMED`), then the ERP,
-  and runs the ten checks again with those rows added as registered invoices. Of two invoices that
-  arrive together at least one sees the other, without a lock and without a rule for who wins. A
-  check that got worse than the one the decision or the person saw stops the send and goes to a
-  person. A row that a person rejected stays `READY` and counts too.
-- The dispatch names the hash of the request that was checked. A row that holds something else is
+- **Look, then reserve if nothing has changed.** `prepare` reads the ERP once, with no lock held.
+  Then it reads our other rows of the supplier (`READY`, `DISPATCHED`, `UNRESOLVED`, `CONFIRMED`,
+  `DISCREPANT`) with the supplier's revision, runs the ten checks on both, and writes the `READY`
+  row in one short transaction only if the revision has not moved. A reservation is written only
+  for what is dispatched next. The reason: a rule that reserved first and then moved its own row
+  let three invoices share two units. A took order 1, B moved from order 1 to order 2, and C had
+  read B on order 1 in between. A lock held over the ERP reads would also work, and was not taken:
+  one slow ERP answer would stop every invoice of the supplier.
+- A billed quantity that the request does not hold goes to a person, with one sentence for each.
+  Nothing incomplete is sent without that approval.
+- A dispatch names the hash of the request that was checked. A row that holds something else is
   not sent.
+- **`VOID` is a reservation that was never sent.** A dispatch that did not happen, a failed
+  `prepare`, a rejection, a cancellation and a corrected number or total all end in `VOID`. It
+  holds no goods and keeps the business key. The same run may reserve again. Another run or
+  workflow asks a person first, so a rejected invoice never posts by itself when delivered again.
+  Nothing expires by age.
+- Limit: a workflow that an operator terminates between `prepare` and the dispatch leaves a
+  `READY` row. It holds its goods until a new run of the same id, after a person, takes it over.
+- Only a documented refusal code (`services/erp/README.md`) makes a posting `REJECTED`, and only
+  a person reopens it. Every other answer leaves the outcome unknown until the search or the
+  ledger settles it.
+- A discrepancy is not a success. If a person names one of several entries, or one that differs
+  from what was sent, the posting and the invoice end `DISCREPANT`.
 - A search and the ledger are compared with every field the ERP returns: supplier, invoice number,
   issue date, order numbers, the three totals with their currency, and the billed lines.
 - A new run of the same workflow only follows a posting that an earlier run left in flight. A
@@ -54,7 +70,7 @@ Option 3.
 - What remains: a process or machine that stops between the last deadline check and the write to the
   socket for longer than the whole window, or an ERP that leaves a received request unread past the
   end of the day. The same holds for another system or a person who books the same goods between our
-  look and our send: the look covers our own rows and what the ERP shows. Only an idempotency key in the ERP removes this. If a customer's ERP offers one, use it and
-  delete most of this protocol.
+  look and our send: the look covers our own rows and what the ERP shows. Only an idempotency key
+  in the ERP removes this. If a customer's ERP offers one, use it and delete most of this protocol.
 - The documented delay is an input. With a wrong value more invoices end unresolved; it does not lead
   to a second posting, because nothing is sent again by itself.

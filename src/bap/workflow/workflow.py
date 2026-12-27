@@ -49,6 +49,8 @@ READ = RetryPolicy(maximum_attempts=5, non_retryable_error_types=FATAL)
 # Our own bookkeeping is idempotent and must not be lost to an outage of the database.
 KEEP = RetryPolicy(maximum_interval=timedelta(minutes=1), non_retryable_error_types=FATAL)
 ONCE = RetryPolicy(maximum_attempts=1)
+RELEASE = "release"
+"""The patch that added the release of reservations. Older histories run without it."""
 SHORT = timedelta(seconds=30)
 LONG = timedelta(minutes=5)
 
@@ -65,7 +67,14 @@ class InvoiceWorkflow:
 
     @workflow.run
     async def run(self, invoice: InvoiceInput) -> InvoiceResult:
-        result = await self._process(invoice)
+        try:
+            result = await self._process(invoice)
+        except BaseException as error:
+            if is_cancelled_exception(error) and workflow.patched(RELEASE):
+                await _to_the_end(self._release("the workflow was cancelled"))
+            raise
+        if result.state is not FinalState.POSTED and workflow.patched(RELEASE):
+            await self._release(result.reason)
         await self._note("system", "finished", result.model_dump(mode="json"))
         self._update(phase=Phase.DONE, detail=result.reason)
         await workflow.wait_condition(workflow.all_handlers_finished)
@@ -144,6 +153,8 @@ class InvoiceWorkflow:
             posting, _ = await self._follow(adopted)
             if posting.state is PostingState.CONFIRMED:
                 return _posted(posting)
+            if posting.state is PostingState.DISCREPANT:
+                return _discrepant(posting)
             released = "the ledger released the posting of an earlier run: post it now?"
 
         try:
@@ -186,6 +197,8 @@ class InvoiceWorkflow:
         seen = self._status.checks
         approved_by: str | None = None
         asked_about: Attempt | None = None
+        not_booked: tuple[str, ...] = ()
+        shown_not_booked: tuple[str, ...] = ()
         while True:
             if why:
                 review = await self._ask(why)
@@ -195,34 +208,43 @@ class InvoiceWorkflow:
                 if not review.approve:
                     return _held(f"rejected by {review.name}: {review.reason}")
                 approved_by, seen, why = review.name, self._status.checks, ""
+                shown_not_booked = not_booked
             try:
-                prepared = await self._prepare(
-                    Prepare(
-                        document=invoice.document,
-                        received_on=invoice.received_on,
-                        reading=reading,
-                        link=matched.link,
-                        values=values,
-                        corrections=corrections,
-                        seen=seen,
-                        asked_about=asked_about,
-                        approved_by=approved_by,
-                    )
+                order = Prepare(
+                    document=invoice.document,
+                    received_on=invoice.received_on,
+                    reading=reading,
+                    link=matched.link,
+                    values=values,
+                    corrections=corrections,
+                    seen=seen,
+                    asked_about=asked_about,
+                    shown_not_booked=shown_not_booked,
+                    approved_by=approved_by,
                 )
+                # A cancellation waits, so that no reservation appears after the release.
+                prepared = await _to_the_end(self._prepare(order))
             except ActivityError as error:
                 if is_cancelled_exception(error):
                     raise
                 why = f"the posting could not be prepared: {error.cause}"
+                if workflow.patched(RELEASE):
+                    await self._release(why)
                 continue
             if prepared.refusal:
                 return _held(prepared.refusal)
-            if prepared.changed:
-                self._update(checks=prepared.changed)
-                why = f"the checks changed before posting: {_not_confirmed(prepared.changed)}"
+            if prepared.changed or prepared.not_booked:
+                reasons = list(prepared.not_booked)
+                if prepared.changed:
+                    self._update(checks=prepared.changed)
+                    worse = _not_confirmed(prepared.changed)
+                    reasons.insert(0, f"the checks changed before posting: {worse}")
+                not_booked = prepared.not_booked
+                why = "; ".join(reasons)
                 continue
             if prepared.earlier is not None:
                 asked_about = _attempt(prepared.earlier)
-                why = f"an earlier run of this workflow left this posting {prepared.earlier.state}"
+                why = prepared.note
                 continue
             assert prepared.posting is not None
 
@@ -236,6 +258,8 @@ class InvoiceWorkflow:
             match posting.state:
                 case PostingState.CONFIRMED:
                     return _posted(posting)
+                case PostingState.DISCREPANT:
+                    return _discrepant(posting)
                 case PostingState.REJECTED:
                     # A person may have it sent again, or corrected, or reject it.
                     asked_about = _attempt(posting)
@@ -401,6 +425,15 @@ class InvoiceWorkflow:
             retry_policy=READ,
         )
 
+    async def _release(self, reason: str) -> None:
+        await workflow.execute_activity_method(
+            PostingActivities.release,
+            reason,
+            start_to_close_timeout=SHORT,
+            heartbeat_timeout=HEARTBEAT_TIMEOUT,
+            retry_policy=KEEP,
+        )
+
     async def _ask(self, why: str) -> Review:
         """Wait, without limit, for a person to approve or reject."""
         question = self._status.question + 1
@@ -479,6 +512,15 @@ def _posted(posting: PostingView) -> InvoiceResult:
     return InvoiceResult(
         state=FinalState.POSTED,
         reason="posted",
+        reference=posting.reference,
+        erp_entry_id=posting.erp_entry_id,
+    )
+
+
+def _discrepant(posting: PostingView) -> InvoiceResult:
+    return InvoiceResult(
+        state=FinalState.DISCREPANT,
+        reason=posting.detail,
         reference=posting.reference,
         erp_entry_id=posting.erp_entry_id,
     )

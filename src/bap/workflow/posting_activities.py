@@ -5,8 +5,9 @@ import asyncio
 import httpx
 from pydantic import BaseModel, ValidationError, model_validator
 from temporalio import activity
+from temporalio.exceptions import ApplicationError
 
-from bap.contracts import PostingState
+from bap.contracts import CheckResult, PostingState
 from bap.db.store import Database, Event, Posting
 from bap.erp_client import (
     DayNotClosed,
@@ -31,6 +32,8 @@ from bap.workflow.models import (
 from bap.workflow.probes import Point, Probe, no_probe
 from bap.workflow.steps import Steps
 
+ROUNDS = 5
+
 
 class Timing(BaseModel, frozen=True):
     """Seconds."""
@@ -54,6 +57,12 @@ class Timing(BaseModel, frozen=True):
 def _owner() -> tuple[str, str]:
     info = activity.info()
     return str(info.workflow_id), str(info.workflow_run_id)
+
+
+def _stopped(posting: Posting, same_workflow: bool) -> str:
+    who = "an earlier run of this workflow" if same_workflow else f"workflow {posting.workflow_id}"
+    why = f": {posting.detail}" if posting.detail else ""
+    return f"{who} left this posting {posting.state}{why}"
 
 
 def view(posting: Posting) -> PostingView:
@@ -108,102 +117,109 @@ class PostingActivities:
 
     @activity.defn
     async def prepare(self, order: Prepare) -> Prepared:
-        """Reserve first, then look: the only way to a dispatch.
+        """Look, then reserve if nothing has changed: the only way to a dispatch.
 
-        1. Write our READY row and commit it.
-        2. Read our other rows of this supplier that are posted or may still be.
-        3. Read the ERP.
-        4. Run the ten checks again on the books with those rows added.
-
-        This order needs no lock. Of two invoices that arrive together, at least one reads the
-        rows after the other has written its own, so at least one sees the other. There is no
-        rule for who wins: if both see each other, both go to a person.
+        The ERP is read once, with no lock held. Then our other rows are read with the
+        supplier's revision, the checks run on both, and ``reserve`` writes the READY row only
+        if the revision has not moved. So a row that others have read never changes under them.
         """
         await self.probe(Point.PREPARE_BEFORE)
         owner = _owner()
         key = rules.business_key(order.values)
         before = await self.database.posting(key)
-        if before is not None and before.workflow_id != owner[0]:
-            return await self._refused(before, owner)
         asked = before is not None and order.asked_about == Attempt(
             business_key=key, attempt=before.attempt
         )
-        approved = order.approved_by is not None and asked
-        if before is not None and before.run_id != owner[1]:
-            if before.state is PostingState.CONFIRMED:
-                return await self._refused(before, owner)
-            left = before.state in (PostingState.READY, PostingState.REJECTED)
-            if left and not approved:
-                return Prepared(earlier=view(before))
-            # In flight, it is only followed. Otherwise a person has said to go on.
-            await self.database.take_over(key, *owner)
-            before = await self._current(key)
-        if before is not None and before.state is PostingState.REJECTED and not approved:
-            return Prepared(posting=view(before))
-        if before is not None and before.state not in (PostingState.READY, PostingState.REJECTED):
-            return Prepared(posting=view(before))
+        person = order.approved_by if asked else None
+        if before is not None:
+            same_workflow = before.workflow_id == owner[0]
+            same_run = same_workflow and before.run_id == owner[1]
+            match before.state:
+                case PostingState.VOID | PostingState.REJECTED:
+                    # Our own run goes on after what it did not send. Anything else asks.
+                    own = same_run and before.state is PostingState.VOID
+                    if not own and person is None:
+                        if same_run:
+                            return Prepared(posting=view(before))
+                        return Prepared(earlier=view(before), note=_stopped(before, same_workflow))
+                case _ if not same_workflow:
+                    return await self._refused(before, owner)
+                case PostingState.READY:
+                    if not same_run and person is None:
+                        return Prepared(earlier=view(before), note=_stopped(before, True))
+                case PostingState.DISPATCHED | PostingState.UNRESOLVED:
+                    if not same_run:
+                        await self.database.take_over(key, *owner)
+                    return Prepared(posting=view(await self._current(key)))
+                case PostingState.CONFIRMED | PostingState.DISCREPANT:
+                    if not same_run:
+                        return await self._refused(before, owner)
+                    return Prepared(posting=view(before))
 
         reading = rules.with_values(order.reading, order.corrections)
         doc = reading.xml or reading.page
         assert doc is not None
         supplier_id = order.values.supplier_id
         assert supplier_id is not None
-
-        # The row others will see needs its billed lines, so the books are read for them first.
-        # This read is not part of the look.
-        async with self._erp() as erp:
-            records = await load_records(erp, supplier_id)
-        request = rules.build_request(order.values, doc, order.link, records)
-        if before is not None and before.state is PostingState.REJECTED:
-            assert order.approved_by is not None
-            await self.database.transition(
-                key,
-                PostingState.REJECTED,
-                PostingState.READY,
-                attempt=before.attempt,
-                actor=order.approved_by,
-                owner=owner,
-            )
-            before = await self._current(key)
-        row, wrote = await self.database.prepare(
-            request,
-            rules.payload_hash(request),
-            *owner,
-            attempt=None if before is None else before.attempt,
-        )
-        if (row.workflow_id, row.run_id) != owner:
-            return await self._refused(row, owner)
-        if row.state is not PostingState.READY:
-            return Prepared(posting=view(row))
-
-        others = await self.database.requests_of_supplier(supplier_id, key, owner[0])
         async with self._erp() as erp:
             records = await load_records(erp, supplier_id, named_orders(doc))
-        books = rules.with_our_rows(records, others)
-        request = rules.build_request(order.values, doc, order.link, books)
-        checked = rules.payload_hash(request)
-        row, _ = await self.database.prepare(
-            request, checked, *owner, attempt=row.attempt if wrote else None
-        )
-        checks = await self.steps.run_checks(
-            order.document, reading, books, order.received_on, order.link
-        )
-        changed = rules.worse(order.seen, checks)
-        if changed:
-            await self.database.record(
-                Event(
-                    workflow_id=owner[0],
-                    step=None,
-                    actor="system",
-                    action="changed before posting",
-                    data={
-                        "business_key": key,
-                        "checks": [c.model_dump(mode="json") for c in changed],
-                    },
-                )
+
+        for _ in range(ROUNDS):
+            revision = await self.database.revision(supplier_id)
+            others = await self.database.requests_of_supplier(supplier_id, key, owner[0])
+            books = rules.with_our_rows(records, others)
+            request = rules.build_request(order.values, doc, order.link, books)
+            checks = await self.steps.run_checks(
+                order.document, reading, books, order.received_on, order.link
             )
+            changed = rules.worse(order.seen, checks)
+            missing = rules.not_booked(doc, request)
+            if missing == order.shown_not_booked:
+                missing = ()
+            if changed or missing:
+                return await self._stop(owner, key, checks if changed else (), changed, missing)
+            checked = rules.payload_hash(request)
+            row = await self.database.reserve(
+                request,
+                checked,
+                *owner,
+                revision=revision,
+                attempt=None if before is None else before.attempt,
+                person=person,
+            )
+            if row is None:
+                continue
+            if (row.workflow_id, row.run_id) != owner:
+                return await self._refused(row, owner)
+            await self.probe(Point.PREPARE_AFTER)
+            return Prepared(posting=view(row), payload_hash=checked)
+        raise ApplicationError("the supplier's postings kept changing", type="BooksMoving")
+
+    async def _stop(
+        self,
+        owner: tuple[str, str],
+        key: str,
+        checks: tuple[CheckResult, ...],
+        changed: list[CheckResult],
+        missing: tuple[str, ...],
+    ) -> Prepared:
+        """Nothing is reserved, and what this workflow still held is given up."""
+        await self.database.release(owner[0], "stopped before posting, a person is asked")
+        await self.database.record(
+            Event(
+                workflow_id=owner[0],
+                step=None,
+                actor="system",
+                action="changed before posting",
+                data={
+                    "business_key": key,
+                    "checks": [c.model_dump(mode="json") for c in changed],
+                    "not_booked": list(missing),
+                },
+            )
+        )
         await self.probe(Point.PREPARE_AFTER)
-        return Prepared(posting=view(row), payload_hash=checked, changed=checks if changed else ())
+        return Prepared(changed=checks, not_booked=missing)
 
     async def _refused(self, posting: Posting, owner: tuple[str, str]) -> Prepared:
         refusal = f"already posted / being posted by {posting.workflow_id} ({posting.state})"
@@ -217,6 +233,11 @@ class PostingActivities:
             )
         )
         return Prepared(refusal=refusal)
+
+    @activity.defn
+    async def release(self, reason: str) -> None:
+        """The workflow will not send what it has reserved: free the goods."""
+        await self.database.release(_owner()[0], reason)
 
     @activity.defn
     async def dispatch(self, order: Dispatch) -> Dispatched:
@@ -281,7 +302,7 @@ class PostingActivities:
     async def _why_not(self, order: Dispatch) -> Dispatched:
         row = await self._current(order.business_key)
         ready = row.state is PostingState.READY and row.attempt == order.attempt
-        if ready and row.payload_hash != order.payload_hash:
+        if row.state is PostingState.VOID or (ready and row.payload_hash != order.payload_hash):
             return Dispatched(reason="the posting changed after it was checked", stale=True)
         settings = await self.database.settings()
         if settings.kill_switch:
@@ -292,11 +313,17 @@ class PostingActivities:
     async def close_attempt(self, order: Attempt) -> PostingView:
         """After a dispatch, however it ended: say what the row says.
 
-        A row still READY was not sent, and the withdrawal makes sure that a delayed execution
-        of the same dispatch cannot send it later.
+        A row still READY was not sent. It becomes VOID, so that it holds no goods and a
+        delayed execution of the same dispatch cannot send it later.
         """
         await self.probe(Point.CLOSE_BEFORE)
-        await self.database.withdraw(order.business_key, order.attempt)
+        await self.database.transition(
+            order.business_key,
+            PostingState.READY,
+            PostingState.VOID,
+            attempt=order.attempt,
+            detail="not sent",
+        )
         posting = await self._current(order.business_key)
         await self.probe(Point.CLOSE_AFTER)
         return view(posting)
@@ -383,6 +410,7 @@ class PostingActivities:
         found |= {e.entry_id: e for e in journal if e.reference == posting.request.reference}
         entry_id, detail = None, f"ledger of {day}: {order.evidence.reason}"
         named = order.evidence.entry_id
+        settled = PostingState.CONFIRMED
         if named is not None:
             # A named entry only ever confirms. It never leads to a resubmission.
             if named not in found:
@@ -392,9 +420,11 @@ class PostingActivities:
                     order,
                     f"no entry {named} under our reference; entries found: {listed}",
                 )
-            _, doubt = rules.compare(posting.request, list(found.values()))
+            exact, doubt = rules.compare(posting.request, list(found.values()))
             differs = rules.differences(posting.request, found[named])
             entry_id = named
+            if exact is None:
+                settled = PostingState.DISCREPANT
             detail = "; ".join(
                 part
                 for part in (
@@ -412,7 +442,7 @@ class PostingActivities:
         await self.database.transition(
             key,
             PostingState.UNRESOLVED,
-            PostingState.READY if entry_id is None else PostingState.CONFIRMED,
+            PostingState.READY if entry_id is None else settled,
             attempt=order.attempt,
             actor=order.evidence.name,
             detail=detail,

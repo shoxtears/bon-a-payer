@@ -81,10 +81,10 @@ async def test_a_delayed_prepare_cannot_change_what_was_approved(system: System)
     gate, reached = asyncio.Event(), asyncio.Event()
 
     class Slow(Database):
-        async def prepare(self, *args: object, **kwargs: object) -> object:  # type: ignore[override]
+        async def reserve(self, *args: object, **kwargs: object) -> object:  # type: ignore[override]
             reached.set()
             await gate.wait()
-            return await super().prepare(*args, **kwargs)  # type: ignore[arg-type]
+            return await super().reserve(*args, **kwargs)  # type: ignore[arg-type]
 
     env = as_workflow()
     zombie = system.posting_activities()
@@ -144,11 +144,10 @@ async def test_a_corrected_number_does_not_make_an_invoice_its_own_rival(system:
     key = second.posting.business_key
     assert first.posting.business_key != key
 
-    seen_by_itself = await system.database.requests_of_supplier("F001", key, "w")
-    seen_by_others = await system.database.requests_of_supplier("F001", key, "other")
-
-    assert seen_by_itself == []
-    assert [r.business_key for r in seen_by_others] == [first.posting.business_key]
+    # The reservation under the misread number is retired: nobody sees it as goods taken.
+    assert await system.state(first.posting.business_key) is PostingState.VOID
+    assert await system.database.requests_of_supplier("F001", key, "w") == []
+    assert await system.database.requests_of_supplier("F001", key, "other") == []
 
 
 async def test_the_send_deadline_is_measured_by_the_database(system: System) -> None:
@@ -221,20 +220,29 @@ async def test_a_new_run_follows_a_posting_left_in_flight_and_never_sends(system
     assert posting.run_id == second.result_run_id or posting.run_id == second.first_execution_run_id
 
 
-@pytest.mark.parametrize("state", [PostingState.READY, PostingState.REJECTED])
+@pytest.mark.parametrize("state", [PostingState.READY, PostingState.VOID, PostingState.REJECTED])
 async def test_a_new_run_asks_before_it_sends_a_posting_of_an_earlier_run(
     system: System, state: PostingState
 ) -> None:
     if state is PostingState.REJECTED:
         system.erp.fault(REFERENCE, "reject")
+    reserved = asyncio.Event()
 
     async def stop(point: str) -> None:
-        if state is PostingState.READY and point == Point.DISPATCH_BEFORE:
+        if point != Point.DISPATCH_BEFORE:
+            return
+        if state is PostingState.READY:  # an operator terminates it between the two
+            reserved.set()
+            await asyncio.sleep(3600)
+        if state is PostingState.VOID:
             await system.database.set_kill_switch(True, "test")
 
     async with system.worker(stop):
         first = await system.start(system.invoice())
-        await system.until(first, Phase.AWAITING_REVIEW)
+        if state is PostingState.READY:
+            await reserved.wait()
+        else:
+            await system.until(first, Phase.AWAITING_REVIEW)
         assert await system.state() is state
         await first.terminate()
         sent = system.sent()
@@ -243,7 +251,9 @@ async def test_a_new_run_asks_before_it_sends_a_posting_of_an_earlier_run(
     async with system.worker():
         second = await start_again(system, first)
         status = await system.until(second, Phase.AWAITING_REVIEW)
-        assert status.detail == f"an earlier run of this workflow left this posting {state}"
+        assert status.detail.startswith(
+            f"an earlier run of this workflow left this posting {state}"
+        )
         assert system.sent() == sent
 
         await system.approve(second)

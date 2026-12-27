@@ -132,7 +132,7 @@ async def test_shadow_switched_on_during_a_review_stops_the_dispatch(system: Sys
 
     assert "shadow" in status.detail
     assert system.sent() == 0
-    assert await system.state() is PostingState.READY
+    assert await system.state() is PostingState.VOID
 
 
 async def test_kill_switch_between_decision_and_dispatch(system: System) -> None:
@@ -146,7 +146,7 @@ async def test_kill_switch_between_decision_and_dispatch(system: System) -> None
         handle = await system.start(system.invoice())
         status = await system.until(handle, Phase.AWAITING_REVIEW)
         assert status.detail == "the kill switch stopped the posting"
-        assert await system.state() is PostingState.READY
+        assert await system.state() is PostingState.VOID
 
         await system.approve(handle)  # the switch is still on
         await system.until(handle, Phase.AWAITING_REVIEW)
@@ -311,31 +311,24 @@ async def test_only_our_own_refused_posting_is_reopened(system: System) -> None:
     await ActivityEnvironment().run(activities.dispatch, send)
     assert await system.state() is PostingState.REJECTED
 
-    async def move(**who: str) -> object:
-        return await system.database.transition(
-            KEY, PostingState.REJECTED, PostingState.READY, attempt=attempt.attempt, **who
+    with pytest.raises(IllegalTransition):  # ``reserve`` is the only way
+        await system.database.transition(
+            KEY, PostingState.REJECTED, PostingState.READY, attempt=attempt.attempt, actor="Claire"
         )
-
-    with pytest.raises(IllegalTransition):
-        await move()  # nobody's name and nobody's row
     posting = await system.database.posting(KEY)
     assert posting is not None
-    owner = (posting.workflow_id, posting.run_id)
-    with pytest.raises(IllegalTransition):
-        await system.database.transition(
-            KEY, PostingState.REJECTED, PostingState.READY, attempt=attempt.attempt, owner=owner
+    for number, person in ((attempt.attempt, None), (attempt.attempt - 1, "Claire")):
+        unchanged_row = await system.database.reserve(
+            posting.request,
+            posting.payload_hash,
+            posting.workflow_id,
+            posting.run_id,
+            revision=await system.database.revision("F001"),
+            attempt=number,
+            person=person,
         )
-    assert (
-        await system.database.transition(
-            KEY,
-            PostingState.REJECTED,
-            PostingState.READY,
-            attempt=attempt.attempt,
-            actor="Claire",
-            owner=("another", "run"),
-        )
-        is None
-    )
+        assert unchanged_row is not None
+        assert unchanged_row.state is PostingState.REJECTED
 
     order = prepare_order(invoice_doc())
     stale = order.model_copy(
@@ -547,7 +540,7 @@ async def test_of_two_entries_a_person_can_name_the_one_that_counts(system: Syst
         await handle.execute_update(InvoiceWorkflow.resolve, named)
         result = await handle.result()
 
-    assert result.state is FinalState.POSTED
+    assert result.state is FinalState.DISCREPANT
     assert result.erp_entry_id == second
     assert system.sent() == 3  # ours, and the two by hand
     posting = await system.database.posting(KEY)
@@ -569,7 +562,7 @@ async def test_an_entry_with_other_amounts_can_be_accepted(system: System) -> No
 
         named = ledger_of(day).model_copy(update={"entry_id": entry})
         await handle.execute_update(InvoiceWorkflow.resolve, named)
-        assert (await handle.result()).state is FinalState.POSTED
+        assert (await handle.result()).state is FinalState.DISCREPANT
 
     posting = await system.database.posting(KEY)
     assert posting is not None
@@ -594,7 +587,7 @@ async def test_naming_an_entry_never_leads_to_a_resubmission(system: System) -> 
 @pytest.mark.parametrize(
     ("point", "sent", "settles"),
     [
-        (Point.DISPATCH_BEFORE, 0, PostingState.READY),
+        (Point.DISPATCH_BEFORE, 0, PostingState.VOID),
         (Point.AFTER_MARK, 0, PostingState.UNRESOLVED),
         (Point.BEFORE_SEND, 0, PostingState.UNRESOLVED),
         (Point.AFTER_SEND, 1, PostingState.CONFIRMED),
@@ -607,7 +600,7 @@ async def test_a_dispatch_that_fails_anywhere_is_not_repeated(
 ) -> None:
     async with system.worker(raise_at(point)):
         handle = await system.start(system.invoice())
-        if settles is PostingState.READY:
+        if settles is PostingState.VOID:
             await system.until(handle, Phase.AWAITING_REVIEW)
         elif settles is PostingState.UNRESOLVED:
             await system.until(handle, Phase.UNRESOLVED)
@@ -670,7 +663,7 @@ async def test_a_delayed_dispatch_of_a_withdrawn_attempt_sends_nothing(system: S
 
     await ActivityEnvironment().run(activities.dispatch, order)
 
-    assert closed.state is PostingState.READY
+    assert closed.state is PostingState.VOID
     assert again.attempt == closed.attempt == attempt.attempt + 1
     assert system.sent() == 0
 

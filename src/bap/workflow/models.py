@@ -116,9 +116,13 @@ class Prepared(Model):
     payload_hash: str = ""
     """Of the request that was checked. The dispatch sends nothing else."""
     earlier: PostingView | None = None
-    """A READY or REJECTED row of an earlier run of this workflow: a person is asked first."""
+    """A row that was stopped, or left by an earlier run: a person is asked first."""
+    note: str = ""
+    """What stopped that row, for the question."""
     changed: tuple[CheckResult, ...] = ()
     """The ten checks as they are now, when they are worse than what was seen: nothing is sent."""
+    not_booked: tuple[str, ...] = ()
+    """Billed quantities that the request does not hold, not yet shown to the person."""
 
 
 class Attempt(Model):
@@ -137,7 +141,9 @@ class Prepare(Model):
     seen: tuple[CheckResult, ...]
     """The checks the decision was made on, or that the person who approved was shown."""
     asked_about: Attempt | None = None
-    """The refused or left over attempt that the person who approved was shown."""
+    """The refused or stopped attempt that the person who approved was shown."""
+    shown_not_booked: tuple[str, ...] = ()
+    """The ``not_booked`` sentences that the person who approved was shown."""
     approved_by: str | None = None
 
 

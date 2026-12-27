@@ -212,6 +212,7 @@ def make_worker(
             posting.prepare,
             posting.dispatch,
             posting.close_attempt,
+            posting.release,
             posting.reconcile,
             posting.resolve_from_ledger,
         ],
