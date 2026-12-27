@@ -20,15 +20,25 @@ async def create_database(dsn: str) -> None:
                 await connection.execute(create)
 
 
+async def _schema(connection: AsyncConnection) -> str:
+    """The schema to drop, unless it holds the development books."""
+    cursor = await connection.execute("SELECT current_database(), current_schema()")
+    row = await cursor.fetchone()
+    assert row is not None
+    database, schema = row
+    if (database, schema) == ("bap", "public"):
+        raise ValueError("refusing to empty the development database")
+    return str(schema)
+
+
+async def check_may_be_emptied(dsn: str) -> None:
+    async with await AsyncConnection.connect(dsn, autocommit=True) as connection:
+        await _schema(connection)
+
+
 async def empty_schema(dsn: str) -> None:
     """Drop everything in the schema that ``dsn`` writes to. Never in the development books."""
     async with await AsyncConnection.connect(dsn, autocommit=True) as connection:
-        cursor = await connection.execute("SELECT current_database(), current_schema()")
-        row = await cursor.fetchone()
-        assert row is not None
-        database, schema = row
-        if (database, schema) == ("bap", "public"):
-            raise ValueError("refusing to empty the development database")
-        name = sql.Identifier(str(schema))
+        name = sql.Identifier(await _schema(connection))
         await connection.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(name))
         await connection.execute(sql.SQL("CREATE SCHEMA {}").format(name))

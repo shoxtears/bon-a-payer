@@ -27,7 +27,7 @@ from bap.eval import data
 from bap.extract.router import Router
 from bap.read.container import open_file
 from bap.workflow.documents import Documents
-from services.api import models, views
+from services.api import intake, models, views
 from services.api.app import create_app
 from services.api.context import Context
 from services.gateway.recordings import JSON_OBJECT, Recordings
@@ -155,6 +155,59 @@ async def test_a_fresh_volume_on_an_old_database_starts_the_demo_over(
     assert len(sent) == 24
     assert {row.document for row in rows} == set(sent)
     assert again == []
+
+
+@pytest.mark.parametrize("demo", [False, True])
+async def test_the_seed_ends_no_workflow_of_a_system_that_is_not_the_demo(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, demo: bool
+) -> None:
+    """Without the demo's flag, and with the flag on the development database."""
+    asked: list[str] = []
+
+    async def held(*_: object) -> list[views.Row]:
+        return [views.Row.model_construct(document="0" * 64)]
+
+    async def running(_: Context, document: str) -> None:
+        asked.append(document)
+
+    monkeypatch.setattr(views, "summaries", held)
+    monkeypatch.setattr(intake, "workflow_status", running)
+    context = Context(
+        database=Database(DSN),
+        documents=Documents(tmp_path),
+        temporal=await Client.connect("127.0.0.1:1", lazy=True),
+        task_queue="",
+        erp_url="",
+        calibration=tmp_path,
+        page_cache=tmp_path,
+        demo=demo,
+    )
+
+    with pytest.raises(ValueError, match="refusing to empty"):
+        await seed.seed(context, FIXTURES)
+
+    assert asked == []
+
+
+def test_the_seed_command_needs_the_demo_flag(tmp_path: Path) -> None:
+    env = environment(
+        tmp_path / "unused",
+        BAP_DATABASE_URL="postgresql://nobody@127.0.0.1:1/nothing",
+        BAP_TEMPORAL="127.0.0.1:1",
+    )
+    env.pop("BAP_DEMO", None)
+
+    ran = subprocess.run(
+        [sys.executable, "-m", "bap.demo.seed"],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+    assert ran.returncode == 1
+    assert ran.stderr.strip() == "BAP_DEMO is not 1: the seed is for the demo only"
 
 
 async def test_a_second_api_on_the_same_database_leaves_the_first_alone() -> None:

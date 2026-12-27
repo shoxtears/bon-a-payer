@@ -3,6 +3,7 @@
 import asyncio
 import contextlib
 import os
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -27,7 +28,10 @@ SETTLED = (
 
 async def empty(context: Context, why: str) -> None:
     """A new schema and empty ERP books, with no workflow of the old ones left running."""
+    if not context.demo:
+        raise ValueError("refusing to empty a system that is not the demo")
     dsn = context.database.dsn
+    await database.check_may_be_emptied(dsn)  # before any workflow is ended
     for row in await views.summaries(dsn, context.prefix, models.View.ALL, None, 1000):
         if await intake.workflow_status(context, row.document) is not None:
             handle = context.temporal.get_workflow_handle(context.workflow_id(row.document))
@@ -94,6 +98,8 @@ async def seed(context: Context, folder: Path = files.FIXTURES) -> list[str]:
 
 
 async def main() -> None:
+    if os.environ.get("BAP_DEMO") != "1":
+        sys.exit("BAP_DEMO is not 1: the seed is for the demo only")
     context = await from_env(os.environ)
     folder = Path(os.environ.get("BAP_DEMO_FIXTURES", str(files.FIXTURES)))
     sent = await seed(context, folder)
