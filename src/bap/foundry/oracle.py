@@ -245,6 +245,10 @@ def _r1_complete(doc: InvoiceDoc) -> bool:
     )
 
 
+def _is_siret(text: str) -> bool:
+    return len(text) == 14 and text.isascii() and text.isdigit()
+
+
 def _identifiers_match(
     party: PartyFields, siren: str | None, vat_id: str | None, name: str
 ) -> bool:
@@ -253,7 +257,8 @@ def _identifiers_match(
     if party.siren.value is not None:
         shown.append(siren is not None and _compact(party.siren.value) == siren)
     if party.siret.value is not None:
-        shown.append(siren is not None and _compact(party.siret.value)[:9] == siren)
+        siret = _compact(party.siret.value)
+        shown.append(siren is not None and siret[:9] == siren and _is_siret(siret))
     if party.vat_id.value is not None:
         shown.append(vat_id is not None and _compact(party.vat_id.value) == vat_id)
     if shown:
@@ -330,6 +335,8 @@ def _r3_ordered(history: History, doc: InvoiceDoc) -> bool:
 
 
 def _r4_received_once(history: History, doc: InvoiceDoc) -> bool:
+    if any(line.quantity.value is not None and line.quantity.value <= 0 for line in doc.lines):
+        return False
     return _covered(history, _quantities(history, doc), set(history.billed_orders))
 
 
@@ -354,6 +361,8 @@ def _r5_price(history: History, doc: InvoiceDoc) -> bool:
         price = line.unit_price.value
         if price is None and line.net.value is not None and line.quantity.value:
             price = line.net.value / line.quantity.value
+        if price is not None and price < 0:
+            return False
         agreed = _agreed_price(history, _article(history, line))
         if price is None or agreed is None or price <= agreed:
             continue  # an article that is on no billed order breaks R3
@@ -419,6 +428,7 @@ def _r6_vat_table(doc: InvoiceDoc) -> bool:
     for adjustment in doc.adjustments:
         if adjustment.vat_rate.value is not None:
             bases[adjustment.vat_rate.value] += _signed(adjustment)
+    billed_rates = len(bases)
     for row in doc.vat_table:
         rate, base, tax = row.rate.value, row.base.value, row.tax.value
         if rate is None:
@@ -436,7 +446,7 @@ def _r6_vat_table(doc: InvoiceDoc) -> bool:
     if doc.total_vat.value is None:
         return True
     expected = sum((_round(base * rate / 100) for rate, base in bases.items()), Decimal(0))
-    return abs(doc.total_vat.value - expected) <= CENT * len(bases)
+    return abs(doc.total_vat.value - expected) <= CENT * billed_rates
 
 
 def _r6_total_with_vat(doc: InvoiceDoc) -> bool:

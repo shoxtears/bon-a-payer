@@ -85,6 +85,8 @@ def _check_unit_prices(case: Case, found: Findings) -> None:
             price = billed_price(line)
             if price is None:
                 found.miss(f"{line.label}: the unit price was not read")
+            elif price.amount < 0:
+                found.fail(f"{line.label}: the unit price {price} is negative")
             if line.quantity is None:
                 found.miss(f"{line.label}: the quantity was not read")
             if agreed is None:

@@ -3,14 +3,23 @@
 from collections.abc import Sequence
 from decimal import Decimal
 
-from bap.contracts import CheckResult, CheckStatus, Decision, Outcome
+from bap.contracts import CheckName, CheckResult, CheckStatus, Decision, Outcome
+
+
+def vetoed(checks: Sequence[CheckResult]) -> bool:
+    """Held at every threshold: a check failed, or the billed orders are not certain, and then
+    there is nothing to post against."""
+    return any(
+        check.status is CheckStatus.FAILED
+        or (check.name is CheckName.ORDER_LINK and check.status is CheckStatus.MISSING)
+        for check in checks
+    )
 
 
 def decide(checks: Sequence[CheckResult], threshold: int | None, alpha: Decimal | None) -> Decision:
-    """Any failed check holds. So does a missing threshold, and too many missing checks."""
-    failed = any(check.status is CheckStatus.FAILED for check in checks)
+    """A veto holds. So does a missing threshold, and so do too many missing checks."""
     score = sum(check.status is CheckStatus.MISSING for check in checks)
-    approve = not failed and threshold is not None and score <= threshold
+    approve = not vetoed(checks) and threshold is not None and score <= threshold
     return Decision(
         outcome=Outcome.APPROVE if approve else Outcome.HOLD,
         checks=tuple(checks),

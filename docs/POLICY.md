@@ -45,7 +45,7 @@ and a net amount, and a total including VAT.
 - The supplier is on our books. Every supplier identifier on the invoice equals the one on record.
   If there is none, the name equals the name on record. If an identifier is shown and correct, a
   different name, such as a trading name, does not matter.
-- A SIRET is correct when its first nine digits are the SIREN on record. Companies have several
+- A SIRET is correct when it has 14 digits and the first nine are the SIREN on record. Companies have several
   establishments.
 
 ### R3. The goods were ordered
@@ -67,6 +67,8 @@ and a net amount, and a total including VAT.
 - For every billed article, the quantity on this invoice plus the quantity already billed on
   earlier invoices against the billed orders is at most the quantity accepted in the goods
   receipts of those orders.
+- The quantity of every line is greater than zero. An invoice with a line that takes goods back
+  is held, because a return at a low price could hide an excess at a high one.
 - For goods ordered by weight, volume or length, the sum may exceed the accepted quantity by up
   to 1% of the accepted quantity. For goods ordered by the piece there is no tolerance.
 - What counts is the accepted quantity and not the ordered one. Partial deliveries billed in
@@ -81,7 +83,7 @@ and a net amount, and a total including VAT.
 - A billed unit price may exceed the agreed price by at most 2% of the agreed price.
 - In addition, the total excess over the whole invoice, that is the sum of quantity × (billed
   price − agreed price) over the lines billed above the agreed price, is at most 50.00 EUR.
-- A price below the agreed one is always accepted.
+- A price below the agreed one is always accepted, but a unit price is never negative.
 - Extra charges that are not on the order, such as freight or packaging, are accepted up to 25.00
   EUR in total before VAT.
 - Orders are in euros. An invoice in another currency is held.
@@ -100,7 +102,7 @@ and a net amount, and a total including VAT.
   - for every VAT rate shown in the VAT table: tax = base × rate, rounded;
   - total including VAT = total before VAT + total VAT.
 - Total VAT equals the sum over all rates of base × rate, each rounded, within 0.01 EUR for each
-  rate on the invoice. The base is the one in the VAT table. If the invoice has no VAT table, it
+  rate that a line, a charge or an allowance has. The base is the one in the VAT table. If the invoice has no VAT table, it
   is the net amounts plus charges minus allowances at that rate.
 
 ### R7. The bank account is known
@@ -148,8 +150,9 @@ the books. Each check reports one of four results.
 | `not_applicable` | The rule does not apply to this kind of document. |
 
 `failed` takes precedence over `missing` within one check. A single `failed` holds the invoice.
-How many `missing` results are acceptable is decided by the calibrated threshold and is not part
-of this policy.
+So does an `order_link` that is still `missing` after the order search: a posting names the orders
+it bills, and here they are not certain. How many other `missing` results are acceptable is decided
+by the calibrated threshold and is not part of this policy.
 
 If a file has XML, the values for the checks come from the XML. Otherwise they come from the page.
 The known orders are the order numbers stated on the invoice that exist on our books, together
@@ -202,3 +205,6 @@ Disagreements between the generator and the matching code, and how the text was 
 | 2026-12-27 | author of the matching code | R6: without a VAT table, freight was missing from the base of the total VAT | charges and allowances are part of the base |
 | 2026-12-27 | author of the generator | R3 did not mention invoices that name only some of their orders | they satisfy R3; the checks hold them, and part 2 says why |
 | 2026-12-27 | author of the matching code | part 2: an order number that was seen but not read could turn into `failed` | the checks on orders report `missing` in that case |
+| 2026-12-27 | code review | R4 and R5: 1,010 pieces at 2.52 and a return of 1,000 pieces at 0.10 add up to the 10 pieces accepted, at prices below the agreed one | every quantity is greater than zero and no unit price is negative |
+| 2026-12-27 | code review | R6: every empty rate in the VAT table added a cent to the tolerance of the total VAT | only rates of lines, charges and allowances count |
+| 2026-12-27 | code review | R2: a SIRET with the right first nine characters and any ending was correct | it must have 14 digits |

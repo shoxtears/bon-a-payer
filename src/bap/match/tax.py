@@ -213,7 +213,9 @@ def _check_total_vat(case: Case, extras: list[Extra], rows: list[Row], found: Fi
         found.miss("The total VAT cannot be computed, a rate or a base was not read")
     else:
         computed = sum((_tax_on(base, rate) for rate, base in bases), Decimal(0))
-        tolerance = EQUATION_TOLERANCE * len(set(rates))
+        # an empty row of the VAT table must not widen the tolerance
+        billed = {line.vat_rate for line in case.lines} | {extra.rate for extra in extras}
+        tolerance = EQUATION_TOLERANCE * len(billed)
         compared = f"Total VAT: stated {euros(stated)}, computed {euros(computed)}"
         if abs(stated - computed) <= tolerance:
             found.hold(compared)

@@ -134,6 +134,15 @@ def test_quantity_counts_all_billed_orders_together() -> None:
     assert status(CheckName.QUANTITY, doc, records) is OK
 
 
+@pytest.mark.parametrize("quantity", ["-1000", "0"])
+def test_a_return_line_cannot_hide_an_excess(quantity: str) -> None:
+    # 1,010 pieces at the full price and 1,000 taken back at a low one: 10 pieces were accepted
+    doc = invoice((line(quantity="1010"), line(quantity="-1000", price="0.10")))
+    assert status(CheckName.QUANTITY, doc) is FAILED
+    single = invoice((line(), line(quantity=quantity, price="0.10")))
+    assert status(CheckName.QUANTITY, single) is FAILED
+
+
 def test_quantity_missing_when_not_read() -> None:
     assert status(CheckName.QUANTITY, invoice((line(quantity=None, net="1"),))) is MISSING
 
@@ -157,6 +166,7 @@ def test_an_unread_order_number_cannot_fail_the_order_based_checks() -> None:
     "doc",
     [
         invoice((line(price="2.60"),)),
+        invoice((line(), line(quantity="1", price="-0.01"))),
         invoice(adjustments=(charge("26"),)),
         invoice().model_copy(update={"currency": text("USD")}),
     ],
@@ -387,6 +397,7 @@ def with_buyer(**fields: str) -> InvoiceDoc:
     [
         with_supplier(siren="111111111", name=SUPPLIER.name),
         with_supplier(siret="11111111100011", siren="552081317"),
+        with_supplier(siret="552081317ABC"),
         with_supplier(vat_id="FR00111111111"),
         with_supplier(name="Someone Else"),
         with_buyer(siren="111111111"),

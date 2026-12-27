@@ -1,5 +1,6 @@
 """R2: who the supplier and the buyer are."""
 
+import re
 from dataclasses import dataclass
 
 from bap.contracts import CheckName, CheckResult, Company, PartyFields, SupplierRecord
@@ -8,6 +9,7 @@ from .findings import Findings
 from .normalise import company_name, identifier
 from .values import read_text, shown
 
+SIRET = re.compile(r"[0-9]{14}")
 _LABELS = {"siren": "SIREN", "siret": "SIRET", "vat_id": "VAT number"}
 
 
@@ -32,9 +34,9 @@ def is_correct(read: Identifier, company: Company) -> bool | None:
     expected = identifier(recorded or "")
     if not expected:
         return None
-    # a SIRET is one establishment of the company with this SIREN
-    value = read.value[:9] if read.kind == "siret" else read.value
-    return value == expected
+    if read.kind == "siret":  # one establishment of the company with this SIREN
+        return SIRET.fullmatch(read.value) is not None and read.value[:9] == expected
+    return read.value == expected
 
 
 def is_name_of(name: str, company: Company) -> bool:

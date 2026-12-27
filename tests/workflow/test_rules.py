@@ -43,6 +43,8 @@ MISSING, FAILED = CheckStatus.MISSING, CheckStatus.FAILED
         ({"price": MISSING}, 0, Outcome.HOLD),
         ({"price": FAILED}, 10, Outcome.HOLD),
         ({}, None, Outcome.HOLD),
+        # nothing can be posted when the billed orders are not certain
+        ({"order_link": MISSING}, 10, Outcome.HOLD),
     ],
 )
 def test_decide(statuses: dict[str, CheckStatus], threshold: int | None, outcome: Outcome) -> None:

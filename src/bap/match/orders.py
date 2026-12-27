@@ -102,6 +102,8 @@ def check_quantity(case: Case) -> CheckResult:
         for line in lines:
             if line.quantity is None:
                 found.miss(f"{line.label}: the quantity was not read")
+            elif line.quantity <= 0:
+                found.fail(f"{line.label}: the quantity {plain(line.quantity)} is not above zero")
         now = sum(read, Decimal(0))
         earlier = case.billed_earlier(article, case.order_numbers)
         limit = case.quantity_limit(article, case.orders)

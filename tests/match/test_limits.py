@@ -132,6 +132,15 @@ def test_total_vat_has_a_cent_for_each_rate(off: str, expected: CheckStatus) -> 
     assert status(CheckName.TAX, doc, records) is expected
 
 
+def test_an_empty_rate_does_not_widen_the_tolerance() -> None:
+    doc = invoice()
+    empty = VatRow(rate=num("7"), base=num("0"), tax=num("0"))
+    doc = doc.model_copy(update={"vat_table": (*doc.vat_table, empty)})
+    assert status(CheckName.TAX, doc) is OK
+    doc = consistent_gross(shifted(doc, "total_vat", "0.02"))
+    assert status(CheckName.TAX, doc) is FAILED
+
+
 @pytest.mark.parametrize(
     ("page_total", "expected"), [("30.244", OK), ("30.235", OK), ("30.25", FAILED)]
 )

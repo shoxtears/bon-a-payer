@@ -197,7 +197,7 @@ def _account(start: int = -100, end: int | None = None, verified: bool = True) -
     )
 
 
-def _two_rates(doc: InvoiceDoc) -> InvoiceDoc:
+def _empty_rate(doc: InvoiceDoc) -> InvoiceDoc:
     empty = VatRow(rate=_num("0"), base=_num("0"), tax=_num("0"))
     return doc.model_copy(update={"vat_table": (*doc.vat_table, empty)})
 
@@ -235,15 +235,17 @@ LIMITS: list[tuple[str, History, History, str]] = [
         _history(_doc("7"), accepted="10", earlier=(_earlier("X1", "4", "48.00"),)),
         "R4",
     ),
+    ("quantity above zero", _history(_doc("1")), _history(_doc("0")), "R4"),
+    ("price not negative", _history(_doc(price="0")), _history(_doc(price="-0.01")), "R5"),
     ("line net", _history(_doc(line_off="0.01")), _history(_doc(line_off="0.02")), "R6"),
     ("total net", _history(_doc(net_off="-0.01")), _history(_doc(net_off="-0.02")), "R6"),
     ("VAT base", _history(_doc(base_off="0.01")), _history(_doc(base_off="0.02")), "R6"),
     ("VAT tax", _history(_doc(tax_off="0.01")), _history(_doc(tax_off="0.02")), "R6"),
     ("total VAT", _history(_doc(vat_off="0.01")), _history(_doc(vat_off="0.02")), "R6"),
     (
-        "total VAT, 0.01 for each of two rates",
-        _history(_two_rates(_doc(vat_off="0.02"))),
-        _history(_two_rates(_doc(vat_off="0.03"))),
+        "total VAT, an empty rate in the VAT table adds nothing",
+        _history(_empty_rate(_doc(vat_off="0.01"))),
+        _history(_empty_rate(_doc(vat_off="0.02"))),
         "R6",
     ),
     ("total gross", _history(_doc(gross_off="0.01")), _history(_doc(gross_off="0.02")), "R6"),
@@ -315,6 +317,8 @@ def test_parties() -> None:
     assert _broken(_history(doc.model_copy(update={"supplier": by_name}))) == ()
     wrong = PartyFields(name=_text("Comptoir Brobac SAS"), siret=_text("99999999900011"))
     assert _broken(_history(doc.model_copy(update={"supplier": wrong}))) == ("R2",)
+    short = PartyFields(name=_text("Comptoir Brobac SAS"), siret=_text("012345674ABC"))
+    assert _broken(_history(doc.model_copy(update={"supplier": short}))) == ("R2",)
 
 
 def _with_twin_order(history: History, accepted: str) -> History:

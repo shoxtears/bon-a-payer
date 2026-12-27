@@ -7,12 +7,13 @@ from bap.contracts import CheckStatus, History, Model
 from bap.foundry.oracle import oracle
 from bap.match.normalise import reference
 from bap.pipeline import Judgement
+from bap.risk.decide import vetoed
 from bap.workflow.models import Values
 
 
 class Scored(Model):
     vetoed: bool
-    """A check failed, or a value that a posting needs is missing. Never approved alone."""
+    """``bap.risk.decide.vetoed``, or a value that a posting needs is missing."""
     score: int
     """Number of checks with the result ``missing``."""
     loss: bool
@@ -49,12 +50,11 @@ def differing_values(history: History, values: Values) -> list[str]:
 
 
 def score(history: History, judgement: Judgement) -> Scored:
-    failed = any(c.status is CheckStatus.FAILED for c in judgement.checks)
     policy = not oracle(history).should_approve
     orders = set(judgement.values.orders) != set(history.billed_orders)
     values = bool(differing_values(history, judgement.values))
     return Scored(
-        vetoed=failed or bool(judgement.values.missing()),
+        vetoed=vetoed(judgement.checks) or bool(judgement.values.missing()),
         score=sum(c.status is CheckStatus.MISSING for c in judgement.checks),
         loss=policy or orders or values,
         loss_policy=policy,
