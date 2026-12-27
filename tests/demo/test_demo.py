@@ -27,6 +27,7 @@ from bap.eval import data
 from bap.extract.router import Router
 from bap.read.container import open_file
 from bap.workflow.documents import Documents
+from services.api import models, views
 from services.api.app import create_app
 from services.api.context import Context
 from services.gateway.recordings import JSON_OBJECT, Recordings
@@ -114,6 +115,48 @@ async def test_a_second_reset_or_crash_is_refused_while_one_runs(
     assert [(r.status_code, r.json()["detail"]) for r in (during, again)] == [(409, says)] * 2
 
 
+async def test_a_fresh_volume_on_an_old_database_starts_the_demo_over(
+    tmp_path: Path, erp: Erp, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def at_once(context: Context, documents: list[str]) -> list[object]:
+        return []  # no worker runs here
+
+    monkeypatch.setattr(seed, "settled", at_once)
+    async with database_schema() as database:
+        await crash.prepare(database.dsn)
+        context = Context(
+            database=database,
+            documents=Documents(tmp_path / "documents"),
+            temporal=await worker.connect(TEMPORAL, identity="bap-test"),
+            task_queue=f"nobody-{time.monotonic_ns()}",
+            erp_url=erp.url,
+            calibration=FIXTURES / "calibration.json",
+            page_cache=tmp_path / "pages",
+            demo=True,
+        )
+        # A row of an earlier run, whose file is gone with that run's volume.
+        async with await AsyncConnection.connect(database.dsn) as connection:
+            await connection.execute(
+                "INSERT INTO invoices (document, file_name, received_on)"
+                " VALUES (%s, 'old.pdf', '2026-01-01')",
+                ("0" * 64,),
+            )
+        try:
+            sent = await seed.seed(context, FIXTURES)
+            rows = await views.summaries(database.dsn, context.prefix, models.View.ALL, None, 100)
+            again = await seed.seed(context, FIXTURES)
+        finally:
+            for invoice in files.manifest(FIXTURES).invoices:
+                digest = context.documents.put(files.content(invoice, FIXTURES))
+                with contextlib.suppress(RPCError):  # not started
+                    handle = context.temporal.get_workflow_handle(context.workflow_id(digest))
+                    await handle.terminate("test over")
+
+    assert len(sent) == 24
+    assert {row.document for row in rows} == set(sent)
+    assert again == []
+
+
 async def test_a_second_api_on_the_same_database_leaves_the_first_alone() -> None:
     name = f"bap_test_{uuid.uuid4().hex}"
     dsn = make_conninfo(DSN, dbname=name)
@@ -139,6 +182,23 @@ def test_the_demo_certificate_is_for_this_software() -> None:
 
     assert not found.differences, f"{found.reason}: run `make demo-certificate` and commit it"
     assert any(c.threshold is not None for c in found.certificates)
+
+
+def test_the_demo_names_its_own_certificate() -> None:
+    """``reports/calibration.json`` is stale after each change of the code that decides."""
+    compose = (ROOT / "docker-compose.yml").read_text()
+    certificate = (files.FIXTURES / "calibration.json").as_posix()
+
+    assert f"BAP_CALIBRATION: &demo-certificate {certificate}\n" in compose  # the API
+    assert "BAP_CALIBRATION: *demo-certificate\n" in compose  # the worker
+
+
+def test_no_demo_process_owns_the_network_of_the_others() -> None:
+    """A restarted container gets a new network. Those that shared its old one would be cut off."""
+    compose = (ROOT / "docker-compose.yml").read_text()
+
+    assert compose.count("network_mode: service:net\n") == 4  # API, ERP, gateway, worker
+    assert compose.count("network_mode:") == 4
 
 
 def test_the_demo_holds_what_it_promises() -> None:

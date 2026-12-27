@@ -1,16 +1,13 @@
 """The two buttons of the demo. Mounted only when ``BAP_DEMO=1``."""
 
 import asyncio
-import contextlib
 import logging
 
 import httpx
 from fastapi import APIRouter, HTTPException
-from temporalio.service import RPCError
 
 from bap.contracts import Mode, Model
-from bap.db.migrate import migrate
-from bap.demo import crash, database, files, seed
+from bap.demo import crash, files, seed
 from bap.workflow import worker
 from services.api import intake, models, views
 from services.api.app import User
@@ -90,18 +87,7 @@ class Demo:
         self._refuse_while_locked()
         async with self._lock:
             await self._refuse_while_busy()
-            dsn = self.context.database.dsn
-            for row in await views.summaries(dsn, self.context.prefix, models.View.ALL, None, 1000):
-                if await intake.workflow_status(self.context, row.document) is not None:
-                    workflow_id = self.context.workflow_id(row.document)
-                    handle = self.context.temporal.get_workflow_handle(workflow_id)
-                    with contextlib.suppress(RPCError):  # it has finished
-                        await handle.terminate("the demo was reset")
-            await database.empty_schema(dsn)
-            await migrate(dsn)
-            await crash.prepare(dsn)
-            async with httpx.AsyncClient(base_url=self.context.erp_url, trust_env=False) as erp:
-                (await erp.post("/admin/reset")).raise_for_status()
+            await seed.empty(self.context, "the demo was reset")
             log.info("the demo was reset by %s", user)
             self._seeding = asyncio.create_task(self._seed())
 

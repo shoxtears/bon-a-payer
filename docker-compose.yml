@@ -63,14 +63,27 @@ services:
       retries: 60
     mem_limit: 1536m
 
-  # The demo: one image, no key, its own database and task queue. The ERP, the gateway and the
-  # worker share the network of the API, so that they reach each other on 127.0.0.1 and none of
-  # them is open to the host or to other containers. Only the API publishes a port.
-  api:
+  # The demo: one image, no key, its own database and task queue. The API, the ERP, the gateway
+  # and the worker share one network, so that they reach each other on 127.0.0.1 and none of
+  # them is open to the host or to other containers. Only the API's port is published.
+  # The network belongs to a container that only sleeps: each of the four can restart by itself.
+  net:
     build: .
     image: bap-demo
+    container_name: bap-demo-net
+    profiles: [demo]
+    command: ["sleep", "infinity"]
+    init: true
+    ports:
+      - "127.0.0.1:8200:8200"
+    mem_limit: 32m
+
+  api:
+    image: bap-demo
+    pull_policy: never
     container_name: bap-demo-api
     profiles: [demo]
+    network_mode: service:net
     command: ["python", "-m", "services.api"]
     environment:
       BAP_DEMO: "1"
@@ -80,8 +93,9 @@ services:
       BAP_TASK_QUEUE: bap-demo
       BAP_DOCUMENTS: /data/documents
       BAP_PAGE_CACHE: /data/pages
-    ports:
-      - "127.0.0.1:8200:8200"
+      # The demo's certificate, made from dev and saying so. reports/calibration.json holds
+      # for one version of the deciding code only. See `make demo-certificate`.
+      BAP_CALIBRATION: &demo-certificate fixtures/demo/calibration.json
     volumes:
       - demo-data:/data
     depends_on:
@@ -94,14 +108,14 @@ services:
       interval: 3s
       timeout: 5s
       retries: 40
-    mem_limit: 512m
+    mem_limit: 768m
 
   erp:
     image: bap-demo
     pull_policy: never
     container_name: bap-demo-erp
     profiles: [demo]
-    network_mode: service:api
+    network_mode: service:net
     command: ["python", "-m", "services.erp"]
     environment:
       BAP_ERP_ADMIN: "1"
@@ -125,7 +139,7 @@ services:
     pull_policy: never
     container_name: bap-demo-gateway
     profiles: [demo]
-    network_mode: service:api
+    network_mode: service:net
     command: ["python", "-m", "services.gateway"]
     environment:
       BAP_GATEWAY_MODE: replay
@@ -148,7 +162,7 @@ services:
     pull_policy: never
     container_name: bap-demo-worker
     profiles: [demo]
-    network_mode: service:api
+    network_mode: service:net
     # The worker as a child that the demo can kill.
     command: ["python", "-m", "bap.demo.supervisor"]
     init: true
@@ -160,6 +174,7 @@ services:
       BAP_TEMPORAL: temporal:7233
       BAP_TASK_QUEUE: bap-demo
       BAP_DOCUMENTS: /data/documents
+      BAP_CALIBRATION: *demo-certificate
       BAP_GATEWAY_LABEL: demo
       BAP_ERP_COMMIT_DELAY: "15"
     volumes:
@@ -169,7 +184,7 @@ services:
         condition: service_healthy
       gateway:
         condition: service_healthy
-    mem_limit: 1536m
+    mem_limit: 2g
 
 volumes:
   demo-data:

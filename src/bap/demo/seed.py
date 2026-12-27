@@ -1,13 +1,16 @@
 """``python -m bap.demo.seed``: load the books into the ERP and send the invoices."""
 
 import asyncio
+import contextlib
 import os
 from collections import Counter
 from pathlib import Path
 
 import httpx
+from temporalio.service import RPCError
 
-from bap.demo import files
+from bap.db.migrate import migrate
+from bap.demo import crash, database, files
 from bap.erp_client import world_to_erp
 from bap.workflow import worker
 from services.api import intake, models, views
@@ -20,6 +23,21 @@ SETTLED = (
     models.Phase.AWAITING_REVIEW,
     models.Phase.DISCREPANT,
 )
+
+
+async def empty(context: Context, why: str) -> None:
+    """A new schema and empty ERP books, with no workflow of the old ones left running."""
+    dsn = context.database.dsn
+    for row in await views.summaries(dsn, context.prefix, models.View.ALL, None, 1000):
+        if await intake.workflow_status(context, row.document) is not None:
+            handle = context.temporal.get_workflow_handle(context.workflow_id(row.document))
+            with contextlib.suppress(RPCError):  # it has finished
+                await handle.terminate(why)
+    await database.empty_schema(dsn)
+    await migrate(dsn)
+    await crash.prepare(dsn)
+    async with httpx.AsyncClient(base_url=context.erp_url, trust_env=False) as erp:
+        (await erp.post("/admin/reset")).raise_for_status()
 
 
 async def _set_up(context: Context, folder: Path) -> None:
@@ -39,8 +57,11 @@ async def _send(context: Context, invoice: files.DemoInvoice, folder: Path) -> s
     return received.id
 
 
-async def settled(context: Context, documents: list[str], seconds: float = 300) -> list[views.Row]:
-    """Wait until each of them is posted, held or with a person."""
+async def settled(context: Context, documents: list[str], seconds: float = 900) -> list[views.Row]:
+    """Wait until each of them is posted, held or with a person.
+
+    Long, because the scans are read by OCR one at a time, which takes minutes on a busy machine.
+    """
     async with asyncio.timeout(seconds):
         while True:
             dsn, prefix = context.database.dsn, context.prefix
@@ -54,8 +75,12 @@ async def settled(context: Context, documents: list[str], seconds: float = 300) 
 async def seed(context: Context, folder: Path = files.FIXTURES) -> list[str]:
     """The ids of the invoices sent. Nothing happens when the demo already holds invoices."""
     dsn = context.database.dsn
-    if await views.summaries(dsn, context.prefix, models.View.ALL, None, 1):
-        return []
+    held = await views.summaries(dsn, context.prefix, models.View.ALL, None, 1000)
+    if held:
+        # The database can outlive the volume with the files and the ERP books.
+        if any((context.documents.directory / row.document).exists() for row in held):
+            return []
+        await empty(context, "the demo's volume is new")
     await _set_up(context, folder)
     invoices = files.manifest(folder).invoices
     later = (files.Group.REPEATED, files.Group.SPARE)

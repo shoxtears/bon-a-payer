@@ -58,7 +58,7 @@ demo-certificate: ## Certify the demo's thresholds for the code as it is now (no
 	.venv/bin/python -m bap.demo.certify
 
 demo-down: ## Stop and remove the containers of the demo
-	$(DEMO) rm --stop --force worker gateway erp api
+	$(DEMO) rm --stop --force worker gateway erp api net
 
 report: ## Write docs/EVALUATION.md, the generated blocks, the figures and reports/cv.md
 	.venv/bin/python -m bap.eval.report
