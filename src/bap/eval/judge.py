@@ -8,7 +8,7 @@ from collections.abc import Iterable
 from decimal import Decimal
 
 from bap.contracts import CheckStatus, History, Model, PostingRequest
-from bap.foundry.oracle import _quantities, oracle  # pyright: ignore[reportPrivateUsage]
+from bap.foundry.oracle import oracle, quantities_of
 from bap.match.normalise import reference
 from bap.pipeline import Judgement
 from bap.workflow.models import Values
@@ -67,7 +67,7 @@ def booked_wrongly(history: History, request: PostingRequest) -> bool:
     """
     doc = history.xml or history.page
     assert doc is not None
-    billed = _per_article(_quantities(history, doc).items())
+    billed = _per_article(quantities_of(history, doc).items())
     booked = _per_article((row.article, row.quantity) for row in request.lines)
     elsewhere = any(row.order_number not in history.billed_orders for row in request.lines)
     return booked != billed or elsewhere

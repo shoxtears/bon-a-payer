@@ -19,6 +19,7 @@ from bap.orders.contained import HAIKU as AGENT_MODEL
 # Files and folders of the package.
 DECIDES = (
     "contracts.py",
+    "erp_client.py",
     "extract",
     "match",
     "orders",
@@ -26,7 +27,9 @@ DECIDES = (
     "read",
     "risk",
     "verify",
+    "workflow/activities.py",
     "workflow/allocate.py",
+    "workflow/models.py",
     "workflow/posting.py",
 )
 AGENT_PROMPT = "orders/agent.py:SYSTEM_PROMPT"

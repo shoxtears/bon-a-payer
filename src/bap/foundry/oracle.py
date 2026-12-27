@@ -161,7 +161,8 @@ def _article(history: History, line: InvoiceLine) -> str:
     return " ".join(description)
 
 
-def _quantities(history: History, doc: InvoiceDoc) -> dict[str, Decimal]:
+def quantities_of(history: History, doc: InvoiceDoc) -> dict[str, Decimal]:
+    """The billed quantity of each article."""
     total: defaultdict[str, Decimal] = defaultdict(Decimal)
     for line in doc.lines:
         if line.quantity.value is not None:
@@ -342,14 +343,14 @@ def _r3_ordered(history: History, doc: InvoiceDoc) -> bool:
 def _r4_received_once(history: History, doc: InvoiceDoc) -> bool:
     if any(line.quantity.value is not None and line.quantity.value <= 0 for line in doc.lines):
         return False
-    return _covered(history, _quantities(history, doc), set(history.billed_orders))
+    return _covered(history, quantities_of(history, doc), set(history.billed_orders))
 
 
 def _r4_kinds(history: History, doc: InvoiceDoc) -> set[Problem]:
     """Too much on this invoice alone, or only together with the earlier ones."""
     stock = _stock(history, set(history.billed_orders))
     kinds: set[Problem] = set()
-    for article, quantity in _quantities(history, doc).items():
+    for article, quantity in quantities_of(history, doc).items():
         limit, earlier = stock[article]
         if quantity > limit:
             kinds.add(Problem.QUANTITY_ABOVE_RECEIPT)
@@ -544,7 +545,7 @@ def _r8_earlier(history: History, doc: InvoiceDoc) -> Problem | None:
     """Which kind of second invoice this is, if it is one."""
     supplier_id = _supplier(history).supplier_id
     number = _number(doc.number.value or "")
-    quantities = _quantities(history, doc)
+    quantities = quantities_of(history, doc)
     reissued = False
     for earlier in history.records.invoices:
         if earlier.supplier_id != supplier_id:
