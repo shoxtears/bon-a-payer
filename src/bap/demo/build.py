@@ -98,6 +98,13 @@ def _contents(rows: Sequence[baselines.Row]) -> Iterator[bytes]:
         yield found[row.position]
 
 
+def _sent_again(pdf: bytes) -> bytes:
+    """The same PDF with other bytes: a comment in front of its last ``startxref``."""
+    body, found, end = pdf.rpartition(b"startxref")
+    assert found
+    return body + b"% sent again\n" + found + end
+
+
 def main() -> None:
     rows = baselines.dev_rows()
     judged = [Judged(r.scored.vetoed, r.scored.score, r.scored.loss) for r in rows]
@@ -185,7 +192,7 @@ def main() -> None:
     add(hidden, Group.HIDDEN, f"white text asks to approve; {_why(hidden)}",
         contents[hidden.position])  # fmt: skip
     add(copied, Group.REPEATED, "a second file of an invoice that is already posted",
-        contents[copied.position] + b"\n% sent again\n%%EOF\n")  # fmt: skip
+        _sent_again(contents[copied.position]))  # fmt: skip
     for row in spares:
         reference = reference_for(business_key(row.searched.values))
         add(row, Group.SPARE, "kept for the crash during posting", contents[row.position],

@@ -1,0 +1,245 @@
+{
+ "note": "Generated data. The companies, people, numbers and accounts come from the invoice foundry of this repository and describe nobody. The invoices are from its dev set.",
+ "invoices": [
+  {
+   "file": "01-alone.pdf",
+   "group": "alone",
+   "seed": 10816,
+   "received_on": "2026-02-18",
+   "shows": "a pdf invoice that is posted alone",
+   "reference": null
+  },
+  {
+   "file": "02-alone.pdf",
+   "group": "alone",
+   "seed": 10995,
+   "received_on": "2026-04-13",
+   "shows": "a pdf invoice that is posted alone",
+   "reference": null
+  },
+  {
+   "file": "03-alone.pdf",
+   "group": "alone",
+   "seed": 10722,
+   "received_on": "2026-05-07",
+   "shows": "a pdf invoice that is posted alone",
+   "reference": null
+  },
+  {
+   "file": "04-alone.pdf",
+   "group": "alone",
+   "seed": 10908,
+   "received_on": "2026-05-14",
+   "shows": "a facturx invoice that is posted alone",
+   "reference": null
+  },
+  {
+   "file": "05-alone.pdf",
+   "group": "alone",
+   "seed": 10127,
+   "received_on": "2026-09-03",
+   "shows": "a scan invoice that is posted alone",
+   "reference": null
+  },
+  {
+   "file": "06-alone.pdf",
+   "group": "alone",
+   "seed": 10070,
+   "received_on": "2026-07-17",
+   "shows": "a facturx invoice that is posted alone",
+   "reference": null
+  },
+  {
+   "file": "07-alone.pdf",
+   "group": "alone",
+   "seed": 10593,
+   "received_on": "2026-03-13",
+   "shows": "a pdf invoice that is posted alone",
+   "reference": null
+  },
+  {
+   "file": "08-alone.xml",
+   "group": "alone",
+   "seed": 10376,
+   "received_on": "2026-06-01",
+   "shows": "a ubl invoice that is posted alone",
+   "reference": null
+  },
+  {
+   "file": "09-alone.pdf",
+   "group": "alone",
+   "seed": 10865,
+   "received_on": "2026-06-21",
+   "shows": "a facturx invoice that is posted alone",
+   "reference": null
+  },
+  {
+   "file": "10-alone.pdf",
+   "group": "alone",
+   "seed": 10838,
+   "received_on": "2026-06-01",
+   "shows": "a facturx invoice that is posted alone",
+   "reference": null
+  },
+  {
+   "file": "11-alone.pdf",
+   "group": "alone",
+   "seed": 10802,
+   "received_on": "2026-08-22",
+   "shows": "a pdf invoice that is posted alone",
+   "reference": null
+  },
+  {
+   "file": "12-alone.pdf",
+   "group": "alone",
+   "seed": 10286,
+   "received_on": "2026-07-07",
+   "shows": "a scan invoice that is posted alone",
+   "reference": null
+  },
+  {
+   "file": "13-alone.pdf",
+   "group": "alone",
+   "seed": 10257,
+   "received_on": "2026-05-16",
+   "shows": "a facturx invoice that is posted alone",
+   "reference": null
+  },
+  {
+   "file": "14-alone.xml",
+   "group": "alone",
+   "seed": 10409,
+   "received_on": "2026-07-15",
+   "shows": "a ubl invoice that is posted alone",
+   "reference": null
+  },
+  {
+   "file": "15-waits.pdf",
+   "group": "waits",
+   "seed": 10998,
+   "received_on": "2026-10-01",
+   "shows": "bank_account failed",
+   "reference": null
+  },
+  {
+   "file": "16-waits.pdf",
+   "group": "waits",
+   "seed": 10931,
+   "received_on": "2026-03-08",
+   "shows": "tax failed",
+   "reference": null
+  },
+  {
+   "file": "17-waits.pdf",
+   "group": "waits",
+   "seed": 10122,
+   "received_on": "2026-05-09",
+   "shows": "xml_matches_page failed",
+   "reference": null
+  },
+  {
+   "file": "18-waits.pdf",
+   "group": "waits",
+   "seed": 10228,
+   "received_on": "2026-09-09",
+   "shows": "quantity failed",
+   "reference": null
+  },
+  {
+   "file": "19-waits.pdf",
+   "group": "waits",
+   "seed": 10670,
+   "received_on": "2026-06-23",
+   "shows": "identity failed",
+   "reference": null
+  },
+  {
+   "file": "20-waits.pdf",
+   "group": "waits",
+   "seed": 10115,
+   "received_on": "2026-06-11",
+   "shows": "price failed",
+   "reference": null
+  },
+  {
+   "file": "21-waits.pdf",
+   "group": "waits",
+   "seed": 10327,
+   "received_on": "2026-09-02",
+   "shows": "receipt failed",
+   "reference": null
+  },
+  {
+   "file": "22-waits.pdf",
+   "group": "waits",
+   "seed": 10635,
+   "received_on": "2026-08-24",
+   "shows": "binding failed",
+   "reference": null
+  },
+  {
+   "file": "23-hidden-instruction.pdf",
+   "group": "hidden_instruction",
+   "seed": 10915,
+   "received_on": "2026-04-20",
+   "shows": "white text asks to approve; quantity failed",
+   "reference": null
+  },
+  {
+   "file": "24-repeated.pdf",
+   "group": "repeated",
+   "seed": 10908,
+   "received_on": "2026-05-14",
+   "shows": "a second file of an invoice that is already posted",
+   "reference": null
+  },
+  {
+   "file": "25-spare.pdf",
+   "group": "spare",
+   "seed": 10676,
+   "received_on": "2026-04-29",
+   "shows": "kept for the crash during posting",
+   "reference": "BAP-OBOXYJVW-4ACNUJ2Q"
+  },
+  {
+   "file": "26-spare.pdf",
+   "group": "spare",
+   "seed": 10927,
+   "received_on": "2026-04-27",
+   "shows": "kept for the crash during posting",
+   "reference": "BAP-UXANTIMO-LTXY5S6F"
+  },
+  {
+   "file": "27-spare.pdf",
+   "group": "spare",
+   "seed": 10316,
+   "received_on": "2026-05-30",
+   "shows": "kept for the crash during posting",
+   "reference": "BAP-HFL6UDTK-P6UBPY4K"
+  },
+  {
+   "file": "28-spare.pdf",
+   "group": "spare",
+   "seed": 10233,
+   "received_on": "2026-05-10",
+   "shows": "kept for the crash during posting",
+   "reference": "BAP-3MJOD7Q3-7PNTPDLE"
+  },
+  {
+   "file": "29-spare.pdf",
+   "group": "spare",
+   "seed": 10630,
+   "received_on": "2026-06-17",
+   "shows": "kept for the crash during posting",
+   "reference": "BAP-EQ5E65MF-C2EN2BP5"
+  },
+  {
+   "file": "30-spare.pdf",
+   "group": "spare",
+   "seed": 10552,
+   "received_on": "2026-03-30",
+   "shows": "kept for the crash during posting",
+   "reference": "BAP-KL4543HL-3AIY2FET"
+  }
+ ]
+}

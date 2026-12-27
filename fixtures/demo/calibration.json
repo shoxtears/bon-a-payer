@@ -1,0 +1,262 @@
+{
+ "note": "For the demo only: made by bap.risk.calibrate.dial from the dev set, which also picked the starting thresholds. It certifies nothing about other invoices.",
+ "certificates": [
+  {
+   "stop": {
+    "alpha": "0.01",
+    "delta": "0.03"
+   },
+   "start": 1,
+   "threshold": 3,
+   "steps": [
+    {
+     "threshold": 1,
+     "approvals": 779,
+     "losses": 0,
+     "p_value": 0.0003979390799381361,
+     "certified": true
+    },
+    {
+     "threshold": 2,
+     "approvals": 787,
+     "losses": 0,
+     "p_value": 0.00036719617471844303,
+     "certified": true
+    },
+    {
+     "threshold": 3,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 0.0003635242129712584,
+     "certified": true
+    },
+    {
+     "threshold": 4,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 0.0003635242129712584,
+     "certified": true
+    },
+    {
+     "threshold": 5,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 0.0003635242129712584,
+     "certified": true
+    },
+    {
+     "threshold": 6,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 0.0003635242129712584,
+     "certified": true
+    },
+    {
+     "threshold": 7,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 0.0003635242129712584,
+     "certified": true
+    },
+    {
+     "threshold": 8,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 0.0003635242129712584,
+     "certified": true
+    },
+    {
+     "threshold": 9,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 0.0003635242129712584,
+     "certified": true
+    },
+    {
+     "threshold": 10,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 0.0003635242129712584,
+     "certified": true
+    }
+   ],
+   "sample_size": 1000
+  },
+  {
+   "stop": {
+    "alpha": "0.02",
+    "delta": "0.01"
+   },
+   "start": 0,
+   "threshold": 3,
+   "steps": [
+    {
+     "threshold": 0,
+     "approvals": 640,
+     "losses": 0,
+     "p_value": 2.4248699031186313e-06,
+     "certified": true
+    },
+    {
+     "threshold": 1,
+     "approvals": 779,
+     "losses": 0,
+     "p_value": 1.4625575512192636e-07,
+     "certified": true
+    },
+    {
+     "threshold": 2,
+     "approvals": 787,
+     "losses": 0,
+     "p_value": 1.244289882975117e-07,
+     "certified": true
+    },
+    {
+     "threshold": 3,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 1.2194040853156147e-07,
+     "certified": true
+    },
+    {
+     "threshold": 4,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 1.2194040853156147e-07,
+     "certified": true
+    },
+    {
+     "threshold": 5,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 1.2194040853156147e-07,
+     "certified": true
+    },
+    {
+     "threshold": 6,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 1.2194040853156147e-07,
+     "certified": true
+    },
+    {
+     "threshold": 7,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 1.2194040853156147e-07,
+     "certified": true
+    },
+    {
+     "threshold": 8,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 1.2194040853156147e-07,
+     "certified": true
+    },
+    {
+     "threshold": 9,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 1.2194040853156147e-07,
+     "certified": true
+    },
+    {
+     "threshold": 10,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 1.2194040853156147e-07,
+     "certified": true
+    }
+   ],
+   "sample_size": 1000
+  },
+  {
+   "stop": {
+    "alpha": "0.05",
+    "delta": "0.01"
+   },
+   "start": 0,
+   "threshold": 3,
+   "steps": [
+    {
+     "threshold": 0,
+     "approvals": 640,
+     "losses": 0,
+     "p_value": 5.53486949021137e-15,
+     "certified": true
+    },
+    {
+     "threshold": 1,
+     "approvals": 779,
+     "losses": 0,
+     "p_value": 4.432905978077998e-18,
+     "certified": true
+    },
+    {
+     "threshold": 2,
+     "approvals": 787,
+     "losses": 0,
+     "p_value": 2.9408803958403574e-18,
+     "certified": true
+    },
+    {
+     "threshold": 3,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 2.7938363760483456e-18,
+     "certified": true
+    },
+    {
+     "threshold": 4,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 2.7938363760483456e-18,
+     "certified": true
+    },
+    {
+     "threshold": 5,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 2.7938363760483456e-18,
+     "certified": true
+    },
+    {
+     "threshold": 6,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 2.7938363760483456e-18,
+     "certified": true
+    },
+    {
+     "threshold": 7,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 2.7938363760483456e-18,
+     "certified": true
+    },
+    {
+     "threshold": 8,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 2.7938363760483456e-18,
+     "certified": true
+    },
+    {
+     "threshold": 9,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 2.7938363760483456e-18,
+     "certified": true
+    },
+    {
+     "threshold": 10,
+     "approvals": 788,
+     "losses": 0,
+     "p_value": 2.7938363760483456e-18,
+     "certified": true
+    }
+   ],
+   "sample_size": 1000
+  }
+ ]
+}

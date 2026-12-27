@@ -1,0 +1,215 @@
+"""The demo's data, its routes, and the crash during a posting."""
+
+import asyncio
+import subprocess
+import sys
+import time
+from collections import Counter
+from collections.abc import AsyncIterator, Iterator
+from pathlib import Path
+
+import anthropic
+import httpx
+import pytest
+from temporalio.client import Client
+
+from bap.db.store import Database
+from bap.demo import crash, files, seed
+from bap.eval import data
+from bap.extract.router import Router
+from bap.read.container import open_file
+from bap.workflow.documents import Documents
+from services.api.app import create_app
+from services.api.context import Context
+from services.gateway.recordings import JSON_OBJECT, Recordings
+
+sys.path.append(str(Path(__file__).parents[1] / "workflow"))
+sys.path.append(str(Path(__file__).parents[1] / "erp"))
+from erp_harness import Erp, environment, free_port
+from workflow_harness import TEMPORAL, database_schema
+
+from bap.workflow import worker
+
+ROOT = Path(__file__).parents[2]
+FIXTURES = ROOT / files.FIXTURES
+
+
+async def test_demo_routes_absent_without_flag(tmp_path: Path) -> None:
+    async def paths(demo: bool) -> set[str]:
+        context = Context(
+            database=Database("unused"),
+            documents=Documents(tmp_path),
+            temporal=await Client.connect("127.0.0.1:1", lazy=True),
+            task_queue="",
+            erp_url="",
+            calibration=tmp_path,
+            page_cache=tmp_path,
+            demo=demo,
+        )
+        return set(create_app(context).openapi()["paths"])
+
+    added = await paths(True) - await paths(False)
+
+    assert added == {"/api/demo/crash-during-posting", "/api/demo/reset"}
+
+
+def test_the_demo_holds_what_it_promises() -> None:
+    manifest = files.manifest(FIXTURES)
+    groups = Counter(invoice.group for invoice in manifest.invoices)
+
+    assert groups == {
+        files.Group.ALONE: 14,
+        files.Group.WAITS: 8,
+        files.Group.REPEATED: 1,
+        files.Group.HIDDEN: 1,
+        files.Group.SPARE: 6,
+    }
+    waits = [i.shows for i in manifest.invoices if i.group is files.Group.WAITS]
+    assert len(set(waits)) == len(waits)
+    assert "Generated data" in manifest.note
+    dev = range(data.DEV_FIRST_SEED, data.DEV_FIRST_SEED + data.SIZES["dev"])
+    assert all(invoice.seed in dev for invoice in manifest.invoices)
+    contents = [files.content(invoice, FIXTURES) for invoice in manifest.invoices]
+    assert len(set(contents)) == len(contents)
+
+
+def test_every_text_invoice_has_a_recorded_answer() -> None:
+    """A scan is drawn differently on another platform, so scans are only checked in the image."""
+    router = Router(anthropic.Anthropic(api_key="unused", base_url="http://127.0.0.1:1"))
+    recordings = Recordings(FIXTURES / "recordings")
+    missing: list[str] = []
+    for invoice in files.manifest(FIXTURES).invoices:
+        content = files.content(invoice, FIXTURES)
+        opened = open_file(content)
+        if opened.media_type != "application/pdf" or not opened.has_text_layer:
+            continue
+        request = router.arm_for(content).request(content)
+        if recordings.load(JSON_OBJECT.validate_python(dict(request)), 0) is None:
+            missing.append(invoice.file)
+
+    assert not missing, "python -m bap.demo.record"
+
+
+@pytest.fixture
+def replay(tmp_path: Path) -> Iterator[str]:
+    """A gateway that answers from the demo's recordings and holds no key."""
+    port = free_port()
+    env = environment(
+        tmp_path / "unused",
+        BAP_GATEWAY_MODE="replay",
+        BAP_GATEWAY_PORT=str(port),
+        BAP_RECORDINGS=str(FIXTURES / "recordings"),
+        BAP_LEDGER=str(tmp_path / "spend.sqlite3"),
+    )
+    url = f"http://127.0.0.1:{port}"
+    with (tmp_path / "gateway.log").open("wb") as out:
+        process = subprocess.Popen(
+            [sys.executable, "-m", "services.gateway"],
+            cwd=ROOT,
+            env=env,
+            stdout=out,
+            stderr=subprocess.STDOUT,
+        )
+    try:
+        deadline = time.monotonic() + 30
+        while True:
+            try:
+                httpx.get(f"{url}/healthz", trust_env=False).raise_for_status()
+                break
+            except httpx.TransportError:
+                if process.poll() is not None or time.monotonic() > deadline:
+                    raise RuntimeError((tmp_path / "gateway.log").read_text()) from None
+                time.sleep(0.05)
+        yield url
+    finally:
+        process.kill()
+        process.wait(timeout=10)
+
+
+@pytest.fixture
+def erp(tmp_path: Path) -> Iterator[Erp]:
+    server = Erp(tmp_path, BAP_ERP_COMMIT_DELAY="15")
+    server.start()
+    yield server
+    server.kill()
+    server.http.close()
+
+
+@pytest.fixture
+async def demo(tmp_path: Path, erp: Erp, replay: str) -> AsyncIterator[tuple[Context, Path]]:
+    """The API with the demo routes, and the supervisor with its worker as a real process."""
+    async with database_schema() as database:
+        await crash.prepare(database.dsn)
+        queue = f"test-{tmp_path.name}-{time.monotonic_ns()}"
+        context = Context(
+            database=database,
+            documents=Documents(tmp_path / "documents"),
+            temporal=await worker.connect(TEMPORAL, identity="bap-test"),
+            task_queue=queue,
+            erp_url=erp.url,
+            calibration=FIXTURES / "calibration.json",
+            page_cache=tmp_path / "pages",
+            demo=True,
+        )
+        await seed._set_up(context, FIXTURES)  # pyright: ignore[reportPrivateUsage]
+            tmp_path / "unused",
+            BAP_DEMO="1",
+            BAP_DATABASE_URL=database.dsn,
+            BAP_TEMPORAL=TEMPORAL,
+            BAP_TASK_QUEUE=queue,
+            BAP_ERP_URL=erp.url,
+            BAP_GATEWAY_URL=replay,
+            BAP_DOCUMENTS=str(tmp_path / "documents"),
+            BAP_CALIBRATION=str(FIXTURES / "calibration.json"),
+            BAP_ERP_COMMIT_DELAY="15",
+        )
+        log = tmp_path / "supervisor.log"
+        with log.open("wb") as out:
+            supervisor = subprocess.Popen(
+                [sys.executable, "-m", "bap.demo.supervisor"],
+                cwd=ROOT,
+                env=env,
+                stdout=out,
+                stderr=subprocess.STDOUT,
+            )
+        try:
+            yield context, log
+        finally:
+            supervisor.terminate()  # it takes its worker with it
+            supervisor.wait(timeout=30)
+
+
+@pytest.mark.services
+@pytest.mark.chaos
+async def test_crash_during_posting_ends_with_one_entry(
+    demo: tuple[Context, Path], erp: Erp
+) -> None:
+    context, log = demo
+    transport = httpx.ASGITransport(create_app(context))
+    async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1") as api:
+        response = await api.post("/api/demo/crash-during-posting", headers={"X-User": "Claire"})
+        assert response.status_code == 200, response.text
+        crashed = response.json()
+        try:
+            async with asyncio.timeout(150):
+                while True:
+                    body = (await api.get(f"/api/invoices/{crashed['id']}")).json()
+                    if body["summary"]["phase"] == "posted":
+                        break
+                    await asyncio.sleep(0.5)
+        finally:
+            print(log.read_text())
+
+    actions = [event["action"] for event in body["events"]]
+    story = [
+        "ready -> dispatched",
+        "worker lost",
+        "worker back",
+        "searching the ERP",
+        "found once in the ERP",
+        "dispatched -> confirmed",
+    ]
+    assert [a for a in actions if a in story] == story
+    assert "SIGKILL" in log.read_text()
+    assert len(erp.ledger(crashed["reference"])) == 1
+    assert erp.requests("POST", "/api/ecritures") == 1
