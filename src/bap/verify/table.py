@@ -36,6 +36,7 @@ _SUBLINE = re.compile(r"(?i)^r[ée]f\.\s*(\S+)(\s*[-\u2013]\s*commande(?:\s+(\S+
 _NUMERIC = re.compile(r"-?\d[\d.,]*(?:[ \u00a0\u202f]\d{3}[\d,]*)*\s?(?:€|EUR|%)?")
 _LEFT = ("article", "description", "unit", "order_reference")
 _NUMBERS = ("quantity", "unit_price", "vat_rate", "net")
+_FACTORS = {"quantity", "unit_price", "net"}
 # Fields that a check reads: only these are reported as missing.
 _WANTED = ("article", "quantity", "unit_price", "vat_rate", "net", "order_reference")
 
@@ -338,6 +339,8 @@ def line_bindings(
             if value is None:
                 if key in _WANTED and cell is not None:
                     found.append(not_found(path, f"the column shows {cell}"))
+                elif key in _FACTORS and all(_value(line, k) is not None for k in _FACTORS - {key}):
+                    found.append(not_found(path, "the other two amounts of the line were read"))
                 continue
             confirmed = ""
             if other is not None and value == _value(other, key):

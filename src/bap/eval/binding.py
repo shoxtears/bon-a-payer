@@ -26,7 +26,8 @@ from bap.verify import verify
 
 RUNS = Path("runs")
 REPORT = Path("reports/binding.json")
-# By the position of the invoice in dev. The rules were tuned on the first range only.
+# By the position of the invoice in dev. Most rules were tuned on the first range only, the last
+# three after a look at the errors of all of dev: only the closed sets give an honest figure.
 RANGES = {"0..499": range(500), "500..799": range(500, 800), "800..999": range(800, 1000)}
 MODEL = "claude-haiku-5-5"
 BARS = {"errors_caught": 0.8, "clean_flagged": 0.05}

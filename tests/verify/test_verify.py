@@ -5,6 +5,8 @@ from datetime import date
 from decimal import Decimal
 
 from bap.contracts import (
+    Adjustment,
+    AdjustmentKind,
     BindingStatus,
     Company,
     EvidenceSource,
@@ -261,3 +263,39 @@ def test_a_party_that_was_not_read_is_not_found() -> None:
     supplier = PartyFields(siren=text("111111118"))
 
     assert judge(reading(supplier=supplier))["supplier.name"] is MISSING
+
+
+def test_a_quantity_that_neither_the_scan_nor_the_reading_has_is_not_found() -> None:
+    page = INVOICE.replace("  4  pce", "     pce")
+    first = reading().lines[0].model_copy(update={"quantity": Field[Decimal]()})
+    found = judge(
+        reading(lines=(first, reading().lines[1])), page, source=EvidenceSource.PAGE_IMAGE
+    )
+
+    assert flags(found) == {"lines.0.quantity": MISSING}
+
+
+def test_an_amount_that_was_not_read_is_named_at_the_adjustment_without_one() -> None:
+    page = INVOICE.replace(
+        "Total HT  ", "Frais de port (TVA 20 %)  EUR 3,59\n" + " " * 42 + "Total HT"
+    )
+    freight = Adjustment(kind=AdjustmentKind.CHARGE)
+
+    found = judge(reading(adjustments=(freight,)), page)
+
+    assert found["adjustments.0.amount"] is MISSING
+    assert "adjustments.1.amount" not in found
+
+
+def test_an_order_number_that_a_scan_reads_with_a_zero_is_no_second_order() -> None:
+    page = INVOICE.replace("CMD-4411", "P0-2026-08093")
+    read = reading(order_references=(text("PO-2026-08093"),))
+
+    assert "order_references.1" not in judge(read, page, source=EvidenceSource.PAGE_IMAGE)
+    assert judge(read, page)["order_references.1"] is MISSING
+
+
+def test_a_house_number_beside_the_word_order_is_no_order_number() -> None:
+    page = INVOICE.replace("CMD-4411", "129 impasse des Tanneurs")
+
+    assert "order_references.0" not in judge(reading(order_references=()), page)

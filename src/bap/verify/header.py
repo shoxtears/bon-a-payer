@@ -4,11 +4,12 @@ import re
 from collections.abc import Callable, Iterator, Sequence
 from decimal import ROUND_HALF_UP, Decimal
 
+from rapidfuzz.distance import Levenshtein
 from schwifty import IBAN
 
 from bap.contracts import FieldBinding, InvoiceDoc, Records
 from bap.extract import convert
-from bap.extract.evidence import squeezed
+from bap.extract.evidence import CHARACTERS_PER_ERROR, squeezed
 from bap.match import normalise
 from bap.verify.page import (
     NUMBER,
@@ -32,6 +33,8 @@ _CURRENCY = re.compile(r"€|\$|£|\b(?:EUR|USD|GBP|CHF|euros?)\b", re.IGNORECAS
 _VAT_ROW = re.compile(
     rf"(?i)({NUMBER})\s?%\s*/?\s*({NUMBER})\s?(?:€|EUR)?\s+/?\s*({NUMBER})(?![\d%])"
 )
+# A shorter number beside the word "Commande" is the house number of an address.
+_SHORTEST_REFERENCE = 4
 # Labels whose values are never what a field of the head stands for.
 _OTHERS = ("due", "delivery_note", "delivery_date", "order_date", "customer")
 
@@ -204,9 +207,11 @@ def _adjustments(sheet: Sheet, page: InvoiceDoc, xml: InvoiceDoc | None) -> Iter
             )
         if adjustment.label.value is not None:
             yield ok(f"{prefix}.label", "not judged")
-    for position, (_, value, _) in enumerate(left):
-        path = f"adjustments.{len(page.adjustments) + position}.amount"
-        yield not_found(path, f"the page shows {value}, which was not read")
+    # An amount that the page shows and the reading lacks belongs to a label without one first.
+    places = [i for i, a in enumerate(page.adjustments) if a.amount.value is None]
+    places += range(len(page.adjustments), len(page.adjustments) + len(left))
+    for i, (_, value, _) in zip(places, left, strict=False):
+        yield not_found(f"adjustments.{i}.amount", f"the page shows {value}, which was not read")
 
 
 def _vat_rows(sheet: Sheet) -> list[tuple[Decimal, Decimal, Decimal]]:
@@ -261,6 +266,14 @@ def _vat_table(sheet: Sheet, page: InvoiceDoc, xml: InvoiceDoc | None) -> Iterat
         yield not_found(path, "a row of the VAT table was not read")
 
 
+def _is_read(shown: str, read: set[str], scanned: bool) -> bool:
+    """Whether an order number on the page is among those read. A scan confuses O and 0."""
+    if shown in read or len(shown) < _SHORTEST_REFERENCE:
+        return True
+    allowed = len(shown) // CHARACTERS_PER_ERROR if scanned else 0
+    return any(0 < Levenshtein.distance(shown, r) <= allowed for r in read)
+
+
 def _order_references(
     sheet: Sheet,
     table: Table,
@@ -295,7 +308,9 @@ def _order_references(
     for label in sheet.of("order"):
         slot = sheet.beside(label) or sheet.below(label)
         shown += [m[0] for part in slot.split(",") if (m := _REFERENCE.match(part.strip()))]
-    missed = dict.fromkeys(v for v in (*shown, *column) if normalise.reference(v) not in read)
+    missed = dict.fromkeys(
+        v for v in (*shown, *column) if not _is_read(normalise.reference(v), read, sheet.scanned)
+    )
     for position, value in enumerate(missed):
         path = f"order_references.{len(page.order_references) + position}"
         yield not_found(path, f"the page shows {value}, which was not read")

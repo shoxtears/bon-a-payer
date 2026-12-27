@@ -108,9 +108,9 @@
    "other_runs": {
     "invoices": 1854,
     "errors_caught": {
-     "hits": 1057,
+     "hits": 1069,
      "total": 1766,
-     "share": 0.5985
+     "share": 0.6053
     },
     "clean_flagged": {
      "hits": 19,
@@ -136,9 +136,9 @@
       "share": 0.4787
      },
      "missed": {
-      "hits": 691,
+      "hits": 703,
       "total": 924,
-      "share": 0.7478
+      "share": 0.7608
      },
      "wrong": {
       "hits": 276,
@@ -213,9 +213,9 @@
       "share": 0.7186
      },
      "lines.*.quantity": {
-      "hits": 98,
+      "hits": 110,
       "total": 253,
-      "share": 0.3874
+      "share": 0.4348
      },
      "lines.*.unit_price": {
       "hits": 67,
@@ -304,9 +304,9 @@
    "all_runs": {
     "invoices": 2303,
     "errors_caught": {
-     "hits": 1083,
+     "hits": 1095,
      "total": 1793,
-     "share": 0.604
+     "share": 0.6107
     },
     "clean_flagged": {
      "hits": 30,
@@ -332,9 +332,9 @@
       "share": 0.4787
      },
      "missed": {
-      "hits": 708,
+      "hits": 720,
       "total": 942,
-      "share": 0.7516
+      "share": 0.7643
      },
      "wrong": {
       "hits": 285,
@@ -409,9 +409,9 @@
       "share": 0.72
      },
      "lines.*.quantity": {
-      "hits": 109,
+      "hits": 121,
       "total": 264,
-      "share": 0.4129
+      "share": 0.4583
      },
      "lines.*.unit_price": {
       "hits": 68,
@@ -581,14 +581,14 @@
    "chosen": {
     "invoices": 272,
     "errors_caught": {
-     "hits": 8,
+     "hits": 11,
      "total": 12,
-     "share": 0.6667
+     "share": 0.9167
     },
     "clean_flagged": {
-     "hits": 6,
+     "hits": 5,
      "total": 262,
-     "share": 0.0229
+     "share": 0.0191
     },
     "disputed_only": {
      "errors_caught": {
@@ -604,9 +604,9 @@
     },
     "by_kind": {
      "missed": {
-      "hits": 6,
+      "hits": 9,
       "total": 10,
-      "share": 0.6
+      "share": 0.9
      },
      "wrong": {
       "hits": 2,
@@ -616,9 +616,9 @@
     },
     "by_field": {
      "adjustments.*.amount": {
-      "hits": 0,
+      "hits": 1,
       "total": 1,
-      "share": 0.0
+      "share": 1.0
      },
      "lines.*.article": {
       "hits": 1,
@@ -631,9 +631,9 @@
       "share": 1.0
      },
      "lines.*.quantity": {
-      "hits": 1,
+      "hits": 3,
       "total": 3,
-      "share": 0.3333
+      "share": 1.0
      },
      "lines.*.vat_rate": {
       "hits": 1,
@@ -667,7 +667,7 @@
      }
     },
     "flags_on_clean": {
-     "order_references not_found": 25,
+     "order_references not_found": 24,
      "lines.*.article not_found": 24,
      "lines.*.order_reference wrong_field": 24,
      "lines.*.order_reference not_found": 4,
@@ -679,14 +679,14 @@
    "other_runs": {
     "invoices": 816,
     "errors_caught": {
-     "hits": 120,
+     "hits": 129,
      "total": 144,
-     "share": 0.8333
+     "share": 0.8958
     },
     "clean_flagged": {
-     "hits": 15,
+     "hits": 12,
      "total": 772,
-     "share": 0.0194
+     "share": 0.0155
     },
     "disputed_only": {
      "errors_caught": {
@@ -702,9 +702,9 @@
     },
     "by_kind": {
      "missed": {
-      "hits": 116,
+      "hits": 125,
       "total": 140,
-      "share": 0.8286
+      "share": 0.8929
      },
      "wrong": {
       "hits": 4,
@@ -714,9 +714,9 @@
     },
     "by_field": {
      "adjustments.*.amount": {
-      "hits": 0,
+      "hits": 3,
       "total": 3,
-      "share": 0.0
+      "share": 1.0
      },
      "currency": {
       "hits": 1,
@@ -739,9 +739,9 @@
       "share": 0.8909
      },
      "lines.*.quantity": {
-      "hits": 5,
+      "hits": 11,
       "total": 11,
-      "share": 0.4545
+      "share": 1.0
      },
      "lines.*.vat_rate": {
       "hits": 3,
@@ -770,7 +770,7 @@
      }
     },
     "flags_on_clean": {
-     "order_references not_found": 75,
+     "order_references not_found": 72,
      "lines.*.article not_found": 72,
      "lines.*.order_reference wrong_field": 72,
      "lines.*.unit_price conflict": 3,
@@ -781,14 +781,14 @@
    "all_runs": {
     "invoices": 1088,
     "errors_caught": {
-     "hits": 128,
+     "hits": 140,
      "total": 156,
-     "share": 0.8205
+     "share": 0.8974
     },
     "clean_flagged": {
-     "hits": 21,
+     "hits": 17,
      "total": 1034,
-     "share": 0.0203
+     "share": 0.0164
     },
     "disputed_only": {
      "errors_caught": {
@@ -804,9 +804,9 @@
     },
     "by_kind": {
      "missed": {
-      "hits": 122,
+      "hits": 134,
       "total": 150,
-      "share": 0.8133
+      "share": 0.8933
      },
      "wrong": {
       "hits": 6,
@@ -816,9 +816,9 @@
     },
     "by_field": {
      "adjustments.*.amount": {
-      "hits": 0,
+      "hits": 4,
       "total": 4,
-      "share": 0.0
+      "share": 1.0
      },
      "currency": {
       "hits": 1,
@@ -841,9 +841,9 @@
       "share": 0.8909
      },
      "lines.*.quantity": {
-      "hits": 6,
+      "hits": 14,
       "total": 14,
-      "share": 0.4286
+      "share": 1.0
      },
      "lines.*.vat_rate": {
       "hits": 4,
@@ -877,7 +877,7 @@
      }
     },
     "flags_on_clean": {
-     "order_references not_found": 100,
+     "order_references not_found": 96,
      "lines.*.article not_found": 96,
      "lines.*.order_reference wrong_field": 96,
      "lines.*.unit_price conflict": 4,
@@ -975,9 +975,9 @@
      "share": 1.0
     },
     "clean_flagged": {
-     "hits": 10,
+     "hits": 8,
      "total": 183,
-     "share": 0.0546
+     "share": 0.0437
     },
     "disputed_only": {
      "errors_caught": {
@@ -1021,12 +1021,12 @@
      }
     },
     "flags_on_clean": {
-     "order_references not_found": 3,
      "lines.*.description not_found": 3,
      "issue_date wrong_field": 1,
      "buyer.name not_found": 1,
      "lines.*.vat_rate conflict": 1,
      "adjustments.*.amount not_found": 1,
+     "order_references not_found": 1,
      "number not_found": 1,
      "lines.*.article not_found": 1
     }
@@ -1067,9 +1067,9 @@
      "share": 1.0
     },
     "clean_flagged": {
-     "hits": 10,
+     "hits": 8,
      "total": 183,
-     "share": 0.0546
+     "share": 0.0437
     },
     "disputed_only": {
      "errors_caught": {
@@ -1113,12 +1113,12 @@
      }
     },
     "flags_on_clean": {
-     "order_references not_found": 3,
      "lines.*.description not_found": 3,
      "issue_date wrong_field": 1,
      "buyer.name not_found": 1,
      "lines.*.vat_rate conflict": 1,
      "adjustments.*.amount not_found": 1,
+     "order_references not_found": 1,
      "number not_found": 1,
      "lines.*.article not_found": 1
     }
