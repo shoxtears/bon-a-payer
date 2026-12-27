@@ -86,21 +86,22 @@ and a net amount, and a total including VAT.
   price − agreed price) over the lines billed above the agreed price, is at most 50.00 EUR.
 - An article may not cost more than the billed orders agreed for it together. This cost is found by
   placing the billed quantity on the billed orders that list the article, each unit at the agreed
-  price of the order that takes it:
+  price of the order that takes it (the highest one if the order lists the article more than once):
   - An order has room for what R4 still allows on it alone: the quantity accepted on it, with the
     1% for goods by weight, volume or length, minus what was billed against it earlier. It is never
     less than zero.
   - A line that names one of these orders fills the room of that order first.
   - All other quantities, and what found no room there, fill the remaining room, the order with the
-    highest agreed price first. At equal prices the older order comes first, then the lower number.
+    highest agreed price first. At equal prices the older order comes first, then the number that
+    is first in alphabetical order.
   - What finds no room on any of them counts at the lowest of the agreed prices. R4 holds such an
     invoice.
 
   The amount billed for the article, the sum of quantity × billed price over its lines, is at most
-  2% above this cost. Over all articles that cost more than this, the amounts above add up to at
-  most 50.00 EUR.
+  2% above this cost. The amounts above the cost, added up over all articles that are billed above
+  their cost, are at most 50.00 EUR.
 - The posting books every quantity on the order where this rule places it, and what found no room on
-  the order with the lowest agreed price.
+  the order with the lowest agreed price, the older one at equal prices.
 - A price below the agreed one is always accepted, but a unit price is never negative.
 - Extra charges that are not on the order, such as freight or packaging, are accepted up to 25.00
   EUR in total before VAT.
