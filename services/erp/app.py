@@ -16,6 +16,7 @@ from starlette.requests import Request
 from starlette.types import ASGIApp, Receive, Scope, Send
 from uvicorn.protocols.http.h11_impl import RequestResponseCycle
 
+from bap import telemetry
 from services.erp import shapes
 from services.erp.store import Store
 
@@ -230,6 +231,8 @@ def create_app(settings: Settings) -> ASGIApp:
         app.post("/admin/reset")(erp.reset)
         app.post("/admin/close-day")(erp.close_day)
         app.get("/admin/audit")(erp.audit)
+
+    telemetry.instrument_app(app)
 
     async def serve(scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] == "http":

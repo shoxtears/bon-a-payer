@@ -9,10 +9,12 @@ import os
 
 import uvicorn
 
+from bap import telemetry
 from bap.db import DEFAULT_DSN
 from bap.db.migrate import migrate
 from services.api.app import create_app
 from services.api.context import from_env
+from services.api.gauges import watch
 from services.api.intake import sweep_forever
 
 
@@ -30,7 +32,9 @@ async def main() -> None:
         from bap.demo.crash import prepare
 
         await prepare(dsn)
+    telemetry.start("api")  # before the client of Temporal is made
     context = await from_env(os.environ)
+    watch(context)
     config = uvicorn.Config(
         create_app(context),
         host=env("BAP_API_HOST", "127.0.0.1"),
@@ -43,6 +47,7 @@ async def main() -> None:
         await uvicorn.Server(config).serve()
     finally:
         sweeper.cancel()
+        telemetry.shutdown()
 
 
 if __name__ == "__main__":

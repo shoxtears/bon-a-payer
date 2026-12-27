@@ -13,11 +13,12 @@ import httpx
 from dotenv import dotenv_values
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
-from pydantic import ValidationError
+from pydantic import JsonValue, ValidationError
 from starlette.exceptions import HTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import Receive, Scope, Send
 
+from bap import telemetry
 from services.gateway import pricing
 from services.gateway.ledger import Item, Ledger, OverBudget
 from services.gateway.pricing import Json
@@ -84,6 +85,26 @@ async def _body(request: Request) -> tuple[bytes, Json]:
     if params is None:
         raise ApiError(400, "invalid_request_error", "the body must be a JSON object")
     return raw, params
+
+
+def _measure(model: str, outcome: str, usage: JsonValue = None, *, batch: bool = False) -> None:
+    """Count a call and what it cost, or would have cost if it was replayed."""
+    nano = pricing.cost(model, usage, batch=batch)
+    tokens = usage if isinstance(usage, dict) else {}
+
+    def count(name: str) -> int:
+        value = tokens.get(name)
+        return value if isinstance(value, int) else 0
+
+    telemetry.model_call(
+        model,
+        outcome,
+        usd=(nano or 0) / 1e9,
+        input_tokens=count("input_tokens")
+        + count("cache_creation_input_tokens")
+        + count("cache_read_input_tokens"),
+        output_tokens=count("output_tokens"),
+    )
 
 
 def _sample(request: Request) -> int:
@@ -218,21 +239,32 @@ class Gateway:
 
     async def messages(self, request: Request) -> Response:
         raw, params = await _body(request)
-        pricing.check(params)
+        model, _ = pricing.check(params)
         sample = _sample(request)
         streaming = params.get("stream") is True
         if (recorded := self._recorded(params, sample)) is not None:
+            _measure(model, "replayed", recorded.get("usage"))
             if not streaming:
                 return JSONResponse(recorded)
             return Response(b"".join(events(recorded)), media_type="text/event-stream")
         item = await self._price(request, params, batch=False)
-        rows = self._reserve(request, [item])
-        response = await self._send_paid(request, "/v1/messages", raw, rows)
+        try:
+            rows = self._reserve(request, [item])
+            response = await self._send_paid(request, "/v1/messages", raw, rows)
+        except OverBudget:
+            _measure(model, "over_budget")
+            raise
+        except ApiError:
+            _measure(model, "error")
+            raise
         if streaming and response.status_code == 200:
             return self._relay(response, params, sample, item.model, rows[0])
         content = await self._read(response, rows)
-        if response.status_code == 200:
+        if response.status_code != 200:
+            _measure(model, "error")
+        else:
             message = _parse(content)
+            _measure(model, "billed", (message or {}).get("usage"))
             nano = pricing.cost(item.model, (message or {}).get("usage"), batch=False)
             if message is None or nano is None:
                 self.ledger.keep(rows)
@@ -259,6 +291,8 @@ class Gateway:
                 yield chunk
 
         async def close() -> None:
+            outcome = "billed" if streamed.usage_is_final else "error"
+            _measure(model, outcome, streamed.message.get("usage"))
             self.ledger.keep([row])  # no effect once the usage is settled
             await response.aclose()
 
@@ -360,6 +394,7 @@ class Gateway:
                 continue
             message = result.get("message")
             usage = message.get("usage") if isinstance(message, dict) else None
+            _measure(model, "billed", usage, batch=True)
             if (nano := pricing.cost(model, usage, batch=True)) is not None:
                 self.ledger.settle(row, nano)
 
@@ -409,4 +444,12 @@ def create_app(settings: Settings) -> FastAPI:
     app.add_exception_handler(pricing.Refused, refused)
     app.add_exception_handler(OverBudget, over_budget)
     app.add_exception_handler(HTTPException, not_found)
+
+    def cap_left() -> list[tuple[dict[str, str], float]]:
+        return [({}, float(str(gateway.ledger.spend()["remaining_usd"])))]
+
+    telemetry.gauge(
+        "bap.gateway.cap.remaining", "USD", "What the gateway may still spend", cap_left
+    )
+    telemetry.instrument_app(app)
     return app

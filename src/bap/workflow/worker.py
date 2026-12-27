@@ -24,6 +24,7 @@ from temporalio.common import VersioningBehavior, WorkerDeploymentVersion
 from temporalio.contrib.pydantic import pydantic_data_converter
 from temporalio.worker import Worker, WorkerDeploymentConfig
 
+from bap import telemetry
 from bap.contracts import (
     CheckResult,
     FieldBinding,
@@ -286,7 +287,12 @@ def _dumps(value: object) -> str:
 
 
 async def connect(address: str, identity: str | None = None) -> Client:
-    return await Client.connect(address, data_converter=pydantic_data_converter, identity=identity)
+    return await Client.connect(
+        address,
+        data_converter=pydantic_data_converter,
+        identity=identity,
+        interceptors=telemetry.interceptors(),
+    )
 
 
 def make_worker(
@@ -323,7 +329,7 @@ def make_worker(
             posting.reconcile,
             posting.resolve_from_ledger,
         ],
-        interceptors=[Heartbeats()],
+        interceptors=[Heartbeats(), *telemetry.activity_interceptors(reading.database)],
         graceful_shutdown_timeout=graceful,
         deployment_config=WorkerDeploymentConfig(
             version=WorkerDeploymentVersion(deployment_name=task_queue, build_id=build_id()),
@@ -368,6 +374,7 @@ async def run(env: Mapping[str, str], probe: Probe = no_probe) -> None:
         calibration=calibration_path(env),
     )
     database = Database(dsn)
+    telemetry.start("worker", env=env)
     reading = Recording(database, steps, documents, erp_url, probe)
     posting = PostingActivities(database, steps, erp_url, Timing(commit_delay=delay), probe)
     client = await connect(env.get("BAP_TEMPORAL", "127.0.0.1:7233"))
@@ -377,6 +384,7 @@ async def run(env: Mapping[str, str], probe: Probe = no_probe) -> None:
         client, task_queue, reading, posting, versioned=versioned, graceful=SHUTDOWN_LIMIT
     )
     await serve(worker)
+    telemetry.shutdown()
 
 
 async def _main(probe: Probe) -> None:

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import uvicorn
 
+from bap import telemetry
 from services.gateway.app import Settings, create_app
 
 
@@ -22,6 +23,8 @@ def main() -> None:
     hosts = tuple(name.strip() for name in named if name.strip())
     if any("*" in name for name in hosts):
         raise SystemExit("BAP_ALLOWED_HOSTS takes host names, not patterns")
+    # No client spans: the upstream is Anthropic, which gets no ``traceparent`` from us.
+    telemetry.start("gateway", clients=False)
     settings = Settings(
         mode=mode,
         ledger=Path(os.environ.get("BAP_LEDGER", "var/spend.sqlite3")),
@@ -36,6 +39,7 @@ def main() -> None:
     port = int(os.environ.get("BAP_GATEWAY_PORT", "8202"))
     host = os.environ.get("BAP_GATEWAY_LISTEN", "127.0.0.1")
     uvicorn.run(create_app(settings), host=host, port=port, log_level="info")
+    telemetry.shutdown()
 
 
 if __name__ == "__main__":

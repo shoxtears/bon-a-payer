@@ -30,6 +30,7 @@ from temporalio.client import (
 from temporalio.exceptions import ApplicationError
 from temporalio.service import RPCError, RPCStatusCode
 
+from bap import telemetry
 from bap.contracts import Mode
 from bap.db.store import Event
 from bap.erp_client import ErpClient
@@ -434,4 +435,5 @@ def create_app(context: Context) -> FastAPI:
     app.add_exception_handler(RequestValidationError, _invalid)
     for kind in (httpx.HTTPError, RPCError, psycopg.OperationalError, Exception):
         app.add_exception_handler(kind, _unavailable)
+    telemetry.instrument_app(app)
     return app

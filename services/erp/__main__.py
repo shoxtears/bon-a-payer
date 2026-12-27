@@ -10,6 +10,7 @@ from pathlib import Path
 
 import uvicorn
 
+from bap import telemetry
 from services.erp.app import Settings, create_app
 
 
@@ -19,6 +20,7 @@ def main() -> None:
     hosts = tuple(name.strip() for name in named if name.strip())
     if any("*" in name for name in hosts):
         raise SystemExit("BAP_ALLOWED_HOSTS takes host names, not patterns")
+    telemetry.start("erp", clients=False)
     settings = Settings(
         db=Path(os.environ.get("BAP_ERP_DB", "var/erp.sqlite3")),
         admin=os.environ.get("BAP_ERP_ADMIN") == "1",
@@ -35,6 +37,7 @@ def main() -> None:
         log_level="info",
         timeout_graceful_shutdown=1,
     )
+    telemetry.shutdown()
 
 
 if __name__ == "__main__":

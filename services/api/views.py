@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from datetime import date, datetime
 from decimal import Decimal
 
+import psycopg
 from psycopg import AsyncConnection
 from psycopg.rows import DictRow, dict_row
 from pydantic import JsonValue
@@ -161,6 +162,22 @@ async def summary(dsn: str, prefix: str, document: str) -> Row | None:
         )
         row = await cursor.fetchone()
         return None if row is None else Row.model_validate(row)
+
+
+def waiting(dsn: str, prefix: str) -> dict[str, tuple[int, float]]:
+    """How many invoices wait for a person, per phase, and the seconds the oldest has waited.
+
+    Read on the export thread of the metrics, so it blocks and gives up after a few seconds.
+    """
+    with psycopg.connect(dsn, connect_timeout=3) as connection:
+        connection.execute("SET statement_timeout = 3000")
+        cursor = connection.execute(
+            "SELECT phase, count(*), EXTRACT(EPOCH FROM now() - min(since))::float8"  # noqa: S608
+            f" FROM ({_SUMMARIES}) AS listed"
+            " WHERE phase IN ('awaiting_review', 'unresolved') GROUP BY phase",
+            {"prefix": prefix, "not_started": NOT_STARTED},
+        )
+        return {str(phase): (int(count), float(age)) for phase, count, age in cursor.fetchall()}
 
 
 async def events(dsn: str, workflow_id: str, after: int = 0) -> list[models.AuditEntry]:
