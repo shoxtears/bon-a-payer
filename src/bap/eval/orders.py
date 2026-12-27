@@ -146,9 +146,12 @@ def _row(case: Case, found: Proposal, latency: float) -> Row:
 
 
 def _without_model(method: Method, case: Case) -> Row:
-    search = fuzzy if method is Method.FUZZY else set_search
+    records = case.history.records
     started = time.perf_counter()
-    found = search(case.doc, case.history.records, case.delivery)
+    if method is Method.FUZZY:
+        found = fuzzy(case.doc, records, case.delivery)
+    else:
+        found = set_search(case.doc, records)
     return _row(case, found, time.perf_counter() - started)
 
 
