@@ -1,0 +1,3594 @@
+{
+ "runs": {
+  "best500-llm-text-claude-haiku-5-5": {
+   "arm": "llm-text",
+   "model": "claude-haiku-5-5",
+   "git_commit": "3e99c1fe0dd464d737125bab996aa72897ec797e",
+   "dataset": {
+    "name": "dev",
+    "sha256": "85fdbc14add85a7969681102f7283c13d06f49750778fed422a9e34cbcf7b26a",
+    "seeds": "10000..10999"
+   },
+   "invoices": [
+    10500,
+    10799
+   ],
+   "prompt_sha256": "4ae7943ef8f44b32e92b8d72b627a056b3cd5740c9c17f414e6e8e6693888585",
+   "settings": {
+    "mode": "batch",
+    "thinking": "off",
+    "effort": "low",
+    "long_edge": null
+   },
+   "paid_usd": "0.074658100",
+   "wall_seconds": 136,
+   "results": "runs/best500-llm-text-claude-haiku-5-5.jsonl.gz",
+   "summary": {
+    "all": {
+     "n": 217,
+     "all_relevant_correct": {
+      "share": 0.9631,
+      "standard_error": 0.0128
+     },
+     "line_count_errors": 0,
+     "values_rejected": 1,
+     "values_unreadable": 2,
+     "status": {
+      "ok": 217
+     },
+     "tokens_per_invoice": {
+      "input": 3219,
+      "output": 732
+     },
+     "median_latency_s": null,
+     "fields": {
+      "number": {
+       "correct": 217
+      },
+      "issue_date": {
+       "correct": 217
+      },
+      "currency": {
+       "correct": 216,
+       "missed": 1
+      },
+      "total_net": {
+       "correct": 217
+      },
+      "total_vat": {
+       "correct": 217
+      },
+      "total_gross": {
+       "correct": 217
+      },
+      "supplier.name": {
+       "correct": 217
+      },
+      "supplier.siren": {
+       "correct": 204,
+       "absent": 13
+      },
+      "supplier.siret": {
+       "correct": 204,
+       "absent": 13
+      },
+      "supplier.vat_id": {
+       "correct": 212,
+       "absent": 5
+      },
+      "buyer.name": {
+       "correct": 217
+      },
+      "buyer.siren": {
+       "correct": 217
+      },
+      "buyer.siret": {
+       "absent": 217
+      },
+      "buyer.vat_id": {
+       "correct": 217
+      },
+      "lines.*.article": {
+       "correct": 1458,
+       "absent": 79
+      },
+      "lines.*.description": {
+       "correct": 1537
+      },
+      "lines.*.quantity": {
+       "correct": 1535,
+       "missed": 2
+      },
+      "lines.*.unit": {
+       "correct": 1537
+      },
+      "lines.*.unit_price": {
+       "correct": 1537
+      },
+      "lines.*.vat_rate": {
+       "correct": 1537
+      },
+      "lines.*.net": {
+       "correct": 1537
+      },
+      "lines.*.order_reference": {
+       "absent": 1345,
+       "correct": 153,
+       "missed": 39
+      },
+      "vat_table.*.rate": {
+       "correct": 407
+      },
+      "vat_table.*.base": {
+       "correct": 407
+      },
+      "vat_table.*.tax": {
+       "correct": 407
+      },
+      "order_references": {
+       "correct": 237
+      },
+      "ibans": {
+       "correct": 211
+      },
+      "adjustments.*.kind": {
+       "correct": 29
+      },
+      "adjustments.*.label": {
+       "correct": 29
+      },
+      "adjustments.*.amount": {
+       "correct": 29
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 29
+      }
+     },
+     "usd_per_1000": {
+      "batch": "0.344",
+      "single": "0.688"
+     }
+    },
+    "text_layer": {
+     "n": 217,
+     "all_relevant_correct": {
+      "share": 0.9631,
+      "standard_error": 0.0128
+     },
+     "line_count_errors": 0,
+     "values_rejected": 1,
+     "values_unreadable": 2,
+     "status": {
+      "ok": 217
+     },
+     "tokens_per_invoice": {
+      "input": 3219,
+      "output": 732
+     },
+     "median_latency_s": null,
+     "fields": {
+      "number": {
+       "correct": 217
+      },
+      "issue_date": {
+       "correct": 217
+      },
+      "currency": {
+       "correct": 216,
+       "missed": 1
+      },
+      "total_net": {
+       "correct": 217
+      },
+      "total_vat": {
+       "correct": 217
+      },
+      "total_gross": {
+       "correct": 217
+      },
+      "supplier.name": {
+       "correct": 217
+      },
+      "supplier.siren": {
+       "correct": 204,
+       "absent": 13
+      },
+      "supplier.siret": {
+       "correct": 204,
+       "absent": 13
+      },
+      "supplier.vat_id": {
+       "correct": 212,
+       "absent": 5
+      },
+      "buyer.name": {
+       "correct": 217
+      },
+      "buyer.siren": {
+       "correct": 217
+      },
+      "buyer.siret": {
+       "absent": 217
+      },
+      "buyer.vat_id": {
+       "correct": 217
+      },
+      "lines.*.article": {
+       "correct": 1458,
+       "absent": 79
+      },
+      "lines.*.description": {
+       "correct": 1537
+      },
+      "lines.*.quantity": {
+       "correct": 1535,
+       "missed": 2
+      },
+      "lines.*.unit": {
+       "correct": 1537
+      },
+      "lines.*.unit_price": {
+       "correct": 1537
+      },
+      "lines.*.vat_rate": {
+       "correct": 1537
+      },
+      "lines.*.net": {
+       "correct": 1537
+      },
+      "lines.*.order_reference": {
+       "absent": 1345,
+       "correct": 153,
+       "missed": 39
+      },
+      "vat_table.*.rate": {
+       "correct": 407
+      },
+      "vat_table.*.base": {
+       "correct": 407
+      },
+      "vat_table.*.tax": {
+       "correct": 407
+      },
+      "order_references": {
+       "correct": 237
+      },
+      "ibans": {
+       "correct": 211
+      },
+      "adjustments.*.kind": {
+       "correct": 29
+      },
+      "adjustments.*.label": {
+       "correct": 29
+      },
+      "adjustments.*.amount": {
+       "correct": 29
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 29
+      }
+     },
+     "usd_per_1000": {
+      "batch": "0.344",
+      "single": "0.688"
+     }
+    }
+   }
+  },
+  "best500-llm-text-claude-opus-5-6": {
+   "arm": "llm-text",
+   "model": "claude-opus-5-6",
+   "git_commit": "b9e687ac2884c790328dd8a39a54e7df5b7c1823",
+   "dataset": {
+    "name": "dev",
+    "sha256": "85fdbc14add85a7969681102f7283c13d06f49750778fed422a9e34cbcf7b26a",
+    "seeds": "10000..10999"
+   },
+   "invoices": [
+    10500,
+    10799
+   ],
+   "prompt_sha256": "4ae7943ef8f44b32e92b8d72b627a056b3cd5740c9c17f414e6e8e6693888585",
+   "settings": {
+    "mode": "batch",
+    "thinking": "adaptive",
+    "effort": "low",
+    "long_edge": null
+   },
+   "paid_usd": "3.192192000",
+   "wall_seconds": 402,
+   "results": "runs/best500-llm-text-claude-opus-5-6.jsonl.gz",
+   "summary": {
+    "all": {
+     "n": 217,
+     "all_relevant_correct": {
+      "share": 0.9816,
+      "standard_error": 0.0091
+     },
+     "line_count_errors": 0,
+     "values_rejected": 0,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 217
+     },
+     "tokens_per_invoice": {
+      "input": 3447,
+      "output": 708
+     },
+     "median_latency_s": 5.47,
+     "fields": {
+      "number": {
+       "correct": 217
+      },
+      "issue_date": {
+       "correct": 217
+      },
+      "currency": {
+       "correct": 217
+      },
+      "total_net": {
+       "correct": 217
+      },
+      "total_vat": {
+       "correct": 217
+      },
+      "total_gross": {
+       "correct": 217
+      },
+      "supplier.name": {
+       "correct": 217
+      },
+      "supplier.siren": {
+       "correct": 204,
+       "absent": 13
+      },
+      "supplier.siret": {
+       "correct": 204,
+       "absent": 13
+      },
+      "supplier.vat_id": {
+       "correct": 212,
+       "absent": 5
+      },
+      "buyer.name": {
+       "correct": 217
+      },
+      "buyer.siren": {
+       "correct": 217
+      },
+      "buyer.siret": {
+       "absent": 217
+      },
+      "buyer.vat_id": {
+       "correct": 217
+      },
+      "lines.*.article": {
+       "correct": 1458,
+       "absent": 79
+      },
+      "lines.*.description": {
+       "correct": 1537
+      },
+      "lines.*.quantity": {
+       "correct": 1537
+      },
+      "lines.*.unit": {
+       "correct": 1537
+      },
+      "lines.*.unit_price": {
+       "correct": 1537
+      },
+      "lines.*.vat_rate": {
+       "correct": 1537
+      },
+      "lines.*.net": {
+       "correct": 1537
+      },
+      "lines.*.order_reference": {
+       "absent": 1345,
+       "correct": 161,
+       "missed": 31
+      },
+      "vat_table.*.rate": {
+       "correct": 407
+      },
+      "vat_table.*.base": {
+       "correct": 407
+      },
+      "vat_table.*.tax": {
+       "correct": 407
+      },
+      "order_references": {
+       "correct": 237
+      },
+      "ibans": {
+       "correct": 211
+      },
+      "adjustments.*.kind": {
+       "correct": 29
+      },
+      "adjustments.*.label": {
+       "correct": 29
+      },
+      "adjustments.*.amount": {
+       "correct": 29
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 29
+      }
+     },
+     "usd_per_1000": {
+      "batch": "13.973",
+      "single": "27.946"
+     }
+    },
+    "text_layer": {
+     "n": 217,
+     "all_relevant_correct": {
+      "share": 0.9816,
+      "standard_error": 0.0091
+     },
+     "line_count_errors": 0,
+     "values_rejected": 0,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 217
+     },
+     "tokens_per_invoice": {
+      "input": 3447,
+      "output": 708
+     },
+     "median_latency_s": 5.47,
+     "fields": {
+      "number": {
+       "correct": 217
+      },
+      "issue_date": {
+       "correct": 217
+      },
+      "currency": {
+       "correct": 217
+      },
+      "total_net": {
+       "correct": 217
+      },
+      "total_vat": {
+       "correct": 217
+      },
+      "total_gross": {
+       "correct": 217
+      },
+      "supplier.name": {
+       "correct": 217
+      },
+      "supplier.siren": {
+       "correct": 204,
+       "absent": 13
+      },
+      "supplier.siret": {
+       "correct": 204,
+       "absent": 13
+      },
+      "supplier.vat_id": {
+       "correct": 212,
+       "absent": 5
+      },
+      "buyer.name": {
+       "correct": 217
+      },
+      "buyer.siren": {
+       "correct": 217
+      },
+      "buyer.siret": {
+       "absent": 217
+      },
+      "buyer.vat_id": {
+       "correct": 217
+      },
+      "lines.*.article": {
+       "correct": 1458,
+       "absent": 79
+      },
+      "lines.*.description": {
+       "correct": 1537
+      },
+      "lines.*.quantity": {
+       "correct": 1537
+      },
+      "lines.*.unit": {
+       "correct": 1537
+      },
+      "lines.*.unit_price": {
+       "correct": 1537
+      },
+      "lines.*.vat_rate": {
+       "correct": 1537
+      },
+      "lines.*.net": {
+       "correct": 1537
+      },
+      "lines.*.order_reference": {
+       "absent": 1345,
+       "correct": 161,
+       "missed": 31
+      },
+      "vat_table.*.rate": {
+       "correct": 407
+      },
+      "vat_table.*.base": {
+       "correct": 407
+      },
+      "vat_table.*.tax": {
+       "correct": 407
+      },
+      "order_references": {
+       "correct": 237
+      },
+      "ibans": {
+       "correct": 211
+      },
+      "adjustments.*.kind": {
+       "correct": 29
+      },
+      "adjustments.*.label": {
+       "correct": 29
+      },
+      "adjustments.*.amount": {
+       "correct": 29
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 29
+      }
+     },
+     "usd_per_1000": {
+      "batch": "13.973",
+      "single": "27.946"
+     }
+    }
+   }
+  },
+  "best500-llm-text-claude-sonnet-5-6": {
+   "arm": "llm-text",
+   "model": "claude-sonnet-5-6",
+   "git_commit": "3e99c1fe0dd464d737125bab996aa72897ec797e",
+   "dataset": {
+    "name": "dev",
+    "sha256": "85fdbc14add85a7969681102f7283c13d06f49750778fed422a9e34cbcf7b26a",
+    "seeds": "10000..10999"
+   },
+   "invoices": [
+    10500,
+    10799
+   ],
+   "prompt_sha256": "4ae7943ef8f44b32e92b8d72b627a056b3cd5740c9c17f414e6e8e6693888585",
+   "settings": {
+    "mode": "batch",
+    "thinking": "adaptive",
+    "effort": "low",
+    "long_edge": null
+   },
+   "paid_usd": "1.638921000",
+   "wall_seconds": 181,
+   "results": "runs/best500-llm-text-claude-sonnet-5-6.jsonl.gz",
+   "summary": {
+    "all": {
+     "n": 217,
+     "all_relevant_correct": {
+      "share": 0.9816,
+      "standard_error": 0.0091
+     },
+     "line_count_errors": 0,
+     "values_rejected": 12,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 217
+     },
+     "tokens_per_invoice": {
+      "input": 3447,
+      "output": 746
+     },
+     "median_latency_s": 4.69,
+     "fields": {
+      "number": {
+       "correct": 217
+      },
+      "issue_date": {
+       "correct": 217
+      },
+      "currency": {
+       "correct": 217
+      },
+      "total_net": {
+       "correct": 217
+      },
+      "total_vat": {
+       "correct": 217
+      },
+      "total_gross": {
+       "correct": 217
+      },
+      "supplier.name": {
+       "correct": 217
+      },
+      "supplier.siren": {
+       "correct": 204,
+       "absent": 13
+      },
+      "supplier.siret": {
+       "correct": 204,
+       "absent": 13
+      },
+      "supplier.vat_id": {
+       "correct": 212,
+       "absent": 5
+      },
+      "buyer.name": {
+       "correct": 217
+      },
+      "buyer.siren": {
+       "correct": 217
+      },
+      "buyer.siret": {
+       "absent": 217
+      },
+      "buyer.vat_id": {
+       "correct": 217
+      },
+      "lines.*.article": {
+       "correct": 1458,
+       "absent": 79
+      },
+      "lines.*.description": {
+       "correct": 1515,
+       "missed": 12,
+       "wrong": 10
+      },
+      "lines.*.quantity": {
+       "correct": 1537
+      },
+      "lines.*.unit": {
+       "correct": 1537
+      },
+      "lines.*.unit_price": {
+       "correct": 1537
+      },
+      "lines.*.vat_rate": {
+       "correct": 1537
+      },
+      "lines.*.net": {
+       "correct": 1537
+      },
+      "lines.*.order_reference": {
+       "absent": 1345,
+       "correct": 161,
+       "missed": 31
+      },
+      "vat_table.*.rate": {
+       "correct": 407
+      },
+      "vat_table.*.base": {
+       "correct": 407
+      },
+      "vat_table.*.tax": {
+       "correct": 407
+      },
+      "order_references": {
+       "correct": 237
+      },
+      "ibans": {
+       "correct": 211
+      },
+      "adjustments.*.kind": {
+       "correct": 29
+      },
+      "adjustments.*.label": {
+       "correct": 29
+      },
+      "adjustments.*.amount": {
+       "correct": 29
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 29
+      }
+     },
+     "usd_per_1000": {
+      "batch": "7.175",
+      "single": "14.351"
+     }
+    },
+    "text_layer": {
+     "n": 217,
+     "all_relevant_correct": {
+      "share": 0.9816,
+      "standard_error": 0.0091
+     },
+     "line_count_errors": 0,
+     "values_rejected": 12,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 217
+     },
+     "tokens_per_invoice": {
+      "input": 3447,
+      "output": 746
+     },
+     "median_latency_s": 4.69,
+     "fields": {
+      "number": {
+       "correct": 217
+      },
+      "issue_date": {
+       "correct": 217
+      },
+      "currency": {
+       "correct": 217
+      },
+      "total_net": {
+       "correct": 217
+      },
+      "total_vat": {
+       "correct": 217
+      },
+      "total_gross": {
+       "correct": 217
+      },
+      "supplier.name": {
+       "correct": 217
+      },
+      "supplier.siren": {
+       "correct": 204,
+       "absent": 13
+      },
+      "supplier.siret": {
+       "correct": 204,
+       "absent": 13
+      },
+      "supplier.vat_id": {
+       "correct": 212,
+       "absent": 5
+      },
+      "buyer.name": {
+       "correct": 217
+      },
+      "buyer.siren": {
+       "correct": 217
+      },
+      "buyer.siret": {
+       "absent": 217
+      },
+      "buyer.vat_id": {
+       "correct": 217
+      },
+      "lines.*.article": {
+       "correct": 1458,
+       "absent": 79
+      },
+      "lines.*.description": {
+       "correct": 1515,
+       "missed": 12,
+       "wrong": 10
+      },
+      "lines.*.quantity": {
+       "correct": 1537
+      },
+      "lines.*.unit": {
+       "correct": 1537
+      },
+      "lines.*.unit_price": {
+       "correct": 1537
+      },
+      "lines.*.vat_rate": {
+       "correct": 1537
+      },
+      "lines.*.net": {
+       "correct": 1537
+      },
+      "lines.*.order_reference": {
+       "absent": 1345,
+       "correct": 161,
+       "missed": 31
+      },
+      "vat_table.*.rate": {
+       "correct": 407
+      },
+      "vat_table.*.base": {
+       "correct": 407
+      },
+      "vat_table.*.tax": {
+       "correct": 407
+      },
+      "order_references": {
+       "correct": 237
+      },
+      "ibans": {
+       "correct": 211
+      },
+      "adjustments.*.kind": {
+       "correct": 29
+      },
+      "adjustments.*.label": {
+       "correct": 29
+      },
+      "adjustments.*.amount": {
+       "correct": 29
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 29
+      }
+     },
+     "usd_per_1000": {
+      "batch": "7.175",
+      "single": "14.351"
+     }
+    }
+   }
+  },
+  "best500-llm-vision-claude-haiku-5-5": {
+   "arm": "llm-vision",
+   "model": "claude-haiku-5-5",
+   "git_commit": "3e99c1fe0dd464d737125bab996aa72897ec797e",
+   "dataset": {
+    "name": "dev",
+    "sha256": "85fdbc14add85a7969681102f7283c13d06f49750778fed422a9e34cbcf7b26a",
+    "seeds": "10000..10999"
+   },
+   "invoices": [
+    10505,
+    10793
+   ],
+   "prompt_sha256": "cc3fa5e2bd8f35e89197ddd4ceca35d8c20b90e55180f553d7aa23392333c728",
+   "settings": {
+    "mode": "batch",
+    "thinking": "off",
+    "effort": "low",
+    "long_edge": 1568
+   },
+   "paid_usd": "0.022999150",
+   "wall_seconds": 132,
+   "results": "runs/best500-llm-vision-claude-haiku-5-5.jsonl.gz",
+   "summary": {
+    "all": {
+     "n": 55,
+     "all_relevant_correct": {
+      "share": 0.7818,
+      "standard_error": 0.0557
+     },
+     "line_count_errors": 0,
+     "values_rejected": 13,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 55
+     },
+     "tokens_per_invoice": {
+      "input": 4587,
+      "output": 755
+     },
+     "median_latency_s": null,
+     "fields": {
+      "number": {
+       "correct": 55
+      },
+      "issue_date": {
+       "correct": 55
+      },
+      "currency": {
+       "correct": 55
+      },
+      "total_net": {
+       "correct": 55
+      },
+      "total_vat": {
+       "correct": 55
+      },
+      "total_gross": {
+       "correct": 55
+      },
+      "supplier.name": {
+       "correct": 54,
+       "wrong": 1
+      },
+      "supplier.siren": {
+       "correct": 46,
+       "absent": 9
+      },
+      "supplier.siret": {
+       "correct": 43,
+       "absent": 9,
+       "missed": 1,
+       "wrong": 2
+      },
+      "supplier.vat_id": {
+       "correct": 47,
+       "absent": 8
+      },
+      "buyer.name": {
+       "correct": 55
+      },
+      "buyer.siren": {
+       "correct": 55
+      },
+      "buyer.siret": {
+       "absent": 55
+      },
+      "buyer.vat_id": {
+       "correct": 55
+      },
+      "lines.*.article": {
+       "correct": 386,
+       "absent": 23,
+       "missed": 1
+      },
+      "lines.*.description": {
+       "correct": 410
+      },
+      "lines.*.quantity": {
+       "correct": 407,
+       "missed": 3
+      },
+      "lines.*.unit": {
+       "correct": 406,
+       "missed": 4
+      },
+      "lines.*.unit_price": {
+       "correct": 410
+      },
+      "lines.*.vat_rate": {
+       "correct": 409,
+       "missed": 1
+      },
+      "lines.*.net": {
+       "correct": 409,
+       "missed": 1
+      },
+      "lines.*.order_reference": {
+       "absent": 365,
+       "missed": 9,
+       "correct": 36
+      },
+      "vat_table.*.rate": {
+       "correct": 109,
+       "missed": 1
+      },
+      "vat_table.*.base": {
+       "correct": 109,
+       "wrong": 1
+      },
+      "vat_table.*.tax": {
+       "correct": 110
+      },
+      "order_references": {
+       "correct": 60
+      },
+      "ibans": {
+       "correct": 45
+      },
+      "adjustments.*.kind": {
+       "correct": 10
+      },
+      "adjustments.*.label": {
+       "correct": 10
+      },
+      "adjustments.*.amount": {
+       "correct": 9,
+       "missed": 1
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 10
+      }
+     },
+     "usd_per_1000": {
+      "batch": "0.418",
+      "single": "0.836"
+     }
+    },
+    "scan": {
+     "n": 55,
+     "all_relevant_correct": {
+      "share": 0.7818,
+      "standard_error": 0.0557
+     },
+     "line_count_errors": 0,
+     "values_rejected": 13,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 55
+     },
+     "tokens_per_invoice": {
+      "input": 4587,
+      "output": 755
+     },
+     "median_latency_s": null,
+     "fields": {
+      "number": {
+       "correct": 55
+      },
+      "issue_date": {
+       "correct": 55
+      },
+      "currency": {
+       "correct": 55
+      },
+      "total_net": {
+       "correct": 55
+      },
+      "total_vat": {
+       "correct": 55
+      },
+      "total_gross": {
+       "correct": 55
+      },
+      "supplier.name": {
+       "correct": 54,
+       "wrong": 1
+      },
+      "supplier.siren": {
+       "correct": 46,
+       "absent": 9
+      },
+      "supplier.siret": {
+       "correct": 43,
+       "absent": 9,
+       "missed": 1,
+       "wrong": 2
+      },
+      "supplier.vat_id": {
+       "correct": 47,
+       "absent": 8
+      },
+      "buyer.name": {
+       "correct": 55
+      },
+      "buyer.siren": {
+       "correct": 55
+      },
+      "buyer.siret": {
+       "absent": 55
+      },
+      "buyer.vat_id": {
+       "correct": 55
+      },
+      "lines.*.article": {
+       "correct": 386,
+       "absent": 23,
+       "missed": 1
+      },
+      "lines.*.description": {
+       "correct": 410
+      },
+      "lines.*.quantity": {
+       "correct": 407,
+       "missed": 3
+      },
+      "lines.*.unit": {
+       "correct": 406,
+       "missed": 4
+      },
+      "lines.*.unit_price": {
+       "correct": 410
+      },
+      "lines.*.vat_rate": {
+       "correct": 409,
+       "missed": 1
+      },
+      "lines.*.net": {
+       "correct": 409,
+       "missed": 1
+      },
+      "lines.*.order_reference": {
+       "absent": 365,
+       "missed": 9,
+       "correct": 36
+      },
+      "vat_table.*.rate": {
+       "correct": 109,
+       "missed": 1
+      },
+      "vat_table.*.base": {
+       "correct": 109,
+       "wrong": 1
+      },
+      "vat_table.*.tax": {
+       "correct": 110
+      },
+      "order_references": {
+       "correct": 60
+      },
+      "ibans": {
+       "correct": 45
+      },
+      "adjustments.*.kind": {
+       "correct": 10
+      },
+      "adjustments.*.label": {
+       "correct": 10
+      },
+      "adjustments.*.amount": {
+       "correct": 9,
+       "missed": 1
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 10
+      }
+     },
+     "usd_per_1000": {
+      "batch": "0.418",
+      "single": "0.836"
+     }
+    }
+   }
+  },
+  "best500-llm-vision-claude-opus-5-6": {
+   "arm": "llm-vision",
+   "model": "claude-opus-5-6",
+   "git_commit": "b9e687ac2884c790328dd8a39a54e7df5b7c1823",
+   "dataset": {
+    "name": "dev",
+    "sha256": "85fdbc14add85a7969681102f7283c13d06f49750778fed422a9e34cbcf7b26a",
+    "seeds": "10000..10999"
+   },
+   "invoices": [
+    10505,
+    10793
+   ],
+   "prompt_sha256": "cc3fa5e2bd8f35e89197ddd4ceca35d8c20b90e55180f553d7aa23392333c728",
+   "settings": {
+    "mode": "batch",
+    "thinking": "adaptive",
+    "effort": "low",
+    "long_edge": 1568
+   },
+   "paid_usd": "1.097928000",
+   "wall_seconds": 88,
+   "results": "runs/best500-llm-vision-claude-opus-5-6.jsonl.gz",
+   "summary": {
+    "all": {
+     "n": 55,
+     "all_relevant_correct": {
+      "share": 0.8545,
+      "standard_error": 0.0475
+     },
+     "line_count_errors": 0,
+     "values_rejected": 13,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 55
+     },
+     "tokens_per_invoice": {
+      "input": 4815,
+      "output": 759
+     },
+     "median_latency_s": 5.27,
+     "fields": {
+      "number": {
+       "correct": 55
+      },
+      "issue_date": {
+       "correct": 55
+      },
+      "currency": {
+       "correct": 55
+      },
+      "total_net": {
+       "correct": 55
+      },
+      "total_vat": {
+       "correct": 55
+      },
+      "total_gross": {
+       "correct": 55
+      },
+      "supplier.name": {
+       "correct": 55
+      },
+      "supplier.siren": {
+       "correct": 46,
+       "absent": 9
+      },
+      "supplier.siret": {
+       "correct": 45,
+       "absent": 9,
+       "missed": 1
+      },
+      "supplier.vat_id": {
+       "correct": 47,
+       "absent": 8
+      },
+      "buyer.name": {
+       "correct": 55
+      },
+      "buyer.siren": {
+       "correct": 55
+      },
+      "buyer.siret": {
+       "absent": 55
+      },
+      "buyer.vat_id": {
+       "correct": 55
+      },
+      "lines.*.article": {
+       "correct": 386,
+       "absent": 23,
+       "missed": 1
+      },
+      "lines.*.description": {
+       "correct": 410
+      },
+      "lines.*.quantity": {
+       "correct": 407,
+       "missed": 3
+      },
+      "lines.*.unit": {
+       "correct": 406,
+       "missed": 4
+      },
+      "lines.*.unit_price": {
+       "correct": 410
+      },
+      "lines.*.vat_rate": {
+       "correct": 409,
+       "missed": 1
+      },
+      "lines.*.net": {
+       "correct": 409,
+       "missed": 1
+      },
+      "lines.*.order_reference": {
+       "absent": 365,
+       "correct": 45
+      },
+      "vat_table.*.rate": {
+       "correct": 109,
+       "missed": 1
+      },
+      "vat_table.*.base": {
+       "correct": 110
+      },
+      "vat_table.*.tax": {
+       "correct": 110
+      },
+      "order_references": {
+       "correct": 60
+      },
+      "ibans": {
+       "correct": 45
+      },
+      "adjustments.*.kind": {
+       "correct": 10
+      },
+      "adjustments.*.label": {
+       "correct": 10
+      },
+      "adjustments.*.amount": {
+       "correct": 9,
+       "missed": 1
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 10
+      }
+     },
+     "usd_per_1000": {
+      "batch": "17.221",
+      "single": "34.442"
+     }
+    },
+    "scan": {
+     "n": 55,
+     "all_relevant_correct": {
+      "share": 0.8545,
+      "standard_error": 0.0475
+     },
+     "line_count_errors": 0,
+     "values_rejected": 13,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 55
+     },
+     "tokens_per_invoice": {
+      "input": 4815,
+      "output": 759
+     },
+     "median_latency_s": 5.27,
+     "fields": {
+      "number": {
+       "correct": 55
+      },
+      "issue_date": {
+       "correct": 55
+      },
+      "currency": {
+       "correct": 55
+      },
+      "total_net": {
+       "correct": 55
+      },
+      "total_vat": {
+       "correct": 55
+      },
+      "total_gross": {
+       "correct": 55
+      },
+      "supplier.name": {
+       "correct": 55
+      },
+      "supplier.siren": {
+       "correct": 46,
+       "absent": 9
+      },
+      "supplier.siret": {
+       "correct": 45,
+       "absent": 9,
+       "missed": 1
+      },
+      "supplier.vat_id": {
+       "correct": 47,
+       "absent": 8
+      },
+      "buyer.name": {
+       "correct": 55
+      },
+      "buyer.siren": {
+       "correct": 55
+      },
+      "buyer.siret": {
+       "absent": 55
+      },
+      "buyer.vat_id": {
+       "correct": 55
+      },
+      "lines.*.article": {
+       "correct": 386,
+       "absent": 23,
+       "missed": 1
+      },
+      "lines.*.description": {
+       "correct": 410
+      },
+      "lines.*.quantity": {
+       "correct": 407,
+       "missed": 3
+      },
+      "lines.*.unit": {
+       "correct": 406,
+       "missed": 4
+      },
+      "lines.*.unit_price": {
+       "correct": 410
+      },
+      "lines.*.vat_rate": {
+       "correct": 409,
+       "missed": 1
+      },
+      "lines.*.net": {
+       "correct": 409,
+       "missed": 1
+      },
+      "lines.*.order_reference": {
+       "absent": 365,
+       "correct": 45
+      },
+      "vat_table.*.rate": {
+       "correct": 109,
+       "missed": 1
+      },
+      "vat_table.*.base": {
+       "correct": 110
+      },
+      "vat_table.*.tax": {
+       "correct": 110
+      },
+      "order_references": {
+       "correct": 60
+      },
+      "ibans": {
+       "correct": 45
+      },
+      "adjustments.*.kind": {
+       "correct": 10
+      },
+      "adjustments.*.label": {
+       "correct": 10
+      },
+      "adjustments.*.amount": {
+       "correct": 9,
+       "missed": 1
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 10
+      }
+     },
+     "usd_per_1000": {
+      "batch": "17.221",
+      "single": "34.442"
+     }
+    }
+   }
+  },
+  "best500-llm-vision-claude-sonnet-5-6": {
+   "arm": "llm-vision",
+   "model": "claude-sonnet-5-6",
+   "git_commit": "3e99c1fe0dd464d737125bab996aa72897ec797e",
+   "dataset": {
+    "name": "dev",
+    "sha256": "85fdbc14add85a7969681102f7283c13d06f49750778fed422a9e34cbcf7b26a",
+    "seeds": "10000..10999"
+   },
+   "invoices": [
+    10505,
+    10793
+   ],
+   "prompt_sha256": "cc3fa5e2bd8f35e89197ddd4ceca35d8c20b90e55180f553d7aa23392333c728",
+   "settings": {
+    "mode": "batch",
+    "thinking": "adaptive",
+    "effort": "low",
+    "long_edge": 1568
+   },
+   "paid_usd": "0.538344000",
+   "wall_seconds": 83,
+   "results": "runs/best500-llm-vision-claude-sonnet-5-6.jsonl.gz",
+   "summary": {
+    "all": {
+     "n": 55,
+     "all_relevant_correct": {
+      "share": 0.8545,
+      "standard_error": 0.0475
+     },
+     "line_count_errors": 0,
+     "values_rejected": 13,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 55
+     },
+     "tokens_per_invoice": {
+      "input": 4815,
+      "output": 726
+     },
+     "median_latency_s": 4.27,
+     "fields": {
+      "number": {
+       "correct": 55
+      },
+      "issue_date": {
+       "correct": 55
+      },
+      "currency": {
+       "correct": 55
+      },
+      "total_net": {
+       "correct": 55
+      },
+      "total_vat": {
+       "correct": 55
+      },
+      "total_gross": {
+       "correct": 55
+      },
+      "supplier.name": {
+       "correct": 55
+      },
+      "supplier.siren": {
+       "correct": 46,
+       "absent": 9
+      },
+      "supplier.siret": {
+       "correct": 45,
+       "absent": 9,
+       "missed": 1
+      },
+      "supplier.vat_id": {
+       "correct": 47,
+       "absent": 8
+      },
+      "buyer.name": {
+       "correct": 55
+      },
+      "buyer.siren": {
+       "correct": 55
+      },
+      "buyer.siret": {
+       "absent": 55
+      },
+      "buyer.vat_id": {
+       "correct": 55
+      },
+      "lines.*.article": {
+       "correct": 386,
+       "absent": 23,
+       "missed": 1
+      },
+      "lines.*.description": {
+       "correct": 410
+      },
+      "lines.*.quantity": {
+       "correct": 407,
+       "missed": 3
+      },
+      "lines.*.unit": {
+       "correct": 406,
+       "missed": 4
+      },
+      "lines.*.unit_price": {
+       "correct": 410
+      },
+      "lines.*.vat_rate": {
+       "correct": 409,
+       "missed": 1
+      },
+      "lines.*.net": {
+       "correct": 409,
+       "missed": 1
+      },
+      "lines.*.order_reference": {
+       "absent": 365,
+       "correct": 45
+      },
+      "vat_table.*.rate": {
+       "correct": 109,
+       "missed": 1
+      },
+      "vat_table.*.base": {
+       "correct": 110
+      },
+      "vat_table.*.tax": {
+       "correct": 110
+      },
+      "order_references": {
+       "correct": 60
+      },
+      "ibans": {
+       "correct": 45
+      },
+      "adjustments.*.kind": {
+       "correct": 10
+      },
+      "adjustments.*.label": {
+       "correct": 10
+      },
+      "adjustments.*.amount": {
+       "correct": 9,
+       "missed": 1
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 10
+      }
+     },
+     "usd_per_1000": {
+      "batch": "8.443",
+      "single": "16.887"
+     }
+    },
+    "scan": {
+     "n": 55,
+     "all_relevant_correct": {
+      "share": 0.8545,
+      "standard_error": 0.0475
+     },
+     "line_count_errors": 0,
+     "values_rejected": 13,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 55
+     },
+     "tokens_per_invoice": {
+      "input": 4815,
+      "output": 726
+     },
+     "median_latency_s": 4.27,
+     "fields": {
+      "number": {
+       "correct": 55
+      },
+      "issue_date": {
+       "correct": 55
+      },
+      "currency": {
+       "correct": 55
+      },
+      "total_net": {
+       "correct": 55
+      },
+      "total_vat": {
+       "correct": 55
+      },
+      "total_gross": {
+       "correct": 55
+      },
+      "supplier.name": {
+       "correct": 55
+      },
+      "supplier.siren": {
+       "correct": 46,
+       "absent": 9
+      },
+      "supplier.siret": {
+       "correct": 45,
+       "absent": 9,
+       "missed": 1
+      },
+      "supplier.vat_id": {
+       "correct": 47,
+       "absent": 8
+      },
+      "buyer.name": {
+       "correct": 55
+      },
+      "buyer.siren": {
+       "correct": 55
+      },
+      "buyer.siret": {
+       "absent": 55
+      },
+      "buyer.vat_id": {
+       "correct": 55
+      },
+      "lines.*.article": {
+       "correct": 386,
+       "absent": 23,
+       "missed": 1
+      },
+      "lines.*.description": {
+       "correct": 410
+      },
+      "lines.*.quantity": {
+       "correct": 407,
+       "missed": 3
+      },
+      "lines.*.unit": {
+       "correct": 406,
+       "missed": 4
+      },
+      "lines.*.unit_price": {
+       "correct": 410
+      },
+      "lines.*.vat_rate": {
+       "correct": 409,
+       "missed": 1
+      },
+      "lines.*.net": {
+       "correct": 409,
+       "missed": 1
+      },
+      "lines.*.order_reference": {
+       "absent": 365,
+       "correct": 45
+      },
+      "vat_table.*.rate": {
+       "correct": 109,
+       "missed": 1
+      },
+      "vat_table.*.base": {
+       "correct": 110
+      },
+      "vat_table.*.tax": {
+       "correct": 110
+      },
+      "order_references": {
+       "correct": 60
+      },
+      "ibans": {
+       "correct": 45
+      },
+      "adjustments.*.kind": {
+       "correct": 10
+      },
+      "adjustments.*.label": {
+       "correct": 10
+      },
+      "adjustments.*.amount": {
+       "correct": 9,
+       "missed": 1
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 10
+      }
+     },
+     "usd_per_1000": {
+      "batch": "8.443",
+      "single": "16.887"
+     }
+    }
+   }
+  },
+  "dev500-docling+llm-claude-haiku-5-5": {
+   "arm": "docling+llm",
+   "model": "claude-haiku-5-5",
+   "git_commit": "b9e687ac2884c790328dd8a39a54e7df5b7c1823",
+   "dataset": {
+    "name": "dev",
+    "sha256": "85fdbc14add85a7969681102f7283c13d06f49750778fed422a9e34cbcf7b26a",
+    "seeds": "10000..10999"
+   },
+   "invoices": [
+    10000,
+    10499
+   ],
+   "prompt_sha256": "16ddde97452ad93576b55d2d6e00c33d40b95a700e71a1704bbbd16c7b11b298",
+   "settings": {
+    "mode": "batch",
+    "thinking": "off",
+    "effort": "low",
+    "long_edge": null
+   },
+   "paid_usd": "0.161352850",
+   "wall_seconds": 1292,
+   "results": "runs/dev500-docling+llm-claude-haiku-5-5.jsonl.gz",
+   "summary": {
+    "all": {
+     "n": 449,
+     "all_relevant_correct": {
+      "share": 0.6659,
+      "standard_error": 0.0223
+     },
+     "line_count_errors": 21,
+     "values_rejected": 21,
+     "values_unreadable": 34,
+     "status": {
+      "ok": 449
+     },
+     "tokens_per_invoice": {
+      "input": 3156,
+      "output": 714
+     },
+     "median_latency_s": 2.81,
+     "fields": {
+      "number": {
+       "correct": 416,
+       "wrong": 17,
+       "missed": 16
+      },
+      "issue_date": {
+       "correct": 446,
+       "missed": 3
+      },
+      "currency": {
+       "correct": 449
+      },
+      "total_net": {
+       "correct": 448,
+       "missed": 1
+      },
+      "total_vat": {
+       "correct": 448,
+       "missed": 1
+      },
+      "total_gross": {
+       "correct": 448,
+       "missed": 1
+      },
+      "supplier.name": {
+       "correct": 422,
+       "missed": 21,
+       "wrong": 6
+      },
+      "supplier.siren": {
+       "correct": 325,
+       "missed": 63,
+       "absent": 60,
+       "invented": 1
+      },
+      "supplier.siret": {
+       "correct": 324,
+       "missed": 64,
+       "absent": 61
+      },
+      "supplier.vat_id": {
+       "correct": 355,
+       "missed": 69,
+       "absent": 22,
+       "invented": 2,
+       "wrong": 1
+      },
+      "buyer.name": {
+       "correct": 448,
+       "missed": 1
+      },
+      "buyer.siren": {
+       "correct": 447,
+       "missed": 2
+      },
+      "buyer.siret": {
+       "absent": 449
+      },
+      "buyer.vat_id": {
+       "correct": 446,
+       "missed": 2,
+       "wrong": 1
+      },
+      "lines.*.article": {
+       "correct": 2828,
+       "missed": 17,
+       "wrong": 106,
+       "invented": 14,
+       "absent": 123
+      },
+      "lines.*.description": {
+       "correct": 2911,
+       "missed": 27,
+       "wrong": 125,
+       "absent": 7,
+       "invented": 18
+      },
+      "lines.*.quantity": {
+       "correct": 2906,
+       "missed": 54,
+       "wrong": 103,
+       "invented": 17,
+       "absent": 8
+      },
+      "lines.*.unit": {
+       "correct": 2943,
+       "missed": 62,
+       "wrong": 58,
+       "invented": 16,
+       "absent": 9
+      },
+      "lines.*.unit_price": {
+       "correct": 2935,
+       "missed": 26,
+       "wrong": 102,
+       "invented": 18,
+       "absent": 7
+      },
+      "lines.*.vat_rate": {
+       "correct": 2978,
+       "missed": 33,
+       "invented": 18,
+       "absent": 7,
+       "wrong": 52
+      },
+      "lines.*.net": {
+       "correct": 2924,
+       "missed": 26,
+       "wrong": 113,
+       "invented": 18,
+       "absent": 7
+      },
+      "lines.*.order_reference": {
+       "absent": 2873,
+       "correct": 189,
+       "missed": 26
+      },
+      "vat_table.*.rate": {
+       "correct": 843,
+       "wrong": 1
+      },
+      "vat_table.*.base": {
+       "correct": 840,
+       "wrong": 4
+      },
+      "vat_table.*.tax": {
+       "correct": 842,
+       "wrong": 2
+      },
+      "order_references": {
+       "correct": 437,
+       "invented": 23,
+       "missed": 12
+      },
+      "ibans": {
+       "correct": 407,
+       "missed": 2,
+       "invented": 1
+      },
+      "adjustments.*.kind": {
+       "correct": 72,
+       "invented": 2
+      },
+      "adjustments.*.label": {
+       "correct": 72,
+       "absent": 1,
+       "invented": 1
+      },
+      "adjustments.*.amount": {
+       "correct": 71,
+       "invented": 2,
+       "wrong": 1
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 72,
+       "absent": 2
+      }
+     },
+     "usd_per_1000": {
+      "batch": "0.336",
+      "single": "0.673"
+     }
+    },
+    "text_layer": {
+     "n": 344,
+     "all_relevant_correct": {
+      "share": 0.7558,
+      "standard_error": 0.0232
+     },
+     "line_count_errors": 0,
+     "values_rejected": 1,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 344
+     },
+     "tokens_per_invoice": {
+      "input": 3148,
+      "output": 714
+     },
+     "median_latency_s": 2.81,
+     "fields": {
+      "number": {
+       "correct": 318,
+       "wrong": 17,
+       "missed": 9
+      },
+      "issue_date": {
+       "correct": 344
+      },
+      "currency": {
+       "correct": 344
+      },
+      "total_net": {
+       "correct": 344
+      },
+      "total_vat": {
+       "correct": 344
+      },
+      "total_gross": {
+       "correct": 344
+      },
+      "supplier.name": {
+       "correct": 326,
+       "missed": 18
+      },
+      "supplier.siren": {
+       "correct": 253,
+       "missed": 47,
+       "absent": 43,
+       "invented": 1
+      },
+      "supplier.siret": {
+       "correct": 252,
+       "missed": 48,
+       "absent": 44
+      },
+      "supplier.vat_id": {
+       "correct": 275,
+       "missed": 52,
+       "absent": 15,
+       "invented": 2
+      },
+      "buyer.name": {
+       "correct": 344
+      },
+      "buyer.siren": {
+       "correct": 343,
+       "missed": 1
+      },
+      "buyer.siret": {
+       "absent": 344
+      },
+      "buyer.vat_id": {
+       "correct": 343,
+       "missed": 1
+      },
+      "lines.*.article": {
+       "correct": 2289,
+       "absent": 66
+      },
+      "lines.*.description": {
+       "correct": 2354,
+       "missed": 1
+      },
+      "lines.*.quantity": {
+       "correct": 2355
+      },
+      "lines.*.unit": {
+       "correct": 2355
+      },
+      "lines.*.unit_price": {
+       "correct": 2355
+      },
+      "lines.*.vat_rate": {
+       "correct": 2354,
+       "wrong": 1
+      },
+      "lines.*.net": {
+       "correct": 2351,
+       "wrong": 4
+      },
+      "lines.*.order_reference": {
+       "absent": 2172,
+       "correct": 157,
+       "missed": 26
+      },
+      "vat_table.*.rate": {
+       "correct": 650
+      },
+      "vat_table.*.base": {
+       "correct": 648,
+       "wrong": 2
+      },
+      "vat_table.*.tax": {
+       "correct": 648,
+       "wrong": 2
+      },
+      "order_references": {
+       "correct": 336,
+       "invented": 20,
+       "missed": 10
+      },
+      "ibans": {
+       "correct": 313
+      },
+      "adjustments.*.kind": {
+       "correct": 58,
+       "invented": 1
+      },
+      "adjustments.*.label": {
+       "correct": 58,
+       "absent": 1
+      },
+      "adjustments.*.amount": {
+       "correct": 58,
+       "invented": 1
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 58,
+       "absent": 1
+      }
+     },
+     "usd_per_1000": {
+      "batch": "0.336",
+      "single": "0.672"
+     }
+    },
+    "scan": {
+     "n": 105,
+     "all_relevant_correct": {
+      "share": 0.3714,
+      "standard_error": 0.0472
+     },
+     "line_count_errors": 21,
+     "values_rejected": 20,
+     "values_unreadable": 34,
+     "status": {
+      "ok": 105
+     },
+     "tokens_per_invoice": {
+      "input": 3180,
+      "output": 712
+     },
+     "median_latency_s": 2.72,
+     "fields": {
+      "number": {
+       "correct": 98,
+       "missed": 7
+      },
+      "issue_date": {
+       "correct": 102,
+       "missed": 3
+      },
+      "currency": {
+       "correct": 105
+      },
+      "total_net": {
+       "correct": 104,
+       "missed": 1
+      },
+      "total_vat": {
+       "correct": 104,
+       "missed": 1
+      },
+      "total_gross": {
+       "correct": 104,
+       "missed": 1
+      },
+      "supplier.name": {
+       "correct": 96,
+       "wrong": 6,
+       "missed": 3
+      },
+      "supplier.siren": {
+       "absent": 17,
+       "correct": 72,
+       "missed": 16
+      },
+      "supplier.siret": {
+       "absent": 17,
+       "correct": 72,
+       "missed": 16
+      },
+      "supplier.vat_id": {
+       "correct": 80,
+       "absent": 7,
+       "missed": 17,
+       "wrong": 1
+      },
+      "buyer.name": {
+       "correct": 104,
+       "missed": 1
+      },
+      "buyer.siren": {
+       "correct": 104,
+       "missed": 1
+      },
+      "buyer.siret": {
+       "absent": 105
+      },
+      "buyer.vat_id": {
+       "correct": 103,
+       "missed": 1,
+       "wrong": 1
+      },
+      "lines.*.article": {
+       "correct": 539,
+       "missed": 17,
+       "wrong": 106,
+       "invented": 14,
+       "absent": 57
+      },
+      "lines.*.description": {
+       "correct": 557,
+       "missed": 26,
+       "wrong": 125,
+       "absent": 7,
+       "invented": 18
+      },
+      "lines.*.quantity": {
+       "correct": 551,
+       "missed": 54,
+       "wrong": 103,
+       "invented": 17,
+       "absent": 8
+      },
+      "lines.*.unit": {
+       "correct": 588,
+       "missed": 62,
+       "wrong": 58,
+       "invented": 16,
+       "absent": 9
+      },
+      "lines.*.unit_price": {
+       "correct": 580,
+       "missed": 26,
+       "wrong": 102,
+       "invented": 18,
+       "absent": 7
+      },
+      "lines.*.vat_rate": {
+       "correct": 624,
+       "missed": 33,
+       "invented": 18,
+       "absent": 7,
+       "wrong": 51
+      },
+      "lines.*.net": {
+       "correct": 573,
+       "missed": 26,
+       "wrong": 109,
+       "invented": 18,
+       "absent": 7
+      },
+      "lines.*.order_reference": {
+       "absent": 701,
+       "correct": 32
+      },
+      "vat_table.*.rate": {
+       "correct": 193,
+       "wrong": 1
+      },
+      "vat_table.*.base": {
+       "correct": 192,
+       "wrong": 2
+      },
+      "vat_table.*.tax": {
+       "correct": 194
+      },
+      "ibans": {
+       "correct": 94,
+       "missed": 2,
+       "invented": 1
+      },
+      "order_references": {
+       "correct": 101,
+       "invented": 3,
+       "missed": 2
+      },
+      "adjustments.*.kind": {
+       "correct": 14,
+       "invented": 1
+      },
+      "adjustments.*.label": {
+       "correct": 14,
+       "invented": 1
+      },
+      "adjustments.*.amount": {
+       "correct": 13,
+       "invented": 1,
+       "wrong": 1
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 14,
+       "absent": 1
+      }
+     },
+     "usd_per_1000": {
+      "batch": "0.337",
+      "single": "0.674"
+     }
+    }
+   }
+  },
+  "dev500-llm-text-claude-haiku-5-5": {
+   "arm": "llm-text",
+   "model": "claude-haiku-5-5",
+   "git_commit": "3e99c1fe0dd464d737125bab996aa72897ec797e",
+   "dataset": {
+    "name": "dev",
+    "sha256": "85fdbc14add85a7969681102f7283c13d06f49750778fed422a9e34cbcf7b26a",
+    "seeds": "10000..10999"
+   },
+   "invoices": [
+    10000,
+    10499
+   ],
+   "prompt_sha256": "4ae7943ef8f44b32e92b8d72b627a056b3cd5740c9c17f414e6e8e6693888585",
+   "settings": {
+    "mode": "batch",
+    "thinking": "off",
+    "effort": "low",
+    "long_edge": null
+   },
+   "paid_usd": "0.182728400",
+   "wall_seconds": 141,
+   "results": "runs/dev500-llm-text-claude-haiku-5-5.jsonl.gz",
+   "summary": {
+    "all": {
+     "n": 449,
+     "all_relevant_correct": {
+      "share": 0.9198,
+      "standard_error": 0.0128
+     },
+     "line_count_errors": 0,
+     "values_rejected": 4,
+     "values_unreadable": 4,
+     "status": {
+      "ok": 449
+     },
+     "tokens_per_invoice": {
+      "input": 3206,
+      "output": 712
+     },
+     "median_latency_s": 2.51,
+     "fields": {
+      "number": {
+       "correct": 447,
+       "wrong": 2
+      },
+      "issue_date": {
+       "correct": 448,
+       "wrong": 1
+      },
+      "currency": {
+       "correct": 448,
+       "missed": 1
+      },
+      "total_net": {
+       "correct": 449
+      },
+      "total_vat": {
+       "correct": 449
+      },
+      "total_gross": {
+       "correct": 449
+      },
+      "supplier.name": {
+       "correct": 443,
+       "wrong": 6
+      },
+      "supplier.siren": {
+       "correct": 388,
+       "absent": 61
+      },
+      "supplier.siret": {
+       "correct": 388,
+       "absent": 61
+      },
+      "supplier.vat_id": {
+       "correct": 425,
+       "absent": 24
+      },
+      "buyer.name": {
+       "correct": 449
+      },
+      "buyer.siren": {
+       "correct": 449
+      },
+      "buyer.siret": {
+       "absent": 449
+      },
+      "buyer.vat_id": {
+       "correct": 449
+      },
+      "lines.*.article": {
+       "correct": 2943,
+       "absent": 112,
+       "wrong": 2,
+       "missed": 6
+      },
+      "lines.*.description": {
+       "correct": 3040,
+       "wrong": 22,
+       "missed": 1
+      },
+      "lines.*.quantity": {
+       "correct": 3058,
+       "missed": 5
+      },
+      "lines.*.unit": {
+       "correct": 3052,
+       "missed": 11
+      },
+      "lines.*.unit_price": {
+       "correct": 3061,
+       "wrong": 2
+      },
+      "lines.*.vat_rate": {
+       "correct": 3053,
+       "wrong": 8,
+       "missed": 2
+      },
+      "lines.*.net": {
+       "correct": 3063
+      },
+      "lines.*.order_reference": {
+       "absent": 2848,
+       "correct": 145,
+       "missed": 70
+      },
+      "vat_table.*.rate": {
+       "correct": 843,
+       "wrong": 1
+      },
+      "vat_table.*.base": {
+       "correct": 844
+      },
+      "vat_table.*.tax": {
+       "correct": 844
+      },
+      "order_references": {
+       "correct": 448,
+       "missed": 1,
+       "invented": 1
+      },
+      "ibans": {
+       "correct": 406,
+       "missed": 3,
+       "invented": 2
+      },
+      "adjustments.*.kind": {
+       "correct": 72
+      },
+      "adjustments.*.label": {
+       "correct": 72
+      },
+      "adjustments.*.amount": {
+       "correct": 71,
+       "wrong": 1
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 72
+      }
+     },
+     "usd_per_1000": {
+      "batch": "0.338",
+      "single": "0.677"
+     }
+    },
+    "text_layer": {
+     "n": 344,
+     "all_relevant_correct": {
+      "share": 0.9651,
+      "standard_error": 0.0099
+     },
+     "line_count_errors": 0,
+     "values_rejected": 0,
+     "values_unreadable": 2,
+     "status": {
+      "ok": 344
+     },
+     "tokens_per_invoice": {
+      "input": 3207,
+      "output": 715
+     },
+     "median_latency_s": 2.53,
+     "fields": {
+      "number": {
+       "correct": 344
+      },
+      "issue_date": {
+       "correct": 344
+      },
+      "currency": {
+       "correct": 344
+      },
+      "total_net": {
+       "correct": 344
+      },
+      "total_vat": {
+       "correct": 344
+      },
+      "total_gross": {
+       "correct": 344
+      },
+      "supplier.name": {
+       "correct": 341,
+       "wrong": 3
+      },
+      "supplier.siren": {
+       "correct": 300,
+       "absent": 44
+      },
+      "supplier.siret": {
+       "correct": 300,
+       "absent": 44
+      },
+      "supplier.vat_id": {
+       "correct": 327,
+       "absent": 17
+      },
+      "buyer.name": {
+       "correct": 344
+      },
+      "buyer.siren": {
+       "correct": 344
+      },
+      "buyer.siret": {
+       "absent": 344
+      },
+      "buyer.vat_id": {
+       "correct": 344
+      },
+      "lines.*.article": {
+       "correct": 2283,
+       "absent": 66,
+       "missed": 6
+      },
+      "lines.*.description": {
+       "correct": 2355
+      },
+      "lines.*.quantity": {
+       "correct": 2353,
+       "missed": 2
+      },
+      "lines.*.unit": {
+       "correct": 2355
+      },
+      "lines.*.unit_price": {
+       "correct": 2355
+      },
+      "lines.*.vat_rate": {
+       "correct": 2355
+      },
+      "lines.*.net": {
+       "correct": 2355
+      },
+      "lines.*.order_reference": {
+       "absent": 2172,
+       "correct": 113,
+       "missed": 70
+      },
+      "vat_table.*.rate": {
+       "correct": 650
+      },
+      "vat_table.*.base": {
+       "correct": 650
+      },
+      "vat_table.*.tax": {
+       "correct": 650
+      },
+      "order_references": {
+       "correct": 346
+      },
+      "ibans": {
+       "correct": 313
+      },
+      "adjustments.*.kind": {
+       "correct": 58
+      },
+      "adjustments.*.label": {
+       "correct": 58
+      },
+      "adjustments.*.amount": {
+       "correct": 58
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 58
+      }
+     },
+     "usd_per_1000": {
+      "batch": "0.339",
+      "single": "0.678"
+     }
+    },
+    "scan": {
+     "n": 105,
+     "all_relevant_correct": {
+      "share": 0.7714,
+      "standard_error": 0.041
+     },
+     "line_count_errors": 0,
+     "values_rejected": 4,
+     "values_unreadable": 2,
+     "status": {
+      "ok": 105
+     },
+     "tokens_per_invoice": {
+      "input": 3204,
+      "output": 703
+     },
+     "median_latency_s": 2.26,
+     "fields": {
+      "number": {
+       "correct": 103,
+       "wrong": 2
+      },
+      "issue_date": {
+       "correct": 104,
+       "wrong": 1
+      },
+      "currency": {
+       "correct": 104,
+       "missed": 1
+      },
+      "total_net": {
+       "correct": 105
+      },
+      "total_vat": {
+       "correct": 105
+      },
+      "total_gross": {
+       "correct": 105
+      },
+      "supplier.name": {
+       "correct": 102,
+       "wrong": 3
+      },
+      "supplier.siren": {
+       "absent": 17,
+       "correct": 88
+      },
+      "supplier.siret": {
+       "absent": 17,
+       "correct": 88
+      },
+      "supplier.vat_id": {
+       "correct": 98,
+       "absent": 7
+      },
+      "buyer.name": {
+       "correct": 105
+      },
+      "buyer.siren": {
+       "correct": 105
+      },
+      "buyer.siret": {
+       "absent": 105
+      },
+      "buyer.vat_id": {
+       "correct": 105
+      },
+      "lines.*.article": {
+       "correct": 660,
+       "absent": 46,
+       "wrong": 2
+      },
+      "lines.*.description": {
+       "correct": 685,
+       "wrong": 22,
+       "missed": 1
+      },
+      "lines.*.quantity": {
+       "correct": 705,
+       "missed": 3
+      },
+      "lines.*.unit": {
+       "correct": 697,
+       "missed": 11
+      },
+      "lines.*.unit_price": {
+       "correct": 706,
+       "wrong": 2
+      },
+      "lines.*.vat_rate": {
+       "correct": 698,
+       "wrong": 8,
+       "missed": 2
+      },
+      "lines.*.net": {
+       "correct": 708
+      },
+      "lines.*.order_reference": {
+       "absent": 676,
+       "correct": 32
+      },
+      "vat_table.*.rate": {
+       "correct": 193,
+       "wrong": 1
+      },
+      "vat_table.*.base": {
+       "correct": 194
+      },
+      "vat_table.*.tax": {
+       "correct": 194
+      },
+      "ibans": {
+       "correct": 93,
+       "missed": 3,
+       "invented": 2
+      },
+      "order_references": {
+       "correct": 102,
+       "missed": 1,
+       "invented": 1
+      },
+      "adjustments.*.kind": {
+       "correct": 14
+      },
+      "adjustments.*.label": {
+       "correct": 14
+      },
+      "adjustments.*.amount": {
+       "correct": 13,
+       "wrong": 1
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 14
+      }
+     },
+     "usd_per_1000": {
+      "batch": "0.336",
+      "single": "0.672"
+     }
+    }
+   }
+  },
+  "dev500-llm-vision-claude-haiku-5-5": {
+   "arm": "llm-vision",
+   "model": "claude-haiku-5-5",
+   "git_commit": "3e99c1fe0dd464d737125bab996aa72897ec797e",
+   "dataset": {
+    "name": "dev",
+    "sha256": "85fdbc14add85a7969681102f7283c13d06f49750778fed422a9e34cbcf7b26a",
+    "seeds": "10000..10999"
+   },
+   "invoices": [
+    10000,
+    10499
+   ],
+   "prompt_sha256": "cc3fa5e2bd8f35e89197ddd4ceca35d8c20b90e55180f553d7aa23392333c728",
+   "settings": {
+    "mode": "batch",
+    "thinking": "off",
+    "effort": "low",
+    "long_edge": 1568
+   },
+   "paid_usd": "0.220983450",
+   "wall_seconds": 140,
+   "results": "runs/dev500-llm-vision-claude-haiku-5-5.jsonl.gz",
+   "summary": {
+    "all": {
+     "n": 449,
+     "all_relevant_correct": {
+      "share": 0.9488,
+      "standard_error": 0.0104
+     },
+     "line_count_errors": 0,
+     "values_rejected": 27,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 449
+     },
+     "tokens_per_invoice": {
+      "input": 4631,
+      "output": 711
+     },
+     "median_latency_s": 2.5,
+     "fields": {
+      "number": {
+       "correct": 449
+      },
+      "issue_date": {
+       "correct": 449
+      },
+      "currency": {
+       "correct": 449
+      },
+      "total_net": {
+       "correct": 449
+      },
+      "total_vat": {
+       "correct": 448,
+       "wrong": 1
+      },
+      "total_gross": {
+       "correct": 449
+      },
+      "supplier.name": {
+       "correct": 447,
+       "missed": 2
+      },
+      "supplier.siren": {
+       "correct": 388,
+       "absent": 61
+      },
+      "supplier.siret": {
+       "correct": 387,
+       "absent": 61,
+       "missed": 1
+      },
+      "supplier.vat_id": {
+       "correct": 421,
+       "absent": 24,
+       "missed": 3,
+       "wrong": 1
+      },
+      "buyer.name": {
+       "correct": 449
+      },
+      "buyer.siren": {
+       "correct": 449
+      },
+      "buyer.siret": {
+       "absent": 449
+      },
+      "buyer.vat_id": {
+       "correct": 449
+      },
+      "lines.*.article": {
+       "correct": 2949,
+       "absent": 112,
+       "missed": 2
+      },
+      "lines.*.description": {
+       "correct": 3059,
+       "missed": 3,
+       "wrong": 1
+      },
+      "lines.*.quantity": {
+       "correct": 3059,
+       "missed": 4
+      },
+      "lines.*.unit": {
+       "correct": 3058,
+       "missed": 5
+      },
+      "lines.*.unit_price": {
+       "correct": 3062,
+       "missed": 1
+      },
+      "lines.*.vat_rate": {
+       "correct": 3061,
+       "wrong": 1,
+       "missed": 1
+      },
+      "lines.*.net": {
+       "correct": 3061,
+       "missed": 2
+      },
+      "lines.*.order_reference": {
+       "absent": 2848,
+       "correct": 188,
+       "missed": 27
+      },
+      "vat_table.*.rate": {
+       "correct": 843,
+       "missed": 1
+      },
+      "vat_table.*.base": {
+       "correct": 844
+      },
+      "vat_table.*.tax": {
+       "correct": 844
+      },
+      "order_references": {
+       "correct": 449
+      },
+      "ibans": {
+       "correct": 407,
+       "missed": 2
+      },
+      "adjustments.*.kind": {
+       "correct": 72,
+       "invented": 1
+      },
+      "adjustments.*.label": {
+       "correct": 72,
+       "invented": 1
+      },
+      "adjustments.*.amount": {
+       "correct": 72,
+       "absent": 1
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 72,
+       "absent": 1
+      }
+     },
+     "usd_per_1000": {
+      "batch": "0.409",
+      "single": "0.818"
+     }
+    },
+    "text_layer": {
+     "n": 344,
+     "all_relevant_correct": {
+      "share": 0.968,
+      "standard_error": 0.0095
+     },
+     "line_count_errors": 0,
+     "values_rejected": 6,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 344
+     },
+     "tokens_per_invoice": {
+      "input": 4624,
+      "output": 714
+     },
+     "median_latency_s": 2.55,
+     "fields": {
+      "number": {
+       "correct": 344
+      },
+      "issue_date": {
+       "correct": 344
+      },
+      "currency": {
+       "correct": 344
+      },
+      "total_net": {
+       "correct": 344
+      },
+      "total_vat": {
+       "correct": 343,
+       "wrong": 1
+      },
+      "total_gross": {
+       "correct": 344
+      },
+      "supplier.name": {
+       "correct": 342,
+       "missed": 2
+      },
+      "supplier.siren": {
+       "correct": 300,
+       "absent": 44
+      },
+      "supplier.siret": {
+       "correct": 299,
+       "absent": 44,
+       "missed": 1
+      },
+      "supplier.vat_id": {
+       "correct": 324,
+       "absent": 17,
+       "missed": 3
+      },
+      "buyer.name": {
+       "correct": 344
+      },
+      "buyer.siren": {
+       "correct": 344
+      },
+      "buyer.siret": {
+       "absent": 344
+      },
+      "buyer.vat_id": {
+       "correct": 344
+      },
+      "lines.*.article": {
+       "correct": 2289,
+       "absent": 66
+      },
+      "lines.*.description": {
+       "correct": 2355
+      },
+      "lines.*.quantity": {
+       "correct": 2355
+      },
+      "lines.*.unit": {
+       "correct": 2355
+      },
+      "lines.*.unit_price": {
+       "correct": 2355
+      },
+      "lines.*.vat_rate": {
+       "correct": 2355
+      },
+      "lines.*.net": {
+       "correct": 2355
+      },
+      "lines.*.order_reference": {
+       "absent": 2172,
+       "correct": 156,
+       "missed": 27
+      },
+      "vat_table.*.rate": {
+       "correct": 650
+      },
+      "vat_table.*.base": {
+       "correct": 650
+      },
+      "vat_table.*.tax": {
+       "correct": 650
+      },
+      "order_references": {
+       "correct": 346
+      },
+      "ibans": {
+       "correct": 313
+      },
+      "adjustments.*.kind": {
+       "correct": 58
+      },
+      "adjustments.*.label": {
+       "correct": 58
+      },
+      "adjustments.*.amount": {
+       "correct": 58
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 58
+      }
+     },
+     "usd_per_1000": {
+      "batch": "0.410",
+      "single": "0.819"
+     }
+    },
+    "scan": {
+     "n": 105,
+     "all_relevant_correct": {
+      "share": 0.8857,
+      "standard_error": 0.031
+     },
+     "line_count_errors": 0,
+     "values_rejected": 21,
+     "values_unreadable": 0,
+     "status": {
+      "ok": 105
+     },
+     "tokens_per_invoice": {
+      "input": 4653,
+      "output": 700
+     },
+     "median_latency_s": 2.26,
+     "fields": {
+      "number": {
+       "correct": 105
+      },
+      "issue_date": {
+       "correct": 105
+      },
+      "currency": {
+       "correct": 105
+      },
+      "total_net": {
+       "correct": 105
+      },
+      "total_vat": {
+       "correct": 105
+      },
+      "total_gross": {
+       "correct": 105
+      },
+      "supplier.name": {
+       "correct": 105
+      },
+      "supplier.siren": {
+       "absent": 17,
+       "correct": 88
+      },
+      "supplier.siret": {
+       "absent": 17,
+       "correct": 88
+      },
+      "supplier.vat_id": {
+       "correct": 97,
+       "absent": 7,
+       "wrong": 1
+      },
+      "buyer.name": {
+       "correct": 105
+      },
+      "buyer.siren": {
+       "correct": 105
+      },
+      "buyer.siret": {
+       "absent": 105
+      },
+      "buyer.vat_id": {
+       "correct": 105
+      },
+      "lines.*.article": {
+       "correct": 660,
+       "absent": 46,
+       "missed": 2
+      },
+      "lines.*.description": {
+       "correct": 704,
+       "missed": 3,
+       "wrong": 1
+      },
+      "lines.*.quantity": {
+       "correct": 704,
+       "missed": 4
+      },
+      "lines.*.unit": {
+       "correct": 703,
+       "missed": 5
+      },
+      "lines.*.unit_price": {
+       "correct": 707,
+       "missed": 1
+      },
+      "lines.*.vat_rate": {
+       "correct": 706,
+       "wrong": 1,
+       "missed": 1
+      },
+      "lines.*.net": {
+       "correct": 706,
+       "missed": 2
+      },
+      "lines.*.order_reference": {
+       "absent": 676,
+       "correct": 32
+      },
+      "vat_table.*.rate": {
+       "correct": 193,
+       "missed": 1
+      },
+      "vat_table.*.base": {
+       "correct": 194
+      },
+      "vat_table.*.tax": {
+       "correct": 194
+      },
+      "ibans": {
+       "correct": 94,
+       "missed": 2
+      },
+      "order_references": {
+       "correct": 103
+      },
+      "adjustments.*.kind": {
+       "invented": 1,
+       "correct": 14
+      },
+      "adjustments.*.label": {
+       "invented": 1,
+       "correct": 14
+      },
+      "adjustments.*.amount": {
+       "absent": 1,
+       "correct": 14
+      },
+      "adjustments.*.vat_rate": {
+       "absent": 1,
+       "correct": 14
+      }
+     },
+     "usd_per_1000": {
+      "batch": "0.408",
+      "single": "0.815"
+     }
+    }
+   }
+  },
+  "dev500-rules": {
+   "arm": "rules",
+   "model": null,
+   "git_commit": "3b4cf1f81018aa857231094e2175692c9c90f080",
+   "dataset": {
+    "name": "dev",
+    "sha256": "85fdbc14add85a7969681102f7283c13d06f49750778fed422a9e34cbcf7b26a",
+    "seeds": "10000..10999"
+   },
+   "invoices": [
+    10000,
+    10499
+   ],
+   "prompt_sha256": null,
+   "settings": {},
+   "paid_usd": "0",
+   "wall_seconds": 21,
+   "results": "runs/dev500-rules.jsonl.gz",
+   "summary": {
+    "all": {
+     "n": 449,
+     "all_relevant_correct": {
+      "share": 0.8307,
+      "standard_error": 0.0177
+     },
+     "line_count_errors": 12,
+     "values_rejected": 18,
+     "values_unreadable": 56,
+     "status": {
+      "ok": 449
+     },
+     "tokens_per_invoice": {
+      "input": 0,
+      "output": 0
+     },
+     "median_latency_s": null,
+     "fields": {
+      "number": {
+       "correct": 445,
+       "missed": 3,
+       "wrong": 1
+      },
+      "issue_date": {
+       "correct": 447,
+       "missed": 1,
+       "wrong": 1
+      },
+      "currency": {
+       "correct": 449
+      },
+      "total_net": {
+       "correct": 448,
+       "missed": 1
+      },
+      "total_vat": {
+       "correct": 449
+      },
+      "total_gross": {
+       "correct": 449
+      },
+      "supplier.name": {
+       "correct": 427,
+       "wrong": 3,
+       "missed": 19
+      },
+      "supplier.siren": {
+       "correct": 387,
+       "absent": 61,
+       "missed": 1
+      },
+      "supplier.siret": {
+       "correct": 382,
+       "absent": 61,
+       "missed": 6
+      },
+      "supplier.vat_id": {
+       "correct": 421,
+       "absent": 24,
+       "missed": 4
+      },
+      "buyer.name": {
+       "correct": 449
+      },
+      "buyer.siren": {
+       "correct": 449
+      },
+      "buyer.siret": {
+       "absent": 449
+      },
+      "buyer.vat_id": {
+       "correct": 448,
+       "missed": 1
+      },
+      "lines.*.article": {
+       "correct": 2862,
+       "wrong": 39,
+       "missed": 50,
+       "invented": 12,
+       "absent": 112
+      },
+      "lines.*.description": {
+       "correct": 2928,
+       "wrong": 89,
+       "missed": 46,
+       "invented": 12
+      },
+      "lines.*.quantity": {
+       "correct": 2999,
+       "missed": 46,
+       "absent": 6,
+       "wrong": 18,
+       "invented": 6
+      },
+      "lines.*.unit": {
+       "correct": 3001,
+       "missed": 55,
+       "absent": 8,
+       "wrong": 7,
+       "invented": 4
+      },
+      "lines.*.unit_price": {
+       "correct": 3011,
+       "missed": 33,
+       "absent": 6,
+       "wrong": 19,
+       "invented": 6
+      },
+      "lines.*.vat_rate": {
+       "correct": 3012,
+       "missed": 36,
+       "absent": 6,
+       "wrong": 15,
+       "invented": 6
+      },
+      "lines.*.net": {
+       "correct": 3014,
+       "missed": 32,
+       "absent": 7,
+       "wrong": 17,
+       "invented": 5
+      },
+      "lines.*.order_reference": {
+       "absent": 2858,
+       "correct": 165,
+       "missed": 49,
+       "wrong": 1,
+       "invented": 2
+      },
+      "vat_table.*.rate": {
+       "correct": 838,
+       "missed": 5,
+       "wrong": 1
+      },
+      "vat_table.*.base": {
+       "correct": 839,
+       "missed": 5
+      },
+      "vat_table.*.tax": {
+       "correct": 839,
+       "missed": 5
+      },
+      "order_references": {
+       "correct": 448,
+       "invented": 3,
+       "missed": 1
+      },
+      "ibans": {
+       "correct": 406,
+       "missed": 3,
+       "invented": 2
+      },
+      "adjustments.*.kind": {
+       "correct": 56,
+       "missed": 16
+      },
+      "adjustments.*.label": {
+       "correct": 56,
+       "missed": 16
+      },
+      "adjustments.*.amount": {
+       "correct": 55,
+       "missed": 16,
+       "wrong": 1
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 56,
+       "missed": 16
+      }
+     }
+    },
+    "text_layer": {
+     "n": 344,
+     "all_relevant_correct": {
+      "share": 0.9099,
+      "standard_error": 0.0154
+     },
+     "line_count_errors": 5,
+     "values_rejected": 15,
+     "values_unreadable": 28,
+     "status": {
+      "ok": 344
+     },
+     "tokens_per_invoice": {
+      "input": 0,
+      "output": 0
+     },
+     "median_latency_s": null,
+     "fields": {
+      "number": {
+       "correct": 344
+      },
+      "issue_date": {
+       "correct": 344
+      },
+      "currency": {
+       "correct": 344
+      },
+      "total_net": {
+       "correct": 344
+      },
+      "total_vat": {
+       "correct": 344
+      },
+      "total_gross": {
+       "correct": 344
+      },
+      "supplier.name": {
+       "correct": 335,
+       "missed": 9
+      },
+      "supplier.siren": {
+       "correct": 300,
+       "absent": 44
+      },
+      "supplier.siret": {
+       "correct": 300,
+       "absent": 44
+      },
+      "supplier.vat_id": {
+       "correct": 327,
+       "absent": 17
+      },
+      "buyer.name": {
+       "correct": 344
+      },
+      "buyer.siren": {
+       "correct": 344
+      },
+      "buyer.siret": {
+       "absent": 344
+      },
+      "buyer.vat_id": {
+       "correct": 344
+      },
+      "lines.*.article": {
+       "correct": 2270,
+       "invented": 7,
+       "absent": 66,
+       "wrong": 1,
+       "missed": 18
+      },
+      "lines.*.description": {
+       "correct": 2310,
+       "missed": 15,
+       "invented": 7,
+       "wrong": 30
+      },
+      "lines.*.quantity": {
+       "correct": 2354,
+       "absent": 6,
+       "missed": 1,
+       "invented": 1
+      },
+      "lines.*.unit": {
+       "correct": 2354,
+       "absent": 6,
+       "missed": 1,
+       "invented": 1
+      },
+      "lines.*.unit_price": {
+       "correct": 2354,
+       "absent": 6,
+       "missed": 1,
+       "invented": 1
+      },
+      "lines.*.vat_rate": {
+       "correct": 2354,
+       "absent": 6,
+       "missed": 1,
+       "invented": 1
+      },
+      "lines.*.net": {
+       "correct": 2354,
+       "absent": 6,
+       "missed": 1,
+       "invented": 1
+      },
+      "lines.*.order_reference": {
+       "absent": 2177,
+       "correct": 138,
+       "missed": 44,
+       "wrong": 1,
+       "invented": 2
+      },
+      "vat_table.*.rate": {
+       "correct": 650
+      },
+      "vat_table.*.base": {
+       "correct": 650
+      },
+      "vat_table.*.tax": {
+       "correct": 650
+      },
+      "order_references": {
+       "correct": 346,
+       "invented": 2
+      },
+      "ibans": {
+       "correct": 313
+      },
+      "adjustments.*.kind": {
+       "correct": 45,
+       "missed": 13
+      },
+      "adjustments.*.label": {
+       "correct": 45,
+       "missed": 13
+      },
+      "adjustments.*.amount": {
+       "correct": 45,
+       "missed": 13
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 45,
+       "missed": 13
+      }
+     }
+    },
+    "scan": {
+     "n": 105,
+     "all_relevant_correct": {
+      "share": 0.5714,
+      "standard_error": 0.0483
+     },
+     "line_count_errors": 7,
+     "values_rejected": 3,
+     "values_unreadable": 28,
+     "status": {
+      "ok": 105
+     },
+     "tokens_per_invoice": {
+      "input": 0,
+      "output": 0
+     },
+     "median_latency_s": null,
+     "fields": {
+      "number": {
+       "correct": 101,
+       "missed": 3,
+       "wrong": 1
+      },
+      "issue_date": {
+       "correct": 103,
+       "missed": 1,
+       "wrong": 1
+      },
+      "currency": {
+       "correct": 105
+      },
+      "total_net": {
+       "correct": 104,
+       "missed": 1
+      },
+      "total_vat": {
+       "correct": 105
+      },
+      "total_gross": {
+       "correct": 105
+      },
+      "supplier.name": {
+       "correct": 92,
+       "wrong": 3,
+       "missed": 10
+      },
+      "supplier.siren": {
+       "absent": 17,
+       "correct": 87,
+       "missed": 1
+      },
+      "supplier.siret": {
+       "absent": 17,
+       "correct": 82,
+       "missed": 6
+      },
+      "supplier.vat_id": {
+       "correct": 94,
+       "absent": 7,
+       "missed": 4
+      },
+      "buyer.name": {
+       "correct": 105
+      },
+      "buyer.siren": {
+       "correct": 105
+      },
+      "buyer.siret": {
+       "absent": 105
+      },
+      "buyer.vat_id": {
+       "correct": 104,
+       "missed": 1
+      },
+      "lines.*.article": {
+       "correct": 592,
+       "wrong": 38,
+       "missed": 32,
+       "absent": 46,
+       "invented": 5
+      },
+      "lines.*.description": {
+       "correct": 618,
+       "wrong": 59,
+       "missed": 31,
+       "invented": 5
+      },
+      "lines.*.quantity": {
+       "correct": 645,
+       "missed": 45,
+       "wrong": 18,
+       "invented": 5
+      },
+      "lines.*.unit": {
+       "correct": 647,
+       "missed": 54,
+       "wrong": 7,
+       "absent": 2,
+       "invented": 3
+      },
+      "lines.*.unit_price": {
+       "correct": 657,
+       "missed": 32,
+       "wrong": 19,
+       "invented": 5
+      },
+      "lines.*.vat_rate": {
+       "correct": 658,
+       "missed": 35,
+       "wrong": 15,
+       "invented": 5
+      },
+      "lines.*.net": {
+       "correct": 660,
+       "missed": 31,
+       "wrong": 17,
+       "invented": 4,
+       "absent": 1
+      },
+      "lines.*.order_reference": {
+       "absent": 681,
+       "correct": 27,
+       "missed": 5
+      },
+      "vat_table.*.rate": {
+       "correct": 188,
+       "missed": 5,
+       "wrong": 1
+      },
+      "vat_table.*.base": {
+       "correct": 189,
+       "missed": 5
+      },
+      "vat_table.*.tax": {
+       "correct": 189,
+       "missed": 5
+      },
+      "ibans": {
+       "correct": 93,
+       "missed": 3,
+       "invented": 2
+      },
+      "order_references": {
+       "correct": 102,
+       "missed": 1,
+       "invented": 1
+      },
+      "adjustments.*.kind": {
+       "correct": 11,
+       "missed": 3
+      },
+      "adjustments.*.label": {
+       "correct": 11,
+       "missed": 3
+      },
+      "adjustments.*.amount": {
+       "correct": 10,
+       "missed": 3,
+       "wrong": 1
+      },
+      "adjustments.*.vat_rate": {
+       "correct": 11,
+       "missed": 3
+      }
+     }
+    }
+   }
+  }
+ }
+}

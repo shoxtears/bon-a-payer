@@ -51,7 +51,7 @@ WORDS = Path("var/words")
 ANSWERS = Path("var/answers")
 SEEDS = f"{data.DEV_FIRST_SEED}..{data.DEV_FIRST_SEED + data.SIZES['dev'] - 1}"
 MAX_BATCH = 1000
-BATCH_RESERVE_USD = 2.0
+BATCH_RESERVE_USD = 5.0
 """The most that the gateway may reserve for one batch."""
 
 _PAGES = TypeAdapter(tuple[Page, ...])
@@ -376,9 +376,15 @@ def main() -> None:
     parser.add_argument("--long-edge", type=int, default=1568)
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--name", help="of the run; defaults to the invoice range")
+    parser.add_argument("--files", choices=("all", "text-layer", "scan"), default="all")
     args = parser.parse_args()
 
-    items = dev_items(args.start, args.n)
+    items = [
+        item
+        for item in dev_items(args.start, args.n)
+        if args.files == "all"
+        or (item.history.file_format is FileFormat.SCAN) == (args.files == "scan")
+    ]
     name = args.name or f"dev-{args.start}-{args.start + args.n - 1}"
     options = Options(args.model, args.mode, args.thinking, args.long_edge, args.workers, name)
     scans = [i.content for i in items if i.history.file_format is FileFormat.SCAN]
