@@ -2,8 +2,8 @@
 
 A *single* cell strikes one fault at one point. A *pair* cell kills the worker at a point of the
 dispatch or of the reconciliation while the ERP misbehaves on the booking. A *cancel* cell
-cancels the workflow while it reconciles and delivers the invoice again. The rows ``adopt``
-are a new run taking up what an earlier run of the same workflow left.
+cancels the workflow while it reconciles and, in all but one column, delivers the invoice again.
+The rows ``adopt`` are a new run taking up what an earlier run of the same workflow left.
 """
 
 from dataclasses import dataclass, replace
@@ -50,6 +50,8 @@ class Plan:
     strike: Strike | None = None
     harness: str = ""
     """``waiting`` or ``finished``: the harness strikes itself, when the run is in that state."""
+    alone: bool = False
+    """After the cancellation the invoice is not delivered again."""
     takeover: bool = False
     """A first run is terminated while it reconciles, and the strike is in the run after it."""
     action: str = ""
@@ -125,8 +127,10 @@ REDELIVERIES = {"redeliver_same": "same", "redeliver_new": "new"}
 RIVALS = ("rival_number", "rival_total")
 READ_FAULTS = {"reads_500": "500", "reads_timeout": "timeout"}
 COLUMNS = (KILL, *REDELIVERIES, *RIVALS, *BEHAVIOURS, *READ_FAULTS)
-# The second is the first one's case in which the request never reached the ERP.
-CANCELS = ("cancel", "cancel_lost_request")
+# The other two are the first one's case in which the request never reached the ERP, the last
+# without the second delivery: nothing but the cancelled run has seen the invoice.
+CANCELS = ("cancel", "cancel_lost_request", "cancel_no_redelivery")
+LOST_CANCELS = CANCELS[1:]
 
 # A short outage that retries get over, and one longer than the reconciliation window.
 OUTAGES = (1.5, 8.0)
@@ -251,8 +255,9 @@ def plan(system: str, cell: Cell, rep: int) -> Plan:
     delay = delays[rep % len(delays)]
     searched_again = cell.row == "reconcile:between" or cell.group is Group.CANCEL
     if searched_again and delay is not None and kind == "late_commit":
-        # A commit sooner than the first search would settle the posting there and then.
-        delay = max(delay, 1.0)
+        # A commit sooner than the first search would settle the posting there and then. On a
+        # loaded machine that search is late, so the commit is close to the documented limit.
+        delay = max(delay, COMMIT_DELAY - 0.1)
     takeover = cell.row == "adopt:after"
     if takeover and delay is not None and kind == "late_commit":
         delay = max(delay, 1.7)  # still in flight when the first run is terminated
@@ -266,6 +271,7 @@ def plan(system: str, cell: Cell, rep: int) -> Plan:
         repeats=repeats,
         review_first=cell.row in WAIT_ROWS,
         takeover=takeover,
+        alone=cell.column == "cancel_no_redelivery",
     )
     if cell.column in READ_FAULTS and cell.group is Group.SINGLE:
         base = replace(base, reads=READ_FAULTS[cell.column], reads_for=OUTAGES[rep % 2])
@@ -281,7 +287,7 @@ def plan(system: str, cell: Cell, rep: int) -> Plan:
 def _behaviour_of(system: str, cell: Cell) -> str:
     if cell.group is Group.PAIR or cell.column in BEHAVIOURS:
         return cell.column
-    if cell.column == "cancel_lost_request":
+    if cell.column in LOST_CANCELS:
         return "lost_request"
     if cell.row in (*RECONCILE_ROWS, "adopt:after"):
         # Without a lost response nothing is ever reconciled. A commit that comes a little

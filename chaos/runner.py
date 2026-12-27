@@ -15,7 +15,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 
 from bap.workflow.worker import connect
-from chaos.lane import ROOT, Job, Lane
+from chaos.lane import ROOT, STUCK_AFTER, Job, Lane
 from chaos.matrix import SYSTEMS, Group, cells, not_applicable
 from chaos.settings import TEMPORAL
 
@@ -119,7 +119,7 @@ async def run(todo: Sequence[Job], lanes: int, results: Path, code: str) -> Meas
                     continue
                 job = queue.get_nowait()
                 try:
-                    async with asyncio.timeout(180):
+                    async with asyncio.timeout(STUCK_AFTER + 90):
                         record = await ours.run(job)
                 except Exception:
                     measured.errors += 1

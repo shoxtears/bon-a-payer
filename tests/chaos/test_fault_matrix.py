@@ -72,3 +72,11 @@ def test_a_rival_can_arrive_between_the_look_and_the_reservation() -> None:
     cell = next(c for c in cells() if c.id == "single/prepare:between/rival_number")
     assert not_applicable("workflow", cell) is None
     assert "reserves nothing" in (not_applicable("naive retry", cell) or "")
+
+
+def test_a_cancellation_that_no_delivery_follows_is_a_cell() -> None:
+    cell = next(c for c in cells() if c.id == "cancel/reconcile:before/cancel_no_redelivery")
+    chosen = plan_of("workflow", cell, 0)
+    assert (chosen.action, chosen.behaviour, chosen.alone) == ("cancel", "lost_request", True)
+    followed = next(c for c in cells() if c.id == "cancel/reconcile:before/cancel_lost_request")
+    assert not plan_of("workflow", followed, 0).alone

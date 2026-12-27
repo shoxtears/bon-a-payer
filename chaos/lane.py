@@ -61,7 +61,9 @@ from chaos.steps import check_for_real
 
 ROOT = Path(__file__).parents[1]
 RECEIVED_ON = date(2026, 12, 2)
-STUCK_AFTER = 90.0
+# Long: a stalled machine can hold up one workflow task for most of a minute, and a run judged
+# while it still moves reads as lost.
+STUCK_AFTER = 240.0
 
 _OBJECT = TypeAdapter(dict[str, object])
 
@@ -460,13 +462,14 @@ class Lane:
             rival_busy = run.rival is not None and run.delivered and states[-1] == "busy"
             if run.delivered and not rival_busy:
                 (self.directory / probe.DELIVERED).touch()
-            if run.plan.action == "cancel" and run.delivered and len(run.deliveries) == 1:
+            again = run.plan.action == "cancel" and not run.plan.alone
+            if again and run.delivered and len(run.deliveries) == 1:
                 if states == ["closed"]:
                     # Under the same id the new run takes over what was left unresolved;
                     # under a new id it is a second delivery and finds the invoice taken.
                     first = run.deliveries[0][1].id
-                    again = first if run.plan.behaviour == "lost_request" else f"{first}-again"
-                    await self._start(run, run.invoice, again)
+                    next_id = first if run.plan.behaviour == "lost_request" else f"{first}-again"
+                    await self._start(run, run.invoice, next_id)
                 continue
             if all(state in ("closed", "unresolved") for state in states):
                 if run.plan.harness == "finished" and not run.delivered:
