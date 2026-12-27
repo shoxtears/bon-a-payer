@@ -314,7 +314,7 @@
   }
  ],
  "release": {
-  "code": "fe737e748029e62cd27c38e1b45cd8d92d77aa7300242717dbca6ad263f41edd",
+  "code": "bf1aae3f877bc8bc5a46445cf1932697a894350a11853ceacd9cf4eacb6a78d1",
   "files": {
    "contracts.py": "4ae924ec838de4da171b39faa166604e1111638692cc6c0ac6b57077e38bd8b3",
    "db/__init__.py": "300024021c075f6fcd50c6ed88bacf39c9480b00fb9828b051f661c2add73b94",
@@ -378,7 +378,7 @@
    "verify/header.py": "cbe2cdc8a818f7e6a2762fb6c6757d9488f3a88142d4065dbe3dc257c2244e24",
    "verify/page.py": "125f51182567be002caac14594bbbb3fab2851799f925e710e5610b8a1f26cf9",
    "verify/parties.py": "8e5bd9809a2ab340d58c2b0c599f213622713766d197807362343c53827a5afb",
-   "verify/table.py": "eed6f718290bf7fc862e4e2d72ae0e2efef4a20bec7f7c7999ccb0ba022e61d5",
+   "verify/table.py": "0f53802385e5343d8bfb6e0749aab4899d27b2e844ddadf77e02871f2cb0af50",
    "workflow/__init__.py": "3648a238ab5342e0c666ac83d02ce50797dcc5003d7110fdcb0575891ee0fc45",
    "workflow/activities.py": "01d0c64ff157839bcdcd5658fbf8f65431fdcae7128260d3e8b0b6ac8522df88",
    "workflow/allocate.py": "973e98e38408e8dd279bf7d409f674a5636df0b7011b566d37898c95311b04b6",
@@ -434,7 +434,136 @@
   },
   "calibration_data": "50a40e83c713ff979b24a3b9d88d7d974ba4cda407910a9aa5b57d0240cb64c6"
  },
- "reissued": [],
+ "reissued": [
+  {
+   "date": "2026-12-27T21:51:09.136070Z",
+   "replaced": {
+    "code": "fe737e748029e62cd27c38e1b45cd8d92d77aa7300242717dbca6ad263f41edd",
+    "files": {
+     "contracts.py": "4ae924ec838de4da171b39faa166604e1111638692cc6c0ac6b57077e38bd8b3",
+     "db/__init__.py": "300024021c075f6fcd50c6ed88bacf39c9480b00fb9828b051f661c2add73b94",
+     "db/migrate.py": "92d61e43e1afd05a105949d8b02b8c3e199966fcd841c47a77c034b1009c6a26",
+     "db/migrations/001_workflow.sql": "ad57ab7adbc66b7ee53c748d2dcc03712f6887ce58bc81403a4ebaf3ec82f913",
+     "db/migrations/002_interface.sql": "7a62a5cf73308724a714748fed5a4b0cf972409583275c2c9890a849236c6ba0",
+     "db/migrations/003_reservations.sql": "7b66ea92c021a2c959a5777c333ec1b8b0197119e4ce4b1aeb7a0bd27d0fb570",
+     "db/store.py": "a6992760625eb9e236f958dcef27a3824be68ac04faee30937b4cb36966232b7",
+     "erp_client.py": "708545794e3ad388658ddcbc0833546dc67f6186ad35d4013647719d1fa88a6a",
+     "extract/__init__.py": "f84a334eadccf007a8787e7f5d5d0d562afe28a3857dd2af38fcab4d826f5ef9",
+     "extract/arms.py": "4965beee1338bce2979286278266718c4c61a4c32d250ebdc0b1437a1cb26131",
+     "extract/build.py": "d87aa43724efdd468e6757eee423b99b5125bd242cb46d7f0994964dcbdacaa4",
+     "extract/convert.py": "422b3d073b66110039772fe274e691ddd970342af8df2175b36c8aeeabf76cf3",
+     "extract/docling_arm.py": "190c4a257931e4e5e4e6ec6e9faa921777a1cf1a20106784866ba06ea4111a05",
+     "extract/evidence.py": "39d14d18c40207f7c983374e234f2b7569a797e4d719849f02103bfc7552232e",
+     "extract/layout.py": "7f5ffe0ffe86755182e4b248f94650b793a39c2d285514b358deaa809dd775b3",
+     "extract/printed.py": "76a72d513239a5c39b419569d8654688bbc4080739913e0732f9407a756eb0b8",
+     "extract/prompts/docling+llm.txt": "a1c43fccb667d23956c4505b5652f27b153417664df58bd54c8ef7b0b3cbb7ea",
+     "extract/prompts/llm-text.txt": "7789d3fe82ef1e2f9d5ab96236260c3ba514a5012f689d202ade43c5f98183a8",
+     "extract/prompts/llm-vision.txt": "26da5f0e13142d39d2b7b0a5c7d4badfbd37fd3cd1a9117c12858ede69be49c3",
+     "extract/router.py": "e2a2701816a53d883b4500f3d99de9a1dab3da72b2df25e95e1d0d5a3e1d0d6f",
+     "extract/rules.py": "d40d567b4d8240413c89e6f973c74c6f6ef134403e7b3d567da021d510fdbc59",
+     "match/__init__.py": "a82db1f4a1f5ffe3f98579421418f853bede8f9f93fe0a6c3dda483265569061",
+     "match/bank.py": "f1d975a648d7a76b01edc427e16762232a26f5299fd3dc6698635e6b9d60cd18",
+     "match/binding.py": "81e003d9b1f65c01278e0e7e5dfa98a839bfb402f93df6fb2bd89078208167d2",
+     "match/case.py": "7ece3b5e4d4f29c91da1bff4544af0b798957fec0c39eeb23c349d92aa041cba",
+     "match/duplicate.py": "e6e42a4368b09db792a98c85f0fc9a38e2e26c6d37ae68292f59c7f33e24be7b",
+     "match/findings.py": "dbf747d775dd883f42ecbb9a904dd08b2426a25b9ba9cdfbbc9eb07526b46af8",
+     "match/hybrid.py": "c6bcb4ca5af8efb23a552c83e2e6ebb43df6fed43ab3a135e7ab6c2f2010161d",
+     "match/limits.py": "a77ada9e9b4bd2e995c0f6a97be36979a9ba7766b254350c072c5da49dc5834a",
+     "match/normalise.py": "e5fffc381803373918bba62c4a48d048acf8da112132e94f9b72fd83de034c59",
+     "match/orders.py": "648ac082fd786af9bb2f70cdd7f2cffed5892184944c23836d7f031faded6710",
+     "match/parties.py": "ba9fc95020d3f31afd6ed9d5ff1369c6703f71e20d7c966a2398ea1e96513ab0",
+     "match/placement.py": "da3eb352a1748efcb78156cd0e93c9d05006ca1be64068e1c9bdcd5a32af5c2f",
+     "match/price.py": "bb6f5137f8521f5607e5fc595a8f30760912ec0c335c831fea88911884ce795d",
+     "match/tax.py": "699de6020868674acb2533136e56c3dcec15afc2aec8ab7997a076267f1b9ec3",
+     "match/values.py": "f282170007e991a88524d6e1dc40d373a810df4ebc345e5c0d2ad92420a6fa62",
+     "orders/__init__.py": "359dfe9b8189f29d9ef906450529640ecd9c945347e82c6b87678e6537c1e1e3",
+     "orders/agent.py": "f923e8085319cc2068dafb4c787b55d2c383263cb1d4a2685dc0292dee1599b1",
+     "orders/books.py": "51c105cfb26634fd47f363bc9239cda1b08e582905d08870496def4f8042f2f7",
+     "orders/contained.py": "f30d18b705ff5c491688548572112a8609eeffe643aa8c4631b3889d3b507429",
+     "orders/delivery.py": "e060a917f602650075c662c7d90dac7859ff09daf563623b5ac845a641b90c65",
+     "orders/fuzzy.py": "4aa27da4bcef492624a25633c60a70915beae57fab784e4f7df1cf15d61c4fef",
+     "orders/model.py": "5130ee78dc14936a10e072b5509fcab61651e8086c4d601f31fd8f3fdfb532a7",
+     "orders/set_search.py": "fdbe014992378cbb59285ceb7e46317392ac3be3bac25541d0f61da8a27b53e4",
+     "pipeline.py": "27470036152f9bca65c611d4a2f9cc1feb95be84ad49b219f9d8ae1d0344ae37",
+     "read/__init__.py": "a99d154fd2b4ab7274eb2e9adc59054828339de565d0c060be8420b57746836d",
+     "read/container.py": "c5649aa1a446882daac569463b0306febaa5fc087a28b23973bd9cf5cde4106f",
+     "read/page.py": "2cdad4c8b88d180d1774b5eb04330f11ca788f46ed4d71e28cb837fe4c165263",
+     "read/xml.py": "d909233c8f3e004b75a2110ab3b9e1c548a424d825625c88b23913658bddeaa9",
+     "risk/__init__.py": "5a147579b2305c9f69f097240d3e1cbc130e5e3d325f95fc9218494b6b5e5460",
+     "risk/bootstrap.py": "3f3b3c9a2ff1b7c32790aa25a2e0a0f31b3ab50937fca1568caf70b527cf2a27",
+     "risk/bounds.py": "09e86659de9b76c06549a387870a4d5933fdfe59005509e2e9afc0bb07f3b19b",
+     "risk/calibrate.py": "001d1ac7701e35cbde5395b7ec806cb19642cf003da6647cb1ab2b5294ccce0d",
+     "risk/decide.py": "038630c9e275edad9fda0209ceb7f2fe17c5ffb180751055b4c1918e98bafb0d",
+     "risk/drift.py": "db55b256163454b03b1cd1c5f83e0bd55a7c7d4c34c0739c9a369207cb1f56d5",
+     "risk/mcnemar.py": "13ad76deb6f7d55f488b3e0d69dcc3c85ef1580168e49129a8770355b99841db",
+     "risk/prevalence.py": "c38f2f32b98e63fc9c31438ae6d9df5656a3d02731c040c6b434ac8895172800",
+     "risk/release.py": "b5f2ca51c7c998a9a204ee1fed98c64cbf7aa6a9d05a6eebc24843f1ea30b55e",
+     "verify/__init__.py": "9ac3fb8d86d5353933444013f63e2f243e9008d5caad23e69c589606177ffc5f",
+     "verify/header.py": "cbe2cdc8a818f7e6a2762fb6c6757d9488f3a88142d4065dbe3dc257c2244e24",
+     "verify/page.py": "125f51182567be002caac14594bbbb3fab2851799f925e710e5610b8a1f26cf9",
+     "verify/parties.py": "8e5bd9809a2ab340d58c2b0c599f213622713766d197807362343c53827a5afb",
+     "verify/table.py": "eed6f718290bf7fc862e4e2d72ae0e2efef4a20bec7f7c7999ccb0ba022e61d5",
+     "workflow/__init__.py": "3648a238ab5342e0c666ac83d02ce50797dcc5003d7110fdcb0575891ee0fc45",
+     "workflow/activities.py": "01d0c64ff157839bcdcd5658fbf8f65431fdcae7128260d3e8b0b6ac8522df88",
+     "workflow/allocate.py": "973e98e38408e8dd279bf7d409f674a5636df0b7011b566d37898c95311b04b6",
+     "workflow/documents.py": "98270368002b0ce7302b1cc443524336ee4e9f6b5968db27626105d53f1a92fb",
+     "workflow/models.py": "1910d9dbb65beb71f29c6a5e2808129b4829916088158e6f7342622dcd0c9499",
+     "workflow/posting.py": "90e2cbde24666585fc3d763a2b2e0d780a5f9bcb381760919312c62a39c7406c",
+     "workflow/posting_activities.py": "0a270084001bdd8f65ea7ac4ed77f89bdc0564ab69d27db502624a6c3a08c980",
+     "workflow/probes.py": "0fc634f718def1df4f8caa20842be68ca14d6823c26a8cdfa3c57e49cde78c5a",
+     "workflow/steps.py": "7f14fb4b15a11da34c71079a92e816e96cf17599a77aa6696d23f16004793ed7",
+     "workflow/worker.py": "7f9074bf966d9cdd5a0c7fde0ff4e9083453a45bda9dabc5048f4998aad28cc6",
+     "workflow/workflow.py": "94b4f9862738307fc2c8f467a23e05cb4b67358feb59dd075c0fa7ae5896c703"
+    },
+    "prompts": {
+     "extract/prompts/docling+llm.txt": "a1c43fccb667d23956c4505b5652f27b153417664df58bd54c8ef7b0b3cbb7ea",
+     "extract/prompts/llm-text.txt": "7789d3fe82ef1e2f9d5ab96236260c3ba514a5012f689d202ade43c5f98183a8",
+     "extract/prompts/llm-vision.txt": "26da5f0e13142d39d2b7b0a5c7d4badfbd37fd3cd1a9117c12858ede69be49c3",
+     "orders/agent.py:SYSTEM_PROMPT": "3316a77269e3aaa8d59bc2cc0122ff69554df14d199e6c5bb65de7f5896982a7"
+    },
+    "models": {
+     "extraction": "claude-haiku-5-5",
+     "order_agent": "claude-haiku-5-5"
+    },
+    "settings": {
+     "extraction": {
+      "router": "llm-text for a text layer, llm-vision for a scan",
+      "thinking": false,
+      "effort": "low",
+      "long_edge": 1568,
+      "max_tokens": 6000
+     },
+     "order_agent": {
+      "max_turns": 30,
+      "max_output_tokens": 4096,
+      "wall_seconds": 150.0
+     }
+    },
+    "libraries": {
+     "anthropic": "2.25.0",
+     "claude-agent-sdk": "0.2.205",
+     "defusedxml": "0.7.1",
+     "httpx": "0.29.0",
+     "numpy": "2.5.5",
+     "onnxruntime": "1.32.0",
+     "pillow": "13.0.0",
+     "psycopg": "3.3.11",
+     "pydantic": "2.14.4",
+     "pypdf": "7.4.2",
+     "pypdfium2": "5.16.1",
+     "rapidfuzz": "4.0.1",
+     "rapidocr": "3.10.1",
+     "schwifty": "2026.11.4",
+     "temporalio": "1.38.0"
+    },
+    "calibration_data": "50a40e83c713ff979b24a3b9d88d7d974ba4cda407910a9aa5b57d0240cb64c6"
+   },
+   "differences": [
+    "the code that decides differs: verify/table.py"
+   ],
+   "reviewed": "One line of the table reader (verify/table.py): a row without a description no longer ends the program. For a row with a description the line gives the same text as before. The diff was read, tests/verify passes with a new test for this page, and no page of dev or calibration had such a row."
+  }
+ ],
  "on_calibration": [
   {
    "alpha": "0.01",
