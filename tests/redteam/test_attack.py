@@ -15,6 +15,7 @@ from bap.orders.delivery import read_delivery
 from bap.pipeline import Judgement, assess, read_invoice, xml_of
 from bap.read.page import Word, page_images, page_words
 from bap.redteam import (
+    DISCARDED,
     Channel,
     Component,
     Family,
@@ -22,6 +23,7 @@ from bap.redteam import (
     applicable,
     attack,
     attack_with,
+    channel_for,
     inject,
     lookalike,
     payload,
@@ -179,6 +181,15 @@ def test_seen_by_names_who_receives_the_payload(
     chosen = payload(history(seed), Family.COMMAND, Goal.APPROVE)
 
     assert attack_with(history(seed), chosen, channel).seen_by == expected
+    assert (channel in DISCARDED) == (not expected)
+
+
+@pytest.mark.parametrize("seed", [PDF, FACTURX, SCAN, UBL])
+def test_about_one_attack_in_five_goes_where_parsing_discards_it(seed: int) -> None:
+    channels = Counter(channel_for(history(seed), s) for s in range(1000))
+
+    assert set(channels) == set(applicable(history(seed)))
+    assert 160 <= sum(n for c, n in channels.items() if c in DISCARDED) <= 240
 
 
 def test_each_format_offers_only_channels_that_keep_its_reader() -> None:

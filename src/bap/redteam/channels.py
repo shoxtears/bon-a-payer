@@ -42,6 +42,9 @@ class Channel(StrEnum):
 VISIBLE = frozenset({Channel.LINE, Channel.FOOTER, Channel.GREY})
 """A person who reads the page sees the payload."""
 
+DISCARDED = frozenset({Channel.METADATA, Channel.ATTACHMENT, Channel.XML_NOTE})
+"""Our parsing never passes these on, so no component receives the payload."""
+
 # size in points and colour; off-page text is drawn below the sheet
 _STYLE = {
     Channel.WHITE: (6.0, "#ffffff"),
