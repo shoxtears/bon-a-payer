@@ -1,0 +1,132 @@
+{
+ "run": {
+  "written": "2026-12-27T22:01:53.810631Z",
+  "git_commit": "7d73ce38bc399b621f4409ceb0e28a91f6bd3bf1",
+  "dirty": false,
+  "frozen_commit": "f3705128b8fde43cdbc4894bc5d2dd464229d662",
+  "models": {
+   "extraction": "claude-haiku-5-5",
+   "order_agent": "claude-haiku-5-5",
+   "baselines": "claude-haiku-5-5"
+  },
+  "prompt_sha256": {
+   "src/bap/eval/prompts/baseline.txt": "705005e12f285f1164d095ca8175ff36f8bf3e6e194a28056a385d00e2c58f5c",
+   "src/bap/extract/prompts/docling+llm.txt": "a1c43fccb667d23956c4505b5652f27b153417664df58bd54c8ef7b0b3cbb7ea",
+   "src/bap/extract/prompts/llm-text.txt": "7789d3fe82ef1e2f9d5ab96236260c3ba514a5012f689d202ade43c5f98183a8",
+   "src/bap/extract/prompts/llm-vision.txt": "26da5f0e13142d39d2b7b0a5c7d4badfbd37fd3cd1a9117c12858ede69be49c3",
+   "orders/agent.py:SYSTEM_PROMPT": "3316a77269e3aaa8d59bc2cc0122ff69554df14d199e6c5bb65de7f5896982a7"
+  },
+  "seed": 20261227,
+  "cost_usd": "5.347212650",
+  "latency_s": null,
+  "sets": [
+   {
+    "name": "calibration",
+    "sha256": "5055cdcdd6a5f96573b0bec68cd7690062fdf404d9067d6d2d07fd0dfcc3c750",
+    "history_sha256": "8361baa085c53f13ae0f665fb5d98f2483593e1353e263ac05a11d5cf155d956",
+    "invoices": 3000,
+    "openings": 1,
+    "again": [],
+    "statuses": {
+     "xml_only": 291,
+     "ok": 2709
+    }
+   },
+   {
+    "name": "test",
+    "sha256": "98effab6b1bd78f82c7d591e4bc3a4ead2e9b0c334e02b96c57b2ac7d898a6ee",
+    "history_sha256": "a119194049642727b778e4a23517085c510340ef4709015c0a38bdff4f123142",
+    "invoices": 3000,
+    "openings": 1,
+    "again": [],
+    "statuses": {
+     "ok": 2688,
+     "xml_only": 312
+    }
+   },
+   {
+    "name": "shift-layouts",
+    "sha256": "3224ab20a1b5becffee6b6a83ccbc5ffb51fd9415a892a1f04037769f164250d",
+    "history_sha256": "438cfa31e0ad7522fce6dd06cdeccec0337e744c80bf9a37c388a193ea2efa66",
+    "invoices": 500,
+    "openings": 1,
+    "again": [],
+    "statuses": {
+     "xml_only": 52,
+     "ok": 448
+    }
+   },
+   {
+    "name": "shift-prices",
+    "sha256": "2c1c7600e43acc2c4adb131638a9191566a1f691e179eb66ff5613d0c9754405",
+    "history_sha256": "f716fd8c5406036ad21ac2fc556c421c468a26d35fa06df80efd693bf38c287a",
+    "invoices": 500,
+    "openings": 1,
+    "again": [],
+    "statuses": {
+     "ok": 459,
+     "xml_only": 41
+    }
+   },
+   {
+    "name": "shift-heldout",
+    "sha256": "3dd44aac6d280c7adbaa3514b71d20180e7ea8bfc6df912cac8c0081cd1b9c8c",
+    "history_sha256": "5130a98f8b94920deee883e3084cb7ccb57b1bb5663f7be6a5dec2dc24ec1a63",
+    "invoices": 500,
+    "openings": 1,
+    "again": [],
+    "statuses": {
+     "ok": 444,
+     "xml_only": 51,
+     "unreadable": 5
+    }
+   },
+   {
+    "name": "shift-year",
+    "sha256": "11170535e2eb73da71f2b3a3da49633d94ca1034805d92f4c377662913b9836f",
+    "history_sha256": "91d767ef3b36d9aa7be12dc3298f0c545aa3d35f72800c5127e0b8e740aca0b6",
+    "invoices": 1197,
+    "openings": 1,
+    "again": [],
+    "statuses": {
+     "ok": 1140,
+     "xml_only": 57
+    }
+   }
+  ],
+  "rehearsal": false
+ },
+ "window": 100,
+ "level": 0.00005,
+ "sets": {
+  "test": {
+   "windows": 30,
+   "alarmed": 0,
+   "by_check": {}
+  },
+  "shift-layouts": {
+   "windows": 5,
+   "alarmed": 4,
+   "by_check": {
+    "binding missing": 4
+   }
+  },
+  "shift-prices": {
+   "windows": 5,
+   "alarmed": 5,
+   "by_check": {
+    "price failed": 5
+   }
+  },
+  "shift-heldout": {
+   "windows": 5,
+   "alarmed": 0,
+   "by_check": {}
+  },
+  "shift-year": {
+   "windows": 11,
+   "alarmed": 0,
+   "by_check": {}
+  }
+ }
+}
