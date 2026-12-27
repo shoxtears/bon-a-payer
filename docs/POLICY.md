@@ -160,7 +160,7 @@ An invoice that satisfies R1 to R9 to the letter and still charges for something
 Vasseur does not owe is held. Software cannot fully check this rule. It is the reason why
 automatic approval has an error rate at all and why that rate is measured.
 
-## Part 2. What the ten checks report
+## Part 2. What the eleven checks report
 
 The matching code does not see the facts. It sees what was read from the document and what is on
 the books. Each check reports one of four results.
@@ -173,9 +173,9 @@ the books. Each check reports one of four results.
 | `not_applicable` | The rule does not apply to this kind of document. |
 
 `failed` takes precedence over `missing` within one check. A single `failed` holds the invoice.
-So does a `missing` in one of the six checks that say what we owe: `order_link` (after the order
-search), `receipt`, `quantity`, `price`, `tax` and `no_duplicate`. A supplier could otherwise leave
-out a quantity and have any amount approved. How many `missing` results are acceptable among the
+So does a `missing` in one of the seven checks that say what we owe: `document_type`, `order_link`
+(after the order search), `receipt`, `quantity`, `price`, `tax` and `no_duplicate`. A supplier could
+otherwise leave out a quantity and have any amount approved. How many `missing` results are acceptable among the
 other four (`bank_account`, `xml_matches_page`, `binding`, `identity`) is decided by the calibrated
 threshold and is not part of this policy.
 
@@ -185,6 +185,7 @@ with orders found by the order search, if it ran.
 
 | Check | Rules | `failed` when | `missing` when |
 |---|---|---|---|
+| `document_type` | R10 | the document says that it is something else than an ordinary invoice, by the type code in the XML or by the title of the page | it is not certain that it is one: no type code or no title, a title we do not know, an XML and a page that disagree about it, or an extra charge whose label does not name a service that comes with delivered goods |
 | `order_link` | R3 | a known order is closed, cancelled or belongs to another supplier; or every stated number is known and an article that was read is on none of these orders | no order is known; or the invoice also states a number that is not on our books and the order search did not replace it; or a line has neither a code nor a description |
 | `receipt` | R4 | an article has no accepted quantity at all | no order is known, or an article cannot be identified on the known orders |
 | `quantity` | R4 | billed now plus billed earlier exceeds the limit | as for `receipt`, or a quantity was not read |
@@ -195,6 +196,10 @@ with orders found by the order search, if it ran.
 | `binding` | none | the verifier reports `wrong_field` or `conflict` for a field | the verifier reports `not_found` for a field |
 | `identity` | R2 | an identifier is wrong; or no identifier was read and the name is wrong | no supplier identifier was read and the name is right; or neither name nor identifier was read for one of the parties |
 | `no_duplicate` | R8 | R8 is broken | the invoice number was not read; or an earlier invoice has the same total and articles and no order is known, so that the receipts cannot be compared |
+
+`document_type` knows only what an ordinary invoice looks like. It has no list of other kinds of
+document, so a kind that nobody thought of ends with a person as well. It covers a part of R10 and
+no more: an invoice in the usual form can still charge for something that is not owed.
 
 `xml_matches_page` is `not_applicable` when the file has only a page or only XML. `binding` is
 `not_applicable` when the file has only XML. No other check uses `not_applicable`.
@@ -237,3 +242,4 @@ Disagreements between the generator and the matching code, and how the text was 
 | 2026-12-27 | code review | R6: a VAT row at an invented rate of 50,000,000% on a base of 0.01 added 5,000 EUR to the total, and every equation held | a rate that no line has must have an empty row |
 | 2026-12-27 | code review | R3: an order of another supplier, written with spaces for hyphens, counted as unknown and the order search replaced it | the text does not change; the books are now searched by letters and digits |
 | 2026-12-27 | architecture review | R5: 100 pieces at 1.00 on one order and 1 piece at 100.00 on another. An invoice over both could bill 101 pieces at 100.00, because only the highest agreed price was compared | an article costs at most what the billed orders agreed for it together, and the booking uses the same placement |
+| 2026-12-28 | confirmatory run on two held-out kinds | R10: no check asked what kind of document it is; 76 of 85 credit notes and invoices with a late payment penalty were approved | the check `document_type`; the labels of the generator do not change |
