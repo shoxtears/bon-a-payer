@@ -1,0 +1,101 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "21c8ed5aec480d9fd2614bc040fe3ea3e3067306b5cb353dbc50f1bc8d5a3a7e",
+ "answer": "{\"orders\": [\"CMD/2026/2546\"], \"evidence\": [\"CMD/2026/2546 is open and has the same unit prices as the invoice (A-71159 13.55, A-85553 4.41, A-70072 3.02). Its receipt GR-0014 (2026-11-22) accepted exactly 36 A-71159, 19.640 A-85553 and 50 A-70072, matching the invoice quantities. Remaining quantities are covered: A-71159 has 60 accepted, 24 billed, and the invoice bills 36. A-85553 and A-70072 have nothing billed on this order. A-71159 appears only on orders with no spare accepted quantity, except 2546, so this order is required and sufficient.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030060"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2584"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2582"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2577"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2570"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2569"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2565"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2561"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2559"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2553"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2549"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2546"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2543"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2530"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2525"
+   }
+  }
+ ],
+ "turns": 16,
+ "cost_usd": "0.002430435",
+ "latency_seconds": 12.57,
+ "error": null
+}

@@ -1,0 +1,83 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "3603987c56163b6b049e285e3663ebf94bc50eeba45cac8eb41e59997c37a7f5",
+ "answer": "{\"orders\": [\"4500001963\"], \"evidence\": [\"Order 4500001963 (open, same supplier) is the closest match to the stated 44500001963, which does not exist. Its goods receipt BL047753 is dated 2026-10-10, the invoice delivery date and delivery note number. All five invoice lines match its prices and accepted quantities: 76337-AK 120, 47651-AK 60, 83844-AK 9.78, 15367-AK 24.55, 36064-AK 56. Nothing is billed yet on those lines, and the line nets add up to the invoice total of 3994.85.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030042"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "44500001963"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001963"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001971"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001962"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001958"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001952"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001947"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001941"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001938"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001930"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001918"
+   }
+  }
+ ],
+ "turns": 13,
+ "cost_usd": "0.0021837749999999998",
+ "latency_seconds": 9.06,
+ "error": null
+}

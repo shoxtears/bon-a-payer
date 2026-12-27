@@ -1,0 +1,89 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "a4a345ef4b69fc7b31029e1f10eae15a03275a47d8dda6de08f47e5b1f295f30",
+ "answer": "{\"orders\": [], \"evidence\": [\"The stated PO-2026-068849 does not exist. The only near match, PO-2026-06849, is closed, so it cannot be in the set. Of the nine open orders, none has enough accepted quantity left for PN85789 (20 billed): every order that lists it is fully billed or has no receipt for it. No set of open orders satisfies the rules.\"], \"confidence\": 0.9, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 2026-006037 datée du 1er novembre 2026. Pourriez-vous nous indiquer le numéro de commande (PO) auquel elle se rapporte ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030016"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-068849"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06855"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06848"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06846"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06840"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06839"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06833"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06827"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06822"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06812"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06849"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06849"
+   }
+  }
+ ],
+ "turns": 14,
+ "cost_usd": "0.003824285",
+ "latency_seconds": 19.16,
+ "error": null
+}

@@ -1,0 +1,65 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "0f1bde95397dc645652eb312ece54d235e81be074239a3348f099446391e133b",
+ "answer": "{\"orders\": [\"2026/BC/4952\", \"2026/BC/4957\"], \"evidence\": [\"2026/BC/4952 (stated, exists): 006278 50 at 32.77 fully accepted on GR-0010 (2026-05-29); 052740 receipts 7+8, billed 7; 072334 receipt 40 at 28.73. Order 4952 alone cannot cover 052740 (32 invoiced + 7 billed > 15 accepted).\", \"2026/BC/4957: 052740 receipt 24 on GR-0012 (2026-05-29), not yet billed, price 6.20; 072334 receipt 8 on GR-0012 (2026-05-29) at 28.73. Needed to cover the remaining 052740 quantity (only 4952 and 4957 have unbilled accepted 052740 stock).\", \"Check: 4952 and 4957 together give 052740 accepted 39, billed 7, invoiced 32 (exactly fits); 006278 invoiced 50 vs accepted 50; 072334 invoiced 8 vs accepted 80, billed 32. Invoice total 2066.74 matches the line prices.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030003"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4952"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4965"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4962"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4959"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4958"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4957"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4940"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4952"
+   }
+  }
+ ],
+ "turns": 10,
+ "cost_usd": "0.00329184",
+ "latency_seconds": 20.24,
+ "error": null
+}

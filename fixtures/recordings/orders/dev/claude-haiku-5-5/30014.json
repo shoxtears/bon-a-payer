@@ -1,0 +1,89 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "30075a7e5d72bb1873774ffa1a22966fd594164465818d52be9cd6ffdde94ac7",
+ "answer": "{\"orders\": [\"BC-2026-1592\"], \"evidence\": [\"BC-2026-1592 (open, supplier SUP-20030014) covers all 7 invoice articles. Accepted minus billed on this order: 086183 30 of 30, 075757 96 of 96, 088787 50 of 50, 072788 57 of 57, 053002 10 of 10, 092922 8 of 8, 065251 36 of 36. Receipt BL711942 (2026-09-25) matches these quantities, and the unit prices match the order (3.76, 5.32, 12.86, 5.85, 24.49, 18.54, 4.18). Article 065251 has headroom only on this order, so it must be in the set, and it alone is sufficient.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030014"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1620"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1613"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1611"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1608"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1606"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1602"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1601"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1600"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1595"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1593"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1592"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1590"
+   }
+  }
+ ],
+ "turns": 14,
+ "cost_usd": "0.003505575",
+ "latency_seconds": 20.49,
+ "error": null
+}

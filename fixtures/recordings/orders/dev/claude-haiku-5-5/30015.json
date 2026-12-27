@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7b95a1a16230608214b5996c998afbf437ceae6954ea9064febc00622b68416b",
+ "answer": "{\"orders\": [], \"evidence\": [\"The stated MV-0005868 does not exist; the only close match, MV-005868, shares articles with the invoice but the invoice's article 50.076 (Farine de sarrasin, 40 units) is not on any open order of this supplier (searched by article: 0 matches), so no set of orders can cover every billed article. No set satisfies the rules.\"], \"confidence\": 0.8, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture FAC 26 0105 du 26/08/2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030015"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-0005868"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005868"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005874"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005881"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005886"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005889"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005893"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005899"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005906"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030015",
+    "article": "50.076"
+   }
+  }
+ ],
+ "turns": 12,
+ "cost_usd": "0.0018759450000000002",
+ "latency_seconds": 10.28,
+ "error": null
+}

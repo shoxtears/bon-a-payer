@@ -1,0 +1,89 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e951881d1dfc8861c15bb435e8fa3d1009efba6a9c61543404a536b385c11187",
+ "answer": "{\"orders\": [\"MV-004838\"], \"evidence\": [\"MV-004838 (open, same supplier): goods receipt GR-0016 dated 2026-09-14, the invoice date, has accepted quantities equal to every invoice line (A-15711 60, A-44921 24, A-06086 7.784, A-62824 48, A-70216 24, A-42960 5). Unit prices match the order, and the remaining accepted quantities cover the invoice on this order alone.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030030"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004879"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004872"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004866"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004863"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004857"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004850"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004844"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004838"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004834"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004829"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004820"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004809"
+   }
+  }
+ ],
+ "turns": 14,
+ "cost_usd": "0.002564575",
+ "latency_seconds": 16.34,
+ "error": null
+}

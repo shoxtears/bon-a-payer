@@ -1,0 +1,83 @@
+{
+ "model": "claude-sonnet-5-6",
+ "prompt_sha256": "05a86fd8ce05bbafc479d9a4a7bd70b6bffbb1062ab3f650a75d59555ae193d6",
+ "answer": "{\"orders\": [\"ACH26-05071\", \"ACH26-05076\", \"ACH26-05092\", \"ACH26-05102\"], \"evidence\": [\"Stated ACH26-05011 does not exist: receipt BL952279 matches its lines exactly (088731 14, 025368 30, 091882 60).\", \"Stated ACH26-O5076 is ACH26-05076 with a letter O typed for a zero: 091882 has 30 still unbilled and 008253 has 96 received, at the invoice prices.\", \"Stated ACH26-05902 does not exist: receipt BL959913 matches its lines exactly (008253 96, 030928 29, 088731 11).\", \"Stated ACH26-05702 does not exist: receipt BL556073 matches its lines exactly (060277 12, 030928 8, 080809 19.780), and the prices of 030928 (10.40) and 080809 (17.50) match the order.\"], \"confidence\": 0.97, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05902"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05702"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05011"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05076"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030012"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05092"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05102"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05071"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05107"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05104"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05099"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05090"
+   }
+  }
+ ],
+ "turns": 13,
+ "cost_usd": "0.0356465",
+ "latency_seconds": 15.67,
+ "error": null
+}

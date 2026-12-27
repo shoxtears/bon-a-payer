@@ -1,0 +1,71 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "29aa2aa320e296cf699fe335d63b880c8665ce2080e56f092dade20d217d5c3a",
+ "answer": "{\"orders\": [\"MV-007425\"], \"evidence\": [\"MV-007425 (ordered 2026-05-30) is the only order whose goods receipt BL350049 matches the invoice's delivery note. That receipt accepts exactly the invoiced quantities: DE/18/312 10 of 10, DE/89/947 6 of 20 (14 already billed), DE/24/691 50 of 50. Unit prices 16.10, 26.07 and 18.82 match the order, and the invoice total 1258.42 is correct.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030091"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007455"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007454"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007447"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007441"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007434"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007431"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007425"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007413"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007425"
+   }
+  }
+ ],
+ "turns": 11,
+ "cost_usd": "0.00197132",
+ "latency_seconds": 8.55,
+ "error": null
+}

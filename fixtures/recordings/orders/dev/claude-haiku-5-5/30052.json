@@ -1,0 +1,83 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "67c21272c2966571ca2f3d1fa9792117bce39acee0898eb447c76a45a677d3c7",
+ "answer": "{\"orders\": [\"ACH26-02331\"], \"evidence\": [\"ACH26-02331 (open, supplier SUP-20030052): all four invoice articles are on this order at the invoice prices (CS52191 3.06, CS48245 19.93, CS45472 19.86, CS12026 10.15). Goods receipt GR-0014 dated 2026-08-23, the invoice date, accepted exactly 20 / 49.55 / 24 / 20. Nothing is billed yet on those lines, except 16 kg of CS45472 already billed, which leaves 24 open, so the invoice quantities fit exactly. The stated ACH26-02381 does not exist; it is a one-digit mistype of ACH26-02331.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030052"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02381"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02361"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02355"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02351"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02344"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02331"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02324"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02319"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02310"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02309"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02305"
+   }
+  }
+ ],
+ "turns": 13,
+ "cost_usd": "0.0033325250000000002",
+ "latency_seconds": 20.19,
+ "error": null
+}

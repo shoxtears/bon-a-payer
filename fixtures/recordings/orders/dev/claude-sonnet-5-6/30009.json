@@ -1,0 +1,89 @@
+{
+ "model": "claude-sonnet-5-6",
+ "prompt_sha256": "7985a825521b75bbe34485bad45941b5c3296c05a9df07da7a6ce9ca192f7f9e",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set satisfies the rules: 6 of MN35864 are billed, but the open orders hold only 3 accepted and not yet billed (on 4500002957), although other lines match receipts on 4500002937, 4500002957 and 4500002984.\"], \"confidence\": 0.9, \"email\": \"Bonjour,\\n\\nPourriez-vous nous indiquer le ou les numéros de commande correspondant à votre facture INV-003286 du 17/08/2026 ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030009"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002986"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002985"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002984"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002980"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002974"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002968"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002962"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002959"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002957"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002949"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002944"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002937"
+   }
+  }
+ ],
+ "turns": 14,
+ "cost_usd": "0.0414202",
+ "latency_seconds": 15.3,
+ "error": null
+}

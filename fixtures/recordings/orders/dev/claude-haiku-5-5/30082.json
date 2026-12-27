@@ -1,0 +1,77 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "0fa218f811d75a18c9e739f39237a24bda8f276434f01f350c8d86864e5a641d",
+ "answer": "{\"orders\": [\"BC26-6193\"], \"evidence\": [\"BC26-6193 is the only open order of this supplier with a goods receipt on the invoice delivery date (GR-0010, 2026-10-19), and its receipt quantities are 18 SP/07/577, 10 SP/36/182 and 40 SP/75/627, matching the invoice exactly. Unit prices match (2.78, 3.75, 8.45), and the invoice total of 425.54 equals the three lines. Per-article checks pass: SP/07/577 accepted 60 vs 42 billed + 18 invoiced; SP/36/182 accepted 10 vs 0 billed + 10; SP/75/627 accepted 50 vs 10 billed + 40.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030082"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6216"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6213"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6206"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6200"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6193"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6190"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6185"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6170"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6169"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6165"
+   }
+  }
+ ],
+ "turns": 12,
+ "cost_usd": "0.0020919650000000003",
+ "latency_seconds": 9.83,
+ "error": null
+}

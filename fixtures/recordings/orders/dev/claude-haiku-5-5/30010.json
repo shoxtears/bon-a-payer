@@ -1,0 +1,101 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "909e4cd569c373cd4fd957e8663f514dc2319def55360f3cd1af75af0190b206",
+ "answer": "{\"orders\": [\"ACH26-00207\", \"ACH26-00180\", \"ACH26-00186\"], \"evidence\": [\"ACH26-00207: stated on the invoice. Lines 52429-SS 72 and 11727-SS 28 (at the 6.80 order price) fit its accepted quantities; 87700-SS 15 and 76216-SS 120 also fit. Receipt BL419938 is dated 2026-10-24.\", \"ACH26-00180: stated on the invoice. Lines 89372-SS 18, 83044-SS 154, 87700-SS 15 and 11727-SS 120 at 6.30 match its prices and fit accepted quantities after billed amounts. Receipt BL636002 is dated 2026-10-24.\", \"ACH26-00186: not stated, but it is the only order that covers the unnumbered lines 76216-SS 120 at 2.0156, 44335-SS 10 at 5.96 and 11727-SS 120 at 6.30. Receipt BL778680 is dated 2026-10-24. Without it, 11727-SS and 76216-SS exceed accepted quantities.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030010"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00207"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00180"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00233"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00229"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00221"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00214"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00204"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00201"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00198"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00188"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00186"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00182"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00178"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00168"
+   }
+  }
+ ],
+ "turns": 16,
+ "cost_usd": "0.005362955",
+ "latency_seconds": 28.75,
+ "error": null
+}

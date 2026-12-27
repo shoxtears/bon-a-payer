@@ -1,0 +1,65 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b66f1045668851f54a4bd4cb3573d507543d1103768690b8d7174e6113fca3a8",
+ "answer": "{\"orders\": [\"MV-005827\"], \"evidence\": [\"MV-O05827 does not exist; MV-005827 (open, same supplier) is the likely intended number, differing by one character (letter O vs zero). Its lines match the invoice: 50380-SD x192, 61560-SD x48, 62710-SD x48 at the same unit prices. Receipt BL012570 dated 2026-12-03 (the invoice delivery date) accepted exactly 192 / 48 / 48, and nothing is billed yet on these articles. The other open orders with these articles are already fully billed or have no accepted quantity left (MV-005851, MV-005852, MV-005847, MV-005843, MV-005836).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030099"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-O05827"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005827"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005851"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005852"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005847"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005843"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005836"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005827"
+   }
+  }
+ ],
+ "turns": 10,
+ "cost_usd": "0.001947635",
+ "latency_seconds": 9.61,
+ "error": null
+}

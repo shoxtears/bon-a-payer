@@ -1,0 +1,65 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "9873f8339c1a2c25fa24d6ca8015a4683650d3e43183c4be1ac86a640bc39ba2",
+ "answer": "{\"orders\": [\"ACH26-03717\"], \"evidence\": [\"ACH26-03717: contains all three invoiced articles at the invoice prices (Couteau 77.969 at 1.81, Mug 99.223 at 7.156, Sel fumé 41.729 at 18.08). Receipt GR-0010 dated 2026-06-14 (the invoice date) accepts exactly 240 couteaux, 9 mugs and 17.5 kg of sel, matching the invoiced quantities; nothing is billed yet on those three articles, so the rules hold.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030005"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03741"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03737"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03731"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03727"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03724"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03721"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03717"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03717"
+   }
+  }
+ ],
+ "turns": 10,
+ "cost_usd": "0.00243865",
+ "latency_seconds": 17.3,
+ "error": null
+}

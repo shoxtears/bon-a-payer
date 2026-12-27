@@ -1,0 +1,59 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "75226780ddeff8f7b338a93f5c5dd21a3f2de1bfbbdb86152076dac4b1677e6f",
+ "answer": "```json\n{\"orders\": [\"2026/BC/5843\"], \"evidence\": [\"Stated 2026/BC/58433 does not exist; 2026/BC/5843 is the one-character neighbour and is an open order of SUP-20030088. Its accepted quantities less billed quantities exactly cover the invoice: 25.959 (19.560 accepted, 0 billed, 19.560 invoiced), 19.452 (25 accepted, 15 billed, 10 invoiced), 42.242 (98 accepted, 0 billed, 98 invoiced). Invoice unit prices 6.91, 31.75 and 9.26 match the order prices. Receipt GR-0008 is dated 2026-09-08.\"], \"confidence\": 0.7, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030088"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/58433"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5843"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5835"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5828"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5820"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5814"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5807"
+   }
+  }
+ ],
+ "turns": 9,
+ "cost_usd": "0.00231292",
+ "latency_seconds": 15.24,
+ "error": null
+}

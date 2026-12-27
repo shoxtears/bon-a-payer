@@ -1,0 +1,89 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d51d15f94669ec51482514d12f0d4de8109038919dfa803cea032217d12f1b94",
+ "answer": "{\"orders\": [\"PO-2026-05603\"], \"evidence\": [\"PO-2026-05603 (open, same supplier) has exactly the three invoiced articles at the invoiced prices: VC-17005 60 @ 2.8001, VC-14121 60 @ 2.71, VC-23326 40 @ 15.08. Its amount (933.806) matches the invoice total 933.81. Receipt BL217359 is dated 2026-06-05, the invoice date, and carries the delivery note BL217359 on the invoice. Accepted quantities (60, 60, 40) cover the invoiced quantities, and nothing is billed yet. No other open order can supply the remaining accepted quantity of VC-17005, so no other set fits.\"], \"confidence\": 0.95, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030023"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05645"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05639"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05635"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05613"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05611"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05603"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05599"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05593"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05590"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05586"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05575"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05572"
+   }
+  }
+ ],
+ "turns": 14,
+ "cost_usd": "0.002087955",
+ "latency_seconds": 10.16,
+ "error": null
+}

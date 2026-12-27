@@ -1,0 +1,71 @@
+{
+ "model": "claude-sonnet-5-6",
+ "prompt_sha256": "3a0598d9e73978c8b855d5cba7178164ac5ac11008b5dd2f8883cd780454a542",
+ "answer": "{\"orders\": [\"ACH26-05383\"], \"evidence\": [\"Stated ACH62-05383 does not exist and is a two-digit swap of ACH26-05383; receipt GR-0009 of 2026-09-07 (the delivery date) matches all six billed quantities, unit prices equal the order, and accepted quantities cover this invoice plus what is already billed.\"], \"confidence\": 0.98, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH62-05383"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030013"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05383"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05417"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05408"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05404"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05400"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05397"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05390"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05380"
+   }
+  }
+ ],
+ "turns": 11,
+ "cost_usd": "0.028424400000000002",
+ "latency_seconds": 10.02,
+ "error": null
+}

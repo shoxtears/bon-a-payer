@@ -1,0 +1,65 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b72469c70d3b11b92712282f8c066d735de1354f1307df88014bf8227f8010f1",
+ "answer": "{\"orders\": [\"BC-2026-6946\", \"BC-2026-6990\"], \"evidence\": [\"BC-2026-6946 (stated, open): XP-89409 96 at 32.49 and XP-11814 3 fit the accepted-minus-billed spare (96; 43-40=3). XP-11814 is also received on GR-0013 dated 2026-06-08, the invoice delivery date.\", \"BC-2026-6990 (open): only open order with spare accepted XP-05055 (40 needed, 78 accepted, 38 billed). Its GR-0015 dated 2026-06-08 covers XP-05055 40, XP-92630 20 and XP-62415 4, matching the invoice quantities and the 8.06, 2.18 and 4.22 unit prices.\", \"XP-62415 needs 4 but BC-2026-6946 has no spare (10 accepted, 10 billed), so 6990 supplies it (4 spare). Nothing else needed: no other order is required to cover any article.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030046"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6946"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6990"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6980"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6977"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6964"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6957"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6955"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6944"
+   }
+  }
+ ],
+ "turns": 10,
+ "cost_usd": "0.002304",
+ "latency_seconds": 14.99,
+ "error": null
+}

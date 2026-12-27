@@ -1,0 +1,71 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "253d3a93bdc4943ccb9e0b1754b9249764ca32aee83be4d8e0ea43efa9887a4d",
+ "answer": "{\"orders\": [\"CMD/2026/1313\"], \"evidence\": [\"Stated CMD/2026/7313 does not exist; CMD/2026/1313 is one character away. It is open for this supplier and holds all three invoiced articles at the invoice prices (REF54038 x48 at 27.72, REF4808 x60 at 3.891, REF69030 at 8.04). Receipt GR-0019 of 2026-11-15 accepts exactly 4 REF69030, 48 REF54038 and 60 REF4808, which covers the invoice. Billed so far is 16 REF69030, so 4 + 16 = 20 equals the accepted total. The other orders sharing these articles fail the accepted-minus-billed check.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030022"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7313"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1313"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1337"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1329"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1311"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1309"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1304"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1295"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1298"
+   }
+  }
+ ],
+ "turns": 11,
+ "cost_usd": "0.0021053699999999996",
+ "latency_seconds": 12.92,
+ "error": null
+}

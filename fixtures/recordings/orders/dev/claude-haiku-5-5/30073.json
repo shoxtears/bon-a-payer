@@ -1,0 +1,53 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "2003cc17bda8586d7d3be3e5c08e4143e5dbc9b04ef3f7f13298f7734e1541a1",
+ "answer": "{\"orders\": [\"ACH26-00681\"], \"evidence\": [\"ACH26-00681 has receipt BL957319 dated 2026-12-02 (the invoice delivery date) with accepted 32 of 6721-ST, 120 of 94733-ST, 36 of 58633-ST and 60 of 29833-ST, exactly the invoiced quantities; unit prices 2.22, 2.76, 1.60 and 6.56 match the order; billed-to-date plus invoice stays within accepted for every article.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030073"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00681"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00665"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00651"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00644"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00639"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00638"
+   }
+  }
+ ],
+ "turns": 8,
+ "cost_usd": "0.002180345",
+ "latency_seconds": 12.22,
+ "error": null
+}

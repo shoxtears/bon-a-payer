@@ -1,0 +1,89 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "8ef99f282d21c8fc933a66ed9951f1ce9bbfd89a23e3c38f902f6e664357e177",
+ "answer": "```json\n{\"orders\": [\"BC-2026-0830\", \"BC-2026-0848\", \"BC-2026-0863\", \"BC-2026-0873\"], \"evidence\": [\"BC-2026-0830: serviette 66.655 at 8.15 (120, receipt BL740852 on 2026-10-08) and vinaigre 36.282 (40, same receipt).\", \"BC-2026-0848: panier 27.928 (8 left after 4 billed, receipt BL308858 on 2026-10-08) and vinaigre 36.282 (40, same receipt).\", \"BC-2026-0863: vinaigre 36.282 (12, receipt BL449411 on 2026-10-08), casserole 29.906 at 26.89 (19, same receipt), riz 72.625 (19.780 at 3.38, same receipt).\", \"BC-2026-0873: serviette 66.655 at 8.88 (120), casserole 29.906 at 27.43 (48) and café 61.786 (20 at 23.95), all received on 2026-10-08 (BL244047).\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030097"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0889"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0887"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0873"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0866"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0863"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0858"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0854"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0849"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0848"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0846"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0840"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0830"
+   }
+  }
+ ],
+ "turns": 14,
+ "cost_usd": "0.00375775",
+ "latency_seconds": 20.37,
+ "error": null
+}

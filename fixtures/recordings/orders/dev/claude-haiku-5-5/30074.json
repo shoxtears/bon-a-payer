@@ -1,0 +1,101 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e947ad80deb030aa6674d5c625b7cf86181d8e28ca8fa51fbe78894992487060",
+ "answer": "{\"orders\": [\"MV-003543\"], \"evidence\": [\"MV-003543 (stated as MV-03543, which does not exist; one zero missing): open, same supplier. Its goods receipt GR-0016 of 2026-09-07 matches the invoice quantities exactly (REF6750 8, REF72993 4.905, REF36362 20, REF86790 7.5), and the unit prices match the order (2.92, 29.54, 3.46, 13.52). Remaining capacity covers the invoice on every article. REF36362 (farine) has no other open order with remaining accepted quantity.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030074"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-03543"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003543"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003594"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003590"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003583"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003580"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003577"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003571"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003570"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003569"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003562"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003557"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003550"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003543"
+   }
+  }
+ ],
+ "turns": 16,
+ "cost_usd": "0.00320995",
+ "latency_seconds": 16.78,
+ "error": null
+}

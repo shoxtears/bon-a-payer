@@ -1,0 +1,77 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "95a610d26841d390f5c143748c92d41b18b533075a2f7471bc5378b57ba3f447",
+ "answer": "{\"orders\": [\"4500006603\"], \"evidence\": [\"4500006603: receipt GR-0014 (2026-07-15) accepted exactly the invoice quantities for all four articles (REF17526 10, REF93883 24, REF92860 29, REF10525 60). Unit prices match the order (2.75, 20.68, 4.19, 20.03). Already billed on this order: REF92860 19, so 19+29=48 of 48 accepted-in-GR-0006/GR-0014 is within limits. REF93883 is only available on this order (24 open), so no other order can cover it.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030089"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006624"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006608"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006606"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006603"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006593"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006591"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006579"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006577"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006569"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006603"
+   }
+  }
+ ],
+ "turns": 12,
+ "cost_usd": "0.00328197",
+ "latency_seconds": 14.7,
+ "error": null
+}

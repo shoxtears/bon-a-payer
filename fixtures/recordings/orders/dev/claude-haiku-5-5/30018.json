@@ -1,0 +1,71 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b3477ede4201392da0f0dc1eeeace8253d2489143eee38c1e7d7a7576f720c63",
+ "answer": "{\"orders\": [\"2026/BC/1416\", \"2026/BC/1420\"], \"evidence\": [\"2026/BC/1416: delivery note BL241953 (16/07/2026) accepted 58 of 88240-MM at 6.72 (price matches the order) and 24 of 93606-MM; 85174-MM has 18 remaining after billed. Covers the 58-unit gant line and the sardines line.\", \"2026/BC/1420: 46457-MM accepted 192, none billed, so the 192 caramel line fits exactly at 4.12; 88240-MM has 77 accepted and unbilled at 7.19 (matches the price); 9211-MM has 9.83 remaining (exactly the invoice quantity); 85174-MM has 18 more remaining. Receipt BL022716 is dated 16/07/2026, same as BL241953.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030018"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1442"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1435"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1432"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1427"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1420"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1417"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1416"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1409"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1403"
+   }
+  }
+ ],
+ "turns": 11,
+ "cost_usd": "0.002741675",
+ "latency_seconds": 15.24,
+ "error": null
+}

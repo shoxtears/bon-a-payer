@@ -1,0 +1,71 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "155c3f32608b0d8db5bd1553e975767b2f03d638288be1cd46018ce065cd0511",
+ "answer": "{\"orders\": [\"BC-2026-7830\", \"BC-2026-7846\", \"BC-2026-7841\", \"BC-2026-7854\"], \"evidence\": [\"BC-2026-7830: stated on the invoice and open. Receipt BL729065 (2026-08-12) accepts 120 REF54418 and 5.874 REF33917, which covers the invoice's 120 casseroles and 5.874 kg of noix. Accepted 19.874 kg of REF33917 against 14 billed leaves 5.874 free. Also covers 48 REF63115 accepted on BL453282, none billed.\", \"BC-2026-7846: receipt BL444111 (2026-08-12) matches the invoice delivery note. It accepts 15 REF38975, 100 REF36223 and 60 REF54418, which cover the invoice's 15 corbeilles, 100 huiles and 60 casseroles. The REF38975 room is 48 accepted minus 33 billed, so 15 is free.\", \"BC-2026-7841: receipt BL449002 (2026-08-12) accepts 60 REF54418 and 48 REF45954, none billed, which covers the invoice's 60 casseroles and 48 tapenades.\", \"BC-2026-7854: receipts BL823237 and BL538445 accept 60 REF54418 with 30 billed, leaving 30 free for the invoice's last 30 casseroles. Accepted 12 REF93636 with none billed covers the invoice's 12 moules à cake. Only this order has that room. Together the four orders cover all 270 casseroles.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030007"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7830"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7872"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7862"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7861"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7854"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7848"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7846"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7841"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7823"
+   }
+  }
+ ],
+ "turns": 12,
+ "cost_usd": "0.00664995",
+ "latency_seconds": 39.68,
+ "error": null
+}

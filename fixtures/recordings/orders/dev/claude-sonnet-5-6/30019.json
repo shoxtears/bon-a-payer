@@ -1,0 +1,77 @@
+{
+ "model": "claude-sonnet-5-6",
+ "prompt_sha256": "446c4e6faa72fb4795aea1996a82e1280a411f5f65bb9a8cd64e0d225691bd11",
+ "answer": "{\"orders\": [\"2026/BC/4775\"], \"evidence\": [\"Receipt BL223221 of 2026-11-30 (the delivery date) accepted exactly 24 REF96981, 39.560 REF95831 and 5.000 REF85318; unit prices match the order and none of these is billed yet.\"], \"confidence\": 0.98, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030019"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4801"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4789"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4786"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4775"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4769"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4762"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4759"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4752"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4745"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4736"
+   }
+  }
+ ],
+ "turns": 12,
+ "cost_usd": "0.0295129",
+ "latency_seconds": 8.23,
+ "error": null
+}

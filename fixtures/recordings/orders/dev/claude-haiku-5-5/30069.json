@@ -1,0 +1,53 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "3bc416b2737b86ee8d2c3cf99aa0c6414fec3df56449b0bb5621b8c0bf3aa047",
+ "answer": "{\"orders\": [\"2026/BC/0531\"], \"evidence\": [\"2026/BC/0531 covers all five invoice articles. Its goods receipt GR-0009 is dated 2026-12-10, the invoice delivery date, and its accepted quantities match the billed quantities (85924 120, 31056 24, 15378 12, 16350 7, 54465 40). Unit prices match the order (4.64, 2.79, 3.46, 0.73, 5.15). Cumulative billing stays within accepted quantities: 31056 is 16 billed plus 24 = 40 accepted, and 15378 is 48 billed plus 12 = 60 accepted.\", \"The other orders sharing articles (0538, 0534, 0525, 0521, 0516) have no remaining accepted quantity for 54465 or 31056, so they cannot be part of a valid set.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030069"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0538"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0534"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0531"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0525"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0521"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0516"
+   }
+  }
+ ],
+ "turns": 8,
+ "cost_usd": "0.0019186350000000001",
+ "latency_seconds": 10.98,
+ "error": null
+}

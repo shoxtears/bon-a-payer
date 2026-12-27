@@ -1,0 +1,77 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1034d3621ef2fb6bc75af95839bee8f9ad95a3c93f866c06a992a998c7a6bd2b",
+ "answer": "{\"orders\": [\"PO-2026-06627\"], \"evidence\": [\"Stated number PO-2O26-06627 does not exist; PO-2026-06627 is the open order one character away. Its lines match the invoice articles, prices and quantities. Receipt BL850050 on 2026-08-15 (the invoice delivery date) accepted exactly 48, 25, 40, 4.000 and 39. Remaining headroom covers the invoice: HX-79910 6+4=10 of 10, HX-13830 57+39=96 of 96.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030085"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2O26-06627"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06627"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06642"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06635"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06621"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06618"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06612"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06605"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06602"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06595"
+   }
+  }
+ ],
+ "turns": 12,
+ "cost_usd": "0.00258857",
+ "latency_seconds": 13.59,
+ "error": null
+}

@@ -1,0 +1,59 @@
+{
+ "model": "claude-sonnet-5-6",
+ "prompt_sha256": "0f1bde95397dc645652eb312ece54d235e81be074239a3348f099446391e133b",
+ "answer": "{\"orders\": [\"2026/BC/4952\", \"2026/BC/4957\"], \"evidence\": [\"Stated on the invoice. GR-0010 of 2026-05-29 matches the delivery date, with 50 of 006278 at the order price 32.77 and 8 of 052740, none of the 006278 yet billed.\", \"GR-0012 of 2026-05-29 matches the delivery date, with 24 of 052740 and 8 of 072334, equal to the invoice quantities, and unit prices match the order (6.20 and 28.73).\"], \"confidence\": 0.97, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030003"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4952"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4959"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4958"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4957"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4965"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4962"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4940"
+   }
+  }
+ ],
+ "turns": 9,
+ "cost_usd": "0.028807199999999998",
+ "latency_seconds": 12.39,
+ "error": null
+}

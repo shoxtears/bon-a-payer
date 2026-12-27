@@ -1,0 +1,53 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "cc5d5a5373c0ff6b98e138e21114097517cb5896710abdc9f0a323dc218f8ad3",
+ "answer": "{\"orders\": [\"BC26-1592\", \"BC26-1603\", \"BC26-1612\", \"BC26-1626\"], \"evidence\": [\"BC26-1592 (stated as BC26-592, which does not exist): receipt BL912051 of 2026-10-20 has 50 HG-46994 and 8 HG-99266, matching invoice lines 1 and 2 exactly; the invoice quantities fit the accepted quantities.\", \"BC26-1603 (stated as BC26-1063, which does not exist): receipt BL556903 of 2026-10-20 has 4 HG-99266 and 5.6 HG-38900, matching invoice lines 3 and 4 exactly; no other order in the supplier's open list has these articles at a near number.\", \"BC26-1612: stated and existing; receipt BL207663 of 2026-10-20 has 96 HG-12706 and 48 HG-99266, matching invoice lines 5 and 6; nothing billed yet on these articles.\", \"BC26-1626: stated and existing; receipt BL654425 of 2026-10-20 has 48 HG-10986, 10 HG-38900 and 28 HG-12706, matching invoice lines 7, 8 and 9; nothing billed yet on these articles.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030055"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1626"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1063"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-592"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1612"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1592"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1603"
+   }
+  }
+ ],
+ "turns": 8,
+ "cost_usd": "0.0036135100000000003",
+ "latency_seconds": 23.82,
+ "error": null
+}

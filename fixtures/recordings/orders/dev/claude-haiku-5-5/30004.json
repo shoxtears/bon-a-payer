@@ -1,0 +1,89 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "2d32027355a7ab35b5fc514946408b7dc6ed077f73eb97481f893b32028cc38d",
+ "answer": "{\"orders\": [\"BC26-0461\", \"BC26-0435\", \"BC26-0480\"], \"evidence\": [\"BC26-0461: cafetière 027908 x60 and abricots 007952 x4 match receipt GR-0016 of 2026-06-09 (accepted 60 and 4, nothing billed yet on those lines); unit prices match the order.\", \"BC26-0435: pistaches 035417 x12 (order price 30.40) and soupe 041148 x38 match receipt GR-0017 of 2026-06-09 (accepted 12 and 38, nothing billed yet).\", \"BC26-0480: dessous de plat 053152 x18 and soupe 041148 x48 match receipt GR-0014 of 2026-06-09 (accepted 18 and 48; 053152 has 42 billed of 60 accepted, so 18 remain).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030004"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0461"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0480"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0477"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0473"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0471"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0465"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0455"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0454"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0452"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0445"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0438"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0435"
+   }
+  }
+ ],
+ "turns": 14,
+ "cost_usd": "0.003301485",
+ "latency_seconds": 20.44,
+ "error": null
+}

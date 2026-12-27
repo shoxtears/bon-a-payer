@@ -1,0 +1,65 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "8cdac71c8473d68c8066840a2952440f7bf1058922b2666fd45acc38cf7783a0",
+ "answer": "{\"orders\": [\"MV-004110\"], \"evidence\": [\"Stated number MV-0O4110 does not exist; MV-004110 is one character away, is open for this supplier, and its prices match the invoice lines exactly (sum 1098.82). Receipt GR-0012 (2026-07-02) covers every invoiced quantity, and the billed-plus-invoice totals stay within accepted quantities for all seven articles.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030036"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-0O4110"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004110"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004125"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004123"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004109"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004103"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004097"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004094"
+   }
+  }
+ ],
+ "turns": 10,
+ "cost_usd": "0.002122855",
+ "latency_seconds": 14.39,
+ "error": null
+}

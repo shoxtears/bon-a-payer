@@ -1,0 +1,59 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "fa43067e160104845d158a9eef346864ca1d233336e0a97a28cc9e2e0b295b8c",
+ "answer": "{\"orders\": [\"BC26-4639\"], \"evidence\": [\"BC26-4639 has receipt BL431215 dated 2026-07-19, the invoice delivery date. Its accepted quantities match the invoice exactly: MV56822 96, MV10408 4.945, MV78294 36. Unit prices match the order (5.30, 16.72, 7.40). Billed-plus-invoice stays within accepted for all three articles (MV56822 120/120, MV10408 9.945/9.945, MV78294 120/120).\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030062"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4646"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4645"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4642"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4639"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4630"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4628"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4621"
+   }
+  }
+ ],
+ "turns": 9,
+ "cost_usd": "0.0015365099999999998",
+ "latency_seconds": 10.18,
+ "error": null
+}

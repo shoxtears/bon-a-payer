@@ -1,0 +1,113 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1d4f54efccb0b27846ee9843d13d79601bea4a992ca0184abc83aedbfd8a3617",
+ "answer": "{\"orders\": [\"BC26-1058\"], \"evidence\": [\"BC26-1O58 does not exist; BC26-1058 is the one-character match and is an open order of SUP-20030006. Its six lines match the invoice articles, quantities and unit prices exactly (26.331 x25 @9.09, 37.218 x4 @1.91, 78.940 x19.960 @3.78, 40.733 x9 @3.68, 61.671 x36 @7.26, 29.297 x48 @5.58). Receipt GR-0017 dated 2026-07-06, the invoice delivery date, matches the billed quantities. Accepted quantities cover the invoice: 37.218 has 52 accepted against 48 already billed plus 4 invoiced.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030006"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1O58"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1114"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1109"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1105"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1100"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1097"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1089"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1079"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1073"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1068"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1065"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1059"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1058"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1055"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1049"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1042"
+   }
+  }
+ ],
+ "turns": 18,
+ "cost_usd": "0.00331694",
+ "latency_seconds": 16.78,
+ "error": null
+}

@@ -1,0 +1,89 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b1b57c3de60c59f0053864472e38fe084ce7ba289d970b44ba6e87cd6f74c7de",
+ "answer": "{\"orders\": [\"4500006578\"], \"evidence\": [\"Stated number 400006578 does not exist; 4500006578 is the open order of SUP-20030076 that matches the invoice (typo by one digit). Its goods receipt GR-0009 accepted exactly 8 bowls, 9 cocottes and 8 rolling pins, the same quantities as the invoice. Unit prices match the order: 5.57, 104.74 and 12.6058. Quantity check: bowls 8+28 billed=36 of 36 accepted, cocottes 9+3=12 of 12, rolling pins 8+16=24 of 24.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030076"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "400006578"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006578"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006591"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006590"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006588"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006585"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006576"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006569"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006557"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006554"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006550"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006544"
+   }
+  }
+ ],
+ "turns": 14,
+ "cost_usd": "0.002443535",
+ "latency_seconds": 14.61,
+ "error": null
+}

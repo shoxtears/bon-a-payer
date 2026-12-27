@@ -1,0 +1,95 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1e4e6b43f79c14800684bb34291890ac64043827ce3fcc44f716111db96c7c06",
+ "answer": "{\"orders\": [], \"evidence\": [\"MV-0001058 does not exist. The likely typo MV-001058 exists but is closed, so it cannot be in the set of open orders. Its receipt BL249045 matches the invoice exactly, but no open set covers article 61696-KT (7 pieces): every open order carrying it has no accepted quantity left unbilled.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 26FA03837 datée du 5 octobre 2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nMerci d'avance, bien cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-0001058"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030048"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001058"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001054"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001048"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001046"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001037"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001036"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001030"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001027"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001022"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001015"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001011"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001027"
+   }
+  }
+ ],
+ "turns": 15,
+ "cost_usd": "0.0031747",
+ "latency_seconds": 18.28,
+ "error": null
+}

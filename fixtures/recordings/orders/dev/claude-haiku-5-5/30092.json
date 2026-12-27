@@ -1,0 +1,71 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "f06131051a2125bcc06f6c95bf0223e36c0f21fc8bcef012c953086811457d4e",
+ "answer": "{\"orders\": [\"4500006300\", \"4500006258\"], \"evidence\": [\"4500006300: lines BX/49/877 39.4 kg at 20.54, BX/51/634 10 m at 6.42 and BX/72/723 9 pcs at 2.77 match the invoice; receipt BL860759 dated 2026-08-21 has exactly these quantities; 2.77 appears only on this order.\", \"4500006258: receipt BL874310 (delivery note on the invoice, 2026-08-21) has BX/49/877 12, BX/51/634 10 and BX/65/810 28, which match the invoice lines at the order prices 20.14, 6.11 and 8.24; the set stays within accepted quantities (saucisson 79.4 of 79.4 accepted, molleton 30 of 30).\"], \"confidence\": 0.7, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030092"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006300"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006293"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006292"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006288"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006275"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006261"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006258"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006254"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006247"
+   }
+  }
+ ],
+ "turns": 11,
+ "cost_usd": "0.002597495",
+ "latency_seconds": 17.42,
+ "error": null
+}

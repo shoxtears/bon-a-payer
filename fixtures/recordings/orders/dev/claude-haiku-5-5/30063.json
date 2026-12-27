@@ -1,0 +1,77 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b4b12f303f574d380c90c9044a2ebdb751ca89165ca38568f048270020baa2a9",
+ "answer": "```json\n{\"orders\": [\"BC-2026-5080\", \"BC-2026-5111\", \"BC-2026-5115\"], \"evidence\": [\"BC-2026-5080: receipt BL744288 of 2026-06-21 accepted 96 x 099195, 6 x 055258 and 17.5 x 001890, all at the order price. Remaining accepted quantity covers the invoice (96, 6, 17.5).\", \"BC-2026-5111: receipt BL076752 of 2026-06-21 accepted 50 x 061889, 10 x 042937 and 25 x 001890, at the order price. Nothing billed yet, so it covers the invoice (50, 10, 25 at 10.24).\", \"BC-2026-5115: receipt BL674628 of 2026-06-21 accepted 16 x 062354 and 7 x 054538, at the order price. 4 of the 20 accepted were already billed, so 16 remain, which covers the invoice.\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030063"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5128"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5119"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5115"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5113"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5111"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5104"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5099"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5081"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5080"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5079"
+   }
+  }
+ ],
+ "turns": 13,
+ "cost_usd": "0.005732659999999999",
+ "latency_seconds": 31.04,
+ "error": null
+}

@@ -1,0 +1,95 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7f602d0022ca16e9970cc1749f291b47c4fdc5eaab70af6e3835b102563ed610",
+ "answer": "{\"orders\": [\"PO-2026-03424\"], \"evidence\": [\"PO-2026-03424 (stated PO-2O26-03424 does not exist; one-character typo). Open, same supplier. Lines DR/81/014 25 kg at 7.42 and DR/74/664 25 kg at 1.70 match the invoice. Total 228.00 equals the invoice net. GR-0012 dated 2026-06-24 accepted 25 and 25, nothing billed yet, so the invoiced 25 and 25 fit.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030075"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2O26-03424"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03424"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03450"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03445"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03442"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03435"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03434"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03429"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03422"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03451"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03447"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03439"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03432"
+   }
+  }
+ ],
+ "turns": 15,
+ "cost_usd": "0.001956645",
+ "latency_seconds": 11.13,
+ "error": null
+}

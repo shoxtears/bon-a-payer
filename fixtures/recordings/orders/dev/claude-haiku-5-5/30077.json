@@ -1,0 +1,53 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "a73f954efa5657d46dd9a02b063b48adbca5aab3669100678fe391f5771240eb",
+ "answer": "{\"orders\": [\"CMD/2026/4179\"], \"evidence\": [\"CMD/2026/4179 is the only open order with room for LP-77088 (40 accepted, 0 billed), and it covers all four invoice articles. Its receipt BL843936 is dated 2026-11-24, the invoice delivery date, and its accepted quantities match the invoice exactly (40, 29, 16, 20). Unit prices match the order (49.09, 4.801, 9.69, 19.66). Accepted minus already billed covers the invoice for LP-35183 (48 - 19 = 29) and LP-65320 (20 - 4 = 16).\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030077"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4204"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4196"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4179"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4178"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4177"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4172"
+   }
+  }
+ ],
+ "turns": 8,
+ "cost_usd": "0.001539585",
+ "latency_seconds": 9.82,
+ "error": null
+}

@@ -1,0 +1,47 @@
+{
+ "model": "claude-sonnet-5-6",
+ "prompt_sha256": "2d32027355a7ab35b5fc514946408b7dc6ed077f73eb97481f893b32028cc38d",
+ "answer": "{\"orders\": [\"BC26-0461\", \"BC26-0435\", \"BC26-0480\"], \"evidence\": [\"Stated on the invoice; GR-0016 of 2026-06-09 accepted 60 of 027908 and 4 kg of 007952, exactly as billed.\", \"GR-0017 of 2026-06-09 accepted 12 kg of 035417 and 38 of 041148, as billed; the 30.40 price of 035417 matches this order.\", \"GR-0014 of 2026-06-09 accepted 18 of 053152 and 48 of 041148, exactly as billed.\"], \"confidence\": 0.98, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030004"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0461"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0480"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0454"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0445"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0435"
+   }
+  }
+ ],
+ "turns": 7,
+ "cost_usd": "0.0235556",
+ "latency_seconds": 11.61,
+ "error": null
+}

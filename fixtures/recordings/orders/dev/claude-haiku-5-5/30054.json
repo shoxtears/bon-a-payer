@@ -1,0 +1,107 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "934583ac95d1461d1fa39ee0ab7a1cdbb05ca764add67fb27c7bf3e90a2ad2ee",
+ "answer": "{\"orders\": [\"BC-2026-4807\", \"BC-2026-4856\", \"BC-2026-4779\"], \"evidence\": [\"BC-2026-4807 (stated): lines XR70019 96, XR70746 48, XR72847 50 match the invoice at order prices; accepted 96/48/50 and nothing billed yet for these articles; receipt BL851043 dated 2026-09-06.\", \"BC-2026-4856 (stated): lines XR70746 39 at 27.72 and XR71725 40 match the invoice; accepted 48 total for XR70746 (9 already billed); XR71725 accepted 40, none billed; receipt BL012042 dated 2026-09-06.\", \"BC-2026-4779 (needed for the unassigned lines XR78159 96, XR70746 24, XR72847 24.325 at order prices): receipt BL156125 dated 2026-09-06 accepts exactly 96 / 24 / 24.325. Set-wide totals hold: XR70746 33 billed + 111 invoiced = 144 accepted; XR78159 48 billed + 96 = 144 accepted; XR72847 30 billed + 74.325 = 104.325 within 109.325 accepted; XR70019 129 within 144; XR71725 60 within 80. No other open order fits the remaining lines with capacity.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030054"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4856"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4807"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4858"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4848"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4841"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4833"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4825"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4823"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4818"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4811"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4801"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4793"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4792"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4779"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4779"
+   }
+  }
+ ],
+ "turns": 17,
+ "cost_usd": "0.00460452",
+ "latency_seconds": 20.69,
+ "error": null
+}

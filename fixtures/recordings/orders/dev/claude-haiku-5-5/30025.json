@@ -1,0 +1,77 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "cb1448315c33aec1bcff3e8d21ef39324cfc6b5829ef0ca67ecad2e6bc39a9d7",
+ "answer": "{\"orders\": [\"BC-2026-7937\", \"BC-2026-7975\", \"BC-2026-7982\", \"BC-2026-7958\"], \"evidence\": [\"BC-2026-7937: stated on the invoice. Lines A-03018 x50 at 18.96 and A-86395 x28 at 23.03 and A-28976 x7 at 0.65 match the 2026-06-09 receipts (BL286017). Accepted 50, 28 and 7, nothing billed yet.\", \"BC-2026-7975: stated on the invoice. Lines A-59322 x4, A-90699 x14 and A-03018 x24 at the order prices. Receipt BL551152 is dated 2026-06-09. Room left: A-03018 44 accepted vs 20 billed, A-90699 44 vs 30, A-59322 12 vs 8.\", \"BC-2026-7982: receipt BL203191 (the delivery note on the invoice, 2026-06-09) holds A-28976 x7.872 and A-59322 x4, matching the unpriced invoice lines. Unit price 0.71 matches the order. Covers A-28976 and the second A-59322 line.\", \"BC-2026-7958: receipt BL508863 (2026-06-09) accepted A-86395 x39.44 at 23.03 and A-87864 x10 at 12.96, both unbilled. These are the two invoice lines with no order number. The only other order with unbilled A-87864 room is ruled out (others fully billed).\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030025"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7937"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7975"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7987"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7982"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7965"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7958"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7947"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7944"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7942"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7939"
+   }
+  }
+ ],
+ "turns": 12,
+ "cost_usd": "0.00317918",
+ "latency_seconds": 17.51,
+ "error": null
+}

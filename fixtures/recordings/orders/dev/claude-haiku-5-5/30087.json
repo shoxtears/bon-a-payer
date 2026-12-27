@@ -1,0 +1,59 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "df26ea9a0e75367b3d47870f45ab975cca563aa6d636034392b817924ac17007",
+ "answer": "{\"orders\": [\"PO-2026-07522\", \"PO-2026-07533\", \"PO-2026-07537\", \"PO-2026-07534\"], \"evidence\": [\"PO-2026-07522 (stated on invoice): lines 030948 and 045737 match the invoice, and GR-0009 of 2026-09-23 accepted 5.6 m and 12 pcs, the invoice date.\", \"PO-2026-07533 (stated on invoice): lines 007846 (28) and 084312 (40) match at the order price; GR-0012 of 2026-09-23 accepted 28 and 40.\", \"PO-2026-07537 (stated on invoice): lines 008137 (48) and 007846 (39) match at the order price; GR-0010 of 2026-09-23 accepted 48 and 39.\", \"PO-2026-07534 (not stated, found by article): the only order where 093789 (96 pcs) fits the accepted quantity. GR-0013 of 2026-09-23 accepted 96 cafetières and 19.8 kg figues, the invoice quantities, at the order prices 22.00 and 9.79. Its 5 kg already billed plus 19.8 kg equals the 24.8 kg accepted.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030087"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-07522"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-07537"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-07533"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-07534"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-07529"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-07548"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-07534"
+   }
+  }
+ ],
+ "turns": 9,
+ "cost_usd": "0.003643915",
+ "latency_seconds": 20.0,
+ "error": null
+}

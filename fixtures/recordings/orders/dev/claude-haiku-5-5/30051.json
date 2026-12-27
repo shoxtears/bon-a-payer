@@ -1,0 +1,59 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d39543893ed2756feac1d54e5ef4ea9b050143636058dfc4c7cc3b1d234e0998",
+ "answer": "{\"orders\": [\"BC26-7036\", \"BC26-7046\", \"BC26-7047\", \"BC26-7051\"], \"evidence\": [\"BC26-7036 (stated as BC26-70336, which does not exist): invoice lines MN-58054 2 @23.38, MN-24102 4 @1.55, MN-18241 9.840 match receipt BL213859 of 2026-12-08 exactly and the order prices.\", \"BC26-7046 (stated as BC26-7046): invoice lines MN-18241 10 @3.06 and MN-44446 10 @10.95 match receipt BL571748 of 2026-12-08 and the order prices.\", \"BC26-7047 (stated as BC26-7O47, letter O for zero): invoice lines MN-24102 14, MN-19980 96, MN-38292 24.825 match receipt BL216667 of 2026-12-08 exactly.\", \"BC26-7051 (stated): invoice lines MN-24102 48 @1.69, MN-58054 8 @25.48, MN-38292 40 @16.47 match receipt BL901279 of 2026-12-08 and the order prices; the MN-19980 and MN-38292 quantities already billed here are covered by their receipts.\", \"Per-article totals within accepted quantities: MN-58054 18/18, MN-24102 99/99, MN-18241 19.84/19.84, MN-44446 10/10, MN-19980 288/288, MN-38292 74.825/74.825. BC26-7042 was left out: its receipt is already fully billed and the invoice has no line on it.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030051"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7036"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7046"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7047"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7051"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7042"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7058"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-70336"
+   }
+  }
+ ],
+ "turns": 9,
+ "cost_usd": "0.003161225",
+ "latency_seconds": 23.43,
+ "error": null
+}

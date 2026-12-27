@@ -1,0 +1,71 @@
+{
+ "model": "claude-sonnet-5-6",
+ "prompt_sha256": "155c3f32608b0d8db5bd1553e975767b2f03d638288be1cd46018ce065cd0511",
+ "answer": "{\"orders\": [\"BC-2026-7830\", \"BC-2026-7846\", \"BC-2026-7841\", \"BC-2026-7854\"], \"evidence\": [\"Stated on the invoice; receipt BL729065 on 2026-08-12 has REF54418 120 and REF33917 5.874, matching the invoice quantities\", \"Receipt BL444111 (the invoice's delivery note) on 2026-08-12 has REF38975 15, REF36223 100 and REF54418 60\", \"Receipt BL449002 on 2026-08-12 has REF45954 48 and REF54418 60, both unbilled\", \"Receipt BL823237 on 2026-08-12 has REF54418 30, REF63115 48 and REF93636 12, matching the invoice quantities\"], \"confidence\": 0.97, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030007"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7830"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7872"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7862"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7861"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7854"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7848"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7846"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7841"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7823"
+   }
+  }
+ ],
+ "turns": 11,
+ "cost_usd": "0.0381654",
+ "latency_seconds": 12.4,
+ "error": null
+}

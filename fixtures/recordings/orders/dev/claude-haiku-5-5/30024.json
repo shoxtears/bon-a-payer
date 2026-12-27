@@ -1,0 +1,59 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "507926a89d215602df09ea282fbe57050c4217d18810664568f1646947f16576",
+ "answer": "{\"orders\": [\"2026/BC/0707\"], \"evidence\": [\"2026/BC/0707 has the goods receipt BL786756 dated 2026-09-09, matching the invoice delivery note and date. Its receipt quantities equal the billed quantities: 60 of 11478-CF, 50 of 95169-CF and 80 of 85068-CF. Its unit prices (5.06, 10.85, 13.79) match the invoice, and nothing is billed yet on those three articles.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030024"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0725"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0710"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0707"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0699"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0692"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0687"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0683"
+   }
+  }
+ ],
+ "turns": 9,
+ "cost_usd": "0.00172838",
+ "latency_seconds": 9.68,
+ "error": null
+}

@@ -1,0 +1,95 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "fdbabd8c6d81bb932e43399a23198552c18c3184984a716d2c6f9459af6bc367",
+ "answer": "{\"orders\": [\"ACH26-04386\"], \"evidence\": [\"ACH26-04386 (open, supplier SUP-20030044): 76317-XV 36 at 9.75 and 61027-XV 9.900 at 7.07 match the invoice; receipt GR-0015 dated 2026-10-22 (the invoice delivery date) accepted 36 and 9.900; nothing billed yet on these two articles, so 36 and 9.9 fit exactly. Stated ACH26-0438 does not exist; it is one character short of ACH26-04386. The other orders with these articles have no room left for 76317-XV (accepted quantity already billed) or no matching receipt.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030044"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-0438"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04404"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04393"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04392"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04386"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04375"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04374"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04363"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04360"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04358"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04355"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04351"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04386"
+   }
+  }
+ ],
+ "turns": 15,
+ "cost_usd": "0.002710265",
+ "latency_seconds": 13.07,
+ "error": null
+}

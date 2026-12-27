@@ -1,0 +1,65 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b037e0e7e2892215aad21791873be5cb74760b1b425529c6a605e00c00ca2a5f",
+ "answer": "{\"orders\": [\"PO-2026-04889\"], \"evidence\": [\"PO-2026-54889 (stated on the invoice) does not exist; PO-2026-04889 differs by one digit and is the only candidate. Its unit prices match the invoice (28.07, 2.40, 0.89, 2.75). Receipt BL657271 dated 2026-06-01 matches the invoice quantities exactly (8, 9.830, 25, 48). Billed plus invoice quantities stay within accepted: SS06499 16+8=24 of 24, SS37981 15+9.83=24.83 of 24.83, SS38057 25 of 25, SS09288 48 of 48. This order alone covers all four invoice articles.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030020"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-54889"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04928"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04921"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04915"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04906"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04902"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04900"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04889"
+   }
+  }
+ ],
+ "turns": 10,
+ "cost_usd": "0.0018054",
+ "latency_seconds": 11.06,
+ "error": null
+}

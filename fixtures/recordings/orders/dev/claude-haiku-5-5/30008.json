@@ -1,0 +1,107 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "817f185aa2e88df0017eec9f7013e05a20522a183f88a5627f32e1e5ee397a4e",
+ "answer": "{\"orders\": [], \"evidence\": [\"The stated numbers BC-2026-39355 and BC-2O26-3938 do not match any order exactly. The nearest candidates are BC-2026-3935 and BC-2026-3938, both open. No set of orders satisfies every rule with a unique answer: the Huile de noix (LT/94/082) and Galettes (LT/13/593) lines can only be covered by orders whose unit prices differ from the invoice, or by sets that over-bill a receipt, so several sets fit and no clue decides between them.\"], \"confidence\": 0.0, \"email\": \"Bonjour, nous avons bien reçu votre facture n° INV-007103 datée du 3 décembre 2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ? Merci d'avance. Cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030008"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-39355"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2O26-3938"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3950"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3949"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3947"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3942"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3938"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3935"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3932"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3931"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3929"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3927"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3923"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3916"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3906"
+   }
+  }
+ ],
+ "turns": 19,
+ "cost_usd": "0.00769075",
+ "latency_seconds": 44.9,
+ "error": null
+}

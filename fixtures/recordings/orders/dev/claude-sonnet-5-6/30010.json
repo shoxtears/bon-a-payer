@@ -1,0 +1,59 @@
+{
+ "model": "claude-sonnet-5-6",
+ "prompt_sha256": "909e4cd569c373cd4fd957e8663f514dc2319def55360f3cd1af75af0190b206",
+ "answer": "{\"orders\": [\"ACH26-00180\", \"ACH26-00207\", \"ACH26-00186\"], \"evidence\": [\"Stated on the invoice; receipt BL636002 of 2026-10-24 matches 89372-SS 18, 83044-SS 154 and 87700-SS 15 exactly, at the order prices.\", \"Stated on the invoice; receipt BL419938 of 2026-10-24 matches 52429-SS 72, 11727-SS 28 and 76216-SS 120 exactly, at the order prices.\", \"Not stated; receipt BL778680 of 2026-10-24 matches 76216-SS 120, 44335-SS 10 and 11727-SS 120 exactly, at the order prices 2.0156, 5.96 and 6.30.\"], \"confidence\": 0.97, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030010"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00207"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00180"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00221"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00214"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00168"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00186"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00229"
+   }
+  }
+ ],
+ "turns": 9,
+ "cost_usd": "0.036465300000000006",
+ "latency_seconds": 13.03,
+ "error": null
+}

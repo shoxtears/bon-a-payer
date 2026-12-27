@@ -1,0 +1,77 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "4107e100d668528a24db9a6fd0786b198e0fdc4a318b27ddea43e2a61b98160f",
+ "answer": "{\"orders\": [\"4500004825\", \"4500004845\", \"4500004878\", \"4500004885\"], \"evidence\": [\"4500004825: REF74683 36, REF36007 24, REF73558 40 billed at order prices; accepted 36/24/40 on GR-0012 (2026-10-30), nothing billed before.\", \"4500004845: REF74683 26 at 37.28 (10 already billed, 36 accepted in total); REF19464 96 at 5.24, accepted 96 on GR-0013 (2026-10-30).\", \"4500004878: REF26125 9.950 at 16.1045 (10 already billed, 19.95 accepted in total); REF36007 24 at 2.67, accepted 24 on GR-0016 (2026-10-30).\", \"4500004885: the two lines with no order number (REF26125 20 kg at 16.1045, REF36007 5 at 2.67) fit only here: 20 kg accepted on GR-0015 and 5 pieces left after 19 billed, both received 2026-10-30. No other open order has spare accepted quantity for these articles.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030078"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004825"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004878"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004845"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004885"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004836"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004847"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004872"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004866"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004860"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004842"
+   }
+  }
+ ],
+ "turns": 12,
+ "cost_usd": "0.00287218",
+ "latency_seconds": 18.25,
+ "error": null
+}

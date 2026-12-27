@@ -1,0 +1,53 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "a3ea5dbba2f1d63a10fa267f1a7edcfdf76452abaf10fac5e668ab6d34b03bb7",
+ "answer": "{\"orders\": [\"4500002257\"], \"evidence\": [\"Order 4500002257 (open, same supplier) has goods receipt BL118823 dated 2026-11-14, the invoice delivery date. Its receipt matches all five invoice lines exactly: 3.183 x11, 81.675 x40, 22.610 x24, 19.817 x39.8, 13.973 x49.2. Unit prices also match the order (11.10, 20.13, 4.16, 9.07, 7.11). Remaining accepted quantity covers each invoiced line, and 3.183 has 36 accepted against 25 billed plus 11 invoiced.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030056"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002266"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002261"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002257"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002243"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002238"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002229"
+   }
+  }
+ ],
+ "turns": 8,
+ "cost_usd": "0.001507865",
+ "latency_seconds": 7.84,
+ "error": null
+}

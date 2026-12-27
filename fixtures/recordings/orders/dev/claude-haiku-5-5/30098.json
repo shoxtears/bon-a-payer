@@ -1,0 +1,71 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "dde234e46eef70cfb96f75dda8f0e8d7e430ef95de60e3e84d66c311fa70fda9",
+ "answer": "{\"orders\": [\"BC26-3302\", \"BC26-3307\", \"BC26-3313\", \"BC26-3342\"], \"evidence\": [\"BC26-3302: REF61182 11 of 36 accepted (25 already billed, price 3.2526 matches); REF29629 25 accepted 2026-11-14, none billed; REF11349 24 at 6.40 accepted, price matches.\", \"BC26-3307: REF74400 84 at 2.08 accepted 2026-11-14, price matches; REF65918 30 accepted 2026-11-14, none billed.\", \"BC26-3313: only remaining source for REF83269 (6 of 20 accepted 2026-11-14 at 14.62, price matches); 20 of REF97972 accepted 2026-11-14.\", \"BC26-3342: REF11349 10 at 6.66 accepted 2026-11-14, price matches; 60 of REF74400 at 2.18 accepted 2026-11-14; 20 of REF97972 accepted 2026-11-14, none billed.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030098"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3351"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3347"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3342"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3340"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3339"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3336"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3313"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3307"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3302"
+   }
+  }
+ ],
+ "turns": 12,
+ "cost_usd": "0.004406289999999999",
+ "latency_seconds": 24.81,
+ "error": null
+}

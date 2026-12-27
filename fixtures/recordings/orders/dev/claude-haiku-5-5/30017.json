@@ -1,0 +1,101 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "157b63c54fb747273dde39d2caa5c9b5c48b01cecc19b0c967d25ac9f2146b3a",
+ "answer": "{\"orders\": [\"2026/BC/3273\"], \"evidence\": [\"2026/BC/3273 is open for this supplier and lists both invoice articles at the invoice unit prices (043728 at 10.15, 031217 at 55.27). Accepted minus billed leaves exactly 8 litres of 043728 (18 accepted, 10 billed) and exactly 30 pieces of 031217 (60 accepted, 30 billed), so the invoice's 8 and 30 fit exactly. No other open order has free accepted quantity for 031217, so this order is required. Order 2026/BC/3273 alone satisfies every rule, so no other order needs to be added.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030017"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3323"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3322"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3321"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3313"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3306"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3299"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3290"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3284"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3277"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3276"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3273"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3270"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3267"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3273"
+   }
+  }
+ ],
+ "turns": 16,
+ "cost_usd": "0.003113695",
+ "latency_seconds": 19.43,
+ "error": null
+}

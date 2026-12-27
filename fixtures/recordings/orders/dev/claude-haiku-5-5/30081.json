@@ -1,0 +1,77 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "025ebc8f194853a95f8211283c2c9779a2dede250cb90721ebe8d11c938b1a69",
+ "answer": "{\"orders\": [], \"evidence\": [\"The three stated orders BC-2026-7948, BC-2026-7977 and BC-2026-7989 exist and are open, but they cannot be the full set: A-49225 bills 432 (192 unassigned + 120 + 120) while the only unbilled accepted quantity for this article is 240 (120 on BC-2026-7977, 120 on BC-2026-7989). A-91864 bills 20 against 8 accepted on BC-2026-7948. No other open order can cover the A-49225 shortfall, so no set satisfies the rules.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 00001300 datée du 29/06/2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030081"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7948"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7977"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7989"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7980"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7973"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7967"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7960"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7953"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7943"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7938"
+   }
+  }
+ ],
+ "turns": 12,
+ "cost_usd": "0.0041045199999999995",
+ "latency_seconds": 25.46,
+ "error": null
+}

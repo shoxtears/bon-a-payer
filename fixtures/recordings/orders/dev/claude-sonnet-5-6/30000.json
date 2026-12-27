@@ -1,0 +1,101 @@
+{
+ "model": "claude-sonnet-5-6",
+ "prompt_sha256": "885d13c1fa9e6aef92aa712fb39ccbf1a12d258921e653df8c34b92e986c3b09",
+ "answer": "{\"orders\": [\"PO-2026-00246\", \"PO-2026-00270\", \"PO-2026-00283\"], \"evidence\": [\"Stated as PO-2026-0O246 (letter O for zero): 92.069 x40, 71.392 x24 and 72.247 x120 are accepted and unbilled, at matching unit prices.\", \"Not stated on the invoice: receipt BL800416 matches the unnumbered lines exactly (13.995 x24, 92.069 x20, 71.392 x48 at 34.89), none yet billed.\", \"PO-2026-80283 does not exist and is read as 00283: unbilled accepted quantities are 13.995 x33, 72.247 x120 (at 2.97) and 92.069 x8.4.\"], \"confidence\": 0.98, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030000"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-00246"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-00283"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-00309"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-00303"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-00297"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-00291"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-00287"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-00282"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-00270"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-00264"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-00263"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-00260"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-00253"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-00250"
+   }
+  }
+ ],
+ "turns": 16,
+ "cost_usd": "0.0443982",
+ "latency_seconds": 13.61,
+ "error": null
+}

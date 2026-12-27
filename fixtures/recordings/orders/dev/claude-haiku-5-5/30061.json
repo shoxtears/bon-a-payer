@@ -1,0 +1,101 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "64039bf9a43117e0326d6eaa0c3e88d59a0841ef9c7c0d2ccb5e777997c1a390",
+ "answer": "{\"orders\": [\"4500004054\", \"4500004106\"], \"evidence\": [\"4500004054 (stated as 400004054, which does not exist; one-digit difference): open, supplier SUP-20030061. Invoice lines XK-88503 25, XK-01489 48, XK-77654 36 match its order prices 7.37/6.23/4.75. Accepted 25/96/36 covers billed 0+48 and invoice 25/48/36.\", \"4500004106: open, same supplier. Invoice lines XK-06426 25, XK-01489 58, XK-77654 36 match its prices 11.12/6.48/4.75. Accepted XK-01489 96 covers billed 38 plus 58; XK-77654 accepted 36; XK-06426 accepted 25.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030061"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "400004054"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004106"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004054"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004108"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004049"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004050"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004048"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004081"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004070"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004065"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004058"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004053"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004046"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004111"
+   }
+  }
+ ],
+ "turns": 16,
+ "cost_usd": "0.0031253949999999996",
+ "latency_seconds": 18.0,
+ "error": null
+}

@@ -1,0 +1,65 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "4126de0ab9c25b27c606b1489340077d01167fb18350958721983e13df900850",
+ "answer": "{\"orders\": [\"4500001627\"], \"evidence\": [\"Stated number 45000O1627 does not exist; it differs by one character (O for 0) from open order 4500001627 of this supplier. Its lines match the invoice: LC69776 96 at 2.04, LC30967 10 kg at 22.11, LC06665 48 at 2.66. Receipt GR-0010 accepted 96/10/48 on 2026-11-26, the invoice delivery date, and nothing is billed yet. Invoice total 544.62 equals the sum of the lines.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030040"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "45000O1627"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001627"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001626"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001620"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001609"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001597"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001591"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001578"
+   }
+  }
+ ],
+ "turns": 10,
+ "cost_usd": "0.001542715",
+ "latency_seconds": 9.81,
+ "error": null
+}

@@ -1,0 +1,65 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "05a86fd8ce05bbafc479d9a4a7bd70b6bffbb1062ab3f650a75d59555ae193d6",
+ "answer": "```json\n{\"orders\": [\"ACH26-05071\", \"ACH26-05076\", \"ACH26-05092\", \"ACH26-05102\"], \"evidence\": [\"ACH26-05011 is not on the books. Read as ACH26-05071 (one character off): it is open and has the same articles, and its receipt BL952279 of 2026-05-26 accepted 088731 x14, 025368 x30 and 091882 x60, which equal the invoice lines. Unit prices match.\", \"ACH26-05076 (written 'ACH26-O5076' on the invoice, letter O for zero) is open. Receipts accepted 091882 x60 (30 already billed) and 008253 x96, which covers the invoice lines 091882 x30 and 008253 x96.\", \"ACH26-05902 is not on the books. Read as ACH26-05092: it is open, and its receipt BL959913 of 2026-05-26 accepted 008253 x96, 030928 x29 and 088731 x11, equal to the invoice lines. Previously billed 030928 x19 and 088731 x25 still leave room (48 and 36 accepted).\", \"ACH26-05702 is not on the books. Read as ACH26-05102: it is open, and its receipt BL556073 of 2026-05-26 accepted 060277 x12, 030928 x8 and 080809 x19.780, equal to the invoice lines. Previously billed 030928 x38 against 46 accepted leaves room for 8 more.\", \"Across the set, every billed article is covered and the quantity limits hold. The invoice lines sum to the stated total of 10070.54.\"], \"confidence\": 0.9, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030012"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05076"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05092"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05107"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05071"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05090"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05099"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05102"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05104"
+   }
+  }
+ ],
+ "turns": 10,
+ "cost_usd": "0.002908075",
+ "latency_seconds": 21.12,
+ "error": null
+}

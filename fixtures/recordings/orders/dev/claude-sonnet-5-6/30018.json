@@ -1,0 +1,71 @@
+{
+ "model": "claude-sonnet-5-6",
+ "prompt_sha256": "b3477ede4201392da0f0dc1eeeace8253d2489143eee38c1e7d7a7576f720c63",
+ "answer": "{\"orders\": [\"2026/BC/1416\", \"2026/BC/1420\"], \"evidence\": [\"Receipt BL241953 (the invoice's delivery note) has 58 of 88240-MM, 24 of 93606-MM and 18 of 85174-MM, all still unbilled; the order price for 88240-MM is 6.72.\", \"Receipt BL022716 has 192 of 46457-MM, 77 of 88240-MM and 9.830 of 9211-MM, matching the remaining lines and still unbilled; the order price for 88240-MM is 7.19.\"], \"confidence\": 0.97, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030018"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1442"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1435"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1432"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1427"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1420"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1417"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1416"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1409"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1403"
+   }
+  }
+ ],
+ "turns": 11,
+ "cost_usd": "0.0374025",
+ "latency_seconds": 9.34,
+ "error": null
+}

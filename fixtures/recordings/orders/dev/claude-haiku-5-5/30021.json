@@ -1,0 +1,71 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "022076c4215c7e40a516fbf930f1c7c0b0e52f8667c71d22ea7b34831221dc95",
+ "answer": "{\"orders\": [\"CMD/2026/5259\"], \"evidence\": [\"CMD/2026/5259 carries all five invoice articles at the invoiced unit prices (DS38314 5.54, DS45884 3.78, DS38762 6.29, DS66637 4.6364, DS03501 12.11). Its goods receipt GR-0013 is dated 2026-11-25, the invoice delivery date, and accepted quantities equal the invoiced quantities (120, 36, 9, 36, 12). Nothing is billed yet on these articles, so the invoice fits exactly.\", \"DS38314 x120 at 5.54 can only be covered by this order: the other orders with that price have no accepted quantity left for it.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030021"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5279"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5274"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5271"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5259"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5256"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5255"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5247"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5242"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5232"
+   }
+  }
+ ],
+ "turns": 11,
+ "cost_usd": "0.002535415",
+ "latency_seconds": 13.74,
+ "error": null
+}

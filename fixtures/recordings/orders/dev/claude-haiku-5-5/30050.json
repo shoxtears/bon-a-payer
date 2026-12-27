@@ -1,0 +1,83 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "fa2c08398d4620326fa63217c0c334813e1c05ede7f753299d6af6c358db13aa",
+ "answer": "{\"orders\": [\"ACH26-06780\", \"ACH26-06793\"], \"evidence\": [\"ACH26-06780 (invoice's mistyped 'ACH26-0678O', one character off): AB-80225 x12 at 4.30, AB-55930 x40 at 9.69 and AB-13827 x19.4 at 4.14 match the order prices. Receipt GR-0017 dated 2026-07-20 accepts 12, 40 and 19.4, with nothing billed yet.\", \"ACH26-06793 (stated number, exists): AB-87669 x39 at 3.76, AB-55930 x40 at 9.69 and AB-06476 x20 at 7.54 match the order prices. Receipt GR-0013 dated 2026-07-20 accepts 39, 40 and 20. Billed on AB-87669 is 9, and 9+39 = 48 accepted, so the quantities fit.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030050"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06793"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-0678O"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06780"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06786"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06798"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06797"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06779"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06766"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06761"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06750"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06762"
+   }
+  }
+ ],
+ "turns": 13,
+ "cost_usd": "0.0030124949999999996",
+ "latency_seconds": 17.26,
+ "error": null
+}

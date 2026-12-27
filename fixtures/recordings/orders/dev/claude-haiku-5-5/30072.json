@@ -1,0 +1,59 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "c56f2d1ff3f286453c35aae9843dc9dce1675fff00e35adc4577819cb867b974",
+ "answer": "{\"orders\": [\"MV-002008\"], \"evidence\": [\"MV-002008 is the only open order that matches the invoice. The stated MV-0002008 does not exist, and MV-002008 is one character away. Article 99.929: 120 ordered at 5.12, 120 accepted on GR-0010 (2026-08-01), 0 billed, so the invoice's 120 fits. Article 6.604: 20 ordered at 15.92, accepted 8 (GR-0009) + 12 (GR-0010) = 20, billed 8, so the invoice's 12 fits exactly. GR-0010 is dated 2026-08-01, matching the invoice delivery date. The other open orders have no accepted receipt for 99.929 with spare capacity, so they cannot be part of the set.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030072"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-0002008"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002008"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001995"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001985"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001980"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001974"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001973"
+   }
+  }
+ ],
+ "turns": 9,
+ "cost_usd": "0.001704875",
+ "latency_seconds": 9.61,
+ "error": null
+}

@@ -1,0 +1,59 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "04804b6f11b00b060c12ea37e88efa55571f7d5a1b4cc6f610efc79083cc969f",
+ "answer": "{\"orders\": [\"2026/BC/5921\"], \"evidence\": [\"Stated number 2066/BC/5921 does not exist; 2026/BC/5921 is the closest match (digits 2 and 6 transposed), same supplier, open, dated 2026-06-30. Its lines carry all three invoiced articles at the invoice prices (017821 at 6.99, 081368 at 2.29, 029695 at 3.10). Accepted quantities cover the invoice: 017821 39.840 accepted (GR-0011) vs 39.840 invoiced; 081368 24 vs 24; 029695 6.400 accepted (GR-0008 4.000 + GR-0011 2.400) vs 4.000 billed + 2.400 invoiced. GR-0011 (2026-08-29) matches the billed quantities exactly.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030049"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2066/BC/5921"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5921"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5928"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5922"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5916"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5913"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5910"
+   }
+  }
+ ],
+ "turns": 9,
+ "cost_usd": "0.0017893699999999998",
+ "latency_seconds": 11.02,
+ "error": null
+}

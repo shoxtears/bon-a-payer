@@ -1,0 +1,71 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "5258acc1fb7728b05fc246880b4cf4eb1a1c92bf7c0227295130be45012849e1",
+ "answer": "{\"orders\": [\"4500004430\"], \"evidence\": [\"Order 4500004430 (open, supplier SUP-20030093) lists 33.193 at 28.88 and 60.176 at 7.93, the invoice prices. Receipt BL669254 of 2026-08-07 accepted 20 of 33.193 and 38.960 of 60.176, equal to the invoiced quantities, and nothing is billed yet on those articles.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030093"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004467"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004463"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004462"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004457"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004449"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004442"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004435"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004430"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004421"
+   }
+  }
+ ],
+ "turns": 11,
+ "cost_usd": "0.00207848",
+ "latency_seconds": 11.04,
+ "error": null
+}

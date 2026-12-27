@@ -1,0 +1,65 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "a3c01b1dd8ee1de2e8b0a58652cd804bdf85b8f4b4ee99fa2e903cfeceeda095",
+ "answer": "{\"orders\": [\"2026/BC/4007\"], \"evidence\": [\"Stated number 2206/BC/4007 does not exist; 2026/BC/4007 is an open order of SUP-20030064 (ordered 2026-03-30) whose receipt BL573115 matches the invoice's delivery note and bills exactly its lines: 094747 15.568 kg at 23.02 (4 kg already billed, 19.568 accepted in total) and 027846 12 pcs at 1.18, both matching the order prices.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030064"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2206/BC/4007"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4007"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4042"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4036"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4031"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4011"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3992"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3988"
+   }
+  }
+ ],
+ "turns": 10,
+ "cost_usd": "0.001791335",
+ "latency_seconds": 9.94,
+ "error": null
+}

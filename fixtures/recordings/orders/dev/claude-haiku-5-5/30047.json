@@ -1,0 +1,77 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b2f7bc4879649de2ac85c8bcd9db3d3749be82d4df87d1cf64a1b4dd45a78b9d",
+ "answer": "{\"orders\": [\"4500001088\", \"4500001093\", \"4500001053\"], \"evidence\": [\"4500001088: billed KN/51/980 10, KN/64/738 32, KN/74/012 96 against receipt BL974533 of 2026-06-01 (10, 32, 96); KN/64/738 total 8+32=40 is within accepted 40; prices match.\", \"4500001093: billed KN/34/357 60, KN/86/823 40, KN/51/980 10 against receipt BL746571 of 2026-06-01 (60, 40, 10); prices match.\", \"4500001053: unnumbered invoice lines KN/51/980 10, KN/15/325 120, KN/64/738 20 match receipt BL092439 of 2026-06-01 exactly (10, 120, 20); prices match. It is the only open order with 120 free KN/15/325, so it is required.\"], \"confidence\": 0.75, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030047"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001088"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001093"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001104"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001100"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001089"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001081"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001078"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001064"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001060"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001053"
+   }
+  }
+ ],
+ "turns": 12,
+ "cost_usd": "0.00427942",
+ "latency_seconds": 24.48,
+ "error": null
+}

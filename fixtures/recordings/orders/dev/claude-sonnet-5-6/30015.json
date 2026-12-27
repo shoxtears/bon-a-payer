@@ -1,0 +1,36 @@
+{
+ "model": "claude-sonnet-5-6",
+ "prompt_sha256": "7b95a1a16230608214b5996c998afbf437ceae6954ea9064febc00622b68416b",
+ "answer": "{\"orders\": [], \"evidence\": [\"Article 50.076 (Farine de sarrasin) is on none of this supplier's open orders, so no set covers the whole invoice. The other five lines match receipts on MV-005868 and MV-005906, and the stated MV-0005868 looks like a typo for MV-005868.\"], \"confidence\": 0.9, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture FAC 26 0105 du 26/08/2026. Pourriez-vous nous indiquer le ou les numéros de commande auxquels elle se rapporte ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030015"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030015",
+    "article": "50.076"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005868"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005906"
+   }
+  }
+ ],
+ "turns": 5,
+ "cost_usd": "0.017484899999999998",
+ "latency_seconds": 9.57,
+ "error": null
+}

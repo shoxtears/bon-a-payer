@@ -1,0 +1,59 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "2a3bf789280cf3f75e797988ea77cc44290878464ac7253ab0d49dfe481c9173",
+ "answer": "{\"orders\": [\"4500005325\"], \"evidence\": [\"Order 4500005325 (open, same supplier) has receipt BL254238 dated 2026-10-19, the invoice delivery date. That receipt matches all five invoiced quantities exactly (DT85952 24, DT64617 14, DT40131 25, DT79964 24.625, DT76604 29). Headroom after billed quantities is exact for every article: DT85952 36+24=60, DT64617 6+14=20, DT76604 19+29=48, DT79964 24.625, DT40131 25. Only this order has headroom for DT85952, so any valid set must include it.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030011"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005347"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005346"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005332"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005325"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005324"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005319"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005315"
+   }
+  }
+ ],
+ "turns": 9,
+ "cost_usd": "0.0018641749999999998",
+ "latency_seconds": 10.73,
+ "error": null
+}

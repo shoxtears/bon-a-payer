@@ -1,0 +1,65 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "5e1a00174668279ac2ae5af0d9aae44b165bc8124512322d06baa335bd54e798",
+ "answer": "{\"orders\": [\"2026/BC/1452\"], \"evidence\": [\"2026/BC/1452 (open, same supplier) lists PH/13/413 at 7.28 and PH/02/164 at 4.81, matching the invoice prices. Receipt GR-0015 of 2026-07-26 accepts 10 and 60, with nothing billed yet, so the invoice's 10 and 60 fit exactly. The stated 2026/BC/14552 does not exist; 2026/BC/1452 is one character off.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/14552"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030038"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1454"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1452"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1446"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1445"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1435"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1414"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1452"
+   }
+  }
+ ],
+ "turns": 10,
+ "cost_usd": "0.002550085",
+ "latency_seconds": 13.0,
+ "error": null
+}

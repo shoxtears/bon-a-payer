@@ -1,0 +1,59 @@
+{
+ "model": "claude-sonnet-5-6",
+ "prompt_sha256": "2a3bf789280cf3f75e797988ea77cc44290878464ac7253ab0d49dfe481c9173",
+ "answer": "{\"orders\": [\"4500005325\"], \"evidence\": [\"Receipt BL254238 of 2026-10-19 (the delivery date) matches all five invoice quantities (24, 14, 25, 24.625, 29), none of them already billed, and the unit prices equal the order prices.\"], \"confidence\": 0.98, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20030011"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005347"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005346"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005332"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005325"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005324"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005319"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005315"
+   }
+  }
+ ],
+ "turns": 9,
+ "cost_usd": "0.022577600000000003",
+ "latency_seconds": 8.3,
+ "error": null
+}
