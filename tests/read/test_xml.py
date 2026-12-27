@@ -167,3 +167,61 @@ def test_subtotal_and_remark_lines_are_not_billed_lines() -> None:
         b"<ram:LineStatusReasonCode>GROUP</ram:LineStatusReasonCode>",
     )
     assert len(read_xml(CII.replace(line, group + line)).lines) == 1
+
+
+ORDER_LINE = (
+    b"<cac:OrderLineReference><cbc:LineID>%d</cbc:LineID>"
+    b"<cac:OrderReference><cbc:ID>%s</cbc:ID></cac:OrderReference></cac:OrderLineReference>"
+)
+
+
+def test_every_order_that_a_line_states_is_listed() -> None:
+    two = ORDER_LINE % (3, b"BC-2") + ORDER_LINE % (4, b"BC-9")
+    doc = read_xml(UBL.replace(ORDER_LINE % (3, b"BC-2"), two))
+
+    assert [r.value for r in doc.order_references] == ["BC-1", "BC-2", "BC-9"]
+    (line,) = doc.lines
+    assert line.order_reference.value is None
+    assert [e.text for e in line.order_reference.evidence] == ["BC-2", "BC-9"]
+
+
+KNOWN = b"<ram:IBANID>FR7630006000011234567890189</ram:IBANID>"
+FOREIGN = b"<ram:ProprietaryID>DE89370400440532013000</ram:ProprietaryID>"
+
+
+@pytest.mark.parametrize(
+    ("block", "accounts"),
+    [
+        (KNOWN + FOREIGN, ["FR7630006000011234567890189", "DE89370400440532013000"]),
+        (b"<ram:IBANID/>" + FOREIGN, ["DE89370400440532013000"]),
+        (b"<ram:IBANID> </ram:IBANID>", []),
+    ],
+    ids=["both", "blank IBAN", "blank only"],
+)
+def test_every_account_of_a_payment_block_is_read(block: bytes, accounts: list[str]) -> None:
+    doc = read_xml(CII.replace(KNOWN, block))
+
+    assert [i.value for i in doc.ibans] == accounts
+
+
+def test_a_number_of_more_than_40_digits_is_not_read() -> None:
+    total = read_xml(CII.replace(b">105.50<", b">" + b"9" * 41 + b"<")).total_gross
+    assert total.value is None
+    assert total.evidence
+
+
+@pytest.mark.parametrize(
+    ("price", "basis"),
+    [
+        (b"9" * 1_000_010, b"100"),
+        (b"750.00", b"0." + b"0" * 999_990 + b"1"),
+        (b"750.00", b"0." + b"0" * 35 + b"1"),
+    ],
+    ids=["a price of a million digits", "a base of a million digits", "a tiny base"],
+)
+def test_a_price_that_cannot_be_divided_is_not_read(price: bytes, basis: bytes) -> None:
+    xml = CII.replace(b">750.00<", b">" + price + b"<").replace(b">100<", b">" + basis + b"<")
+    unit_price = read_xml(xml).lines[0].unit_price
+
+    assert unit_price.value is None
+    assert len(unit_price.evidence) == 2

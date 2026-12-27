@@ -5,6 +5,10 @@ import unicodedata
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
+from bap.contracts import Field, Number
+from bap.match.values import read_number
+from bap.read.xml import MAX_DIGITS
+
 UNITS = {
     "H87": "h87 c62 p pc pcs pce pces u un unite unites piece pieces ea each stk",
     "KGM": "kgm kg kgs kilo kilos kilogramme kilogrammes kilogram kilograms",
@@ -58,11 +62,15 @@ def number(text: str) -> Decimal | None:
             kept = f"{re.sub(r'[.,]', '', whole)}.{fraction}"
         else:
             kept = re.sub(r"[.,]", "", kept)
+    # Before the Decimal is built: pydantic takes a huge one for infinity and raises.
+    if sum(map(str.isdigit, kept)) > MAX_DIGITS:
+        return None
     try:
-        value = Decimal(kept)
+        value = read_number(Field[Number](value=Decimal(kept)))
     except InvalidOperation:
         return None
-    return -value if negative else value
+    # copy_negate, since the minus sign would round a long number.
+    return value.copy_negate() if negative and value is not None else value
 
 
 def _month(word: str) -> int | None:

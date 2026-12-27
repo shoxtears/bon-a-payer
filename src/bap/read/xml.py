@@ -29,9 +29,11 @@ from bap.contracts import (
     PartyFields,
     VatRow,
 )
+from bap.match.values import read_number
 
 MAX_BYTES = 10 * 1024 * 1024
 MAX_DEPTH = 100
+MAX_DIGITS = 40
 
 
 class UnreadableInvoice(ValueError):
@@ -143,8 +145,18 @@ def _read[T](
 
 
 def _decimal(text: str) -> Decimal | None:
-    """The lexical form of ``xsd:decimal``: no exponent, no separators, no NaN."""
-    return Decimal(text) if re.fullmatch(r"[+-]?(\d+(\.\d*)?|\.\d+)", text, re.ASCII) else None
+    """The lexical form of ``xsd:decimal``: no exponent, no separators, no NaN. A number too
+    long or too fine for any invoice is not read, as in the checks."""
+    if not re.fullmatch(r"[+-]?(\d+(\.\d*)?|\.\d+)", text, re.ASCII):
+        return None
+    # Before the Decimal is built: pydantic takes a huge one for infinity and raises.
+    if sum(map(str.isdigit, text)) > MAX_DIGITS:
+        return None
+    return _bounded(Decimal(text))
+
+
+def _bounded(value: Decimal | None) -> Decimal | None:
+    return read_number(Field[Number](value=value))
 
 
 def _iso_date(text: str) -> date | None:
@@ -185,11 +197,11 @@ def _unit_price(price: list[_Stated], basis: list[_Stated]) -> Field[Number]:
     if not evidence or not basis_evidence:
         return Field[Number](value=amount, evidence=evidence)
     value = amount / quantity if amount is not None and quantity else None
-    return Field[Number](value=value, evidence=evidence + basis_evidence)
+    return Field[Number](value=_bounded(value), evidence=evidence + basis_evidence)
 
 
 def _each_once(values: Iterable[Field[str]]) -> tuple[Field[str], ...]:
-    """The read values, without repeats, in order of appearance."""
+    """The read values, without repeats, in order of appearance. Blank elements are dropped."""
     found: dict[str, Field[str]] = {}
     for field in values:
         if field.value is not None:
@@ -449,6 +461,11 @@ def _read_cii(root: _Node, cii: _Cii) -> InvoiceDoc:
     header_orders = (
         s for a in agreements for s in a.texts("ram:BuyerOrderReferencedDocument", cii.order_id)
     )
+    line_orders = (
+        s
+        for item in transaction.all("ram:IncludedSupplyChainTradeLineItem")
+        for s in item.texts(cii.line_agreement, "ram:BuyerOrderReferencedDocument", cii.order_id)
+    )
     accounts = settlement.all(
         "ram:SpecifiedTradeSettlementPaymentMeans", "ram:PayeePartyCreditorFinancialAccount"
     )
@@ -458,9 +475,7 @@ def _read_cii(root: _Node, cii: _Cii) -> InvoiceDoc:
         currency=currency,
         supplier=_cii_party(agreements, "ram:SellerTradeParty"),
         buyer=_cii_party(agreements, "ram:BuyerTradeParty"),
-        order_references=_each_once(
-            [_string([s]) for s in header_orders] + [line.order_reference for line in lines]
-        ),
+        order_references=_each_once(_string([s]) for s in [*header_orders, *line_orders]),
         lines=lines,
         adjustments=_cii_adjustments(settlement, cii),
         vat_table=tuple(
@@ -475,8 +490,10 @@ def _read_cii(root: _Node, cii: _Cii) -> InvoiceDoc:
         total_net=_number(n.own() for n in total("ram:TaxBasisTotalAmount")),
         total_vat=_number(n.own() for n in in_currency or vat_totals),
         total_gross=_number(n.own() for n in total("ram:GrandTotalAmount")),
-        ibans=tuple(
-            _string(a.texts("ram:IBANID") or a.texts("ram:ProprietaryID")) for a in accounts
+        ibans=_each_once(
+            _string([s])
+            for a in accounts
+            for s in a.texts("ram:IBANID") + a.texts("ram:ProprietaryID")
         ),
     )
 
@@ -545,6 +562,11 @@ def _read_ubl(root: _Node) -> InvoiceDoc:
     issue_date, date_evidence = _read(root.texts("cbc:IssueDate"), _iso_date)
     lines = tuple(_ubl_line(item) for item in root.all("cac:InvoiceLine"))
     header_orders = root.texts("cac:OrderReference", "cbc:ID")
+    line_orders = [
+        s
+        for item in root.all("cac:InvoiceLine")
+        for s in item.texts("cac:OrderLineReference", "cac:OrderReference", "cbc:ID")
+    ]
     vat_totals = root.all("cac:TaxTotal", "cbc:TaxAmount")
 
     def total(name: str) -> Field[Number]:
@@ -556,9 +578,7 @@ def _read_ubl(root: _Node) -> InvoiceDoc:
         currency=currency,
         supplier=_ubl_party(root, "cac:AccountingSupplierParty"),
         buyer=_ubl_party(root, "cac:AccountingCustomerParty"),
-        order_references=_each_once(
-            [_string([s]) for s in header_orders] + [line.order_reference for line in lines]
-        ),
+        order_references=_each_once(_string([s]) for s in [*header_orders, *line_orders]),
         lines=lines,
         adjustments=tuple(
             _adjustment(
@@ -585,9 +605,9 @@ def _read_ubl(root: _Node) -> InvoiceDoc:
         total_net=total("cbc:TaxExclusiveAmount"),
         total_vat=_number(n.own() for n in [n for n in vat_totals if in_currency(n)] or vat_totals),
         total_gross=total("cbc:TaxInclusiveAmount"),
-        ibans=tuple(
-            _string(a.texts("cbc:ID"))
-            for a in root.all("cac:PaymentMeans", "cac:PayeeFinancialAccount")
+        ibans=_each_once(
+            _string([s])
+            for s in root.texts("cac:PaymentMeans", "cac:PayeeFinancialAccount", "cbc:ID")
         ),
     )
 

@@ -69,3 +69,9 @@ def test_units(text: str, code: str | None) -> None:
 )
 def test_currencies(text: str, code: str | None) -> None:
     assert convert.currency(text) == code
+
+
+def test_a_number_of_more_than_40_digits_is_no_number() -> None:
+    assert convert.number("9" * 41) is None
+    assert convert.number("9" * 1_000_010) is None
+    assert convert.number("-" + "9" * 31) == Decimal("-" + "9" * 31)
