@@ -1,4 +1,7 @@
-"""``python -m services.gateway``: serve on 127.0.0.1, configured by environment variables."""
+"""``python -m services.gateway``: serve on port 8202, configured by environment variables.
+
+It listens on 127.0.0.1 unless ``BAP_GATEWAY_LISTEN`` says otherwise, as in a pod of its own.
+"""
 
 import logging
 import os
@@ -25,7 +28,8 @@ def main() -> None:
         allow_contingency=os.environ.get("BAP_ALLOW_CONTINGENCY") == "1",
     )
     port = int(os.environ.get("BAP_GATEWAY_PORT", "8202"))
-    uvicorn.run(create_app(settings), host="127.0.0.1", port=port, log_level="info")
+    host = os.environ.get("BAP_GATEWAY_LISTEN", "127.0.0.1")
+    uvicorn.run(create_app(settings), host=host, port=port, log_level="info")
 
 
 if __name__ == "__main__":

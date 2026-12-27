@@ -1,4 +1,7 @@
-"""``python -m services.erp``: serve on 127.0.0.1, configured by environment variables."""
+"""``python -m services.erp``: serve on port 8201, configured by environment variables.
+
+It listens on 127.0.0.1 unless ``BAP_ERP_LISTEN`` says otherwise, as in a pod of its own.
+"""
 
 import logging
 import os
@@ -20,7 +23,7 @@ def main() -> None:
     # http="h11": the faults that close a connection rely on that implementation.
     uvicorn.run(
         create_app(settings),
-        host="127.0.0.1",
+        host=os.environ.get("BAP_ERP_LISTEN", "127.0.0.1"),
         port=port,
         http="h11",
         log_level="info",
