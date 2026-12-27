@@ -108,3 +108,13 @@ The seeds still come from the hash of the commit that added this file (2f2d5d1).
 | 2026-12-27 | Red team: 400 candidates that the policy holds are drawn. The first 200 of them, in the order of the seeds, that the system also holds in the clean run are used. | Section 5 asks for 200 such invoices and did not say how they are found. |
 
 The sets were drawn after these changes, on 2026-12-27, with `python -m bap.eval.data draw`. `data/manifests/` holds the seed of every invoice, the hash of its file and the hash of its whole history with books and labels. The code refuses an invoice that no longer matches either hash.
+
+### Fixed after the draw and before any set except dev was opened
+
+| Date | Change | Reason |
+|---|---|---|
+| 2026-12-27 | H7: all methods get the reading of the frozen extraction arm. This is the input that decides. The same comparison with the invoice as it truly reads is reported second and decides nothing. | Section 5 did not name the input. The first is what the search gets in the system; the second separates errors of reading from errors of searching. |
+| 2026-12-27 | H7: if fuzzy matching and set search find the same number of true sets on the 200 calibration cases, set search is the opponent. | It has no weights that were tuned. |
+| 2026-12-27 | H7: if the supplier is not identified from the reading, no method runs, and the case counts as "none" for all of them. | A search needs the supplier. |
+
+A limit of H7 that was seen on dev: the cases are drawn so that exactly one set of open orders covers the billed goods with no order to spare, or none does. Set search looks for that set in the same books. With a correct reading it is right by construction (100 of 100 on dev), so the agent can at best draw level. H7 therefore asks whether an agent does as well as a short program on a task that rules describe completely. It says nothing about orders that can only be found from hints outside the books, such as an email from the buyer.
