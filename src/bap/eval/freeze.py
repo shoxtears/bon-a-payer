@@ -13,10 +13,8 @@ from pydantic import JsonValue
 
 from bap.contracts import Model
 from bap.eval import baselines
-from bap.extract.arms import HAIKU, MAX_TOKENS, ModelArm
-from bap.orders.agent import MAX_OUTPUT_TOKENS, MAX_TURNS, SYSTEM_PROMPT, WALL_SECONDS
-from bap.orders.contained import HAIKU as AGENT_MODEL
-from bap.risk import drift
+from bap.extract.arms import HAIKU
+from bap.risk import drift, release
 from bap.risk.calibrate import STOPS
 
 FILE = Path("docs/FREEZE.json")
@@ -36,7 +34,6 @@ NOT_FROZEN = (
     "src/bap/eval/report.py",
     "src/bap/eval/figures.py",
 )
-AGENT_PROMPT = "src/bap/orders/agent.py:SYSTEM_PROMPT"
 
 
 class Freeze(Model):
@@ -86,29 +83,18 @@ def current(root: Path = Path()) -> Freeze:
     """What a freeze of the working tree would record."""
     files = _files(root)
     prompts = {name: digest for name, digest in files.items() if "/prompts/" in name}
-    prompts[AGENT_PROMPT] = _sha256(SYSTEM_PROMPT.encode())
+    decides = release.release()
+    prompts[release.AGENT_PROMPT] = decides.prompts[release.AGENT_PROMPT]
+    settings: dict[str, JsonValue] = dict(decides.settings)
+    settings["baselines"] = {"max_tokens": baselines.MAX_TOKENS, "tie_seed": baselines.SEED}
+    settings["stops"] = [stop.model_dump(mode="json") for stop in STOPS]
+    settings["drift"] = {"window": 100, "level": drift.LEVEL}
     return Freeze(
         frozen_at=datetime.now(UTC),
         git_commit=head(root),
-        models={"extraction": HAIKU, "baselines": HAIKU, "order_agent": AGENT_MODEL},
+        models=decides.models | {"baselines": HAIKU},
         prompts=prompts,
-        settings={
-            "extraction": {
-                "router": "llm-text for a text layer, llm-vision for a scan",
-                "thinking": ModelArm.thinking,
-                "effort": "low",
-                "long_edge": ModelArm.long_edge,
-                "max_tokens": MAX_TOKENS,
-            },
-            "baselines": {"max_tokens": baselines.MAX_TOKENS, "tie_seed": baselines.SEED},
-            "order_agent": {
-                "max_turns": MAX_TURNS,
-                "max_output_tokens": MAX_OUTPUT_TOKENS,
-                "wall_seconds": WALL_SECONDS,
-            },
-            "stops": [stop.model_dump(mode="json") for stop in STOPS],
-            "drift": {"window": 100, "level": drift.LEVEL},
-        },
+        settings=settings,
         files=files,
     )
 

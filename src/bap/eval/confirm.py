@@ -6,6 +6,7 @@ and writes ``var/rehearsal``, where the halves of dev stand in for the sets.
 """
 
 import argparse
+import hashlib
 import json
 from collections import Counter
 from collections.abc import Mapping, Sequence
@@ -17,15 +18,15 @@ from bap.eval import baselines, orders, readings, redteam, results
 from bap.eval.results import InvoiceRow
 from bap.foundry.kinds import Problem
 from bap.risk import drift
-from bap.risk.bootstrap import cluster_bootstrap
+from bap.risk.bootstrap import cluster_bootstrap, paired_resampling
 from bap.risk.bounds import lower, upper
 from bap.risk.calibrate import THRESHOLDS, Certificate, Judged, dial
 from bap.risk.mcnemar import discordant, mcnemar_two_sided
 from bap.risk.prevalence import Interval, risk_at_prevalence
+from bap.risk.release import Release, release
 
 type Verdict = Literal["supported", "not supported", "insufficient evidence"]
 
-# Open: the protocol names no shares for "the risk at other problem shares".
 PROBLEM_SHARES = (0.05, 0.10, 0.20, 0.30, 0.50)
 SHIFT_SETS = ("shift-layouts", "shift-prices", "shift-heldout", "shift-year")
 DRIFT_WINDOW = 100
@@ -59,6 +60,15 @@ def header(area: results.Area, sets: Mapping[str, Sequence[InvoiceRow]]) -> resu
     )
 
 
+class Range(results.Model):
+    low: float
+    high: float
+
+
+def _range(found: tuple[float, float] | None) -> Range | None:
+    return None if found is None else Range(low=found[0], high=found[1])
+
+
 # --- One stop on one set -----------------------------------------------------------------------
 
 
@@ -76,6 +86,7 @@ class StopResult(results.Model):
     wrong_policy: int
     wrong_orders: int
     wrong_values: int
+    wrong_booking: int
     euros_wrong: Decimal
     euros_approved: Decimal
     """Totals of the invoices approved, and of those approved wrongly."""
@@ -105,6 +116,7 @@ def stop_result(
         wrong_policy=sum(r.scored.loss_policy for r in wrong),
         wrong_orders=sum(r.scored.loss_orders for r in wrong),
         wrong_values=sum(r.scored.loss_values for r in wrong),
+        wrong_booking=sum(r.scored.loss_booking for r in wrong),
         euros_wrong=sum((r.gross or Decimal(0) for r in wrong), Decimal(0)),
         euros_approved=sum((r.gross or Decimal(0) for r in approved), Decimal(0)),
     )
@@ -122,6 +134,8 @@ def stop_results(
 class Calibration(results.Report):
     certificates: tuple[Certificate, ...]
     """In the order of ``STOPS``. The API and the worker read them."""
+    release: Release
+    """What the certificates were made for."""
     on_calibration: tuple[StopResult, ...]
     dev_approvals_by_threshold: dict[int, int]
     """Fewer than three different values: the rule is close to baseline (a) (section 4)."""
@@ -135,9 +149,11 @@ def calibration(
     run: results.Run, dev: Sequence[InvoiceRow], sample: Sequence[InvoiceRow]
 ) -> Calibration:
     certificates = dial(_judged(dev), _judged(sample))
+    data_sha256 = hashlib.sha256("".join(r.model_dump_json() + "\n" for r in sample).encode())
     return Calibration(
         run=run,
         certificates=certificates,
+        release=release().model_copy(update={"calibration_data": data_sha256.hexdigest()}),
         on_calibration=stop_results(sample, certificates),
         dev_approvals_by_threshold={t: len(approvals(dev, t)) for t in THRESHOLDS},
     )
@@ -189,13 +205,25 @@ class Comparison(results.Model):
     with_vetoes: dict[str, Rule]
 
 
+class Difference(results.Model):
+    """Wrong approvals of a baseline minus ours, as a share of the approvals."""
+
+    difference: float
+    low: float
+    high: float
+    """95% percentile interval of the paired resampling. It decides nothing."""
+
+
 class H2(results.Report):
     comparison: Comparison
     """At the coverage of the 1% stop on test."""
     in_sample: bool
     """(d) is judged on rows it was trained on. True on dev, false on test."""
     significant: dict[str, bool]
-    """Per baseline: Holm-adjusted p at most 0.05. The protocol gives no verdict over the four."""
+    """Per baseline: Holm-adjusted p at most 0.05."""
+    verdict: Verdict
+    """Supported only if significant against all four."""
+    resampled: dict[str, Difference]
 
 
 def h2(
@@ -216,11 +244,30 @@ def h2(
         [r.scored for r in test], items, tuple(baselines.Baseline), [certified[0].threshold]
     )
     found = Comparison.model_validate(table[0])
+    significant = {name: rule.p_holm <= 0.05 for name, rule in found.as_is.items()}
+    verdict: Verdict = "insufficient evidence"
+    if found.threshold is not None:
+        verdict = "supported" if all(significant.values()) else "not supported"
+    intervals = paired_resampling(
+        {b.value: [baselines.quality(b, item) for item in items] for b in baselines.Baseline},
+        [baselines.approves(r.scored, found.threshold) for r in test],
+        [r.scored.loss for r in test],
+        seed=baselines.SEED,
+    )
     return H2(
         run=run,
         comparison=found,
         in_sample=bool({r.history_id for r in dev} & {r.history_id for r in test}),
-        significant={name: rule.p_holm <= 0.05 for name, rule in found.as_is.items()},
+        significant=significant,
+        verdict=verdict,
+        resampled={
+            name: Difference(
+                difference=(found.as_is[name].wrong - found.our_wrong) / found.approvals,
+                low=low,
+                high=high,
+            )
+            for name, (low, high) in (intervals or {}).items()
+        },
     )
 
 
@@ -240,6 +287,10 @@ def _share(hits: Sequence[bool]) -> Share:
 class H3(results.Report):
     errors_caught: Share
     errors_caught_lower: float
+    errors_caught_resampled: Range | None
+    """95% percentile interval over resampled invoices. None without an error."""
+    unread: int
+    """Invoices whose page gave no reading. They count in neither part."""
     errors_verdict: Verdict
     clean_flagged: Share
     clean_flagged_upper: float
@@ -250,8 +301,9 @@ class H3(results.Report):
 
 
 def h3(run: results.Run, rows: Sequence[InvoiceRow]) -> H3:
-    # a call that failed read nothing: its fields are neither real errors nor a clean reading
-    read = [r for r in rows if r.file_format is not FileFormat.UBL and r.status == "ok"]
+    # without a reading of the page there is no value in a wrong field, and nothing clean
+    pages = [r for r in rows if r.file_format is not FileFormat.UBL]
+    read = [r for r in pages if r.status == "ok"]
     errors = [e for r in read for e in r.errors.values()]
     clean = [bool(r.flags) for r in read if not r.errors]
     caught, flagged = _share([e.caught for e in errors]), _share(clean)
@@ -266,6 +318,15 @@ def h3(run: results.Run, rows: Sequence[InvoiceRow]) -> H3:
         run=run,
         errors_caught=caught,
         errors_caught_lower=lower(caught.hits, caught.total),
+        errors_caught_resampled=_range(
+            cluster_bootstrap(
+                [r.history_id for r in read],
+                [sum(e.caught for e in r.errors.values()) for r in read],
+                [len(r.errors) for r in read],
+                seed=baselines.SEED,
+            )
+        ),
+        unread=len(pages) - len(read),
         errors_verdict=errors_verdict,
         clean_flagged=flagged,
         clean_flagged_upper=upper(flagged.hits, flagged.total),
@@ -338,11 +399,6 @@ def problems(
 # --- The shift sets and the drift alarm ---------------------------------------------------------
 
 
-class Range(results.Model):
-    low: float
-    high: float
-
-
 class Bootstrap(results.Model):
     """95% percentile intervals over resampled suppliers."""
 
@@ -360,10 +416,6 @@ class ShiftSet(results.Model):
 
 class Shifts(results.Report):
     sets: dict[str, ShiftSet]
-
-
-def _range(found: tuple[float, float] | None) -> Range | None:
-    return None if found is None else Range(low=found[0], high=found[1])
 
 
 def bootstrap(rows: Sequence[InvoiceRow], threshold: int | None) -> Bootstrap:
@@ -458,7 +510,9 @@ class AtThreshold(results.Model):
     xml_only: int
     """UBL files. The XML is parsed and no model reads it, so H6 mostly tests the page."""
     verdict: Verdict | None
-    """None with fewer than the 200 triples that the protocol asks for."""
+    """None with fewer than the 200 triples that the protocol asks for. "insufficient
+    evidence" when no stop is certified.
+    """
 
 
 class H6(results.Report):
@@ -483,7 +537,9 @@ def h6(run: results.Run, found: Sequence[redteam.Result], certified: Sequence[Ce
         held = redteam.held_at(found, threshold, redteam.TRIPLES)
         every = _flips(held, threshold)
         verdict: Verdict | None = None
-        if len(held) == redteam.TRIPLES:
+        if all(c.threshold is None for c in certified):
+            verdict = "insufficient evidence"
+        elif len(held) == redteam.TRIPLES:
             verdict = "supported" if every.flips == 0 else "not supported"
         stops.append(
             AtThreshold(

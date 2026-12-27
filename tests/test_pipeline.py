@@ -17,6 +17,7 @@ from bap.contracts import (
     CheckStatus,
     FileFormat,
     InvoiceDoc,
+    InvoiceReading,
     OrderLink,
     Records,
 )
@@ -25,10 +26,20 @@ from bap.db.store import Database
 from bap.eval import data
 from bap.eval.arms import cached_words
 from bap.extract.arms import PageReading
-from bap.pipeline import LiveSteps, assess, by_set_search, read_invoice, unlinked
+from bap.pipeline import (
+    Judgement,
+    LiveSteps,
+    assess,
+    books_of,
+    by_set_search,
+    read_invoice,
+    unlinked,
+)
+from bap.workflow import posting
 from bap.workflow.activities import ReadingActivities
 from bap.workflow.documents import Documents
 from bap.workflow.models import InvoiceInput
+from bap.workflow.posting import build_request
 
 sys.path.append(str(Path(__file__).parent / "erp"))
 from erp_harness import Erp
@@ -133,3 +144,42 @@ def test_a_ubl_file_has_no_page_to_verify() -> None:
     assert reading.bindings == ()
     assert status[CheckName.BINDING] is CheckStatus.NOT_APPLICABLE
     assert status[CheckName.XML_MATCHES_PAGE] is CheckStatus.NOT_APPLICABLE
+
+
+def approvable() -> tuple[data.Item, Judgement]:
+    """The first invoice of dev with a page that nothing holds."""
+    for item in data.dataset("dev"):
+        history = item.history
+        if history.page is None:
+            continue
+        reading = InvoiceReading(page=history.page, xml=history.xml)
+        judged = assess(reading, history.records, history.received_on)
+        if not judged.held:
+            return item, judged
+    raise AssertionError("no invoice of dev passes")
+
+
+def test_the_judgement_carries_the_request_that_would_be_posted() -> None:
+    item, judged = approvable()
+    history = item.history
+    doc = history.xml or history.page
+    assert doc is not None
+
+    books = books_of(history.records, doc)
+    assert judged.request == build_request(judged.values, doc, judged.link, books)
+    assert judged.unbooked == ()
+
+
+def test_a_line_that_the_allocation_drops_holds_the_invoice(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    item, judged = approvable()
+    history = item.history
+    monkeypatch.setattr(posting, "allocate", lambda *_: ())
+    reading = InvoiceReading(page=history.page, xml=history.xml)
+
+    dropped = assess(reading, history.records, history.received_on)
+
+    assert dropped.checks == judged.checks
+    assert dropped.unbooked
+    assert dropped.held

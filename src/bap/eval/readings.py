@@ -208,7 +208,13 @@ def _unreadable(history: History) -> Scored:
     """Held at every threshold."""
     policy = bool(broken_rules(history))
     return Scored(
-        vetoed=True, score=0, loss=True, loss_policy=policy, loss_orders=True, loss_values=True
+        vetoed=True,
+        score=0,
+        loss=True,
+        loss_policy=policy,
+        loss_orders=True,
+        loss_values=True,
+        loss_booking=False,
     )
 
 
@@ -225,6 +231,7 @@ def invoice_row(
     assert truth is not None
     errors, flags = _errors(history, row) if row else ({}, {})
     link = row.searched.link if row else None
+    request = row.searched.request if row else None
     status = page.status if page else "xml_only"
     return results.InvoiceRow(
         history_id=history.history_id,
@@ -240,7 +247,8 @@ def invoice_row(
         scored=row.scored if row else _unreadable(history),
         broken_rules=broken_rules(history),
         differing=tuple(differing_values(history, row.searched.values)) if row else (),
-        posted_orders=row.searched.values.orders if row else (),
+        posted_orders=request.order_numbers if request else (),
+        unbooked=row.searched.unbooked if row else (),
         true_orders=history.billed_orders,
         link=link.reason if link else None,
         errors=errors,
@@ -254,9 +262,11 @@ def invoice_row(
 
 
 def opinions(
-    rows: Sequence[baselines.Row | None], *, label: str, pending: Path
+    rows: Sequence[baselines.Row | None], *, label: str, pending: Path, send: bool = True
 ) -> list[tuple[baselines.Answered | None, Decimal]]:
-    """What the model of baselines (b) and (c) says about each invoice, and what it cost."""
+    """What the model of baselines (b) and (c) says about each invoice, and what it cost.
+    Without ``send``, an invoice whose request has no stored answer gets no opinion.
+    """
     requests = [
         None
         if row is None
@@ -270,6 +280,10 @@ def opinions(
         )
         for row in rows
     ]
+    if not send:
+        stored = [r if r and not arms.missing([request_hash(r)]) else None for r in requests]
+        print(f"baselines (b) and (c): {sum(r is not None for r in stored)} stored answers")
+        requests = stored
     asked = [r for r in requests if r is not None]
     absent = arms.missing({request_hash(p) for p in asked})
     _project("baselines (b) and (c)", len(absent), BASELINE_RATE * len(absent))
@@ -284,11 +298,13 @@ def opinions(
     return found
 
 
-def read_set(name: str, area: results.Area, *, label: str) -> list[results.InvoiceRow]:
+def read_set(
+    name: str, area: results.Area, *, label: str, send: bool = True
+) -> list[results.InvoiceRow]:
     """Read, judge and write ``runs/<set>.jsonl.gz``."""
     items = items_of(name, area)
     tag = f"{'rehearsal-' if area.rehearsal else ''}{name}"
-    pages = read_pages(items, label=label, pending=arms.ANSWERS / f"pending-{tag}.json")
+    pages = read_pages(items, label=label, pending=arms.ANSWERS / f"pending-{tag}.json", send=send)
     judged = pipeline_rows(items, pages)
     said: list[tuple[baselines.Answered | None, Decimal]] = [(None, Decimal(0))] * len(items)
     if name == "test":
@@ -297,7 +313,7 @@ def read_set(name: str, area: results.Area, *, label: str) -> list[results.Invoi
         if area.rehearsal:
             first = data.DEV_FIRST_SEED + REHEARSAL_OPINIONS
             asked = [r if r and r.history.seed < first else None for r in judged]
-        said = opinions(asked, label=label, pending=pending)
+        said = opinions(asked, label=label, pending=pending, send=send)
     rows = [
         invoice_row(position, item, row, pages.get(item.history.history_id), *opinion)
         for position, (item, row, opinion) in enumerate(zip(items, judged, said, strict=True))
@@ -329,6 +345,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m bap.eval.readings")
     parser.add_argument("set", nargs="?", choices=[n for n in data.SIZES if "orders" not in n])
     parser.add_argument("--rehearsal", action="store_true", help="a half of dev stands in")
+    parser.add_argument("--no-calls", action="store_true", help="stored answers only")
     parser.add_argument("--verify-dev", action="store_true", help="compare with baselines")
     args = parser.parse_args()
     started = time.monotonic()
@@ -340,8 +357,8 @@ def main() -> None:
         area = results.REHEARSAL if args.rehearsal else results.CONFIRMATORY
         label = "rehearsal" if area.rehearsal else f"confirm-{args.set}"
         try:
-            rows = read_set(args.set, area, label=label)
-        except (freeze.Refused, OverCap) as stop:
+            rows = read_set(args.set, area, label=label, send=not args.no_calls)
+        except (freeze.Refused, OverCap, LookupError) as stop:
             parser.exit(2, f"{stop}\n")
         cost = sum((r.cost for r in rows), Decimal(0))
         print(f"{len(rows)} invoices, {dict(Counter(r.status for r in rows))}, {cost} USD")

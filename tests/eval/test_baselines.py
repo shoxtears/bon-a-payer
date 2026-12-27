@@ -1,5 +1,6 @@
 """The loss, the simpler rules and the comparison with them."""
 
+from dataclasses import replace
 from decimal import Decimal
 from itertools import islice
 from pathlib import Path
@@ -14,6 +15,8 @@ from bap.contracts import (
     FileFormat,
     History,
     InvoiceReading,
+    PostingRequest,
+    RegisteredLine,
 )
 from bap.eval import data
 from bap.eval.baselines import (
@@ -33,6 +36,7 @@ from bap.eval.judge import score
 from bap.extract.arms import Answer
 from bap.foundry import CLEAN, generate
 from bap.pipeline import Judgement, assess, books_of
+from bap.workflow.models import Values
 
 RECORDINGS = Path(__file__).parents[2] / "fixtures/recordings/baselines"
 
@@ -77,6 +81,19 @@ def candidate(
 # --- loss ---------------------------------------------------------------------------------------
 
 
+def altered(
+    judged: Judgement, *, values: Values | None = None, request: PostingRequest | None = None
+) -> Judgement:
+    """The judgement with something else to post."""
+    changed = {"values": values, "request": request}
+    return replace(judged, **{key: value for key, value in changed.items() if value is not None})
+
+
+def booking(judged: Judgement, *lines: RegisteredLine) -> Judgement:
+    assert judged.request is not None
+    return altered(judged, request=judged.request.model_copy(update={"lines": lines}))
+
+
 def test_a_clean_invoice_read_exactly_has_no_loss() -> None:
     history = clean()
     scored = score(history, judged_of(history))
@@ -91,7 +108,7 @@ def test_a_value_that_differs_from_the_document_is_a_loss(changed: str, value: o
     history = clean()
     judged = judged_of(history)
     values = judged.values.model_copy(update={changed: value})
-    scored = score(history, Judgement(judged.checks, values, judged.link))
+    scored = score(history, altered(judged, values=values))
     assert (scored.loss, scored.loss_values, scored.loss_policy, scored.loss_orders) == (
         True,
         True,
@@ -105,22 +122,59 @@ def test_a_number_that_the_policy_calls_the_same_is_no_loss() -> None:
     judged = judged_of(history)
     number = f" {str(judged.values.number).lower()} ".strip()
     values = judged.values.model_copy(update={"number": number})
-    assert not score(history, Judgement(judged.checks, values, None)).loss
+    assert not score(history, altered(judged, values=values)).loss
 
 
 def test_other_orders_than_the_true_ones_are_a_loss() -> None:
     history = clean()
     judged = judged_of(history)
-    values = judged.values.model_copy(update={"orders": ("CDE-WRONG",)})
-    scored = score(history, Judgement(judged.checks, values, None))
+    assert judged.request is not None
+    request = judged.request.model_copy(update={"order_numbers": ("CDE-WRONG",)})
+    scored = score(history, altered(judged, request=request))
     assert (scored.loss, scored.loss_orders, scored.loss_values) == (True, True, False)
+
+
+@pytest.mark.parametrize("delta", [Decimal(-1), Decimal(1)])
+def test_a_request_that_loses_or_invents_quantity_is_a_loss(delta: Decimal) -> None:
+    history = clean()
+    judged = judged_of(history)
+    assert judged.request is not None
+    first, *rest = judged.request.lines
+    damaged = first.model_copy(update={"quantity": first.quantity + delta})
+
+    scored = score(history, booking(judged, damaged, *rest))
+
+    assert (scored.loss, scored.loss_booking) == (True, True)
+    assert (scored.loss_policy, scored.loss_orders, scored.loss_values) == (False, False, False)
+
+
+def test_a_line_booked_on_an_order_that_is_not_true_is_a_loss() -> None:
+    history = clean()
+    judged = judged_of(history)
+    assert judged.request is not None
+    first, *rest = judged.request.lines
+    moved = first.model_copy(update={"order_number": "CDE-WRONG"})
+
+    scored = score(history, booking(judged, moved, *rest))
+
+    assert (scored.loss, scored.loss_booking) == (True, True)
+
+
+def test_a_quantity_split_over_two_rows_of_one_article_is_no_loss() -> None:
+    history = clean()
+    judged = judged_of(history)
+    assert judged.request is not None
+    first, *rest = judged.request.lines
+    half = first.model_copy(update={"quantity": first.quantity / 2})
+
+    assert not score(history, booking(judged, half, half, *rest)).loss
 
 
 def test_an_invoice_that_cannot_be_posted_is_vetoed() -> None:
     history = clean()
     judged = judged_of(history)
     values = judged.values.model_copy(update={"currency": None})
-    assert score(history, Judgement(judged.checks, values, None)).vetoed
+    assert score(history, altered(judged, values=values)).vetoed
 
 
 # --- ranking and comparison ---------------------------------------------------------------------

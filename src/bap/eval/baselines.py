@@ -203,7 +203,7 @@ def _failed(item: Candidate) -> bool:
     return any(c.status is CheckStatus.FAILED for c in item.checks)
 
 
-def _quality(baseline: Baseline, item: Candidate) -> float:
+def quality(baseline: Baseline, item: Candidate) -> float:
     match baseline:
         case Baseline.NO_FAIL:
             return float(not _failed(item))
@@ -223,13 +223,13 @@ def own_approvals(baseline: Baseline, items: Sequence[Candidate]) -> list[int] |
     if baseline is Baseline.CONFIDENCE:
         return None
     cut = -0.5 if baseline is Baseline.LOGISTIC else 1.0
-    return [i for i, item in enumerate(items) if _quality(baseline, item) >= cut]
+    return [i for i, item in enumerate(items) if quality(baseline, item) >= cut]
 
 
 def ranking(baseline: Baseline, items: Sequence[Candidate], seed: int = SEED) -> list[int]:
     """The positions of ``items`` from best to worst, ties in a random order."""
     tie = np.random.default_rng(seed).permutation(len(items))
-    return sorted(range(len(items)), key=lambda i: (-_quality(baseline, items[i]), tie[i]))
+    return sorted(range(len(items)), key=lambda i: (-quality(baseline, items[i]), tie[i]))
 
 
 def with_vetoes(order: Sequence[int], items: Sequence[Candidate]) -> list[int]:
@@ -320,6 +320,7 @@ def pipeline_figures(rows: Sequence[Row], scores: Sequence[Scored]) -> dict[str,
                 "wrong_policy": sum(s.loss_policy for s in wrong),
                 "wrong_orders": sum(s.loss_orders for s in wrong),
                 "wrong_values": sum(s.loss_values for s in wrong),
+                "wrong_booking": sum(s.loss_booking for s in wrong),
             }
         )
     return {
@@ -338,6 +339,7 @@ def pipeline_figures(rows: Sequence[Row], scores: Sequence[Scored]) -> dict[str,
             "policy": sum(s.loss_policy for s in behind),
             "orders": sum(s.loss_orders for s in behind),
             "values": sum(s.loss_values for s in behind),
+            "booking": sum(s.loss_booking for s in behind),
             "any": sum(s.loss for s in behind),
         },
         "stops": stops,
@@ -360,7 +362,8 @@ def explain(row: Row) -> dict[str, object]:
         "score": row.scored.score,
         "broken_rules": list(broken_rules(history)),
         "differing_values": differing_values(history, judged.values),
-        "posted_orders": list(judged.values.orders),
+        "posted_orders": list(judged.request.order_numbers if judged.request else ()),
+        "not_booked": list(judged.unbooked),
         "true_orders": list(history.billed_orders),
         "link": None if judged.link is None else judged.link.reason,
         "reading_errors": errors,

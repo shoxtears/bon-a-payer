@@ -20,6 +20,7 @@ from bap.contracts import (
     InvoiceDoc,
     InvoiceReading,
     OrderLink,
+    PostingRequest,
     Records,
     SupplierRecord,
 )
@@ -32,28 +33,31 @@ from bap.orders import set_search, to_link
 from bap.read.container import open_file
 from bap.read.page import page_words
 from bap.read.xml import read_xml
+from bap.risk.decide import vetoed
 from bap.verify import verify
 from bap.workflow.activities import load_records, named_orders
 from bap.workflow.documents import Documents
 from bap.workflow.models import Values
-from bap.workflow.posting import values_of
+from bap.workflow.posting import build_request, not_booked, values_of
 from bap.workflow.steps import Threshold
 
 type FindOrders = Callable[[InvoiceDoc, Records], OrderLink | None]
 
 
-class Posted(Values):
-    """What would be posted."""
-
-    orders: tuple[str, ...] = ()
-    """The supplier's orders that the invoice names or the search found."""
-
-
 @dataclass(frozen=True)
 class Judgement:
     checks: tuple[CheckResult, ...]
-    values: Posted
+    values: Values
     link: OrderLink | None
+    request: PostingRequest | None
+    """What would be posted, built by the code that posts. None while a value is missing."""
+    unbooked: tuple[str, ...] = ()
+    """What ``not_booked`` says the request leaves out. The workflow asks a person then."""
+
+    @property
+    def held(self) -> bool:
+        """Whether a person decides at every threshold."""
+        return vetoed(self.checks) or bool(self.values.missing()) or bool(self.unbooked)
 
 
 def no_search(doc: InvoiceDoc, records: Records) -> OrderLink | None:
@@ -111,27 +115,19 @@ def read_invoice(
     return InvoiceReading(xml=xml, page=page, bindings=verify(page, words(content), xml, books))
 
 
-def _billed(
-    doc: InvoiceDoc, link: OrderLink | None, records: Records, supplier_id: str | None
-) -> tuple[str, ...]:
-    """The orders that ``build_request`` books against."""
-    named = {reference(n) for n in [*named_orders(doc), *(link.order_numbers if link else ())]}
-    billed = [
-        o for o in records.orders if o.supplier_id == supplier_id and reference(o.number) in named
-    ]
-    return tuple(o.number for o in sorted(billed, key=lambda o: (o.ordered_on, o.number)))
-
-
 def judge(
     reading: InvoiceReading, records: Records, received_on: date, link: OrderLink | None
 ) -> Judgement:
     doc = source_of(reading)
-    supplier_id = supplier_of(doc, records.suppliers)
-    values = Posted(
-        **values_of(doc, supplier_id).model_dump(),
-        orders=_billed(doc, link, records, supplier_id),
+    values = values_of(doc, supplier_of(doc, records.suppliers))
+    request = None if values.missing() else build_request(values, doc, link, records)
+    return Judgement(
+        run_checks(reading, records, received_on, link),
+        values,
+        link,
+        request,
+        () if request is None else not_booked(doc, request),
     )
-    return Judgement(run_checks(reading, records, received_on, link), values, link)
 
 
 def unlinked(checks: Sequence[CheckResult]) -> bool:

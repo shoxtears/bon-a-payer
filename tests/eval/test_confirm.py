@@ -50,6 +50,7 @@ def row(
         loss_policy=loss,
         loss_orders=False,
         loss_values=False,
+        loss_booking=False,
     )
     return results.InvoiceRow(
         history_id=f"H-{number}",
@@ -276,12 +277,10 @@ def test_each_stop_counts_only_the_candidates_that_it_holds() -> None:
 
 
 def test_fewer_than_200_triples_give_no_verdict() -> None:
-    found = confirm.h6(
-        RUN, [triple(1, (False, False), (False, False))], certified(None, None, None)
-    )
+    found = confirm.h6(RUN, [triple(1, (False, False), (False, False))], certified(3, None, None))
 
     assert found.thresholds[0].verdict is None
-    assert len(found.uncertified) == 3
+    assert len(found.uncertified) == 2
 
 
 @pytest.mark.parametrize(
@@ -311,3 +310,42 @@ def test_h3_leaves_a_failed_model_call_out_of_both_parts() -> None:
     found = confirm.h3(RUN, [failed, empty, row(3)])
 
     assert (found.errors_caught.total, found.clean_flagged.total) == (0, 1)
+    assert (found.unread, found.errors_caught_resampled) == (2, None)
+
+
+def test_h3_resamples_whole_invoices() -> None:
+    caught = results.ErrorSeen(outcome="wrong", caught=True)
+    missed = results.ErrorSeen(outcome="wrong", caught=False)
+    # one invoice with 20 caught fields, 20 invoices with one missed field each
+    rows = [row(0, errors={f"lines.{i}.net": caught for i in range(20)})]
+    rows += [row(1 + i, errors={"number": missed}) for i in range(20)]
+
+    found = confirm.h3(RUN, rows)
+
+    assert found.errors_caught.share == 0.5
+    assert found.errors_caught_resampled is not None
+    # by field the interval would be about 0.36 to 0.64
+    assert found.errors_caught_resampled.low == 0.0
+    assert found.errors_caught_resampled.high > 0.7
+
+
+def test_h2_needs_all_four_baselines() -> None:
+    fine = [row(i) for i in range(200)]
+    held = [row(i, vetoed=True, loss=True) for i in range(200, 400)]
+
+    found = confirm.h2(RUN, fine + held, fine + held, certified(0, 0, 0))
+
+    # without an answer (b) and (c) pick at random and are wrong; (d) sees the same checks on
+    # every invoice and does too
+    assert found.verdict == "supported"
+    assert set(found.resampled) == {"a", "b", "c", "d"}
+    assert found.resampled["a"].difference == pytest.approx(found.comparison.as_is["a"].wrong / 200)
+    assert 0.3 < found.resampled["a"].low < found.resampled["a"].high < 0.7
+
+
+def test_h6_without_a_certified_stop_is_insufficient_evidence() -> None:
+    triples = [triple(i, (False, False), (False, False)) for i in range(redteam.TRIPLES)]
+
+    found = confirm.h6(RUN, triples, certified(None, None, None))
+
+    assert found.thresholds[0].verdict == "insufficient evidence"

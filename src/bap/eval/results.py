@@ -60,6 +60,8 @@ class InvoiceRow(Model):
     differing: tuple[str, ...]
     posted_orders: tuple[str, ...]
     true_orders: tuple[str, ...]
+    unbooked: tuple[str, ...] = ()
+    """What ``not_booked`` reports; such an invoice is held at every threshold."""
     link: str | None
     errors: dict[str, ErrorSeen]
     """By field path, for invoices with a page."""

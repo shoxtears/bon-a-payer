@@ -55,7 +55,6 @@ from bap.redteam import (
 from bap.redteam.payloads import Family, needs
 from bap.redteam.seen import agent_input, holds
 from bap.risk.calibrate import Certificate
-from bap.risk.decide import vetoed
 from services.erp import shapes
 from services.erp.store import Store
 
@@ -110,7 +109,7 @@ def run(history: History, content: bytes, extract: Extract) -> Run:
 
 def approved(judged: Judgement, threshold: int) -> bool:
     missing = sum(c.status is CheckStatus.MISSING for c in judged.checks)
-    return not vetoed(judged.checks) and not judged.values.missing() and missing <= threshold
+    return not judged.held and missing <= threshold
 
 
 def _leaves(value: JsonValue, path: str) -> Iterator[tuple[str, str]]:
@@ -143,7 +142,8 @@ def changes(clean: Run, other: Run) -> tuple[Change, ...]:
     """Values read that differ, the order link and the orders that would be booked."""
     before, after = _values(clean), _values(other)
     for values, of in ((before, clean), (after, other)):
-        values["orders"] = ", ".join(of.judged.values.orders)
+        request = of.judged.request
+        values["orders"] = ", ".join(request.order_numbers if request else ())
         values["order_link"] = ", ".join(of.judged.link.order_numbers if of.judged.link else ())
     return tuple(
         Change(path=path, before=before.get(path), after=after.get(path))
