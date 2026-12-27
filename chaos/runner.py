@@ -9,6 +9,7 @@ import os
 import shutil
 import tempfile
 import time
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from fnmatch import fnmatchcase
@@ -25,6 +26,8 @@ MAX_LOAD = 12.0
 LANES_ALWAYS = 3
 # A Temporal that is gone this long will not come back by itself: stop, and be resumed.
 GIVE_UP_AFTER = 300.0
+# A run that loses Temporal this often is not the victim of an outage.
+REPEATS = 3
 SOURCES = ("chaos", "src/bap/workflow", "src/bap/db", "services/erp")
 # Changing these does not change what a run does.
 NOT_A_SOURCE = ("chaos/report.py", "chaos/runner.py", "chaos/__main__.py")
@@ -116,6 +119,7 @@ async def run(todo: Sequence[Job], lanes: int, results: Path, code: str) -> Meas
     directory = Path(tempfile.mkdtemp(prefix="bap-chaos-"))
     started = time.monotonic()
     done = 0
+    repeats: Counter[str] = Counter()
     measured.temporal_start_mib = await temporal_mib()
 
     async def temporal_back() -> bool:
@@ -150,8 +154,12 @@ async def run(todo: Sequence[Job], lanes: int, results: Path, code: str) -> Meas
                         record = await ours.run(job)
                 except Exception as error:
                     await ours.reset()
-                    if isinstance(error, TemporalLost) or not await temporal_alive(client):
-                        logging.warning("no answer from Temporal; %s is run again", job.key)
+                    lost = isinstance(error, TemporalLost) or not await temporal_alive(client)
+                    if lost and repeats[job.key] < REPEATS:
+                        logging.warning(
+                            "no answer from Temporal (%s); %s is run again", repr(error), job.key
+                        )
+                        repeats[job.key] += 1
                         measured.repeated += 1
                         queue.put_nowait(job)
                     else:
