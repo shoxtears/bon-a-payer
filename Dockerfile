@@ -10,9 +10,9 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project --no-cache
 COPY src ./src
 RUN uv sync --locked --no-dev --no-editable --no-cache
-# The worker names the version of each library that reads, decides or posts, and does not start
-# without one of them.
-RUN .venv/bin/python -c "from bap.risk.release import release; release()"
+# The agent's CLI, about 340 MB. No process of the image starts the agent; release() needs only
+# the package's version.
+RUN rm -r .venv/lib/python3.13/site-packages/claude_agent_sdk/_bundled
 # The OCR models are fetched now, so that nothing is downloaded at run time.
 RUN .venv/bin/python -c "from rapidocr import RapidOCR; RapidOCR()"
 
@@ -27,5 +27,8 @@ COPY services services
 COPY reports reports
 COPY fixtures/demo fixtures/demo
 ENV PATH=/app/.venv/bin:$PATH PYTHONPATH=/app PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+# The worker names the version of each library that reads, decides or posts, and does not start
+# without one of them.
+RUN python -c "from bap.risk.release import release; release()"
 USER bap
 CMD ["python", "-m", "services.api"]
