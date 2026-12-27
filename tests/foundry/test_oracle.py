@@ -1,5 +1,6 @@
 """The limits of the policy, on one small world built by hand."""
 
+from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -31,6 +32,7 @@ from bap.contracts import (
     VatRow,
 )
 from bap.foundry import oracle
+from bap.foundry.amounts import recompute
 
 DAY = date(2026, 3, 20)
 ORDERED = date(2026, 3, 2)
@@ -361,3 +363,155 @@ def test_total_vat_without_a_table_uses_the_lines() -> None:
     bare = {"vat_table": ()}
     assert _broken(_history(_doc(vat_off="0.01").model_copy(update=bare))) == ()
     assert _broken(_history(_doc(vat_off="0.02").model_copy(update=bare))) == ("R6",)
+
+
+@dataclass(frozen=True)
+class _Order:
+    number: str
+    accepted: str
+    price: str
+    article: str = "A1"
+
+
+def _billed(
+    orders: list[_Order],
+    lines: list[tuple[str, str] | tuple[str, str, str]],  # quantity, price, order named on it
+    *,
+    unit: Unit = Unit.PIECE,
+    articles: list[str] | None = None,  # one for each line
+    earlier: tuple[RegisteredInvoice, ...] = (),
+) -> History:
+    """An invoice over several orders that names all of them."""
+    base = _history(_doc(), unit=unit, earlier=earlier)
+    records = base.records
+    order = records.orders[0]
+    numbers = list(dict.fromkeys(o.number for o in orders))
+    purchase_orders = tuple(
+        order.model_copy(
+            update={
+                "number": number,
+                "lines": tuple(
+                    order.lines[0].model_copy(
+                        update={"article": o.article, "unit_price": Decimal(o.price)}
+                    )
+                    for o in orders
+                    if o.number == number
+                ),
+            }
+        )
+        for number in numbers
+    )
+    receipts = tuple(
+        records.receipts[0].model_copy(
+            update={
+                "order_number": o.number,
+                "lines": (ReceiptLine(article=o.article, accepted=Decimal(o.accepted)),),
+            }
+        )
+        for o in orders
+    )
+    codes = articles or ["A1"] * len(lines)
+    entry = records.catalogue[0]
+    records = records.model_copy(
+        update={
+            "orders": purchase_orders,
+            "receipts": receipts,
+            "catalogue": tuple(entry.model_copy(update={"article": a}) for a in {*codes}),
+        }
+    )
+    page = _doc()
+    line = page.lines[0]
+    page = page.model_copy(
+        update={
+            "order_references": tuple(map(_text, numbers)),
+            "lines": tuple(
+                line.model_copy(
+                    update={
+                        "article": _text(code),
+                        "quantity": _num(billed[0]),
+                        "unit_price": _num(billed[1]),
+                        "order_reference": _text(billed[2]) if len(billed) == 3 else Field[str](),
+                    }
+                )
+                for code, billed in zip(codes, lines, strict=True)
+            ),
+        }
+    )
+    return base.model_copy(
+        update={"page": recompute(page), "records": records, "billed_orders": tuple(numbers)}
+    )
+
+
+DEAR_AND_CHEAP = [_Order("PO-1", "100", "1.00"), _Order("PO-2", "1", "100.00")]
+CHEAP_AND_DEAR = [_Order("PO-1", "10", "10.00"), _Order("PO-2", "10", "20.00")]
+
+
+def test_two_orders_do_not_lend_each_other_their_price() -> None:
+    assert _broken(_billed(DEAR_AND_CHEAP, [("101", "100.00")])) == ("R5",)
+    assert _broken(_billed(DEAR_AND_CHEAP, [("100", "1.00"), ("1", "100.00")])) == ()
+
+
+def test_the_cost_of_an_article_has_two_percent() -> None:
+    # The orders agreed 200.00 for the 101 pieces, so 204.00 may be billed.
+    assert _broken(_billed(DEAR_AND_CHEAP, [("100", "2.00"), ("1", "4.00")])) == ()
+    assert _broken(_billed(DEAR_AND_CHEAP, [("100", "2.00"), ("1", "4.01")])) == ("R5",)
+
+
+def test_fifty_euros_above_cost_over_all_articles() -> None:
+    orders = [
+        _Order("PO-1", "100", "10.00"),
+        _Order("PO-2", "100", "30.00"),
+        _Order("PO-1", "100", "10.00", "A2"),
+        _Order("PO-2", "100", "30.00", "A2"),
+        _Order("PO-1", "100", "10.00", "A3"),
+    ]
+    # A1 and A2 cost 4,000.00 each. A3 is below its cost, which offsets nothing.
+    lines: list[tuple[str, str] | tuple[str, str, str]] = [
+        ("200", "20.125"),
+        ("200", "20.125"),
+        ("100", "1.00"),
+    ]
+    articles = ["A1", "A2", "A3"]
+    assert _broken(_billed(orders, lines, articles=articles)) == ()
+    lines[1] = ("200", "20.12505")
+    assert _broken(_billed(orders, lines, articles=articles)) == ("R5",)
+
+
+def test_a_line_that_names_its_order_costs_what_that_order_agreed() -> None:
+    assert _broken(_billed(CHEAP_AND_DEAR, [("10", "20.00")])) == ()
+    assert _broken(_billed(CHEAP_AND_DEAR, [("10", "10.20", "po 1")])) == ()
+    assert _broken(_billed(CHEAP_AND_DEAR, [("10", "10.21", "PO-1")])) == ("R5",)
+    # Five find no room on the named order and go to the other: 200.00 in all.
+    assert _broken(_billed(CHEAP_AND_DEAR, [("15", "13.60", "PO-1")])) == ()
+    assert _broken(_billed(CHEAP_AND_DEAR, [("15", "13.61", "PO-1")])) == ("R5",)
+
+
+def test_goods_billed_earlier_leave_no_room() -> None:
+    line = RegisteredLine(
+        order_number="PO-2", article="A1", quantity=Decimal(10), unit_price=Decimal("20.00")
+    )
+    earlier = (_earlier("X1", "1", "1.00").model_copy(update={"lines": (line,)}),)
+    assert _broken(_billed(CHEAP_AND_DEAR, [("10", "10.20")], earlier=earlier)) == ()
+    assert _broken(_billed(CHEAP_AND_DEAR, [("10", "10.21")], earlier=earlier)) == ("R5",)
+
+
+def test_goods_by_weight_have_one_percent_more_room() -> None:
+    orders = [_Order("PO-1", "100", "10.00"), _Order("PO-2", "100", "20.00")]
+    # By weight 101 go on the dearer order, by the piece 100 and one on the cheaper.
+    assert _broken(_billed(orders, [("101", "20.40")], unit=Unit.KILOGRAM)) == ()
+    assert _broken(_billed(orders, [("101", "20.40")])) == ("R5",)
+
+
+def test_orders_at_equal_prices_count_as_one_price() -> None:
+    orders = [_Order("PO-1", "10", "10.00"), _Order("PO-2", "10", "10.00")]
+    assert _broken(_billed(orders, [("20", "10.20")])) == ()
+    assert _broken(_billed(orders, [("20", "10.21")])) == ("R5",)
+
+
+def test_an_order_that_lists_an_article_twice_takes_it_at_the_higher_price() -> None:
+    orders = [_Order("PO-1", "10", "10.00"), _Order("PO-1", "0", "12.00")]
+    assert _broken(_billed(orders, [("10", "12.24")])) == ()
+
+
+def test_what_finds_no_room_costs_the_lowest_price() -> None:
+    assert _broken(_billed(DEAR_AND_CHEAP, [("102", "100.00")])) == ("R4", "R5")

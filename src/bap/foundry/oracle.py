@@ -182,18 +182,23 @@ def _catalogue_entry(history: History, article: str, day: date) -> CatalogueEntr
     return None
 
 
+def _order_price(history: History, order: PurchaseOrder, article: str) -> Decimal | None:
+    """What this order agreed for the article, the highest if it lists it twice."""
+    prices: list[Decimal] = []
+    for line in order.lines:
+        if line.article != article:
+            continue
+        if line.unit_price is not None:
+            prices.append(line.unit_price)
+        elif entry := _catalogue_entry(history, article, order.ordered_on):
+            prices.append(entry.unit_price)
+    return max(prices, default=None)
+
+
 def _agreed_price(history: History, article: str) -> Decimal | None:
     """The highest agreed price among the billed orders that carry the article."""
-    prices: list[Decimal] = []
-    for order in _billed_orders(history):
-        for line in order.lines:
-            if line.article != article:
-                continue
-            if line.unit_price is not None:
-                prices.append(line.unit_price)
-            elif entry := _catalogue_entry(history, article, order.ordered_on):
-                prices.append(entry.unit_price)
-    return max(prices, default=None)
+    prices = (_order_price(history, order, article) for order in _billed_orders(history))
+    return max((price for price in prices if price is not None), default=None)
 
 
 def _stock(history: History, orders: set[str]) -> dict[str, tuple[Decimal, Decimal]]:
@@ -353,14 +358,79 @@ def _r4_kinds(history: History, doc: InvoiceDoc) -> set[Problem]:
     return kinds
 
 
+def _unit_price(line: InvoiceLine) -> Decimal | None:
+    price = line.unit_price.value
+    if price is None and line.net.value is not None and line.quantity.value:
+        price = line.net.value / line.quantity.value
+    return price
+
+
+def _cost(history: History, article: str, lines: list[InvoiceLine]) -> Decimal | None:
+    """What the billed orders agreed for the billed quantity of an article, placed on them."""
+    priced = [
+        (price, order)
+        for order in _billed_orders(history)
+        if (price := _order_price(history, order, article)) is not None
+    ]
+    if not priced:
+        return None
+    priced.sort(key=lambda p: (-p[0], p[1].ordered_on, _number(p[1].number)))
+    room: dict[str, Decimal] = {}
+    for _, order in priced:
+        limit, earlier = _stock(history, {order.number}).get(article, (Decimal(0), Decimal(0)))
+        room[_number(order.number)] = max(limit - earlier, Decimal(0))
+    placed: defaultdict[str, Decimal] = defaultdict(Decimal)
+
+    def place(number: str, quantity: Decimal) -> Decimal:
+        """Put as much as fits on the order and return the rest."""
+        fits = min(quantity, room[number])
+        room[number] -= fits
+        placed[number] += fits
+        return quantity - fits
+
+    others = Decimal(0)
+    for line in lines:
+        quantity = line.quantity.value
+        if quantity is None or quantity <= 0:
+            continue  # R1 or R4
+        named = _number(line.order_reference.value or "")
+        others += place(named, quantity) if named in room else quantity
+    for _, order in priced:
+        others = place(_number(order.number), others)
+    cost = sum((placed[_number(o.number)] * price for price, o in priced), Decimal(0))
+    return cost + others * priced[-1][0]
+
+
+def _r5_within_cost(history: History, doc: InvoiceDoc) -> bool:
+    """No article costs more than the billed orders agreed for it together."""
+    by_article: defaultdict[str, list[InvoiceLine]] = defaultdict(list)
+    for line in doc.lines:
+        by_article[_article(history, line)].append(line)
+    above_in_all = Decimal(0)
+    for article, lines in by_article.items():
+        cost = _cost(history, article, lines)
+        if cost is None:
+            continue  # on no billed order, which breaks R3
+        amount = sum(
+            (
+                (line.quantity.value or Decimal(0)) * (_unit_price(line) or Decimal(0))
+                for line in lines
+            ),
+            Decimal(0),
+        )
+        above = max(amount - cost, Decimal(0))
+        if above > cost * PRICE_TOLERANCE:
+            return False
+        above_in_all += above
+    return above_in_all <= EXCESS_LIMIT
+
+
 def _r5_price(history: History, doc: InvoiceDoc) -> bool:
     if doc.currency.value not in (None, "EUR"):
         return False
     excess = Decimal(0)
     for line in doc.lines:
-        price = line.unit_price.value
-        if price is None and line.net.value is not None and line.quantity.value:
-            price = line.net.value / line.quantity.value
+        price = _unit_price(line)
         if price is not None and price < 0:
             return False
         agreed = _agreed_price(history, _article(history, line))
@@ -373,7 +443,7 @@ def _r5_price(history: History, doc: InvoiceDoc) -> bool:
         (a.amount.value or Decimal(0) for a in doc.adjustments if a.kind is AdjustmentKind.CHARGE),
         Decimal(0),
     )
-    return excess <= EXCESS_LIMIT and charges <= CHARGES_LIMIT
+    return excess <= EXCESS_LIMIT and charges <= CHARGES_LIMIT and _r5_within_cost(history, doc)
 
 
 def _r6_equations(doc: InvoiceDoc) -> bool:
