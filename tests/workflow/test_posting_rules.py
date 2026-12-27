@@ -91,6 +91,18 @@ def line(quantity: int, **fields: object) -> InvoiceLine:
     )
 
 
+def booked(
+    lines: list[InvoiceLine],
+    orders: list[PurchaseOrder],
+    receipts: list[GoodsReceipt] | None = None,
+    invoices: list[RegisteredInvoice] | None = None,
+) -> tuple[RegisteredLine, ...]:
+    records = world().model_copy(
+        update={"receipts": tuple(receipts or ()), "invoices": tuple(invoices or ())}
+    )
+    return allocate(lines, orders, records, "F001")
+
+
 def test_allocation_fills_the_oldest_order_first_up_to_what_is_unbilled() -> None:
     earlier = RegisteredInvoice(
         number="A",
@@ -102,24 +114,24 @@ def test_allocation_fills_the_oldest_order_first_up_to_what_is_unbilled() -> Non
     orders = [order("CDE-A", 20), order("CDE-B", 3)]
     receipts = [receipt("CDE-B", 100), receipt("CDE-A", 50)]
 
-    lines = allocate([line(100)], orders, receipts, [earlier])
+    lines = booked([line(100)], orders, receipts, [earlier])
 
     assert lines == (billed("CDE-B", 60), billed("CDE-A", 40))
 
 
-def test_the_rest_goes_to_the_last_order_with_the_article() -> None:
+def test_the_rest_goes_to_the_cheapest_order_and_at_equal_prices_the_oldest() -> None:
     orders = [order("CDE-1", 1), order("CDE-2", 2), order("CDE-3", 3, article="OTHER")]
 
-    lines = allocate([line(70), line(30)], orders, [receipt("CDE-1", 50)], [])
+    lines = booked([line(70), line(30)], orders, [receipt("CDE-1", 50)])
 
-    assert lines == (billed("CDE-1", 50), billed("CDE-2", 50))
+    assert lines == (billed("CDE-1", 100),)
 
 
 def test_a_line_without_a_code_is_identified_by_its_description() -> None:
     nameless = line(5, article=Field(), description=Field(value="VIS  INOX, 8 mm"))
     priced_by_net = line(4, unit_price=Field(), net=Field(value=Decimal("0.48")))
 
-    lines = allocate([nameless, priced_by_net], [order("CDE-1", 1)], [], [])
+    lines = booked([nameless, priced_by_net], [order("CDE-1", 1)])
 
     assert lines == (billed("CDE-1", 9),)
 
@@ -166,7 +178,7 @@ def test_a_line_is_booked_against_the_order_it_names_first() -> None:
     named = line(70, order_reference=Field(value="cde 2"))
     unknown = line(10, order_reference=Field(value="CDE-9"))
 
-    lines = allocate([line(50), named, unknown], orders, receipts, [])
+    lines = booked([line(50), named, unknown], orders, receipts)
 
     # The named line takes its 60 before the others are placed; all else fills the oldest.
     assert lines == (billed("CDE-2", 60), billed("CDE-1", 70))

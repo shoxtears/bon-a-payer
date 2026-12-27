@@ -15,6 +15,7 @@ from worlds import (
     num,
     order,
     receipt,
+    results,
     status,
 )
 
@@ -148,3 +149,64 @@ def test_hybrid_amounts_to_the_cent(page_total: str, expected: CheckStatus) -> N
     page = invoice().model_copy(update={"total_gross": num(page_total)})
     reading = InvoiceReading(page=page, xml=invoice())
     assert status(CheckName.XML_MATCHES_PAGE, reading=reading) is expected
+
+
+def test_two_orders_do_not_lend_each_other_their_price() -> None:
+    def two_prices(cheap_accepted: str, *lines: tuple[str, str]) -> CheckStatus:
+        records = books(
+            orders=(order(price="1.00"), order("PO-2", price="100.00")),
+            receipts=(receipt(cheap_accepted), receipt("1", number="PO-2")),
+        )
+        billed = tuple(line(quantity=quantity, price=price) for quantity, price in lines)
+        doc = invoice(billed, orders=("PO-2026-001", "PO-2"))
+        return status(CheckName.PRICE, doc, records)
+
+    assert two_prices("100", ("101", "100.00")) is FAILED
+    assert two_prices("100", ("100", "1.00"), ("1", "100.00")) is OK
+    # the article cost 200.00 as agreed, so 204.00 is the most
+    assert two_prices("100", ("100", "1.04"), ("1", "100.00")) is OK
+    assert two_prices("100", ("100", "1.0401"), ("1", "100.00")) is FAILED
+    # the article cost 5,100.00, so 2% allows 102.00 and the 50.00 binds first
+    assert two_prices("5000", ("5000", "1.01"), ("1", "100.00")) is OK
+    assert two_prices("5000", ("4999", "1.01"), ("1", "1.02"), ("1", "100.00")) is FAILED
+
+
+def test_the_50_euro_is_shared_by_all_articles() -> None:
+    records = books(
+        orders=(
+            order(price="1.00"),
+            order("PO-2", price="100.00"),
+            order("PO-3", price="100.00", article="B-1", description="Other"),
+        ),
+        receipts=(
+            receipt("5000"),
+            receipt("1", number="PO-2"),
+            receipt("100", number="PO-3", article="B-1"),
+        ),
+    )
+
+    def both(price_of_b: str) -> CheckStatus:
+        lines = (
+            line(quantity="5000", price="1.008"),
+            line(quantity="1", price="100.00"),
+            line(article="B-1", description="Other", quantity="10", price=price_of_b),
+        )
+        doc = invoice(lines, orders=("PO-2026-001", "PO-2", "PO-3"))
+        return status(CheckName.PRICE, doc, records)
+
+    # 40.00 above on the first article, then 10.00 or 10.01 on the second
+    assert both("101.00") is OK
+    assert both("101.001") is FAILED
+
+
+def test_price_reason_names_the_article_the_cost_and_the_limit() -> None:
+    records = books(
+        orders=(order(price="1.00"), order("PO-2", price="100.00")),
+        receipts=(receipt("100"), receipt("1", number="PO-2")),
+    )
+    doc = invoice((line(quantity="101", price="100.00"),), orders=("PO-2026-001", "PO-2"))
+    assert results(doc, records)[CheckName.PRICE].reason == (
+        "A-77310: billed 10100.00 EUR, the billed orders agreed 200.00 EUR for it, "
+        "limit 204.00 EUR; Amounts above what the billed orders agreed add up to 9900.00 EUR, "
+        "limit 50.00 EUR"
+    )

@@ -135,7 +135,6 @@ def build_request(
         ),
         key=lambda order: (order.ordered_on, order.number),
     )
-    numbers = {order.number for order in billed}
     key = business_key(values)
     return PostingRequest(
         business_key=key,
@@ -144,12 +143,7 @@ def build_request(
         invoice_number=values.number,
         issue_date=values.issue_date,
         order_numbers=tuple(order.number for order in billed),
-        lines=allocate(
-            doc.lines,
-            billed,
-            [r for r in records.receipts if r.order_number in numbers],
-            records.invoices,
-        ),
+        lines=allocate(doc.lines, billed, records, values.supplier_id),
         total_net=Money(amount=values.total_net, currency=values.currency),
         total_vat=Money(amount=values.total_vat, currency=values.currency),
         total_gross=Money(amount=values.total_gross, currency=values.currency),

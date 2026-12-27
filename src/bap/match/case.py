@@ -16,13 +16,12 @@ from bap.contracts import (
     Records,
     RegisteredInvoice,
     SupplierRecord,
-    Unit,
 )
 
 from .findings import Findings
-from .limits import MEASURE_TOLERANCE
 from .normalise import description, reference
 from .parties import find_supplier
+from .placement import accepted_quantity, billed_quantity, quantity_limit
 from .values import read_number, read_text, shown
 
 
@@ -36,6 +35,8 @@ class Line:
     """As stated. See ``price.billed_price`` for the derived one."""
     vat_rate: Decimal | None
     net: Decimal | None
+    named_order: str | None
+    """The order number printed on the line, letters and digits only."""
 
     @property
     def label(self) -> str:
@@ -55,6 +56,7 @@ def read_line(index: int, line: InvoiceLine) -> Line:
         unit_price=read_number(line.unit_price),
         vat_rate=read_number(line.vat_rate),
         net=read_number(line.net),
+        named_order=read_text(line.order_reference, reference),
     )
 
 
@@ -117,37 +119,15 @@ class Case:
 
     def accepted(self, article: str, numbers: frozenset[str]) -> Decimal | None:
         """None when no receipt of these orders accepted anything."""
-        total = sum(
-            (
-                line.accepted
-                for receipt in self.records.receipts
-                if reference(receipt.order_number) in numbers
-                for line in receipt.lines
-                if line.article.strip() == article
-            ),
-            Decimal(0),
-        )
+        total = accepted_quantity(self.records.receipts, numbers, article)
         return total if total > 0 else None
 
     def billed_earlier(self, article: str, numbers: frozenset[str]) -> Decimal:
-        return sum(
-            (
-                line.quantity
-                for invoice in self.earlier_invoices
-                for line in invoice.lines
-                if reference(line.order_number) in numbers and line.article.strip() == article
-            ),
-            Decimal(0),
-        )
+        return billed_quantity(self.earlier_invoices, numbers, article)
 
     def quantity_limit(self, article: str, orders: tuple[PurchaseOrder, ...]) -> Decimal:
         """R4: what may be billed in all against these orders."""
-        numbers = frozenset(reference(order.number) for order in orders)
-        accepted = self.accepted(article, numbers) or Decimal(0)
-        units = {line.unit for line in self.order_lines(orders) if line.article.strip() == article}
-        if not units or Unit.PIECE in units:
-            return accepted
-        return accepted * (1 + MEASURE_TOLERANCE)
+        return quantity_limit(self.records.receipts, orders, article)
 
     def orders_numbered(self, numbers: frozenset[str]) -> tuple[PurchaseOrder, ...]:
         return tuple(o for o in self.records.orders if reference(o.number) in numbers)

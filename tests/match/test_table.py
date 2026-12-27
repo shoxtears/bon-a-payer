@@ -208,9 +208,18 @@ def test_call_off_order_takes_the_catalogue_price_of_the_order_date() -> None:
 
 
 def test_highest_agreed_price_counts() -> None:
-    records = books(orders=(order(), order("PO-2", price="3.00")))
+    records = books(
+        orders=(order(), order("PO-2", price="3.00")),
+        receipts=(receipt(), receipt(number="PO-2")),
+    )
     doc = invoice((line(price="3.00"),), orders=("PO-2026-001", "PO-2"))
     assert status(CheckName.PRICE, doc, records) is OK
+
+
+def test_a_price_of_an_order_without_receipts_is_not_owed() -> None:
+    records = books(orders=(order(), order("PO-2", price="3.00")))
+    doc = invoice((line(price="3.00"),), orders=("PO-2026-001", "PO-2"))
+    assert status(CheckName.PRICE, doc, records) is FAILED
 
 
 def test_price_below_the_agreed_one() -> None:
@@ -491,3 +500,8 @@ def test_tax_cannot_fail_when_no_line_was_read() -> None:
 def test_a_name_of_punctuation_only_was_not_read() -> None:
     assert status(CheckName.IDENTITY, with_buyer(name="-/.")) is MISSING
     assert status(CheckName.IDENTITY, with_supplier(name=" . ")) is MISSING
+
+
+def test_a_total_excess_with_an_unread_order_number_is_missing() -> None:
+    doc = invoice((line(quantity="3000", price="2.54"),), orders=("PO-2026-001", None))
+    assert status(CheckName.PRICE, doc, books(receipts=(receipt("3000"),))) is MISSING
