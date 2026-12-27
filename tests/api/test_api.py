@@ -227,6 +227,19 @@ async def test_the_list_shows_a_discrepant_invoice_as_itself(
     assert await listed(api, "held") == []
 
 
+async def test_the_list_says_since_when_and_who_has_a_case(
+    system: System, api: httpx.AsyncClient
+) -> None:
+    await _written(system, "f" * 64, ("finished", {"state": "discrepant", "reason": "twice"}))
+    taken = await api.put(f"/api/invoices/{'f' * 64}/holder", json={"held": True}, headers=CLAIRE)
+
+    [item] = (await api.get("/api/invoices", params={"view": "discrepant"})).json()["items"]
+
+    assert taken.status_code == 204
+    assert (item["holder"], item["posting_state"]) == ("Claire", None)
+    assert item["since"] > item["received_at"]
+
+
 async def test_a_waiting_invoice_says_that_the_certificate_does_not_fit(
     system: System, api: httpx.AsyncClient
 ) -> None:

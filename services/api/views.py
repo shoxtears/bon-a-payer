@@ -29,7 +29,8 @@ from services.api import models
 # cancelled starts over, and the questions of the run before are not open.
 _SUMMARIES = """
 SELECT i.seq, i.document, i.file_name, i.supplier, i.number, i.total, i.currency,
-       i.received_on, i.received_at, p.reference,
+       i.received_on, i.received_at, p.reference, p.state AS posting_state, h.holder,
+       coalesce(f.at, q.at, i.received_at) AS since,
        CASE
            WHEN f.data IS NOT NULL THEN CASE f.data->>'state' WHEN 'posted' THEN 'posted'
                                         WHEN 'discrepant' THEN 'discrepant' ELSE 'held' END
@@ -46,10 +47,11 @@ CROSS JOIN LATERAL (
     SELECT coalesce(max(id), 0) AS since FROM events
     WHERE workflow_id = %(prefix)s || i.document AND action = 'received') s
 LEFT JOIN LATERAL (
-    SELECT data FROM events WHERE workflow_id = %(prefix)s || i.document AND id > s.since
+    SELECT data, at FROM events WHERE workflow_id = %(prefix)s || i.document AND id > s.since
     AND action = 'finished' ORDER BY id DESC LIMIT 1) f ON true
 LEFT JOIN LATERAL (
-    SELECT a.data FROM events a WHERE a.workflow_id = %(prefix)s || i.document AND a.id > s.since
+    SELECT a.data, a.at FROM events a
+    WHERE a.workflow_id = %(prefix)s || i.document AND a.id > s.since
     AND a.action = 'asked' AND NOT EXISTS (
         SELECT 1 FROM events b WHERE b.workflow_id = a.workflow_id AND b.id > a.id
         AND b.action IN ('approved', 'rejected', 'ledger accepted'))
@@ -60,6 +62,10 @@ LEFT JOIN LATERAL (
 LEFT JOIN LATERAL (
     SELECT reference, state, detail FROM postings WHERE workflow_id = %(prefix)s || i.document
     ORDER BY updated_at DESC LIMIT 1) p ON true
+LEFT JOIN LATERAL (
+    SELECT CASE action WHEN 'taken' THEN actor END AS holder FROM events
+    WHERE workflow_id = %(prefix)s || i.document AND id > s.since
+    AND action IN ('taken', 'given back') ORDER BY id DESC LIMIT 1) h ON true
 """
 
 _PHASES = {
@@ -88,6 +94,9 @@ class Row(Model):
     reason: str
     question: dict[str, JsonValue] | None
     decided: dict[str, JsonValue] | None
+    since: datetime
+    posting_state: PostingState | None
+    holder: str | None
 
     def summary(self) -> models.Summary:
         return models.Summary(

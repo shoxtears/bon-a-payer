@@ -446,6 +446,81 @@
         }
       }
     },
+    "/api/invoices/{document}/holder": {
+      "put": {
+        "summary": "Hold",
+        "description": "Take a case under one's name, or give it back. Written to the audit trail.",
+        "operationId": "setHolder",
+        "parameters": [
+          {
+            "name": "document",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document"
+            }
+          },
+          {
+            "name": "X-User",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "\\S",
+              "title": "X-User"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HolderBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings": {
       "get": {
         "summary": "Settings",
@@ -1083,6 +1158,28 @@
           "reason": {
             "type": "string",
             "title": "Reason"
+          },
+          "share": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share"
+          },
+          "sample_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Size"
           }
         },
         "additionalProperties": false,
@@ -1092,7 +1189,9 @@
           "delta",
           "available",
           "threshold",
-          "reason"
+          "reason",
+          "share",
+          "sample_size"
         ],
         "title": "DialStop"
       },
@@ -1299,6 +1398,20 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HolderBody": {
+        "properties": {
+          "held": {
+            "type": "boolean",
+            "title": "Held"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "held"
+        ],
+        "title": "HolderBody"
       },
       "InvoiceDoc": {
         "properties": {
@@ -2212,6 +2325,32 @@
               }
             ],
             "title": "Reference"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Since"
+          },
+          "posting_state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PostingState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "holder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holder"
           }
         },
         "additionalProperties": false,
@@ -2227,7 +2366,10 @@
           "reason",
           "received_on",
           "received_at",
-          "reference"
+          "reference",
+          "since",
+          "posting_state",
+          "holder"
         ],
         "title": "Summary"
       },

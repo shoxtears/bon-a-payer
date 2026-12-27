@@ -11,6 +11,7 @@ import base64
 import logging
 from collections.abc import AsyncGenerator
 from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
 from typing import Annotated
 
 import httpx
@@ -30,6 +31,7 @@ from temporalio.exceptions import ApplicationError
 from temporalio.service import RPCError, RPCStatusCode
 
 from bap.contracts import Mode
+from bap.db.store import Event
 from bap.erp_client import ErpClient
 from bap.risk.calibrate import STOPS
 from bap.workflow import worker
@@ -161,6 +163,25 @@ class Api:
             raise _refused(error) from None
         return models.Resolved(state=state)
 
+    async def hold(self, document: Id, body: models.HolderBody, user: User) -> Response:
+        """Take a case under one's name, or give it back. Written to the audit trail."""
+        row = await self._row(document)
+        if row.holder is not None and row.holder != user:
+            raise HTTPException(409, f"{row.holder} has this case")
+        if body.held and row.phase is models.Phase.POSTED:
+            raise HTTPException(409, "this invoice is posted: there is nothing left to do")
+        if body.held != (row.holder is not None):
+            await self.context.database.record(
+                Event(
+                    workflow_id=self.context.workflow_id(document),
+                    step=None,
+                    actor=user,
+                    action="taken" if body.held else "given back",
+                    data={},
+                )
+            )
+        return Response(status_code=204)
+
     async def stream(
         self,
         document: Id,
@@ -191,28 +212,6 @@ class Api:
     def _certification(self) -> worker.Certification:
         return worker.certification(self.context.calibration, worker.installed())
 
-    def _stops(self, certification: worker.Certification) -> tuple[models.DialStop, ...]:
-        found = {c.stop.alpha: c for c in certification.certificates}
-        stops: list[models.DialStop] = []
-        for stop in STOPS:
-            certificate = found.get(stop.alpha)
-            threshold = None if certificate is None else certificate.threshold
-            reason = certification.reason
-            if not reason and certificate is None:
-                reason = "the calibration report has no certificate for this stop"
-            elif not reason and threshold is None:
-                reason = "calibration certified no threshold for this error rate"
-            stops.append(
-                models.DialStop(
-                    alpha=stop.alpha,
-                    delta=stop.delta,
-                    available=threshold is not None,
-                    threshold=threshold,
-                    reason=reason,
-                )
-            )
-        return tuple(stops)
-
     async def settings(self) -> models.SettingsView:
         current = await self.context.database.settings()
         certification = self._certification()
@@ -220,7 +219,7 @@ class Api:
             mode=current.mode,
             kill_switch=current.kill_switch,
             stop=await worker.dial_alpha(self.dsn),
-            stops=self._stops(certification),
+            stops=dial_stops(certification),
             valid=not certification.differences,
             differences=certification.differences,
         )
@@ -231,7 +230,7 @@ class Api:
         if body.mode is Mode.AUTOMATIC and certification.differences:
             raise HTTPException(409, certification.reason)
         if body.stop is not None:
-            stop = next((s for s in self._stops(certification) if s.alpha == body.stop), None)
+            stop = next((s for s in dial_stops(certification) if s.alpha == body.stop), None)
             if stop is None:
                 raise HTTPException(409, "the dial has no such stop")
             if not stop.available:
@@ -281,6 +280,13 @@ class Api:
         router.post("/invoices/{document}/resolve", operation_id="resolve", responses=refused)(
             self.resolve
         )
+        router.put(
+            "/invoices/{document}/holder",
+            operation_id="setHolder",
+            status_code=204,
+            response_class=Response,
+            responses=refused,
+        )(self.hold)
         router.get("/settings", operation_id="getSettings")(self.settings)
         router.put("/settings", operation_id="changeSettings", responses=refused)(
             self.change_settings
@@ -288,6 +294,39 @@ class Api:
         router.get("/ledger", operation_id="getLedger")(self.ledger)
         router.get("/healthz", operation_id="healthz")(healthz)
         return router
+
+
+def dial_stops(certification: worker.Certification) -> tuple[models.DialStop, ...]:
+    """The three stops of the dial as the calibration report certifies them."""
+    found = {c.stop.alpha: c for c in certification.certificates}
+    stops: list[models.DialStop] = []
+    for stop in STOPS:
+        certificate = found.get(stop.alpha)
+        threshold = None if certificate is None else certificate.threshold
+        reason = certification.reason
+        if not reason and certificate is None:
+            reason = "the calibration report has no certificate for this stop"
+        elif not reason and threshold is None:
+            reason = "calibration certified no threshold for this error rate"
+        share = sample_size = None
+        if certificate is not None and threshold is not None:
+            sample_size = certificate.sample_size
+            # The loosest step tested at or below the threshold: what it approves, this does.
+            tested = [s.approvals for s in certificate.steps if s.threshold <= threshold]
+            if tested and sample_size:
+                share = Decimal(tested[-1]) / Decimal(sample_size)
+        stops.append(
+            models.DialStop(
+                alpha=stop.alpha,
+                delta=stop.delta,
+                available=threshold is not None,
+                threshold=threshold,
+                reason=reason,
+                share=share,
+                sample_size=sample_size,
+            )
+        )
+    return tuple(stops)
 
 
 async def healthz() -> dict[str, str]:

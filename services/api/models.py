@@ -59,6 +59,16 @@ class Summary(Model):
     received_at: datetime
     reference: str | None
     """Under which the invoice is posted or being posted."""
+    since: datetime
+    """When it was last asked about or finished; otherwise when it was received."""
+    posting_state: PostingState | None
+    holder: str | None
+    """Who took the case. A name only: there is no login."""
+
+
+class HolderBody(Model):
+    held: bool
+    """True to take the case, False to give it back."""
 
 
 class InvoiceList(Model):
@@ -160,6 +170,9 @@ class DialStop(Model):
     threshold: int | None
     reason: str
     """Why the stop cannot be chosen; empty when it can."""
+    share: Decimal | None
+    """Of the calibration sample, what the threshold approves without a person."""
+    sample_size: int | None
 
 
 class SettingsView(Model):
