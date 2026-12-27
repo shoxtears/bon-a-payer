@@ -1,7 +1,7 @@
 {
- "frozen_at": "2026-12-27T19:15:25.517159Z",
- "reason": null,
- "git_commit": "6264b669ac0c9ec9029a24d26deb72713b8e86c7",
+ "frozen_at": "2026-12-27T21:28:04.459896Z",
+ "reason": "the table reader ended with an error on one page of test, before anything was judged; one line is repaired, see the last part of the protocol",
+ "git_commit": "f3705128b8fde43cdbc4894bc5d2dd464229d662",
  "models": {
   "extraction": "claude-haiku-5-5",
   "order_agent": "claude-haiku-5-5",
@@ -64,7 +64,7 @@
   "data/manifests/shift-year.json": "032c732d960b418e357238a214b2c39ebb622b2af9b813bc33410630a6981d66",
   "data/manifests/test.json": "7190f182e2b37ea0c458c71f5dd1560cbfff945f2cd1134c745c2173d128cc4f",
   "docs/POLICY.md": "5541964b4a9e6edfe4eaaa72a1acfc49028a63f0fa4a87ad81abdb2bf4a23922",
-  "docs/PREREGISTRATION.md": "2d7312f96cf1068b23682a78892b4e87c486daa6efd9a801ed9dd09e52456025",
+  "docs/PREREGISTRATION.md": "74bed2c7e29fcd48af0767d06f0070d223813b3052748bad83bff7f5ead4b10d",
   "services/erp/README.md": "51256e89b1bed82fb0a9c712cabd025f219fd2de36e85e5f2a3eb0e7a47fdd91",
   "services/erp/__init__.py": "383791541231513a29a1e549a142a2314cfb681dcb7b526952e2af6566662eee",
   "services/erp/__main__.py": "874b99a3fa8f90eede4f0ce61bdfe1a661e1b75f69562e7c1205eb68eb7e4e74",
@@ -187,7 +187,7 @@
   "src/bap/verify/header.py": "cbe2cdc8a818f7e6a2762fb6c6757d9488f3a88142d4065dbe3dc257c2244e24",
   "src/bap/verify/page.py": "125f51182567be002caac14594bbbb3fab2851799f925e710e5610b8a1f26cf9",
   "src/bap/verify/parties.py": "8e5bd9809a2ab340d58c2b0c599f213622713766d197807362343c53827a5afb",
-  "src/bap/verify/table.py": "eed6f718290bf7fc862e4e2d72ae0e2efef4a20bec7f7c7999ccb0ba022e61d5",
+  "src/bap/verify/table.py": "0f53802385e5343d8bfb6e0749aab4899d27b2e844ddadf77e02871f2cb0af50",
   "src/bap/workflow/__init__.py": "3648a238ab5342e0c666ac83d02ce50797dcc5003d7110fdcb0575891ee0fc45",
   "src/bap/workflow/activities.py": "01d0c64ff157839bcdcd5658fbf8f65431fdcae7128260d3e8b0b6ac8522df88",
   "src/bap/workflow/allocate.py": "973e98e38408e8dd279bf7d409f674a5636df0b7011b566d37898c95311b04b6",
