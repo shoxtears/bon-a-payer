@@ -56,6 +56,7 @@ services:
       - grafana-data:/data
       - ./ops/grafana/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/bap.yaml:ro
       - ./ops/grafana/dashboards:/otel-lgtm/grafana/conf/provisioning/dashboards/bap:ro
+      - ./ops/grafana/alerting/bap.yaml:/otel-lgtm/grafana/conf/provisioning/alerting/bap.yaml:ro
     healthcheck:
       test: ["CMD", "/otel-lgtm/docker/healthcheck.sh"]
       interval: 5s
@@ -86,6 +87,9 @@ services:
     network_mode: service:net
     command: ["python", "-m", "services.api"]
     environment:
+      # Off when empty. With `docker compose --profile observability up -d grafana` it is
+      # http://grafana:4317.
+      OTEL_EXPORTER_OTLP_ENDPOINT: &telemetry ${BAP_OTEL_ENDPOINT:-}
       BAP_DEMO: "1"
       BAP_API_HOST: 0.0.0.0
       BAP_DATABASE_URL: &demo-db postgresql://bap:${POSTGRES_PASSWORD:-bap-local-only}@postgres:5432/bap_demo
@@ -118,6 +122,7 @@ services:
     network_mode: service:net
     command: ["python", "-m", "services.erp"]
     environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: *telemetry
       BAP_ERP_ADMIN: "1"
       BAP_ERP_DB: /data/erp.sqlite3
       # Short, so that the crash of the demo is settled within a minute.
@@ -142,6 +147,7 @@ services:
     network_mode: service:net
     command: ["python", "-m", "services.gateway"]
     environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: *telemetry
       BAP_GATEWAY_MODE: replay
       BAP_RECORDINGS: fixtures/demo/recordings
       BAP_LEDGER: /data/spend.sqlite3
@@ -175,6 +181,7 @@ services:
       BAP_TASK_QUEUE: bap-demo
       BAP_DOCUMENTS: /data/documents
       BAP_CALIBRATION: *demo-certificate
+      OTEL_EXPORTER_OTLP_ENDPOINT: *telemetry
       BAP_GATEWAY_LABEL: demo
       BAP_ERP_COMMIT_DELAY: "15"
     volumes:

@@ -7,8 +7,12 @@ Traces and metrics over OTLP, to a Grafana with Tempo and Prometheus.
     docker compose --profile observability up -d grafana     # http://127.0.0.1:3201
     export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4327 # OTLP over gRPC
 
-Set the variable for the API, the worker, the ERP and the gateway, then start them. Without
-it nothing is loaded and nothing is sent. A collector that is down or hangs never delays or
+Set the variable for the API, the worker, the ERP and the gateway, then start them. The demo
+in Docker takes it from `BAP_OTEL_ENDPOINT`:
+
+    BAP_OTEL_ENDPOINT=http://grafana:4317 make demo
+
+Without it nothing is loaded and nothing is sent. A collector that is down or hangs never delays or
 fails an invoice: exports run on their own threads, what cannot be sent is dropped, and a
 stop waits at most 3 seconds for them. The exporters read the standard `OTEL_*` variables,
 for example `OTEL_METRIC_EXPORT_INTERVAL` (milliseconds, 60000 by default).
