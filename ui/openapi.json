@@ -2100,6 +2100,17 @@
             },
             "type": "array",
             "title": "Stops"
+          },
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          },
+          "differences": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Differences"
           }
         },
         "additionalProperties": false,
@@ -2108,7 +2119,9 @@
           "mode",
           "kill_switch",
           "stop",
-          "stops"
+          "stops",
+          "valid",
+          "differences"
         ],
         "title": "SettingsView"
       },

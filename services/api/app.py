@@ -29,6 +29,7 @@ from temporalio.client import (
 from temporalio.exceptions import ApplicationError
 from temporalio.service import RPCError, RPCStatusCode
 
+from bap.contracts import Mode
 from bap.erp_client import ErpClient
 from bap.risk.calibrate import STOPS
 from bap.workflow import worker
@@ -187,16 +188,19 @@ class Api:
 
     # --- settings and the ledger --------------------------------------------------------------
 
-    def _stops(self) -> tuple[models.DialStop, ...]:
-        found = {c.stop.alpha: c for c in worker.certificates(self.context.calibration)}
+    def _certification(self) -> worker.Certification:
+        return worker.certification(self.context.calibration, worker.installed())
+
+    def _stops(self, certification: worker.Certification) -> tuple[models.DialStop, ...]:
+        found = {c.stop.alpha: c for c in certification.certificates}
         stops: list[models.DialStop] = []
         for stop in STOPS:
             certificate = found.get(stop.alpha)
             threshold = None if certificate is None else certificate.threshold
-            reason = ""
-            if certificate is None:
-                reason = "there is no calibration report yet"
-            elif threshold is None:
+            reason = certification.reason
+            if not reason and certificate is None:
+                reason = "the calibration report has no certificate for this stop"
+            elif not reason and threshold is None:
                 reason = "calibration certified no threshold for this error rate"
             stops.append(
                 models.DialStop(
@@ -211,17 +215,23 @@ class Api:
 
     async def settings(self) -> models.SettingsView:
         current = await self.context.database.settings()
+        certification = self._certification()
         return models.SettingsView(
             mode=current.mode,
             kill_switch=current.kill_switch,
             stop=await worker.dial_alpha(self.dsn),
-            stops=self._stops(),
+            stops=self._stops(certification),
+            valid=not certification.differences,
+            differences=certification.differences,
         )
 
     async def change_settings(self, body: models.SettingsChange, user: User) -> models.SettingsView:
         database = self.context.database
+        certification = self._certification()
+        if body.mode is Mode.AUTOMATIC and certification.differences:
+            raise HTTPException(409, certification.reason)
         if body.stop is not None:
-            stop = next((s for s in self._stops() if s.alpha == body.stop), None)
+            stop = next((s for s in self._stops(certification) if s.alpha == body.stop), None)
             if stop is None:
                 raise HTTPException(409, "the dial has no such stop")
             if not stop.available:
@@ -363,6 +373,7 @@ async def _unavailable(_: Request, error: Exception) -> Response:
 
 
 def create_app(context: Context) -> FastAPI:
+    worker.installed()  # fixed at the start, like the worker's
     app = FastAPI(
         title="Bon à payer",
         version="1",

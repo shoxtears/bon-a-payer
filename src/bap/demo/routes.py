@@ -49,7 +49,7 @@ class Demo:
         """
         settings = await self.context.database.settings()
         alpha = await worker.dial_alpha(self.context.database.dsn)
-        stops = worker.certificates(self.context.calibration)
+        stops = worker.certification(self.context.calibration, worker.installed()).certificates
         certified = any(c.stop.alpha == alpha and c.threshold is not None for c in stops)
         if settings.mode is not Mode.AUTOMATIC or settings.kill_switch or not certified:
             raise HTTPException(

@@ -1,10 +1,13 @@
 """``python -m bap.workflow.worker``: the workflow with the real reading and judging steps."""
 
 import asyncio
+import functools
+import hashlib
 import json
 import os
 import re
 from collections.abc import Mapping
+from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -12,6 +15,7 @@ from pathlib import Path
 import anthropic
 from psycopg import AsyncConnection
 from psycopg.types.json import Jsonb
+from temporalio import activity
 from temporalio.client import Client
 from temporalio.contrib.pydantic import pydantic_data_converter
 from temporalio.worker import Worker
@@ -26,14 +30,16 @@ from bap.contracts import (
     Records,
 )
 from bap.db import DEFAULT_DSN
-from bap.db.store import Database, Event
+from bap.db.store import Database
 from bap.erp_client import DEFAULT_URL
 from bap.extract.arms import Arm
 from bap.extract.router import Router
 from bap.pipeline import LiveSteps, source_of, supplier_of
 from bap.risk.calibrate import Certificate
+from bap.risk.release import Release, differences, release
 from bap.workflow.activities import Heartbeats, ReadingActivities
 from bap.workflow.documents import Documents
+from bap.workflow.models import Note
 from bap.workflow.posting import values_of
 from bap.workflow.posting_activities import PostingActivities, Timing
 from bap.workflow.probes import Probe, no_probe
@@ -51,6 +57,8 @@ GATEWAY_URL = "http://127.0.0.1:8202"
 
 class _Calibration(Model, extra="ignore"):
     certificates: tuple[Certificate, ...]
+    release: Release | None = None
+    """The software that the certificates were made for."""
 
 
 def calibration_path(env: Mapping[str, str]) -> Path:
@@ -62,11 +70,47 @@ def calibration_path(env: Mapping[str, str]) -> Path:
     return CALIBRATION
 
 
-def certificates(path: Path) -> tuple[Certificate, ...]:
-    """Nothing is certified while there is no report."""
+@functools.cache
+def installed() -> Release:
+    """The software of this process, as it was when it was first asked for."""
+    return release()
+
+
+def release_hash(software: Release) -> str:
+    return hashlib.sha256(software.model_dump_json().encode()).hexdigest()
+
+
+@dataclass(frozen=True)
+class Certification:
+    """What a calibration report certifies for one software."""
+
+    certificates: tuple[Certificate, ...] = ()
+    differences: tuple[str, ...] = ()
+    """Why the report certifies nothing."""
+
+    @property
+    def reason(self) -> str:
+        """For a person; empty when the report is for this software."""
+        if not self.differences:
+            return ""
+        if self.differences == (_NO_REPORT,):
+            return _NO_REPORT
+        return f"no threshold is certified for this software: {'; '.join(self.differences)}"
+
+
+_NO_REPORT = "there is no calibration report yet"
+
+
+def certification(path: Path, software: Release) -> Certification:
     if not path.exists():
-        return ()
-    return _Calibration.model_validate_json(path.read_bytes()).certificates
+        return Certification(differences=(_NO_REPORT,))
+    report = _Calibration.model_validate_json(path.read_bytes())
+    if report.release is None:
+        unnamed = "the calibration report does not say which software it was made for"
+        return Certification(differences=(unnamed,))
+    if found := differences(software, report.release):
+        return Certification(differences=tuple(found))
+    return Certification(report.certificates)
 
 
 async def dial_alpha(dsn: str) -> Decimal:
@@ -81,18 +125,17 @@ async def dial_alpha(dsn: str) -> Decimal:
 
 
 async def set_dial(database: Database, alpha: Decimal, actor: str) -> None:
-    old = await dial_alpha(database.dsn)
+    """The setting and its event, in one transaction."""
     async with await AsyncConnection.connect(database.dsn) as connection:
+        cursor = await connection.execute("SELECT dial_alpha FROM settings FOR UPDATE")
+        row = await cursor.fetchone()
+        assert row is not None
         await connection.execute("UPDATE settings SET dial_alpha = %s", (alpha,))
-    await database.record(
-        Event(
-            workflow_id="settings",
-            step=None,
-            actor=actor,
-            action="dial changed",
-            data={"old": str(old), "new": str(alpha)},
+        await connection.execute(
+            "INSERT INTO events (workflow_id, actor, action, data)"
+            " VALUES ('settings', %s, 'dial changed', %s)",
+            (_text(actor), Jsonb({"old": str(row[0]), "new": str(alpha)})),
         )
-    )
 
 
 # --- the steps -----------------------------------------------------------------------------------
@@ -113,6 +156,7 @@ class WorkerSteps(LiveSteps):
         super().__init__(documents, erp_url, arm)
         self.dsn = dsn
         self.calibration = calibration
+        self.software = installed()
         # pdfium must not be entered by two threads at once.
         self._pdf = asyncio.Lock()
 
@@ -143,10 +187,39 @@ class WorkerSteps(LiveSteps):
 
     async def current_threshold(self) -> Threshold:
         alpha = await dial_alpha(self.dsn)
-        for certificate in certificates(self.calibration):
+        for certificate in self.certification().certificates:
             if certificate.stop.alpha == alpha:
                 return Threshold(threshold=certificate.threshold, alpha=alpha)
         return Threshold(alpha=alpha)
+
+    def certification(self) -> Certification:
+        """The report is read each time, the software was fixed at the start."""
+        return certification(self.calibration, self.software)
+
+
+class Recording(ReadingActivities):
+    """Writes beside each decision which software made it and why nothing is certified for it."""
+
+    def __init__(
+        self,
+        database: Database,
+        steps: WorkerSteps,
+        documents: Documents,
+        erp_url: str,
+        probe: Probe = no_probe,
+    ) -> None:
+        super().__init__(database, steps, documents, erp_url, probe)
+        self.worker_steps = steps
+
+    @activity.defn
+    async def record(self, note: Note) -> None:
+        if note.action == "decided":
+            data = json.loads(note.data) | {
+                "release": release_hash(self.worker_steps.software),
+                "certificate": list(self.worker_steps.certification().differences),
+            }
+            note = note.model_copy(update={"data": json.dumps(data)})
+        await super().record(note)
 
 
 async def keep_reading(
@@ -238,7 +311,7 @@ async def run(env: Mapping[str, str], probe: Probe = no_probe) -> None:
         calibration=calibration_path(env),
     )
     database = Database(dsn)
-    reading = ReadingActivities(database, steps, documents, erp_url, probe)
+    reading = Recording(database, steps, documents, erp_url, probe)
     posting = PostingActivities(database, steps, erp_url, Timing(commit_delay=delay), probe)
     client = await connect(env.get("BAP_TEMPORAL", "127.0.0.1:7233"))
     task_queue = env.get("BAP_TASK_QUEUE", TASK_QUEUE)

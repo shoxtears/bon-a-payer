@@ -22,10 +22,12 @@ from bap.contracts import (
     EvidenceSource,
     Field,
     InvoiceReading,
+    Mode,
     OrderLink,
     Records,
 )
 from bap.risk.calibrate import STOPS, Certificate
+from bap.risk.release import Release
 from bap.workflow import worker
 from bap.workflow.models import InvoiceInput
 from bap.workflow.steps import Recorded, RecordedSteps
@@ -290,13 +292,14 @@ async def test_an_unknown_posting_is_resolved_on_the_ledger(
     assert len(system.erp.ledger(REFERENCE)) == 1
 
 
-def calibration(path: Path) -> None:
+def calibration(path: Path, software: Release | None = None) -> None:
     entries = [
         Certificate(stop=stop, start=0, threshold=threshold, steps=(), sample_size=100)
         for stop, threshold in zip(STOPS, (None, 1, 2), strict=True)
     ]
     body = ",".join(entry.model_dump_json() for entry in entries)
-    path.write_text(f'{{"certificates": [{body}]}}')
+    made_for = (software or worker.installed()).model_dump_json()
+    path.write_text(f'{{"release": {made_for}, "certificates": [{body}]}}')
 
 
 async def test_settings_refuse_an_uncertified_stop(
@@ -322,6 +325,30 @@ async def test_settings_refuse_an_uncertified_stop(
     assert (changed.json()["stop"], changed.json()["kill_switch"]) == ("0.05", True)
     actors = {(e.action, e.actor) for e in await system.database.events("settings")}
     assert {("dial changed", "Claire"), ("kill switch changed", "Claire")} <= actors
+
+
+async def test_settings_refuse_automatic_without_a_certificate_for_this_software(
+    system: System, api: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    other = worker.installed().model_copy(update={"code": "other"})
+    calibration(tmp_path / "calibration.json", other)
+    says = "no threshold is certified for this software: the code that decides differs"
+    await system.database.set_mode(Mode.SHADOW, "test")
+
+    shown = (await api.get("/api/settings")).json()
+    refused = await api.put(
+        "/api/settings", json={"mode": "automatic", "kill_switch": True}, headers=CLAIRE
+    )
+
+    assert (shown["valid"], shown["differences"]) == (False, ["the code that decides differs"])
+    assert {(s["available"], s["reason"]) for s in shown["stops"]} == {(False, says)}
+    assert (refused.status_code, refused.json()["detail"]) == (409, says)
+    after = await system.database.settings()
+    assert (after.mode, after.kill_switch) == (Mode.SHADOW, False)
+
+    calibration(tmp_path / "calibration.json")
+    changed = await api.put("/api/settings", json={"mode": "automatic"}, headers=CLAIRE)
+    assert (changed.json()["mode"], changed.json()["valid"]) == ("automatic", True)
 
 
 @pytest.fixture

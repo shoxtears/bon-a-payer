@@ -163,6 +163,10 @@ class SettingsView(Model):
     stop: Decimal
     """The ``alpha`` of the stop in force."""
     stops: tuple[DialStop, ...]
+    valid: bool
+    """Whether the calibration report was made for the software that runs."""
+    differences: tuple[str, ...]
+    """What differs; nothing is certified while there is any."""
 
 
 class SettingsChange(Model):

@@ -22,7 +22,8 @@ async def _set_up(context: Context, folder: Path) -> None:
         for world in files.worlds(folder):
             (await erp.post("/admin/load", json=world_to_erp(world))).raise_for_status()
     await context.database.set_mode(models.Mode.AUTOMATIC, ACTOR)
-    certified = [c for c in worker.certificates(context.calibration) if c.threshold is not None]
+    certification = worker.certification(context.calibration, worker.installed())
+    certified = [c for c in certification.certificates if c.threshold is not None]
     if certified:  # the strictest stop that has a threshold
         await worker.set_dial(context.database, certified[0].stop.alpha, ACTOR)
 
