@@ -1,4 +1,4 @@
-"""From printed values to an ``InvoiceDoc``. A value that the page words do not hold is dropped."""
+"""From printed values to an ``InvoiceDoc``. A value that the page words do not hold is not read."""
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -124,19 +124,21 @@ class _Builder:
 
 def _unsigned(value: str) -> Decimal | None:
     number = convert.number(value)
-    return None if number is None else abs(number)
+    return None if number is None else number.copy_abs()
 
 
 def build(values: printed.Printed, pages: Sequence[Page]) -> Built:
     builder = _Builder(pages)
-    references = (builder.text(number) for number in dict.fromkeys(values.po))
+    # An order number or an account that was reported and is not on the page stays in its list
+    # as an unread field, so that the checks on it report missing.
+    references = (number for number in dict.fromkeys(values.po) if number.strip())
     doc = InvoiceDoc(
         number=builder.text(values.no),
         issue_date=builder.field(values.date, convert.day),
         currency=builder.field(values.cur, convert.currency),
         supplier=builder.party(values.s),
         buyer=builder.party(values.b),
-        order_references=tuple(r for r in references if r.is_read),
+        order_references=tuple(map(builder.text, references)),
         lines=builder.lines(values.l),
         adjustments=tuple(
             Adjustment(
@@ -154,6 +156,6 @@ def build(values: printed.Printed, pages: Sequence[Page]) -> Built:
         total_net=builder.number(values.net),
         total_vat=builder.number(values.tax),
         total_gross=builder.number(values.gross),
-        ibans=tuple(f for f in map(builder.identifier, values.iban) if f.is_read),
+        ibans=tuple(builder.identifier(i) for i in values.iban if i.strip()),
     )
     return Built(doc, builder.rejected, builder.unreadable)

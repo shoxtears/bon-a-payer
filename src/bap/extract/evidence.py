@@ -1,5 +1,6 @@
 """Finding a printed value again among the words of the page."""
 
+import re
 import unicodedata
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
@@ -152,10 +153,24 @@ class Words:
         return [m for m in near if m.distance == best]
 
 
+def _rest_of_a_number(words: Sequence[Word], position: int) -> bool:
+    """Whether this word is what follows the space in an amount such as "1 234,56": up to three
+    digits stand before it, closer than a column gap."""
+    if not position:
+        return False
+    before, word = words[position - 1], words[position]
+    return (
+        word.x0 - before.x1 < 0.5 * (word.y1 - word.y0)
+        and re.fullmatch(r"[-+(€$£]?\d{1,3}", before.text) is not None
+        and re.fullmatch(r"\d{3}(?:[.,]\d+)?\D*", word.text) is not None
+    )
+
+
 def _search(index: _PageIndex, target: str, allowed: int) -> Iterator[Match]:
     for line, words in enumerate(index.squeezed):
         for position, word in enumerate(words):
-            for start in range(len(word)):
+            skipped = _rest_of_a_number(index.page.lines[line], position)
+            for start in range(int(skipped), len(word)):
                 if _cut(word, start) and (
                     match := _from(index, line, position, start, target, allowed)
                 ):
