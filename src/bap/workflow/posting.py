@@ -4,12 +4,15 @@ import base64
 import hashlib
 import json
 from collections.abc import Sequence
+from dataclasses import dataclass
+from decimal import Decimal
 
 from bap.contracts import (
     CheckResult,
     CheckStatus,
     Field,
     InvoiceDoc,
+    InvoiceLine,
     InvoiceReading,
     Money,
     OrderLink,
@@ -19,6 +22,7 @@ from bap.contracts import (
 )
 from bap.erp_client import LedgerEntry
 from bap.match.normalise import reference
+from bap.match.values import money, plain, read_number, read_text, shown
 from bap.workflow.allocate import allocate
 from bap.workflow.models import Values
 
@@ -150,6 +154,102 @@ def build_request(
         total_vat=Money(amount=values.total_vat, currency=values.currency),
         total_gross=Money(amount=values.total_gross, currency=values.currency),
     )
+
+
+@dataclass(frozen=True)
+class _Billed:
+    """One invoice line with a quantity and a price, as ``not_booked`` reads it."""
+
+    position: int
+    article: str | None
+    description: str | None
+    quantity: Decimal
+    price: Decimal
+
+
+def _price_of(line: InvoiceLine, quantity: Decimal) -> Decimal | None:
+    stated = read_number(line.unit_price)
+    if stated is not None:
+        return stated
+    net = read_number(line.net)
+    return None if net is None else net / quantity
+
+
+def _short(lines: Sequence[_Billed], booked: Decimal, currency: str) -> str:
+    positions = [str(line.position) for line in lines]
+    named = ", ".join(dict.fromkeys(shown(x.article or x.description or "") for x in lines))
+    label = (
+        f"Line {positions[0]}"
+        if len(lines) == 1
+        else f"Lines {', '.join(positions[:-1])} and {positions[-1]}"
+    )
+    label += f" ({named})" if named else ""
+    total = sum((line.quantity for line in lines), Decimal(0))
+    return (
+        f"{label}: billed {plain(total)} at {money(lines[0].price)} {currency}, "
+        f"booked {plain(booked)}"
+    )
+
+
+def not_booked(doc: InvoiceDoc, request: PostingRequest) -> tuple[str, ...]:
+    """One sentence for every billed quantity that the request does not hold.
+
+    This reads the document and the request again, without ``allocate``, so that it can notice
+    a mistake made there. A line without an article code may be booked under any article.
+    """
+    currency = request.total_gross.currency
+    held: dict[tuple[str, Decimal], Decimal] = {}
+    for row in request.lines:
+        key = (row.article.strip(), row.unit_price)
+        held[key] = held.get(key, Decimal(0)) + row.quantity
+
+    found: list[tuple[int, str]] = []
+    coded: dict[tuple[str, Decimal], list[_Billed]] = {}
+    nameless: dict[Decimal, list[_Billed]] = {}
+    for position, line in enumerate(doc.lines, start=1):
+        article, description = read_text(line.article), read_text(line.description)
+        what = shown(article or description or "")
+        label = f"Line {position}" + (f" ({what})" if what else "")
+        quantity = read_number(line.quantity)
+        if quantity is None:
+            found.append((position, f"{label}: the quantity was not read, so it is not booked"))
+        elif quantity:
+            price = _price_of(line, quantity)
+            if price is None:
+                found.append((position, f"{label}: no unit price was read, so it is not booked"))
+                continue
+            billed = _Billed(position, article, description, quantity, price)
+            if article is None:
+                nameless.setdefault(price, []).append(billed)
+            else:
+                coded.setdefault((article, price), []).append(billed)
+
+    # lines with a code claim their article first; the others take what is left at their price
+    for key, lines in coded.items():
+        wanted = sum((line.quantity for line in lines), Decimal(0))
+        rest = held.get(key, Decimal(0)) - wanted
+        if rest < 0:
+            found.append((lines[0].position, _short(lines, wanted + rest, currency)))
+        held[key] = max(rest, Decimal(0))
+    for price, lines in nameless.items():
+        wanted = sum((line.quantity for line in lines), Decimal(0))
+        keys = [key for key in held if key[1] == price]
+        available = sum((held[key] for key in keys), Decimal(0))
+        if available < wanted:
+            found.append((lines[0].position, _short(lines, available, currency)))
+        for key in keys:
+            taken = min(held[key], wanted)
+            held[key] -= taken
+            wanted -= taken
+
+    sentences = [sentence for _, sentence in sorted(found, key=lambda item: item[0])]
+    sentences += [
+        f"The posting books {plain(quantity)} of {shown(article)} at {money(price)} {currency} "
+        "that no line bills"
+        for (article, price), quantity in held.items()
+        if quantity
+    ]
+    return tuple(sentences)
 
 
 def differences(request: PostingRequest, entry: LedgerEntry) -> str:

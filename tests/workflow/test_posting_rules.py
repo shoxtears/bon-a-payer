@@ -26,6 +26,7 @@ from bap.risk.decide import MONEY, decide
 from bap.workflow.allocate import allocate
 from bap.workflow.posting import (
     business_key,
+    not_booked,
     payload_hash,
     reference_for,
     values_of,
@@ -169,3 +170,43 @@ def test_a_line_is_booked_against_the_order_it_names_first() -> None:
 
     # The named line takes its 60 before the others are placed; all else fills the oldest.
     assert lines == (billed("CDE-2", 60), billed("CDE-1", 70))
+
+
+def test_not_booked_names_the_line() -> None:
+    doc = invoice_doc().model_copy(
+        update={
+            "lines": (
+                line(100),
+                line(5, article=Field(value="ECROU")),
+                line(7, article=Field(), description=Field(value="Rondelle"), unit_price=Field()),
+                line(3).model_copy(update={"quantity": Field[Decimal]()}),
+            )
+        }
+    )
+    request = posting("x").model_copy(update={"lines": (billed("CDE-1", 90),)})
+
+    assert not_booked(doc, request) == (
+        "Line 1 (VIS-8): billed 100 at 0.12 EUR, booked 90",
+        "Line 2 (ECROU): billed 5 at 0.12 EUR, booked 0",
+        "Line 3 (Rondelle): no unit price was read, so it is not booked",
+        "Line 4 (VIS-8): the quantity was not read, so it is not booked",
+    )
+
+
+def test_not_booked_counts_quantities_however_they_were_split() -> None:
+    nameless = line(
+        4,
+        article=Field(),
+        description=Field(value="Vis"),
+        unit_price=Field(),
+        net=Field(value=Decimal("0.48")),
+    )
+    spaced = line(6, article=Field(value=" VIS-8 "))
+    doc = invoice_doc().model_copy(update={"lines": (spaced, nameless)})
+    booked = (billed("CDE-1", 7), billed("CDE-2", 3))
+
+    assert not_booked(doc, posting("x").model_copy(update={"lines": booked})) == ()
+    extra = posting("x").model_copy(update={"lines": (*booked, billed("CDE-3", 1))})
+    assert not_booked(doc, extra) == (
+        "The posting books 1 of VIS-8 at 0.12 EUR that no line bills",
+    )
