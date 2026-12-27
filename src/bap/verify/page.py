@@ -56,7 +56,7 @@ _LABELS = (
     ("billed_to", r"factur[ée]e?\s*[àa](?!\w|\s+régler)|bill(?:ed)?\s+to"),
     ("delivered_to", r"livr[ée]e?\s*[àa](?!\w)|adresse\s+de\s+livraison|ship\s+to"),
 )
-_LABEL = re.compile(
+LABEL = re.compile(
     r"(?i)(?<!\w)(?:" + "|".join(f"(?P<k{i}>{p})" for i, (_, p) in enumerate(_LABELS)) + ")"
 )
 # A gap wider than this many line heights separates two columns.
@@ -134,6 +134,11 @@ def _spans(line: Line) -> list[tuple[int, int, Word]]:
     return spans
 
 
+def label_kind(found: re.Match[str]) -> str:
+    """Which of the labels a match of ``LABEL`` is."""
+    return _LABELS[int(str(found.lastgroup)[1:])][0]
+
+
 class Sheet:
     def __init__(self, pages: Sequence[Page]) -> None:
         self.lines = [
@@ -148,8 +153,8 @@ class Sheet:
     def _labels(self, i: int) -> Iterator[Label]:
         line = self.lines[i]
         spans = _spans(line)
-        for found in _LABEL.finditer(line.text):
-            kind = _LABELS[int(str(found.lastgroup)[1:])][0]
+        for found in LABEL.finditer(line.text):
+            kind = label_kind(found)
             words = [w for a, b, w in spans if a < found.end() and b > found.start()]
             yield Label(kind, i, found.start(), found.end(), words[0].x0, words[-1].x1)
 
@@ -182,7 +187,7 @@ class Sheet:
                 break
             for segment in line.segments():
                 if segment.x0 < label.x1 and segment.x1 > label.x0:
-                    return "" if _LABEL.match(segment.text) else segment.text.lstrip(": ")
+                    return "" if LABEL.match(segment.text) else segment.text.lstrip(": ")
         return ""
 
     def at[T](self, labels: Sequence[Label], parse: Callable[[str], T | None]) -> list[T]:
