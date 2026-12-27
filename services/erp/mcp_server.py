@@ -129,12 +129,12 @@ def get_order(number: str) -> dict[str, object]:
             order = None  # answered as a number that does not exist
         if order is None:
             raise ToolError(f"no order {number[:MAX_TEXT]}")
-        receipts = store.receipts(number)
+        receipts = store.receipts(order.NO_CDE)  # not as the model spelled it
         invoices = store.invoices(order.CODE_FRS)
     billed: dict[str, Decimal] = {}
     for invoice in invoices:
         for line in invoice.LIGNES:
-            if number == line.NO_CDE:
+            if line.NO_CDE == order.NO_CDE:
                 billed[line.CODE_ART] = billed.get(line.CODE_ART, Decimal(0)) + Decimal(line.QTE)
     return {
         "number": order.NO_CDE,

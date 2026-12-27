@@ -202,3 +202,12 @@ def test_server_refuses_to_start_without_its_binding(tmp_path: Path, missing: st
     )
     assert started.returncode != 0
     assert missing in started.stderr
+
+
+async def test_an_order_asked_in_another_spelling_has_its_receipts_and_billed_quantities(
+    mcp: Client[StdioTransport],
+) -> None:
+    order = await call(mcp, "get_order", number="cde 1")
+    assert order == await call(mcp, "get_order", number="CDE-1")
+    assert order["receipts"]
+    assert order["billed"] == {"VIS-8": "400"}
