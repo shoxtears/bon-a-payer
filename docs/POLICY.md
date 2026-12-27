@@ -23,7 +23,8 @@ from. An invoice may be approved when it satisfies every rule below. Otherwise i
   keeping only letters and digits. `fa-2026/0042` and `FA 2026 0042` are the same number.
   `FA20260042` and `FA202642` are not.
 - *Names* and *descriptions* are compared without regard to case, accents, punctuation and
-  repeated spaces. For company names the legal form (SA, SAS, SASU, SARL, EURL, SNC, SCI, GmbH,
+  repeated spaces. Dots are dropped, so `S.A.S.` is the legal form SAS; other punctuation counts as
+  a space. For company names the legal form (SA, SAS, SASU, SARL, EURL, SNC, SCI, GmbH,
   AG, BV, SRL, SL, Ltd) is ignored as well.
 - *Earlier invoices* are the invoices registered in the ERP for the same supplier.
 - The *billed orders* are the orders whose goods the invoice charges for.
@@ -56,8 +57,9 @@ and a net amount, and a total including VAT.
   another one.
 - An invoice may name no order, or name a number that is not on our books, for example because of
   a typing error. It can still be approved if the goods it charges for come from open orders of
-  this supplier and only one set of orders fits. Finding that set is a separate step. If no order
-  fits, or if several sets fit equally well, the invoice is held.
+  this supplier and only one set of orders fits. A set fits when its orders satisfy R3 and R4 for
+  every article and no order in it could be left out. Finding that set is a separate step. If no
+  set fits, or if several do, the invoice is held.
 
 ### R4. The goods arrived and are billed once
 
@@ -97,7 +99,8 @@ and a net amount, and a total including VAT.
   - for every VAT rate shown in the VAT table: tax = base × rate, rounded;
   - total including VAT = total before VAT + total VAT.
 - Total VAT equals the sum over all rates of base × rate, each rounded, within 0.01 EUR for each
-  rate on the invoice.
+  rate on the invoice. The base is the one in the VAT table, or the sum of the lines if the
+  invoice has no VAT table.
 
 ### R7. The bank account is known
 
@@ -113,8 +116,8 @@ and a net amount, and a total including VAT.
 - No earlier invoice of this supplier has the same number. This holds even if the date or the
   amount is different.
 - An invoice under a new number is a second invoice for the same goods when an earlier invoice has
-  the same total including VAT and the same articles in the same quantities, and the receipts do
-  not cover both under R4. If the receipts cover both, these are two regular deliveries.
+  the same total including VAT and the same articles in the same quantities, and the receipts of
+  the orders billed by either of them do not cover both under R4. If the receipts cover both, these are two regular deliveries.
 
 ### R9. The two halves of a hybrid invoice agree
 
@@ -122,7 +125,8 @@ A Factur-X file contains a page for people and XML for machines. Every value tha
 same: invoice number, issue date, currency, identifiers of supplier and buyer, order numbers, bank
 accounts, the three totals, and for each line the article code, quantity, unit price and net
 amount. Amounts must be equal to the cent. A value shown in only one of them is not a
-disagreement.
+disagreement. Order numbers and bank accounts are compared as sets: if both halves show at least
+one, the sets are equal. Both halves have the same number of lines in the same order.
 
 ### R10. The principle comes first
 
@@ -179,3 +183,7 @@ Disagreements between the generator and the matching code, and how the text was 
 
 | Date | Found by | Disagreement | Change |
 |---|---|---|---|
+| 2026-12-27 | author of the generator | R3: every larger set of orders also fits, so "only one set" was never true | a set fits only if no order in it could be left out |
+| 2026-12-27 | author of the generator | R9: the page shows account A and the XML shows A and B | order numbers and accounts are compared as sets |
+| 2026-12-27 | author of the generator | R6: base of the total VAT when the VAT table is a cent off | the VAT table counts if there is one |
+| 2026-12-27 | author of the generator | R8: whose receipts decide when the two invoices name different orders | the receipts of the orders of both |
