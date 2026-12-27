@@ -19,6 +19,7 @@ from bap.contracts import PostingState
 from bap.db.store import Event
 from bap.workflow.models import InvoiceInput
 from bap.workflow.workflow import InvoiceWorkflow
+from services.api import views
 from services.api.context import Context
 from services.api.models import Received
 
@@ -133,15 +134,22 @@ async def _start_what_never_started(context: Context) -> None:
         cursor = await connection.execute(
             "SELECT document, received_on FROM invoices i WHERE NOT EXISTS ("
             " SELECT 1 FROM events WHERE workflow_id = %s || i.document"
-            " AND action IN ('received', 'finished')) ORDER BY seq",
-            (context.prefix,),
+            " AND action IN ('received', 'finished'))"
+            " AND %s IS DISTINCT FROM (SELECT action FROM events"
+            " WHERE workflow_id = %s || i.document AND action IN ('uploaded', %s)"
+            " ORDER BY id DESC LIMIT 1) ORDER BY seq",
+            (context.prefix, views.STOPPED, context.prefix, views.STOPPED),
         )
         rows: list[tuple[str, date]] = await cursor.fetchall()
     for document, received_on in rows:
         async with _alone(context, document):
-            if await workflow_status(context, document) is None:
+            status = await workflow_status(context, document)
+            if status is None:
                 await _start(context, document, received_on)
                 await _record(context, document, "system", "started by the sweeper")
+            elif status is not WorkflowExecutionStatus.RUNNING:
+                # Temporal forgets the run after a while; this does not.
+                await _record(context, document, "system", views.STOPPED)
 
 
 async def _free_what_nobody_will_send(context: Context) -> None:

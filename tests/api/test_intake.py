@@ -15,6 +15,7 @@ import httpx
 import pytest
 from erp_harness import free_port
 from psycopg import AsyncConnection
+from temporalio.client import WorkflowExecutionStatus
 from temporalio.service import RPCError, RPCStatusCode
 from workflow_harness import System, checks, invoice_doc
 
@@ -154,6 +155,44 @@ async def test_a_start_that_fails_keeps_the_row_for_the_sweeper(
     await intake.sweep(app)
 
     assert "started by the sweeper" in await actions(system, document)
+
+
+@services
+async def test_the_sweeper_never_starts_again_what_was_stopped(
+    system: System, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, api: httpx.AsyncClient
+) -> None:
+    content, document = a_file(system)
+    app = context(system, tmp_path)
+    handle = system.client.get_workflow_handle(document)
+
+    async def forgotten(*_: object) -> None:
+        """As after the retention time, or with a lost volume."""
+
+    async def upload_and_stop() -> None:
+        await intake.receive(app, content, "a.xml", date(2026, 12, 2), "Claire")
+        await handle.terminate("an operator")
+
+    await upload_and_stop()
+    await intake.sweep(app)
+    with monkeypatch.context() as later:
+        later.setattr(intake, "workflow_status", forgotten)
+        await intake.sweep(app)
+        await intake.sweep(app)
+        [item] = (await api.get("/api/invoices")).json()["items"]
+
+    assert item["phase"] == "gone"
+
+    done = await actions(system, document)
+    assert done == ["uploaded", "ended before it started"]
+
+    # Uploading the file again starts it, and the sweeper looks after that run again.
+    await intake.receive(app, content, "a.xml", date(2026, 12, 2), "Claire")
+    assert await intake.workflow_status(app, document) is WorkflowExecutionStatus.RUNNING
+    with monkeypatch.context() as later:
+        later.setattr(intake, "workflow_status", forgotten)
+        await intake.sweep(app)
+
+    assert (await actions(system, document))[-1] == "started by the sweeper"
 
 
 @services

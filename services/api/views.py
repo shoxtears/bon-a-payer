@@ -42,12 +42,16 @@ SELECT i.seq, i.document, i.file_name, i.supplier, i.number, i.total, i.currency
            ELSE 'reading'
        END AS phase,
        coalesce(f.data->>'reason', q.data->>'reason', p.detail,
-                CASE WHEN s.since = 0 THEN %(not_started)s ELSE '' END) AS reason,
+                CASE WHEN s.since = 0 AND u.action IS DISTINCT FROM %(stopped)s
+                     THEN %(not_started)s ELSE '' END) AS reason,
        q.data AS question, d.data AS decided
 FROM invoices i
 CROSS JOIN LATERAL (
     SELECT coalesce(max(id), 0) AS since FROM events
     WHERE workflow_id = %(prefix)s || i.document AND action = 'received') s
+LEFT JOIN LATERAL (
+    SELECT action FROM events WHERE workflow_id = %(prefix)s || i.document
+    AND action IN ('uploaded', %(stopped)s) ORDER BY id DESC LIMIT 1) u ON true
 LEFT JOIN LATERAL (
     SELECT data, at FROM events WHERE workflow_id = %(prefix)s || i.document AND id > s.since
     AND action = 'finished' ORDER BY id DESC LIMIT 1) f ON true
@@ -81,6 +85,9 @@ _PHASES = {
 _HELD_BY_CHECKS = "the checks hold the invoice"
 NOT_STARTED = "received, not started yet"
 """No workflow has taken the file up yet. ``since`` says from when."""
+STOPPED = "ended before it started"
+"""On the audit trail of a run that was cancelled, terminated or failed before it received the
+invoice. The sweeper leaves the row alone until the file is uploaded again."""
 
 
 class Row(Model):
@@ -127,6 +134,11 @@ class Row(Model):
         return missing[0].reason if missing else self.reason
 
 
+def _named(prefix: str) -> dict[str, object]:
+    """The values that ``_SUMMARIES`` asks for."""
+    return {"prefix": prefix, "not_started": NOT_STARTED, "stopped": STOPPED}
+
+
 @asynccontextmanager
 async def _connect(dsn: str) -> AsyncGenerator[AsyncConnection[DictRow]]:
     async with await AsyncConnection[DictRow].connect(dsn, row_factory=dict_row) as connection:
@@ -143,9 +155,8 @@ async def summaries(
             " WHERE (%(phase)s::text IS NULL OR phase = %(phase)s)"
             " AND (%(before)s::bigint IS NULL OR seq < %(before)s)"
             " ORDER BY seq DESC LIMIT %(limit)s",
-            {
-                "prefix": prefix,
-                "not_started": NOT_STARTED,
+            _named(prefix)
+            | {
                 "phase": _PHASES.get(view),
                 "before": before,
                 "limit": limit + 1,
@@ -158,7 +169,7 @@ async def summary(dsn: str, prefix: str, document: str) -> Row | None:
     async with _connect(dsn) as connection:
         cursor = await connection.execute(
             f"{_SUMMARIES} WHERE i.document = %(document)s",
-            {"prefix": prefix, "not_started": NOT_STARTED, "document": document},
+            _named(prefix) | {"document": document},
         )
         row = await cursor.fetchone()
         return None if row is None else Row.model_validate(row)
@@ -175,7 +186,7 @@ def waiting(dsn: str, prefix: str) -> dict[str, tuple[int, float]]:
             "SELECT phase, count(*), EXTRACT(EPOCH FROM now() - min(since))::float8"  # noqa: S608
             f" FROM ({_SUMMARIES}) AS listed"
             " WHERE phase IN ('awaiting_review', 'unresolved') GROUP BY phase",
-            {"prefix": prefix, "not_started": NOT_STARTED},
+            _named(prefix),
         )
         return {str(phase): (int(count), float(age)) for phase, count, age in cursor.fetchall()}
 
