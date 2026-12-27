@@ -15,14 +15,17 @@ CELLS = (
     "pair/dispatch:before_send/late_beyond",
     "single/prepare:before/rival_number",
     "cancel/reconcile:before/cancel_lost_request",
+    "single/prepare:between/rival_number",
+    "single/dispatch:before_send/422_after",
 )
 
 
 @pytest.mark.chaos
 async def test_smoke_cells_with_real_kills(tmp_path: Path) -> None:
     todo = runner.jobs(dict.fromkeys(Group, 1), CELLS)
-    # The loops have no run to cancel, and the workflow sends nothing after a kill before the send.
-    assert len(todo) == len(CELLS) * len(SYSTEMS) - 3
+    # The loops have no run to cancel and no reservation. The workflow sends nothing after a
+    # kill before the send.
+    assert len(todo) == len(CELLS) * len(SYSTEMS) - 5
     results = tmp_path / "runs.jsonl"
 
     measured = await runner.run(todo, 3, results, "smoke")

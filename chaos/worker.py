@@ -20,7 +20,7 @@ from chaos.steps import ChaosSteps
 async def main(directory: Path, dsn: str, erp_url: str, task_queue: str) -> None:
     database = Database(dsn)
     probe = probe_of(directory)
-    steps = ChaosSteps(directory / "recorded")
+    steps = ChaosSteps(directory / "recorded", probe)
     reading = ReadingActivities(
         database,
         steps,

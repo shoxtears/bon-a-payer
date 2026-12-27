@@ -1,14 +1,17 @@
 """The judge must see a defect when there is one. It is fed ledgers and database rows."""
 
+from dataclasses import replace
 from decimal import Decimal
 
 from pydantic import JsonValue, TypeAdapter
 
 from chaos import report
 from chaos.judge import (
+    BAD,
     Books,
     Breach,
     Entry,
+    Invoice,
     Outcome,
     approved_breaches,
     books_of_job,
@@ -21,19 +24,47 @@ from chaos.runner import Measured
 
 
 def entry(number: str, quantity: str = "100", total: str = "14.40") -> Entry:
-    lines = (("CDE-1", "VIS-8", Decimal(quantity)),)
-    return Entry(number=number, supplier="F001", total=Decimal(total), lines=lines)
+    return Entry(
+        number=number,
+        supplier="F001",
+        net=Decimal("12.00"),
+        vat=Decimal("2.40"),
+        total=Decimal(total),
+        lines=(("CDE-1", "VIS-8", Decimal(quantity)),),
+    )
+
+
+def invoice(number: str = "FA-1", quantity: str = "100", total: str = "14.40") -> Invoice:
+    return Invoice(
+        number=number,
+        supplier="F001",
+        net=Decimal("12.00"),
+        vat=Decimal("2.40"),
+        total=Decimal(total),
+        quantities={"VIS-8": Decimal(quantity)},
+    )
+
+
+def asked_ledger(attempt: int) -> tuple[str, str, dict[str, object]]:
+    return ("system", "asked", {"kind": "ledger", "question": attempt, "checks": []})
+
+
+def accepted_ledger(attempt: int) -> tuple[str, str, dict[str, object]]:
+    return ("Claire", "ledger accepted", {"kind": "ledger", "question": attempt})
+
+
+UNRESOLVED = [("unresolved", 1)]
 
 
 ACCEPTED = {("CDE-1", "VIS-8"): Decimal("600")}
 ONE = entry("FA-1")
-CONFIRMED = books_of_workflow(["confirmed"], [])
+CONFIRMED = books_of_workflow([("confirmed", 1)], [])
 
 
 def test_judge_detects_a_duplicate() -> None:
     assert judge([ONE, ONE], CONFIRMED) is Outcome.DUPLICATE
     # Whatever our own records say about it.
-    assert judge([ONE, ONE], books_of_workflow(["unresolved"], [])) is Outcome.DUPLICATE
+    assert judge([ONE, ONE], books_of_workflow(UNRESOLVED, [asked_ledger(1)])) is Outcome.DUPLICATE
     assert judge([ONE, ONE], books_of_job("done")) is Outcome.DUPLICATE
 
 
@@ -42,14 +73,14 @@ def test_judge_detects_a_lost_invoice() -> None:
     assert judge([], CONFIRMED) is Outcome.LOST
     assert judge([], books_of_job("done")) is Outcome.LOST
     # Nothing was posted and nobody was told.
-    assert judge([], books_of_workflow(["dispatched"], [])) is Outcome.LOST
-    assert judge([], books_of_workflow(["ready"], [("system", "decided", {})])) is Outcome.LOST
+    assert judge([], books_of_workflow([("dispatched", 1)], [])) is Outcome.LOST
+    assert judge([], books_of_workflow([("ready", 1)], [("system", "decided", {})])) is Outcome.LOST
     assert judge([], books_of_job("posting")) is Outcome.LOST
     assert judge([], Books()) is Outcome.LOST
 
 
 def test_judge_calls_a_ledger_that_contradicts_our_records_inconsistent() -> None:
-    held = books_of_workflow(["rejected"], [("Claire", "rejected", {})])
+    held = books_of_workflow([("rejected", 1)], [("Claire", "rejected", {})])
     assert judge([ONE], held) is Outcome.INCONSISTENT
     assert judge([ONE], books_of_job("failed")) is Outcome.INCONSISTENT
     assert judge([ONE], Books()) is Outcome.INCONSISTENT
@@ -62,7 +93,7 @@ def test_judge_accepts_the_three_allowed_ends() -> None:
     finished = ("system", "finished", {"state": "held"})
     assert judge([], books_of_workflow([], [finished])) is Outcome.HELD
     assert judge([], books_of_job("failed")) is Outcome.HELD
-    unresolved = books_of_workflow(["unresolved"], [])
+    unresolved = books_of_workflow(UNRESOLVED, [asked_ledger(1)])
     assert judge([], unresolved) is Outcome.UNRESOLVED
     assert judge([ONE], unresolved) is Outcome.UNRESOLVED
 
@@ -118,28 +149,91 @@ def test_judge_reads_only_the_question_that_was_answered() -> None:
 def test_judge_calls_a_posting_left_in_dispatched_stranded() -> None:
     # A second copy was held with "already being posted", by a run that no longer exists.
     held = ("system", "finished", {"state": "held"})
-    stranded = books_of_workflow(["dispatched"], [held])
+    stranded = books_of_workflow([("dispatched", 1)], [held])
     assert judge([], stranded) is Outcome.LOST
     assert judge([ONE], stranded) is Outcome.INCONSISTENT
 
 
+def test_judge_requires_an_open_question_for_an_unresolved_posting() -> None:
+    unseen = Outcome.UNRESOLVED_UNSEEN
+    assert judge([], books_of_workflow(UNRESOLVED, [])) is unseen
+    assert judge([ONE], books_of_workflow(UNRESOLVED, [])) is unseen
+    # A question of another attempt, of a review, or one that has been answered.
+    second = [("unresolved", 2)]
+    assert judge([], books_of_workflow(second, [asked_ledger(1)])) is unseen
+    assert judge([], books_of_workflow(UNRESOLVED, [asked(1, "quantity")])) is unseen
+    answered_ = [asked_ledger(1), accepted_ledger(1)]
+    assert judge([], books_of_workflow(UNRESOLVED, answered_)) is unseen
+    again = [*answered_, asked_ledger(2)]
+    assert judge([], books_of_workflow(second, again)) is Outcome.UNRESOLVED
+
+
+def test_judge_does_not_count_a_waiting_invoice_as_held() -> None:
+    waiting = books_of_workflow([("void", 2)], [asked(1, "quantity")])
+    assert judge([], waiting) is Outcome.LOST
+
+
+def test_judge_reports_a_discrepant_posting_apart() -> None:
+    books = books_of_workflow([("discrepant", 1)], [])
+    assert judge([ONE], books) is Outcome.DISCREPANT
+    assert judge([ONE, ONE], books) is Outcome.DUPLICATE
+    assert judge([], books) is Outcome.LOST
+    assert Outcome.DISCREPANT not in BAD
+    # Its booking is known to differ: it stays discrepant.
+    short = entry("FA-1", "60")
+    assert judge_run([short], [(invoice(), books)], commits=1) == [Outcome.DISCREPANT]
+
+
+def test_judge_compares_the_booking_with_the_invoice() -> None:
+    wrong = [Outcome.WRONG_ENTRY]
+    assert judge_run([ONE], [(invoice(), CONFIRMED)], commits=1) == [Outcome.POSTED_ONCE]
+    for booked in (
+        replace(ONE, supplier="F002"),
+        replace(ONE, number="FA-2"),
+        replace(ONE, net=Decimal("11.00")),
+        replace(ONE, vat=Decimal("2.00")),
+        replace(ONE, total=Decimal("99.00")),
+        entry("FA-1", "99"),
+        entry("FA-1", "101"),
+        replace(ONE, lines=(*ONE.lines, ("CDE-1", "VIS-9", Decimal(1)))),
+        replace(ONE, lines=()),
+    ):
+        assert judge_run([booked], [(invoice(), CONFIRMED)], commits=1) == wrong, booked
+    # Whatever else our records say: the ledger holds something that was not invoiced.
+    unresolved = books_of_workflow(UNRESOLVED, [asked_ledger(1)])
+    assert judge_run([entry("FA-1", "99")], [(invoice(), unresolved)], commits=1) == wrong
+    # One article on two lines is one quantity.
+    split = replace(ONE, lines=(("CDE-1", "VIS-8", Decimal(40)), ("CDE-1", "VIS-8", Decimal(60))))
+    assert judge_run([split], [(invoice(), CONFIRMED)], commits=1) == [Outcome.POSTED_ONCE]
+
+
+def test_judge_tells_rivals_apart() -> None:
+    first, second = invoice(total="14.40"), invoice(quantity="200", total="28.80")
+    booked = entry("FA-1", "200", "28.80")
+    outcomes = judge_run([booked], [(first, books_of_job("failed")), (second, CONFIRMED)], 1)
+    assert outcomes == [Outcome.HELD, Outcome.POSTED_ONCE]
+
+
 def test_a_wrong_or_foreign_entry_is_an_outcome_of_its_own() -> None:
-    wrong_total = entry("FA-1", total="99.00")
     held = books_of_job("failed")
+    ours = (invoice(), CONFIRMED)
+    foreign = entry("XX-9", total="99.00")
     # An entry that is nobody's invoice, and a commit that the journal does not show.
-    assert judge_run([wrong_total], [([], held)], commits=1) == [Outcome.WRONG_ENTRY]
-    assert judge_run([ONE, wrong_total], [([ONE], CONFIRMED)], commits=2) == [Outcome.WRONG_ENTRY]
-    assert judge_run([ONE], [([ONE], CONFIRMED)], commits=2) == [Outcome.WRONG_ENTRY]
-    assert judge_run([ONE], [([ONE], CONFIRMED)], commits=1) == [Outcome.POSTED_ONCE]
-    # A duplicate stays one.
-    ledger = [ONE, ONE, wrong_total]
-    assert judge_run(ledger, [([ONE, ONE], CONFIRMED)], commits=3) == [Outcome.DUPLICATE]
+    assert judge_run([foreign], [(invoice(), held)], commits=1) == [Outcome.WRONG_ENTRY]
+    assert judge_run([ONE, foreign], [ours], commits=2) == [Outcome.WRONG_ENTRY]
+    assert judge_run([ONE], [ours], commits=2) == [Outcome.WRONG_ENTRY]
+    assert judge_run([ONE], [ours], commits=1) == [Outcome.POSTED_ONCE]
+    # A duplicate stays one, also when the second entry has another total.
+    assert judge_run([ONE, ONE, foreign], [ours], commits=3) == [Outcome.DUPLICATE]
+    other_total = replace(ONE, total=Decimal("99.00"))
+    assert judge_run([ONE, other_total], [ours], commits=2) == [Outcome.DUPLICATE]
 
 
 def test_the_report_counts_a_wrong_entry_against_the_system() -> None:
     record: dict[str, object] = {
         "system": "workflow",
         "cell": "single/finished/redeliver_same",
+        "rep": 0,
         "outcome": "wrong_entry",
         "rival": None,
         "breaches": [],
@@ -155,3 +249,6 @@ def test_the_report_counts_a_wrong_entry_against_the_system() -> None:
     assert totals["wrong_entry"] == 1
     assert totals["duplicate_rate_upper_95"] == 1.0
     assert workflow["not_clean"] == ["single/finished/redeliver_same"]
+    assert workflow["bad_runs"] == [
+        {"cell": "single/finished/redeliver_same", "rep": 0, "what": ["wrong_entry"]}
+    ]

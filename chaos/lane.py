@@ -44,11 +44,13 @@ from chaos.judge import (
     Breach,
     Entry,
     Event,
+    Invoice,
     Outcome,
     approved_breaches,
     books_of_job,
     books_of_workflow,
     breaches,
+    entries_of,
     judge_run,
 )
 from chaos.matrix import COMMIT_DELAY, RIVALS, Cell, Plan, plan, reached
@@ -75,6 +77,8 @@ class _Line(BaseModel):
 
     NO_FACT: str
     CODE_FRS: str
+    MT_HT: Decimal
+    MT_TVA: Decimal
     MT_TTC: Decimal
     LIGNES: list[_Booked]
 
@@ -115,13 +119,14 @@ class Record:
     """What the ledger as a whole breaks and no person approved."""
     settle_s: float
     stuck: bool
+    facts: dict[str, object]
+    """What the judge was given, so that a later judge can judge the run again."""
 
 
 @dataclass(frozen=True)
 class _Invoice:
     input: InvoiceInput
-    number: str
-    total: Decimal
+    expected: Invoice
     key: str
     """The business key."""
 
@@ -300,11 +305,27 @@ class Lane:
             check_for_real(recorded, document, asked)
         assert answer.xml is not None
         values = values_of(answer.xml, answer.supplier_id)
+        assert values.supplier_id is not None
+        assert values.total_net is not None
+        assert values.total_vat is not None
         assert values.total_gross is not None
+        quantities: dict[str, Decimal] = {}
+        for line in answer.xml.lines:
+            assert line.article.value is not None
+            assert line.quantity.value is not None
+            article = line.article.value
+            quantities[article] = quantities.get(article, Decimal(0)) + line.quantity.value
+        expected = Invoice(
+            number,
+            values.supplier_id,
+            values.total_net,
+            values.total_vat,
+            values.total_gross,
+            quantities,
+        )
         return _Invoice(
             InvoiceInput(document=document, received_on=RECEIVED_ON),
-            number,
-            values.total_gross,
+            expected,
             business_key(values),
         )
 
@@ -419,7 +440,7 @@ class Lane:
         The person rejects, so that "waiting for a person" becomes a row in our database. In
         the cells about waiting the person first approves the first delivery.
         """
-        await self._start(run, run.invoice, f"{self.name}-{run.invoice.number}")
+        await self._start(run, run.invoice, f"{self.name}-{run.invoice.expected.number}")
         approved = False
         deadline = time.monotonic() + STUCK_AFTER
         while time.monotonic() < deadline:
@@ -545,7 +566,9 @@ class Lane:
             "SELECT state, attempt, detail FROM postings WHERE business_key = %s", invoice.key
         )
         events = await self._events([handle.id for of, handle in run.deliveries if of == invoice])
-        books = books_of_workflow([str(state) for state, _, _ in postings], events)
+        books = books_of_workflow(
+            [(str(state), int(str(attempt))) for state, attempt, _ in postings], events
+        )
         return books, events, {"postings": postings, "events": events}
 
     async def _events(self, workflow_ids: list[str]) -> list[Event]:
@@ -572,9 +595,9 @@ class Lane:
         books = [await self._books(run, invoice) for invoice in expected]
         journal, audit = await self._ledger()
         ledger = [_entry(line) for line in journal]
-        of_invoice = [[e for e in ledger if _is(e, invoice)] for invoice in expected]
+        made = [invoice.expected for invoice in expected]
         commits = sum(event["event"] == "commit" for event in audit)
-        ours = [(e, b) for e, (b, _, _) in zip(of_invoice, books, strict=True)]
+        ours = [(i, b) for i, (b, _, _) in zip(made, books, strict=True)]
         outcomes = judge_run(ledger, ours, commits)
         allowed: set[Breach] = set()
         for _, handle in run.deliveries:
@@ -593,11 +616,19 @@ class Lane:
             kills=run.kills,
             struck=self._struck(run, any(e["event"] == "fault" for e in audit)),
             sends=sends,
-            entries=len(of_invoice[0]),
+            entries=len(entries_of(ledger, made)[0]),
             rival=outcomes[1] if len(outcomes) > 1 else None,
             breaches=broken,
             settle_s=round(settled, 2),
             stuck=run.stuck,
+            facts=_plain(
+                {
+                    "invoices": [asdict(i) for i in made],
+                    "journal": journal,
+                    "books": [r for _, _, r in books],
+                    "commits": commits,
+                }
+            ),
         )
         if any(o in BAD for o in outcomes) or broken or run.stuck:
             self.evidence.mkdir(parents=True, exist_ok=True)
@@ -626,11 +657,12 @@ class Lane:
 def _entry(line: dict[str, object]) -> Entry:
     row = _LINE.validate_python(line)
     booked = tuple((x.NO_CDE, x.CODE_ART, x.QTE) for x in row.LIGNES)
-    return Entry(row.NO_FACT, row.CODE_FRS, row.MT_TTC, booked)
+    return Entry(row.NO_FACT, row.CODE_FRS, row.MT_HT, row.MT_TVA, row.MT_TTC, booked)
 
 
-def _is(entry: Entry, invoice: _Invoice) -> bool:
-    return entry.number == invoice.number and entry.total == invoice.total
+def _plain(facts: dict[str, object]) -> dict[str, object]:
+    """As JSON holds it: amounts and dates as text."""
+    return _object(json.loads(json.dumps(facts, default=str)))
 
 
 def _object(data: object) -> dict[str, object]:

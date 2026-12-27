@@ -33,6 +33,11 @@ NOTES = [
     LOOPS_NOTE,
     "In the rival cells the first invoice is held at the point until the second has gone as far "
     "as it goes: the worst order of the two, which production meets far less often.",
+    "422_after books the invoice and answers 422 with a code the ERP does not document. Both "
+    "loops use the project's ERP client, which takes only the documented code FRS_BLOQUE as a "
+    "refusal, so they treat this answer as an unknown outcome: the plain loop sends again and "
+    "books twice, the other searches first and finds the entry. A loop that took every 422 as "
+    "a refusal would give up and record a failure for an invoice that is in the ledger.",
 ]
 NOT_CLEAN = (*BAD, *Breach, "rival_bad", "stuck")
 
@@ -69,6 +74,20 @@ def _counts(records: Sequence[dict[str, object]]) -> dict[str, object]:
     times = [float(str(r["settle_s"])) for r in records]
     counts["median_settle_s"] = round(statistics.median(times), 2) if times else None
     return counts
+
+
+def _bad_runs(records: Sequence[dict[str, object]]) -> list[dict[str, object]]:
+    """Every run that is not clean, by cell, with what is wrong with it."""
+    found: list[dict[str, object]] = []
+    for r in records:
+        what = [str(r["outcome"])] if r["outcome"] in BAD else []
+        what += _BREACHES.validate_python(r["breaches"])
+        what += [f"rival_{r['rival']}"] if r["rival"] in BAD else []
+        what += ["stuck"] if r["stuck"] else []
+        what += [] if r["struck"] else ["fault_not_reached"]
+        if what:
+            found.append({"cell": r["cell"], "rep": r["rep"], "what": what})
+    return sorted(found, key=lambda run: (str(run["cell"]), str(run["rep"])))
 
 
 def build(
@@ -112,6 +131,7 @@ def build(
                 for row in rows
                 if any(row.get(key) for key in (*NOT_CLEAN, "fault_not_reached"))
             ],
+            "bad_runs": _bad_runs(ours),
             "cells": rows,
         }
     return {

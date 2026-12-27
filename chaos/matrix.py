@@ -75,7 +75,12 @@ STEP_ROWS = {
 }
 ADOPT_ROWS = {"adopt:before": Point.ADOPT_BEFORE, "adopt:after": Point.ADOPT_AFTER}
 WAIT_ROWS = ("wait:before", "wait:during", "wait:after")
-PREPARE_ROWS = {"prepare:before": Point.PREPARE_BEFORE, "prepare:after": Point.PREPARE_AFTER}
+PREPARE_ROWS: dict[str, str] = {
+    "prepare:before": Point.PREPARE_BEFORE,
+    # Between the look at the books and the reservation. The harness strikes from the checks.
+    "prepare:between": "prepare:between",
+    "prepare:after": Point.PREPARE_AFTER,
+}
 DISPATCH_ROWS = {
     "dispatch:before": Point.DISPATCH_BEFORE,
     "dispatch:after_mark": Point.AFTER_MARK,
@@ -109,6 +114,8 @@ BEHAVIOURS: dict[str, tuple[str, tuple[float | None, ...]]] = {
     "timeout_no_commit": ("timeout_no_commit", (2.5,)),
     "500_before": ("error_500_before", (None,)),
     "500_after": ("error_500_after", (None,)),
+    # Booked, then refused with a code that the ERP does not document.
+    "422_after": ("error_422_after", (None,)),
     "rejection": ("reject", (None,)),
 }
 KILL = "sigkill"
@@ -124,7 +131,7 @@ CANCELS = ("cancel", "cancel_lost_request")
 # A short outage that retries get over, and one longer than the reconciliation window.
 OUTAGES = (1.5, 8.0)
 NOT_COMMITTED = ("lost_request", "timeout_no_commit", "500_before")
-FOUND_AT_ONCE = ("lost_response", "timeout_commit", "500_after")
+FOUND_AT_ONCE = ("lost_response", "timeout_commit", "500_after", "422_after")
 NO_ANSWER = tuple(name for name in BEHAVIOURS if name != "rejection")
 
 
@@ -175,6 +182,8 @@ def _missing_step(system: str, row: str) -> str | None:
         return None
     if row in ADOPT_ROWS:
         return "this loop has no runs: a restart resumes its job and takes nothing over"
+    if row == "prepare:between":
+        return "this loop reserves nothing: it has no moment between a look and a reservation"
     if row in WAIT_ROWS:
         return "this loop has no review: it never waits for a person"
     if system == "naive retry" and row in RECONCILE_ROWS:

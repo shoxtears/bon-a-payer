@@ -43,7 +43,7 @@ def test_every_row_and_column_can_happen_somewhere() -> None:
 def test_the_workflow_cannot_meet_a_booking_fault_when_it_dies_before_the_send() -> None:
     before_the_send = ("dispatch:before", "dispatch:after_mark", "dispatch:before_send")
     pairs = [c for c in cells() if c.group is Group.PAIR and c.row in before_the_send]
-    assert len(pairs) == 27
+    assert len(pairs) == 30
     for cell in pairs:
         assert "no booking request" in (not_applicable("workflow", cell) or "")
         # A plain loop sends after it is restarted, and meets the fault then.
@@ -58,3 +58,17 @@ def test_a_booking_fault_that_no_request_met_was_not_reached() -> None:
     assert not reached(killed, own=False, erp_fault=True)
     alone = next(c for c in cells() if c.id == "single/match:before/sigkill")
     assert reached(plan_of("workflow", alone, 0), own=True, erp_fault=False)
+
+
+def test_a_422_after_the_booking_is_a_column_for_every_system() -> None:
+    cell = next(c for c in cells() if c.id == "single/dispatch:before_send/422_after")
+    for system in SYSTEMS:
+        assert not_applicable(system, cell) is None
+        assert plan_of(system, cell, 0).behaviour == "error_422_after"
+    assert any(c.group is Group.PAIR and c.column == "422_after" for c in cells())
+
+
+def test_a_rival_can_arrive_between_the_look_and_the_reservation() -> None:
+    cell = next(c for c in cells() if c.id == "single/prepare:between/rival_number")
+    assert not_applicable("workflow", cell) is None
+    assert "reserves nothing" in (not_applicable("naive retry", cell) or "")

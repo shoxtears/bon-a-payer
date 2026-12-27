@@ -110,9 +110,9 @@ async def run(todo: Sequence[Job], lanes: int, results: Path, code: str) -> Meas
 
     async def lane(number: int) -> None:
         nonlocal done
-        async with Lane(
-            directory / str(number), client, results.parent / "evidence"
-        ).running() as ours:
+        # By code, so that a new run does not overwrite what an earlier one left.
+        evidence = results.parent / f"evidence-{code}"
+        async with Lane(directory / str(number), client, evidence).running() as ours:
             while not queue.empty():
                 if number >= LANES_ALWAYS and os.getloadavg()[0] > MAX_LOAD:
                     await asyncio.sleep(15)
