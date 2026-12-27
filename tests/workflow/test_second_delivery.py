@@ -22,6 +22,7 @@ from bap.contracts import (
     RegisteredLine,
 )
 from bap.db.store import Database
+from bap.erp_client import ErpClient
 from bap.workflow.models import Attempt, LedgerEvidence, Phase, Release, Resolve, Values
 from bap.workflow.posting import business_key, reference_for, values_of
 from bap.workflow.probes import Point, Probe
@@ -301,38 +302,68 @@ async def test_shadow_counts_an_unbooked_quantity_as_a_hold(system: System) -> N
     assert result.reason == "shadow mode: would hold"
 
 
-async def test_a_posting_marked_before_prepare_is_followed_and_a_release_asks_again(
-    system: System,
-) -> None:
-    """Run 1 ends with a READY row, and its dispatch marks it while run 2 waits for a person."""
-    misread = business_key(values_of(invoice_doc(MISREAD), "F001"))
-    reached = asyncio.Event()
-
-    async def stall(point: str) -> None:
+def stall_first_dispatch(reached: asyncio.Event) -> Probe:
+    async def probe(point: str) -> None:
         if point == Point.DISPATCH_BEFORE and not reached.is_set():
             reached.set()
             await asyncio.Event().wait()
 
-    async with system.worker(stall):
-        first = await system.start(system.invoice(doc=invoice_doc(MISREAD)))
-        await reached.wait()
-        await first.terminate()
-        row = await system.database.posting(misread)
-        assert row is not None
+    return probe
 
-        second = await system.start(system.invoice(), workflow_id=first.id)
-        await system.until_detail(second, f"(number {MISREAD})")
-        marked = await system.database.transition(
-            misread,
-            PostingState.READY,
-            PostingState.DISPATCHED,
-            attempt=row.attempt,
-            payload_hash=row.payload_hash,
-        )
-        assert marked is not None
+
+async def marked_under_the_misread_number(
+    system: System, reached: asyncio.Event
+) -> tuple[Handle, PostingRequest]:
+    """Run 1 ends with a READY row, and its dispatch marks it while run 2 waits for a person."""
+    first = await system.start(system.invoice(doc=invoice_doc(MISREAD)))
+    await reached.wait()
+    await first.terminate()
+    misread = business_key(values_of(invoice_doc(MISREAD), "F001"))
+    row = await system.database.posting(misread)
+    assert row is not None
+
+    second = await system.start(system.invoice(), workflow_id=first.id)
+    await system.until_detail(second, f"(number {MISREAD})")
+    marked = await system.database.transition(
+        misread,
+        PostingState.READY,
+        PostingState.DISPATCHED,
+        attempt=row.attempt,
+        payload_hash=row.payload_hash,
+    )
+    assert marked is not None
+    return second, row.request
+
+
+async def test_a_posting_found_under_the_misread_number_is_not_shown_as_the_corrected_one(
+    system: System,
+) -> None:
+    reached = asyncio.Event()
+    async with system.worker(stall_first_dispatch(reached)):
+        second, sent = await marked_under_the_misread_number(system, reached)
+        async with ErpClient(system.posting_activities().erp_url) as erp:
+            await erp.post(sent)
+        await system.approve(second)
+        result = await second.result()
+
+    assert result.state is FinalState.HELD
+    assert f"already in the ledger under number {MISREAD}" in result.reason
+    assert ", entry EC" in result.reason
+    assert [entry["NO_FACT"] for entry in entries(system)] == [MISREAD]
+
+
+async def test_a_posting_marked_before_prepare_is_followed_and_a_release_asks_again(
+    system: System,
+) -> None:
+    misread = business_key(values_of(invoice_doc(MISREAD), "F001"))
+    reached = asyncio.Event()
+
+    async with system.worker(stall_first_dispatch(reached)):
+        second, _ = await marked_under_the_misread_number(system, reached)
         await system.approve(second)
 
         status = await system.until(second, Phase.UNRESOLVED)
+        assert f"this file was sent under number {MISREAD}" in status.detail
         day = today(system)
         system.erp.close_day()
         evidence = LedgerEvidence(attempt=status.attempt, name="Claire", day=day, reason="read it")

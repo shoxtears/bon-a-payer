@@ -274,13 +274,19 @@ class InvoiceWorkflow:
             # Set when what is followed was posted under another key, before a correction.
             other = prepared.note
 
-            once = self._send_and_follow(prepared.posting, prepared.payload_hash, approved_by)
+            once = self._send_and_follow(
+                prepared.posting, prepared.payload_hash, approved_by, other
+            )
             # What may be in flight is followed to its end, a ledger answer included. A
             # cancellation takes effect afterwards.
             ended = await (_to_the_end(once) if self._patched else once)
             posting, sent, released_by = ended
 
             match posting.state:
+                case PostingState.CONFIRMED if other:
+                    # Not what the person approved, and nothing else may be sent for this file.
+                    entry = posting.erp_entry_id
+                    return _held(f"this file is already in the ledger {other}, entry {entry}")
                 case PostingState.CONFIRMED:
                     return _posted(posting)
                 case PostingState.DISCREPANT:
@@ -305,7 +311,7 @@ class InvoiceWorkflow:
     # --- the posting --------------------------------------------------------------------------
 
     async def _send_and_follow(
-        self, posting: PostingView, payload_hash: str, approved_by: str | None
+        self, posting: PostingView, payload_hash: str, approved_by: str | None, other: str
     ) -> tuple[PostingView, Dispatched, str | None]:
         """Send if it is READY, settle it, and say who released it on the ledger, if anyone."""
         sent = Dispatched()
@@ -313,7 +319,7 @@ class InvoiceWorkflow:
             posting, sent = await self._send(posting, payload_hash, approved_by)
         released_by = None
         if posting.state is not PostingState.READY:
-            posting, released_by = await self._follow(posting)
+            posting, released_by = await self._follow(posting, other)
         return posting, sent, released_by
 
     async def _send(
@@ -364,18 +370,23 @@ class InvoiceWorkflow:
                 await workflow.sleep(answer.wait)
         return posting
 
-    async def _follow(self, posting: PostingView) -> tuple[PostingView, str | None]:
+    async def _follow(
+        self, posting: PostingView, other: str = ""
+    ) -> tuple[PostingView, str | None]:
         """Settle a posting that may have been sent, without sending.
 
-        Also return who released it on the ledger, if someone did.
+        ``other`` says as what it was posted, if not as the values that the person sees. Also
+        return who released it on the ledger, if someone did.
         """
         posting = await _to_the_end(self._reconcile(posting))
         released_by = None
         while posting.state is PostingState.UNRESOLVED:
-            await self._record_question(
-                "ledger", posting.attempt, posting.detail or "the outcome is unknown"
-            )
+            why = posting.detail or "the outcome is unknown"
+            if other:
+                why = f"this file was sent {other}: {why}"
+            await self._record_question("ledger", posting.attempt, why)
             self._show(posting, Phase.UNRESOLVED)
+            self._update(detail=why)
             await workflow.wait_condition(lambda: self._resolved is not None)
             assert self._resolved is not None
             answered = posting.attempt
