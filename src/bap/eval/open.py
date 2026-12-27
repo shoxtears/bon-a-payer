@@ -90,7 +90,7 @@ def open_set(
 
 def require_open(name: str, *, root: Path = Path()) -> None:
     """Let this process read an opened set, if the tree is still the frozen one."""
-    _unchanged(root)
     if not openings(name, root):
         raise Refused(f"the set {name!r} is closed: python -m bap.eval open {name}")
+    _unchanged(root)
     os.environ[GATE] = name

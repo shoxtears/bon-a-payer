@@ -12,7 +12,7 @@ import math
 import subprocess
 import time
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from dataclasses import dataclass
 from decimal import Decimal
@@ -53,6 +53,7 @@ SEEDS = f"{data.DEV_FIRST_SEED}..{data.DEV_FIRST_SEED + data.SIZES['dev'] - 1}"
 MAX_BATCH = 1000
 BATCH_RESERVE_USD = 5.0
 """The most that the gateway may reserve for one batch."""
+RETRIES = 3
 
 _PAGES = TypeAdapter(tuple[Page, ...])
 _ANSWER = TypeAdapter(Answer)
@@ -173,6 +174,29 @@ def _batched(
     return {key: _stored(key) or Answer("", "error") for key in requests}
 
 
+def missing(keys: Iterable[str]) -> list[str]:
+    """The requests that have no stored answer yet."""
+    return [key for key in keys if _stored(key) is None]
+
+
+def answered(
+    api: anthropic.Anthropic,
+    requests: dict[str, MessageCreateParamsNonStreaming],
+    pending_file: Path,
+) -> dict[str, Answer]:
+    """Answers in batches, by request hash. A stored answer is never paid again. Items that a
+    batch ends without are asked again, at most three times; what still fails is stored as
+    an error and counts as not read (protocol section 3).
+    """
+    found = _batched(api, requests, pending_file)
+    for _ in range(RETRIES):
+        if missing(requests):
+            found = _batched(api, requests, pending_file)
+    for key in missing(requests):
+        _store(key, Answer("", "error"))
+    return found
+
+
 def read_all(arm_name: str, items: Sequence[data.Item], options: Options) -> list[PageReading]:
     """The readings of one arm, in the order of ``items``."""
     files = [item.content for item in items]
@@ -199,7 +223,7 @@ def read_all(arm_name: str, items: Sequence[data.Item], options: Options) -> lis
     unique = dict(zip(keys, requests, strict=True))
     if options.mode == "batch":
         pending = ANSWERS / f"pending-{arm_name}-{options.model}.json"
-        answers = _batched(api, unique, pending)
+        answers = answered(api, unique, pending)
     else:
         with ThreadPoolExecutor(options.workers) as pool:
             done = pool.map(partial(_ask, api), unique.keys(), unique.values())

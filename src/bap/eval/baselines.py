@@ -25,7 +25,6 @@ from typing import Literal
 import anthropic
 import numpy as np
 from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
-from anthropic.types.messages.batch_create_params import Request
 from pydantic import JsonValue, TypeAdapter, ValidationError
 from sklearn.linear_model import LogisticRegression
 
@@ -43,13 +42,12 @@ from bap.contracts import (
 )
 from bap.eval import arms, binding, data
 from bap.eval.judge import Scored, broken_rules, differing_values, score
-from bap.extract.arms import HAIKU, Answer, answer_of, request_hash
+from bap.extract.arms import HAIKU, Answer, request_hash
 from bap.match.case import codes_for, read_line
 from bap.pipeline import Judgement, assess, books_of, no_search, read_invoice, source_of
 from bap.read.container import open_file
-from bap.risk.bounds import binom_cdf
 from bap.risk.calibrate import STOPS, THRESHOLDS, Judged, choose_start
-from services.gateway.client import budget_errors
+from bap.risk.mcnemar import mcnemar
 
 SEED = 20261227
 LABEL = "baseline-llm"
@@ -61,7 +59,6 @@ PROMPT = Path(__file__).parent / "prompts" / "baseline.txt"
 POLICY = ROOT / "docs" / "POLICY.md"
 ROWS = Path("runs/dev-pipeline.jsonl.gz")
 PENDING = arms.ANSWERS / "pending-baseline.json"
-_ANSWER = TypeAdapter(Answer)
 _JSON: TypeAdapter[JsonValue] = TypeAdapter(JsonValue)
 
 
@@ -85,7 +82,8 @@ def _bare(value: JsonValue) -> JsonValue:
     return value
 
 
-def _document(doc: InvoiceDoc) -> JsonValue:
+def document(doc: InvoiceDoc) -> JsonValue:
+    """The values of a document, without the evidence."""
     return _bare(doc.model_dump(mode="json", exclude_defaults=True))
 
 
@@ -101,8 +99,8 @@ def case_json(
     billed = {code for line in lines for code in codes_for(line, records.catalogue)}
     case: dict[str, JsonValue] = {
         "received_on": received_on.isoformat(),
-        "invoice_from_xml": None if reading.xml is None else _document(reading.xml),
-        "invoice_from_page": None if reading.page is None else _document(reading.page),
+        "invoice_from_xml": None if reading.xml is None else document(reading.xml),
+        "invoice_from_page": None if reading.page is None else document(reading.page),
         "orders_found_by_search": None if link is None else list(link.order_numbers),
         "books": {
             "buyer": records.buyer.model_dump(mode="json"),
@@ -146,43 +144,19 @@ def opinion_of(answer: Answer) -> Answered:
     return found if 0 <= found.confidence <= 100 else refused
 
 
-def _stored(key: str) -> Answer | None:
-    path = arms.ANSWERS / f"{key}.json"
-    return _ANSWER.validate_json(path.read_bytes()) if path.exists() else None
-
-
-def _collect(api: anthropic.Anthropic, batch_id: str) -> None:
-    while api.messages.batches.retrieve(batch_id).processing_status != "ended":
-        time.sleep(10)
-    arms.ANSWERS.mkdir(parents=True, exist_ok=True)
-    for line in api.messages.batches.results(batch_id):
-        if line.result.type == "succeeded":
-            answer = answer_of(line.result.message, batch=True)
-            (arms.ANSWERS / f"{line.custom_id}.json").write_bytes(_ANSWER.dump_json(answer))
-        else:
-            print(f"batch request {line.custom_id[:8]}: {line.result.type}")
-
-
-def ask(requests: Sequence[MessageCreateParamsNonStreaming]) -> list[Answer]:
-    """One batch for what is not yet on disk; a batch sent before a stop is collected first."""
+def ask(
+    requests: Sequence[MessageCreateParamsNonStreaming],
+    *,
+    label: str = LABEL,
+    pending: Path = PENDING,
+) -> list[Answer]:
+    """The answers of the model, in the order of ``requests``."""
     api = anthropic.Anthropic(
-        base_url=arms.GATEWAY, api_key="dummy", default_headers={"x-bap-label": LABEL}
+        base_url=arms.GATEWAY, api_key="dummy", default_headers={"x-bap-label": label}
     )
     keys = [request_hash(p) for p in requests]
-    with budget_errors():
-        if PENDING.exists():
-            _collect(api, PENDING.read_text())
-            PENDING.unlink()
-        missing = {k: p for k, p in zip(keys, requests, strict=True) if _stored(k) is None}
-        if missing:
-            batch = api.messages.batches.create(
-                requests=[Request(custom_id=k, params=p) for k, p in missing.items()]
-            )
-            PENDING.parent.mkdir(parents=True, exist_ok=True)
-            PENDING.write_text(batch.id)
-            _collect(api, batch.id)
-            PENDING.unlink()
-    return [_stored(k) or Answer("", "error") for k in keys]
+    found = arms.answered(api, dict(zip(keys, requests, strict=True)), pending)
+    return [found[key] for key in keys]
 
 
 # --- (d): a regression on the ten results ----------------------------------------------------
@@ -190,7 +164,7 @@ def ask(requests: Sequence[MessageCreateParamsNonStreaming]) -> list[Answer]:
 
 def _one_hot(checks: Sequence[CheckResult]) -> list[float]:
     status = {c.name: c.status for c in checks}
-    return [float(status[name] is value) for name in CheckName for value in CheckStatus]
+    return [float(status.get(name) is value) for name in CheckName for value in CheckStatus]
 
 
 def logistic_risks(
@@ -262,17 +236,6 @@ def with_vetoes(order: Sequence[int], items: Sequence[Candidate]) -> list[int]:
     return sorted(order, key=lambda i: items[i].vetoed)
 
 
-def mcnemar(ours: Sequence[bool], theirs: Sequence[bool]) -> float:
-    """Exact and one-sided: the p-value against "our rule loses no less often". The entries are
-    the losses of one invoice under each rule.
-    """
-    only_theirs = sum(t and not o for o, t in zip(ours, theirs, strict=True))
-    only_ours = sum(o and not t for o, t in zip(ours, theirs, strict=True))
-    if only_theirs == 0:
-        return 1.0
-    return 1.0 - binom_cdf(only_theirs - 1, only_theirs + only_ours, 0.5)
-
-
 def holm(p_values: Sequence[float]) -> list[float]:
     """Holm's adjusted p-values, in the order given."""
     adjusted = [1.0] * len(p_values)
@@ -300,12 +263,9 @@ class Row:
     scored: Scored
 
 
-def _judge_one(position: int, item: data.Item, page: InvoiceDoc | None) -> Row:
+def judge_one(position: int, item: data.Item, page: InvoiceDoc | None) -> Row:
+    """One invoice with the reading of its page, judged with and without the order search."""
     history = item.history
-    if history.file_format is not FileFormat.UBL:
-        assert page is not None, f"no recorded reading for seed {history.seed}"
-        scan = history.file_format is FileFormat.SCAN
-        assert open_file(item.content).has_text_layer is not scan  # the arm that was recorded
     reading = read_invoice(item.content, page, history.records, words=arms.cached_words)
     plain = assess(reading, history.records, history.received_on, no_search)
     searched = assess(reading, history.records, history.received_on)
@@ -324,25 +284,31 @@ def dev_rows() -> list[Row]:
     pages: dict[int, InvoiceDoc] = {}
     for name in ("llm-text", "llm-vision"):
         pages |= dict(binding.readings(Path(f"runs/dev-final-{name}-{HAIKU}.jsonl.gz")))
-    return [
-        _judge_one(position, item, pages.get(item.history.seed))
-        for position, item in enumerate(data.dataset("dev"))
-    ]
+    rows: list[Row] = []
+    for position, item in enumerate(data.dataset("dev")):
+        history = item.history
+        page = pages.get(history.seed)
+        if history.file_format is not FileFormat.UBL:
+            assert page is not None, f"no recorded reading for seed {history.seed}"
+            scan = history.file_format is FileFormat.SCAN
+            assert open_file(item.content).has_text_layer is not scan  # the arm that was recorded
+        rows.append(judge_one(position, item, page))
+    return rows
 
 
 def _judged(scored: Scored) -> Judged:
     return Judged(scored.vetoed, scored.score, scored.loss)
 
 
-def _approved(scored: Scored, threshold: int) -> bool:
-    return not scored.vetoed and scored.score <= threshold
+def approves(scored: Scored, threshold: int | None) -> bool:
+    return threshold is not None and not scored.vetoed and scored.score <= threshold
 
 
 def pipeline_figures(rows: Sequence[Row], scores: Sequence[Scored]) -> dict[str, JsonValue]:
     behind = [s for s in scores if not s.vetoed]
     stops: list[JsonValue] = []
     for stop, start in zip(STOPS, starts(scores), strict=True):
-        approved = [s for s in scores if _approved(s, start)]
+        approved = [s for s in scores if approves(s, start)]
         wrong = [s for s in approved if s.loss]
         stops.append(
             {
@@ -422,17 +388,16 @@ def starts(scores: Sequence[Scored]) -> list[int]:
 
 
 def comparison(
-    rows: Sequence[Row],
+    scores: Sequence[Scored],
     items: Sequence[Candidate],
     rules: Sequence[Baseline],
-    thresholds: Sequence[int],
+    thresholds: Sequence[int | None],
 ) -> list[JsonValue]:
-    """Each rule at the coverage of ours, at the threshold of each stop."""
-    scores = [row.scored for row in rows]
+    """Each rule at the coverage of ours, at the threshold of each stop from the first on."""
     table: list[JsonValue] = []
-    for stop, threshold in zip(STOPS, thresholds, strict=True):
-        ours = [_approved(s, threshold) and s.loss for s in scores]
-        n = sum(_approved(s, threshold) for s in scores)
+    for stop, threshold in zip(STOPS, thresholds, strict=False):
+        ours = [approves(s, threshold) and s.loss for s in scores]
+        n = sum(approves(s, threshold) for s in scores)
         entry: dict[str, JsonValue] = {
             "alpha": str(stop.alpha),
             "threshold": threshold,
@@ -473,7 +438,7 @@ def _write_rows(rows: Sequence[Row]) -> None:
 
 def _needless(rows: Sequence[Row], threshold: int) -> dict[str, JsonValue]:
     """Invoices that could be approved without loss and are held at ``threshold``, by check."""
-    held = [row for row in rows if not row.scored.loss and not _approved(row.scored, threshold)]
+    held = [row for row in rows if not row.scored.loss and not approves(row.scored, threshold)]
     by_check: Counter[str] = Counter()
     for row in held:
         by_check.update(
@@ -507,7 +472,8 @@ def main() -> None:
     risks = logistic_risks(checks, [s.loss for s in scores], checks)
     unasked: list[Answered | None] = [None] * len(rows)
     rules = (Baseline.NO_FAIL, Baseline.LOGISTIC)
-    result["all_of_dev"] = comparison(rows, candidates(rows, unasked, risks), rules, thresholds)
+    result["in_sample"] = True  # (d) is trained on the rows that it is judged on
+    result["all_of_dev"] = comparison(scores, candidates(rows, unasked, risks), rules, thresholds)
 
     if args.model_n:
         asked = rows[: args.model_n]
@@ -528,12 +494,13 @@ def main() -> None:
         items = candidates(asked, opinions, risks[: len(asked)])
         result["model"] = {
             "n": len(asked),
+            "in_sample": True,
             "request_hashes": [request_hash(p) for p in requests[:5]],
             "cost_usd": str(cost),
             "projected_usd_for_3000": str(cost * 3000 / len(asked)),
             "stop_reasons": dict(Counter(a.stop_reason for a in answers)),
             "output_tokens_mean": sum(a.output_tokens for a in answers) / len(asked),
-            "table": comparison(asked, items, tuple(Baseline), thresholds),
+            "table": comparison([r.scored for r in asked], items, tuple(Baseline), thresholds),
         }
     print(json.dumps(result, indent=1))
     print(f"{time.monotonic() - started:.0f} s")
