@@ -27,6 +27,7 @@ ANTHROPIC = "https://api.anthropic.com"
 CAP_USD = 40
 CAP_WITH_CONTINGENCY_USD = 50
 FORWARDED_HEADERS = ("content-type", "request-id", "retry-after", "x-should-retry")
+OVERLOADED = 529
 COUNTED_PARAMETERS = ("model", "messages", "system", "tools", "tool_choice", "thinking")
 
 
@@ -175,9 +176,12 @@ class Gateway:
         except BaseException:
             self.ledger.keep(rows)
             raise
-        if response.status_code >= 400:  # an error answer has no usage and is not billed
-            for row in rows:
+        if 400 <= response.status_code < 500 or response.status_code == OVERLOADED:
+            for row in rows:  # refused, so nothing ran
                 self.ledger.settle(row, 0)
+        elif response.status_code >= 500:
+            # It may come from something in between, while the request, above all a batch, runs.
+            self.ledger.keep(rows)
         return response
 
     async def _read(self, response: httpx.Response, rows: list[int]) -> bytes:
@@ -293,7 +297,10 @@ class Gateway:
         response = await self._send_paid(request, "/v1/messages/batches", raw, rows)
         content = await self._read(response, rows)
         if response.status_code != 200:
-            return _passthrough(response, content)
+            answer = _passthrough(response, content)
+            if response.status_code >= 500:  # a second try could start the same batch again
+                answer.headers["x-should-retry"] = "false"
+            return answer
         batch = _parse(content)
         batch_id = (batch or {}).get("id")
         if batch is None or not isinstance(batch_id, str):

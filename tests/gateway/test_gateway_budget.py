@@ -180,6 +180,22 @@ def test_upstream_errors_settle_at_zero(
     assert settled(gateway.spend()) == reserved(gateway.spend()) == 0
 
 
+def test_a_batch_that_may_have_started_keeps_its_reservation(
+    upstream: FakeUpstream, start_gateway: StartGateway
+) -> None:
+    """A 504 comes from something in between. The batch may be running."""
+    upstream.respond = lambda _: json_reply({"error": "Gateway Time-out"}, status=504)
+    gateway = start_gateway()
+    batch = {"requests": [{"custom_id": "one", "params": request()}]}
+
+    response = gateway.post(batch, "/v1/messages/batches")
+
+    assert response.status_code == 504
+    assert response.headers["x-should-retry"] == "false"
+    assert settled(gateway.spend()) == 0
+    assert reserved(gateway.spend()) > 0
+
+
 def test_gateway_crash_keeps_the_reservation(
     upstream: FakeUpstream, start_gateway: StartGateway
 ) -> None:
