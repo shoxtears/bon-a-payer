@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down migrate worker lint types test test-services test-chaos chaos ci demo demo-down report
+.PHONY: help setup up down migrate worker lint types test test-services test-chaos chaos ci gate demo demo-down report
 
 help: ## List the targets
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -38,7 +38,11 @@ test-chaos: ## Run the tests that kill processes
 chaos: ## Run the whole fault matrix and write reports/fault_matrix.json (make up first)
 	.venv/bin/python -m chaos run --out reports/fault_matrix.json
 
-ci: lint types test ## Lint, types and tests; needs no key and no Docker
+gate: ## Check the generated pages and compute the numbers again from the committed rows
+	.venv/bin/python -m bap.eval.report --check
+	.venv/bin/python -m bap.eval.gate
+
+ci: lint types test gate ## Lint, types, tests and the gate; needs no key and no Docker
 
 DEMO := docker compose --profile demo
 
@@ -53,5 +57,5 @@ demo-certificate: ## Certify the demo's thresholds for the code as it is now (no
 demo-down: ## Stop and remove the containers of the demo
 	$(DEMO) rm --stop --force worker gateway erp api
 
-report: ## Generate the reports (not built yet)
-	@echo "not built yet"; exit 1
+report: ## Write docs/EVALUATION.md, the generated blocks, the figures and reports/cv.md
+	.venv/bin/python -m bap.eval.report

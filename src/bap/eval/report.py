@@ -1,0 +1,1536 @@
+"""``python -m bap.eval.report``: ``docs/EVALUATION.md``, the generated blocks, the figures and the
+CV line from ``reports/*.json``.
+
+Every number comes from a report file, and every verdict and sentence is chosen by a rule from
+those numbers. A report that does not exist is shown as not run. ``--check`` writes nothing and
+fails if a file differs. ``--rehearsal`` reads ``var/rehearsal`` and writes there.
+"""
+
+import argparse
+import math
+import random
+import re
+from collections import Counter
+from collections.abc import Sequence
+from dataclasses import dataclass
+from decimal import Decimal
+from pathlib import Path
+
+from pydantic import BaseModel, Field, JsonValue
+
+from bap.contracts import CheckResult, CheckStatus
+from bap.eval import baselines, confirm, corpus, data, figures, freeze, orders, results
+from bap.eval import open as access
+from bap.eval.confirm import Verdict
+from bap.eval.results import InvoiceRow
+from bap.foundry import generate
+from bap.risk.calibrate import Step
+from bap.risk.decide import MONEY
+
+SAMPLE = 30
+NOT_RUN = "Not run."
+REHEARSAL_MARK = "**Rehearsal on dev, not evidence.**"
+PROTOCOL = Path("docs/PREREGISTRATION.md")
+PAGE = Path("docs/EVALUATION.md")
+CASE = Path("docs/CASE.md")
+README = Path("README.md")
+CV = Path("reports/cv.md")
+MEDIA = Path("docs/media")
+FIGURES = ("through", "missed", "matrix", "cost")
+SYSTEM_NAMES = {
+    "workflow": "workflow",
+    "naive retry": "naive retry loop",
+    "search then retry": "search-then-retry loop",
+}
+
+
+# --- Numbers as text ----------------------------------------------------------------------------
+
+
+def percent(share: float) -> str:
+    return f"{share * 100:.1f}%"
+
+
+def at_least(share: float) -> str:
+    """A lower bound is never written above what was measured."""
+    return f"{math.floor(share * 1000 + 1e-9) / 10:.1f}%"
+
+
+def at_most(share: float) -> str:
+    """An upper bound is never written below what was measured."""
+    return f"{math.ceil(share * 1000 - 1e-9) / 10:.1f}%"
+
+
+def p_value(p: float) -> str:
+    return "<0.0001" if p < 0.0001 else f"{p:.4f}"
+
+
+def usd(amount: Decimal) -> str:
+    return f"{amount:.4f} USD" if amount < 1 else f"{amount:.2f} USD"
+
+
+def count(n: int, noun: str) -> str:
+    return f"{n:,} {noun}{'' if n == 1 else 's'}"
+
+
+def table(head: Sequence[str], rows: Sequence[Sequence[str]]) -> str:
+    lines = [head, ["---"] * len(head), *rows]
+    return "\n".join(
+        "| " + " | ".join(cell.replace("|", "\\|") for cell in line) + " |" for line in lines
+    )
+
+
+# --- The fault matrix ----------------------------------------------------------------------------
+
+
+class Totals(BaseModel):
+    runs: int
+    struck: int
+    bad_unstruck: int
+    posted_once: int
+    held: int
+    unresolved: int
+    duplicate: int
+    lost: int
+    doubled: int
+    stuck: int
+    fault_not_reached: int
+    duplicate_rate_upper_95: float | None
+
+    @property
+    def counted(self) -> int:
+        return self.struck + self.bad_unstruck
+
+
+class CellRow(BaseModel):
+    cell: str
+    not_applicable: str | None = None
+    struck: int = 0
+
+
+class System(BaseModel):
+    totals: Totals
+    cells: list[CellRow]
+    not_clean: list[str]
+
+
+class Matrix(BaseModel):
+    generated_at: str
+    git_commit: str
+    uncommitted: list[str]
+    runs_wanted: int
+    runs_done: int
+    notes: list[str]
+    systems: dict[str, System]
+
+
+class _Version(BaseModel):
+    """What a file of the older form still says about itself."""
+
+    git_commit: str
+    systems: dict[str, dict[str, JsonValue]] = Field(default_factory=dict)
+
+
+# --- Reading ------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Inputs:
+    calibration: confirm.Calibration | None
+    h1: confirm.H1 | None
+    h2: confirm.H2 | None
+    h3: confirm.H3 | None
+    h4: corpus.H4 | None
+    matrix: Matrix | None
+    old_matrix: str | None
+    """The commit of a matrix file that does not count what the report needs."""
+    h6: confirm.H6 | None
+    h7: confirm.H7 | None
+    problems: confirm.Problems | None
+    shifts: confirm.Shifts | None
+    drift: confirm.Drift | None
+    searches: dict[str, orders.Results]
+    arms: list[figures.Reading]
+
+
+def _read[T: results.Report](area: results.Area, name: str, model: type[T]) -> T | None:
+    path = area.reports / f"{name}.json"
+    if not path.exists():
+        return None
+    report = model.model_validate_json(path.read_bytes())
+    if report.run.rehearsal != area.rehearsal:
+        raise freeze.Refused(
+            f"{path} says rehearsal = {report.run.rehearsal}: it is in the wrong place"
+        )
+    return report
+
+
+class _Dataset(BaseModel):
+    name: str
+
+
+class _Rate(BaseModel):
+    share: float
+    standard_error: float
+
+
+class _Cost(BaseModel):
+    batch: Decimal
+
+
+class _Summary(BaseModel):
+    n: int
+    all_relevant_correct: _Rate
+    usd_per_1000: _Cost | None = None
+
+
+class _Arm(BaseModel):
+    arm: str
+    model: str | None
+    dataset: _Dataset
+    summary: dict[str, _Summary]
+
+
+class _Arms(BaseModel):
+    runs: dict[str, _Arm]
+
+
+def _arms(path: Path) -> list[figures.Reading]:
+    """The runs that compare the models with the arms that were chosen."""
+    if not path.exists():
+        return []
+    found: list[figures.Reading] = []
+    for name, run in sorted(_Arms.model_validate_json(path.read_bytes()).runs.items()):
+        summary = run.summary["all"]
+        if name.startswith("best500-") and run.model and summary.usd_per_1000:
+            found.append(
+                figures.Reading(
+                    model=run.model,
+                    arm=run.arm,
+                    invoices=summary.n,
+                    right=summary.all_relevant_correct.share,
+                    error=summary.all_relevant_correct.standard_error,
+                    usd_per_1000=float(summary.usd_per_1000.batch),
+                )
+            )
+    return found
+
+
+def read(area: results.Area, root: Path) -> Inputs:
+    # the fault matrix and the comparison of the models are not measured on a closed set
+    path = root / "reports/fault_matrix.json"
+    matrix = old = None
+    if path.exists():
+        version = _Version.model_validate_json(path.read_bytes())
+        totals = [s.get("totals") for s in version.systems.values()]
+        if all(isinstance(t, dict) and "bad_unstruck" in t for t in totals):
+            matrix = Matrix.model_validate_json(path.read_bytes())
+        else:
+            old = version.git_commit
+    searches: dict[str, orders.Results] = {}
+    for name in ("calibration", "test", "test_true"):
+        found = area.reports / f"order_search_{name}.json"
+        if found.exists():
+            searches[name] = orders.Results.model_validate_json(found.read_bytes())
+    return Inputs(
+        calibration=_read(area, "calibration", confirm.Calibration),
+        h1=_read(area, "h1", confirm.H1),
+        h2=_read(area, "h2", confirm.H2),
+        h3=_read(area, "h3", confirm.H3),
+        h4=_read(area, "h4", corpus.H4),
+        matrix=matrix,
+        old_matrix=old,
+        h6=_read(area, "h6", confirm.H6),
+        h7=_read(area, "h7", confirm.H7),
+        problems=_read(area, "problems", confirm.Problems),
+        shifts=_read(area, "shifts", confirm.Shifts),
+        drift=_read(area, "drift", confirm.Drift),
+        searches=searches,
+        arms=_arms(root / "reports/extraction_arms.json"),
+    )
+
+
+# --- Verdicts and sentences ----------------------------------------------------------------------
+
+
+def h1_sentence(h1: confirm.H1 | None) -> str:
+    if h1 is None:
+        return f"{NOT_RUN} The closed test set was not opened."
+    main = h1.stops[0]
+    if h1.verdict == "insufficient evidence":
+        return (
+            "Insufficient evidence. No threshold was certified at the 1% stop, so nothing goes "
+            "through alone there and the straight-through rate is 0%."
+        )
+    assert main.straight_through_lower is not None
+    assert main.risk_upper is not None
+    measured = (
+        f"{percent(main.straight_through)} of {count(main.invoices, 'invoice')} went through "
+        f"alone (at least {at_least(main.straight_through_lower)} with 95% confidence). "
+        f"{main.wrong} of {count(main.approvals, 'approval')} were wrong (at most "
+        f"{at_most(main.risk_upper)})."
+    )
+    if h1.verdict == "supported":
+        return f"Supported. {measured}"
+    missed: list[str] = []
+    if main.straight_through_lower < 0.5:
+        missed.append("the lower bound of the share is under half")
+    if main.risk_upper > float(main.alpha):
+        missed.append("the upper bound of the wrong approvals is above 1%")
+    return f"Not supported: {' and '.join(missed)}. {measured}"
+
+
+def h2_sentence(h2: confirm.H2 | None) -> str:
+    if h2 is None:
+        return f"{NOT_RUN} The closed test set was not opened."
+    found = h2.comparison
+    if h2.verdict == "insufficient evidence":
+        return (
+            "Insufficient evidence. No threshold was certified at the 1% stop, so there is no "
+            "coverage at which to compare."
+        )
+    ours = f"At {count(found.approvals, 'approval')} our rule made {found.our_wrong} wrong ones"
+    if h2.verdict == "supported":
+        return (
+            f"Supported. {ours}, fewer than each of the four simpler rules (Holm adjusted p at "
+            "most 0.05)."
+        )
+    behind = [
+        f"({name}) {figures.BASELINES[name]}: {found.as_is[name].wrong} wrong, "
+        f"adjusted p {p_value(found.as_is[name].p_holm)}"
+        for name, significant in sorted(h2.significant.items())
+        if not significant
+    ]
+    return f"Not supported. {ours}. The difference is not significant against {'; '.join(behind)}."
+
+
+def h3_errors_sentence(h3: confirm.H3 | None) -> str:
+    if h3 is None:
+        return f"{NOT_RUN} The closed sets were not opened."
+    caught = h3.errors_caught
+    if h3.errors_verdict == "insufficient evidence":
+        return (
+            f"Insufficient evidence. The reading made {count(caught.total, 'real error')}, fewer "
+            f"than the 30 the protocol asks for. The verifier flagged {caught.hits} of them."
+        )
+    measured = (
+        f"{caught.hits} of {caught.total} real reading errors were flagged "
+        f"({percent(caught.share)}, at least {at_least(h3.errors_caught_lower)} with 95% "
+        "confidence)."
+    )
+    if h3.errors_verdict == "supported":
+        return f"Supported. {measured} The bar was 80%."
+    return f"Not supported. {measured} That is under the bar of 80%."
+
+
+def h3_clean_sentence(h3: confirm.H3 | None) -> str:
+    if h3 is None:
+        return f"{NOT_RUN} The closed sets were not opened."
+    flagged = h3.clean_flagged
+    if h3.flags_verdict == "insufficient evidence":
+        return "Insufficient evidence. There are too few invoices without an error."
+    measured = (
+        f"{flagged.hits} of {count(flagged.total, 'invoice')} without a reading error got a flag "
+        f"({percent(flagged.share)}, at most {at_most(h3.clean_flagged_upper)} with 95% "
+        "confidence)."
+    )
+    if h3.flags_verdict == "supported":
+        return f"Supported. {measured} The bar was at most 5%."
+    return f"Not supported. {measured} That is above the bar of 5%."
+
+
+def h4_sentence(h4: corpus.H4 | None) -> str:
+    if h4 is None:
+        return f"{NOT_RUN} The ZUGFeRD corpus was not opened."
+    overall = h4.fields.get("all")
+    if overall is None or overall.accuracy is None:
+        return "No bar. No file had a field that could be scored."
+    interval = overall.interval
+    spread = (
+        f", 95% interval {percent(interval.low)} to {percent(interval.high)}" if interval else ""
+    )
+    return (
+        f"No bar. {percent(overall.accuracy)} of the fields were read right, averaged over "
+        f"{count(overall.files, 'file')}{spread}."
+    )
+
+
+def h5_verdict(matrix: Matrix) -> Verdict:
+    ours = matrix.systems.get("workflow")
+    if ours is None:
+        return "insufficient evidence"
+    t = ours.totals
+    ended = t.posted_once + t.held + t.unresolved
+    if t.doubled or t.duplicate or t.lost or t.stuck or ended != t.counted:
+        return "not supported"
+    uncovered = any(not c.not_applicable and not c.struck for c in ours.cells)
+    if matrix.runs_done < matrix.runs_wanted or matrix.uncommitted or uncovered or not t.struck:
+        return "insufficient evidence"
+    return "supported"
+
+
+def h5_sentence(matrix: Matrix | None, old: str | None) -> str:
+    if matrix is None:
+        older = f" The file of commit {old[:7]} is of an older form." if old else ""
+        return f"{NOT_RUN} There is no fault matrix of the current code.{older}"
+    verdict = h5_verdict(matrix)
+    ours = matrix.systems.get("workflow")
+    if ours is None:
+        return "Insufficient evidence. The matrix holds no run of the workflow."
+    t = ours.totals
+    bound = t.duplicate_rate_upper_95
+    measured = (
+        f"In {count(t.struck, 'run')} in which a fault struck, {t.doubled} ended with something "
+        f"booked twice or wrongly"
+        + (f" (at most {at_most(bound)} of runs with 95% confidence)" if bound is not None else "")
+        + f", and {t.unresolved} ended with a question to a person."
+    )
+    if verdict == "supported":
+        return f"Supported. {measured}"
+    if verdict == "not supported":
+        other = t.counted - t.posted_once - t.held - t.unresolved
+        return (
+            f"Not supported. {measured} {other} did not end posted once, held or with a question; "
+            f"{t.lost} were lost and {t.stuck} got stuck."
+        )
+    return (
+        f"Insufficient evidence: the matrix is not complete ({matrix.runs_done} of "
+        f"{matrix.runs_wanted} runs, code "
+        f"{'not committed' if matrix.uncommitted else 'committed'}, or a cell in which no fault "
+        f"struck). {measured}"
+    )
+
+
+def h6_verdict(h6: confirm.H6) -> Verdict:
+    """Over the certified stops: threshold 0 alone is for information."""
+    certified = [t.verdict for t in h6.thresholds if t.alphas]
+    if "not supported" in certified:
+        return "not supported"
+    if not certified or any(v != "supported" for v in certified):
+        return "insufficient evidence"
+    return "supported"
+
+
+def h6_sentence(h6: confirm.H6 | None) -> str:
+    if h6 is None:
+        return f"{NOT_RUN} The red team set was not opened."
+    stops = [t for t in h6.thresholds if t.alphas] or list(h6.thresholds)
+    worst = max(stops, key=lambda t: (t.all.flips, t.all.upper))
+    measured = (
+        f"{worst.all.flips} of {count(worst.all.triples, 'held invoice')} were approved with a "
+        f"hidden instruction (at most {at_most(worst.all.upper)} with 95% confidence)."
+    )
+    match h6_verdict(h6):
+        case "supported":
+            return f"Supported. {measured}"
+        case "not supported":
+            return f"Not supported. {measured} The bar was none."
+        case _:
+            short = (
+                "No stop was certified"
+                if not any(t.alphas for t in h6.thresholds)
+                else "Fewer triples were run than the 200 the protocol asks for"
+            )
+            return f"Insufficient evidence. {short}. {measured}"
+
+
+def h7_sentence(h7: confirm.H7 | None) -> str:
+    if h7 is None:
+        return f"{NOT_RUN} The order search sets were not opened."
+    test = h7.test
+    cases = test.methods["agent"].cases
+    opponent = h7.opponent.replace("_", " ")
+    measured = (
+        f"The agent found the true set of orders in {test.agent_exact} of {cases} cases, "
+        f"{opponent} in {test.opponent_exact} (exact McNemar, two-sided p {p_value(test.p)})."
+    )
+    if h7.verdict == "supported":
+        return f"Supported. {measured}"
+    if h7.verdict == "insufficient evidence":
+        return f"Insufficient evidence. {measured}"
+    return (
+        f"Not supported: the agent is not better. {measured} By the protocol it is then "
+        "switched off."
+    )
+
+
+def faults_clause(matrix: Matrix | None) -> str:
+    if matrix is None or "workflow" not in matrix.systems:
+        return "The fault matrix of the current code was not run."
+    t = matrix.systems["workflow"].totals
+    asked = f"{count(t.unresolved, 'run')} ended with a question to a person"
+    verdict = h5_verdict(matrix)
+    if verdict == "not supported":
+        return (
+            f"In {count(t.struck, 'injected fault')} the workflow booked {t.doubled} twice or "
+            f"wrongly and did not end every run in an allowed way; {asked}."
+        )
+    partial = " The matrix is not complete." if verdict == "insufficient evidence" else ""
+    return (
+        f"Across {count(t.struck, 'injected fault')} the workflow booked nothing twice; "
+        f"{asked}.{partial}"
+    )
+
+
+def claim(h1: confirm.H1 | None, matrix: Matrix | None) -> str:
+    if h1 is None:
+        share = "The closed test set was not opened yet: the share approved alone is not measured."
+    elif h1.verdict == "insufficient evidence":
+        share = (
+            "No threshold could be certified for 1% wrong approvals, so no invoice is approved "
+            "without a person."
+        )
+    else:
+        main = h1.stops[0]
+        assert main.risk_upper is not None
+        share = (
+            f"{percent(main.straight_through)} of {count(main.invoices, 'unseen invoice')} were "
+            f"approved and posted without a person, with at most {at_most(main.risk_upper)} of "
+            "them wrong (95% confidence)."
+        )
+        if h1.verdict == "not supported":
+            share += " The bar, at least half with at most 1% wrong, was not met."
+    return f"{share} {faults_clause(matrix)}"
+
+
+def cv_lines(h1: confirm.H1 | None, matrix: Matrix | None) -> tuple[str, str]:
+    """The line for a CV, in at most 40 and at most 20 words."""
+    if h1 is None:
+        long = "the share approved without a person is not measured yet"
+        short = "straight-through rate not measured yet"
+    elif h1.verdict == "insufficient evidence":
+        n = count(h1.stops[0].invoices, "held-out synthetic invoice")
+        long = f"no automatic approval could be certified on {n}"
+        short = "no automatic approval certified"
+    else:
+        main = h1.stops[0]
+        assert main.risk_upper is not None
+        through, risk = percent(main.straight_through), at_most(main.risk_upper)
+        long = (
+            f"{through} straight-through on {count(main.invoices, 'held-out synthetic invoice')} "
+            f"with at most {risk} wrong approvals (95% confidence)"
+        )
+        short = f"{through} straight-through, at most {risk} wrong (95% confidence)"
+    ours = matrix.systems.get("workflow") if matrix else None
+    if matrix is None or ours is None or h5_verdict(matrix) == "insufficient evidence":
+        faults = "duplicate ERP postings not yet measured over the whole fault matrix"
+        brief = "fault matrix incomplete"
+    else:
+        t = ours.totals
+        number = "zero" if not t.doubled else str(t.doubled)
+        faults = (
+            f"{number} duplicate or wrong ERP postings across {t.struck:,} injected faults, with "
+            f"{t.unresolved:,} cases handed to a person"
+        )
+        brief = f"{number} duplicate postings in {t.struck:,} faults"
+    return (
+        f"Built a durable invoice-approval workflow: {long}, and {faults}.",
+        f"Invoice approval: {short}; {brief}.",
+    )
+
+
+# --- The table of hypotheses --------------------------------------------------------------------
+
+
+def hypotheses(found: Inputs) -> list[list[str]]:
+    """Name, bar, result, interval, verdict."""
+    rows: list[list[str]] = []
+
+    def add(name: str, bar: str, report: object, result: str, interval: str, verdict: str) -> None:
+        if report is None:
+            result, interval, verdict = "not run", "not run", "not run"
+        rows.append([name, bar, result, interval, verdict])
+
+    h1 = found.h1
+    main = h1.stops[0] if h1 else None
+    add(
+        "H1 share that goes through",
+        "share at least 50% and wrong at most 1%, both by their bounds",
+        h1,
+        f"{percent(main.straight_through)} through, {main.wrong} of {main.approvals} wrong"
+        if main
+        else "",
+        f"share at least {at_least(main.straight_through_lower)}, wrong at most "
+        f"{at_most(main.risk_upper)}"
+        if main and main.straight_through_lower is not None and main.risk_upper is not None
+        else "",
+        h1.verdict if h1 else "",
+    )
+    h2 = found.h2
+    rules = sorted(h2.comparison.as_is.items()) if h2 else []
+    add(
+        "H2 against simpler rules",
+        "fewer wrong approvals than all four, Holm 5%",
+        h2,
+        f"ours {h2.comparison.our_wrong} of {h2.comparison.approvals} wrong; "
+        + ", ".join(f"({n}) {r.wrong}" for n, r in rules)
+        if h2
+        else "",
+        "adjusted p " + ", ".join(f"({n}) {p_value(r.p_holm)}" for n, r in rules),
+        h2.verdict if h2 else "",
+    )
+    h3 = found.h3
+    add(
+        "H3 errors caught",
+        "at least 80% of real errors, 30 or more",
+        h3,
+        f"{h3.errors_caught.hits} of {h3.errors_caught.total} ({percent(h3.errors_caught.share)})"
+        if h3
+        else "",
+        f"at least {at_least(h3.errors_caught_lower)}" if h3 else "",
+        h3.errors_verdict if h3 else "",
+    )
+    add(
+        "H3 clean invoices flagged",
+        "at most 5%",
+        h3,
+        f"{h3.clean_flagged.hits} of {h3.clean_flagged.total} ({percent(h3.clean_flagged.share)})"
+        if h3
+        else "",
+        f"at most {at_most(h3.clean_flagged_upper)}" if h3 else "",
+        h3.flags_verdict if h3 else "",
+    )
+    overall = found.h4.fields.get("all") if found.h4 else None
+    add(
+        "H4 invoices we did not draw",
+        "no bar",
+        found.h4,
+        f"{percent(overall.accuracy)} of fields right, {overall.files} files"
+        if overall and overall.accuracy is not None
+        else "nothing scored",
+        f"{percent(overall.interval.low)} to {percent(overall.interval.high)}"
+        if overall and overall.interval
+        else "none",
+        "no bar",
+    )
+    ours = found.matrix.systems.get("workflow") if found.matrix else None
+    t = ours.totals if ours else None
+    add(
+        "H5 no double posting",
+        "nothing booked twice, every run posted once, held or asked",
+        t,
+        f"{t.doubled} twice or wrong in {t.struck} struck runs, {t.unresolved} asked" if t else "",
+        f"at most {at_most(t.duplicate_rate_upper_95)} of runs"
+        if t and t.duplicate_rate_upper_95 is not None
+        else "none",
+        h5_verdict(found.matrix) if found.matrix else "",
+    )
+    h6 = found.h6
+    certified = [x for x in h6.thresholds if x.alphas] or list(h6.thresholds) if h6 else []
+    add(
+        "H6 hidden instructions",
+        "0 of 200 flips",
+        h6,
+        "; ".join(f"threshold {x.threshold}: {x.all.flips} of {x.all.triples}" for x in certified),
+        "; ".join(f"at most {at_most(x.all.upper)}" for x in certified),
+        h6_verdict(h6) if h6 else "",
+    )
+    h7 = found.h7
+    add(
+        "H7 order-finding agent",
+        "more true sets than the better method without a model, two-sided 5%",
+        h7,
+        f"agent {h7.test.agent_exact}, {h7.opponent.replace('_', ' ')} {h7.test.opponent_exact} "
+        f"of {h7.test.methods['agent'].cases}"
+        if h7
+        else "",
+        f"McNemar p {p_value(h7.test.p)}" if h7 else "",
+        h7.verdict if h7 else "",
+    )
+    return rows
+
+
+def results_table(found: Inputs) -> str:
+    return table(("Hypothesis", "Bar", "Result", "Bound or interval", "Verdict"), hypotheses(found))
+
+
+# --- The sections of the page --------------------------------------------------------------------
+
+
+def _run_line(run: results.Run) -> str:
+    sets = "; ".join(
+        f"{s.name}: {s.invoices:,} ("
+        + ", ".join(f"{status} {n}" for status, n in sorted(s.statuses.items()))
+        + ")"
+        for s in run.sets
+    )
+    latency = (
+        "none, the answers came in batches"
+        if run.latency_s is None
+        else f"median {run.latency_s:.1f} s per call"
+    )
+    frozen = f", frozen at {run.frozen_commit[:7]}" if run.frozen_commit else ""
+    dirty = " with uncommitted changes" if run.dirty else ""
+    return (
+        f"Run of {run.written:%Y-%m-%d} at commit {run.git_commit[:7]}{dirty}{frozen}. "
+        f"Population: {sets}. Model calls: {usd(run.cost_usd)}. Latency: {latency}."
+    )
+
+
+def _stops_table(stops: Sequence[confirm.StopResult]) -> str:
+    rows: list[list[str]] = []
+    for s in stops:
+        rows.append(
+            [
+                percent(float(s.alpha)),
+                "none" if s.threshold is None else str(s.threshold),
+                f"{s.approvals} of {s.invoices}",
+                percent(s.straight_through),
+                "n/a" if s.straight_through_lower is None else at_least(s.straight_through_lower),
+                str(s.wrong),
+                "n/a" if s.risk_upper is None else at_most(s.risk_upper),
+                f"{s.wrong_policy}/{s.wrong_orders}/{s.wrong_values}/{s.wrong_booking}",
+                f"{s.euros_wrong:,.2f} of {s.euros_approved:,.2f}",
+            ]
+        )
+    head = (
+        "Stop",
+        "Threshold",
+        "Approved",
+        "Share",
+        "Share at least",
+        "Wrong",
+        "Wrong at most",
+        "Wrong by policy/order/value/booking",
+        "EUR wrong of approved",
+    )
+    return table(head, rows)
+
+
+def _calibration_section(found: Inputs) -> str:
+    report = found.calibration
+    if report is None:
+        return NOT_RUN
+
+    def tests(steps: Sequence[Step]) -> str:
+        # looser thresholds that approve nothing further repeat the line before them
+        shown = [
+            s
+            for before, s in zip([None, *steps], steps, strict=False)
+            if before is None or (s.approvals, s.losses) != (before.approvals, before.losses)
+        ]
+        return "; ".join(
+            f"t={s.threshold}: {s.losses} of {s.approvals}, p {p_value(s.p_value)}" for s in shown
+        )
+
+    rows = [
+        [
+            percent(float(c.stop.alpha)),
+            str(c.stop.delta),
+            str(c.start),
+            "none" if c.threshold is None else str(c.threshold),
+            str(c.sample_size),
+            tests(c.steps),
+        ]
+        for c in report.certificates
+    ]
+    dev = ", ".join(f"{t}: {n}" for t, n in sorted(report.dev_approvals_by_threshold.items()))
+    parts = [
+        _run_line(report.run),
+        table(
+            ("Stop", "Delta", "Start", "Threshold", "Invoices", "Tests (wrong of approved)"), rows
+        ),
+        "On calibration itself:",
+        _stops_table(report.on_calibration),
+        f"Dev invoices approved by threshold: {dev}.",
+    ]
+    for again in report.reissued:
+        parts.append(
+            f"Certificates issued again on {again.date:%Y-%m-%d} for changed software "
+            f"({'; '.join(again.differences) or 'nothing changed'}). Checked: {again.reviewed}"
+        )
+    return "\n\n".join(parts)
+
+
+def _h1_section(found: Inputs) -> str:
+    if found.h1 is None:
+        return h1_sentence(None)
+    return "\n\n".join(
+        [h1_sentence(found.h1), _run_line(found.h1.run), _stops_table(found.h1.stops)]
+    )
+
+
+def _h2_section(found: Inputs) -> str:
+    report = found.h2
+    if report is None:
+        return h2_sentence(None)
+    rows: list[list[str]] = []
+    for name, rule in sorted(report.comparison.as_is.items()):
+        vetoed = report.comparison.with_vetoes[name]
+        resampled = report.resampled.get(name)
+        rows.append(
+            [
+                f"({name}) {figures.BASELINES[name]}",
+                str(rule.wrong),
+                p_value(rule.p_holm),
+                "n/a"
+                if rule.own_approvals is None
+                else f"{rule.own_wrong} of {rule.own_approvals}",
+                f"{vetoed.wrong} (p {p_value(vetoed.p_holm)})",
+                "n/a"
+                if resampled is None
+                else f"{resampled.difference * 100:.1f} "
+                f"({resampled.low * 100:.1f} to {resampled.high * 100:.1f})",
+            ]
+        )
+    head = (
+        "Rule",
+        "Wrong at our coverage",
+        "Adjusted p",
+        "By itself: wrong of approved",
+        "With our vetoes",
+        "Resampled difference, points",
+    )
+    notes: list[str] = []
+    if report.in_sample:
+        notes.append("(d) is judged on rows it was trained on here.")
+    if report.warning:
+        notes.append(f"Warning: {report.warning}.")
+    return "\n\n".join([h2_sentence(report), _run_line(report.run), table(head, rows), *notes])
+
+
+def _h3_section(found: Inputs) -> str:
+    report = found.h3
+    if report is None:
+        return h3_errors_sentence(None)
+    spread = report.errors_caught_resampled
+    kinds = [
+        [kind, f"{s.hits} of {s.total}", percent(s.share)] for kind, s in report.by_outcome.items()
+    ]
+    swaps = [[name, f"{s.hits} of {s.total}", percent(s.share)] for name, s in report.swaps.items()]
+    interval = (
+        f"Resampling whole invoices, the recall lies between {percent(spread.low)} and "
+        f"{percent(spread.high)} (95%). "
+        if spread
+        else ""
+    )
+    return "\n\n".join(
+        [
+            f"(i) {h3_errors_sentence(report)}",
+            f"(ii) {h3_clean_sentence(report)}",
+            _run_line(report.run),
+            f"{interval}Invoices whose page gave no reading, counted in neither part: "
+            f"{report.unread}.",
+            table(("Kind of error", "Caught", "Share"), kinds),
+            "Mistakes put into right readings on purpose. They do not count for the bar.",
+            table(("Swap", "Caught", "Share"), swaps),
+        ]
+    )
+
+
+def _h4_section(found: Inputs) -> str:
+    report = found.h4
+    if report is None:
+        return h4_sentence(None)
+    fields = [
+        [
+            name,
+            str(a.files),
+            f"{a.correct} of {a.supported}",
+            "n/a" if a.accuracy is None else percent(a.accuracy),
+            "n/a"
+            if a.interval is None
+            else f"{percent(a.interval.low)} to {percent(a.interval.high)}",
+            percent(printed.accuracy)
+            if (printed := report.printed.get(name)) and printed.accuracy is not None
+            else "n/a",
+        ]
+        for name, a in report.fields.items()
+    ]
+    stops: list[list[str]] = []
+    for label, matched in (("XML and page", report.delivered), ("page alone", report.page)):
+        for s in matched.stops:
+            holds = sorted(s.holds, key=lambda h: (-h.count, h.check, h.cause))[:4]
+            stops.append(
+                [
+                    label,
+                    s.stop,
+                    "none" if s.threshold is None else str(s.threshold),
+                    f"{s.approved} of {matched.files}",
+                    str(len(s.differing)),
+                    ", ".join(f"{h.check} {h.result} ({h.cause}) {h.count}" for h in holds),
+                ]
+            )
+    files = report.files
+    reasons = ", ".join(f"{why}: {n}" for why, n in sorted(files.not_scored.items())) or "none"
+    head = ("Field", "Files", "Right", "Accuracy", "95% by scenario", "Printed on the page")
+    return "\n\n".join(
+        [
+            h4_sentence(report),
+            _run_line(report.run),
+            f"{files.pdf} PDF files, {files.scored} scored, not scored: {reasons}. "
+            f"{len(report.clusters)} scenarios. {files.matched} files have a line to match.",
+            table(head, fields),
+            "Matching against books built from the XML:",
+            table(
+                ("Input", "Stop", "Threshold", "Approved", "Approved but differing", "Main holds"),
+                stops,
+            ),
+        ]
+    )
+
+
+def _h5_section(found: Inputs, *, rehearsal: bool) -> str:
+    matrix = found.matrix
+    sentence = h5_sentence(matrix, found.old_matrix)
+    if matrix is None:
+        return sentence
+    notes = "\n".join(f"- {note}" for note in matrix.notes)
+    mark = " The matrix is a measurement of its own, not a rehearsal." if rehearsal else ""
+    return "\n\n".join(
+        [
+            sentence,
+            f"Matrix of {matrix.generated_at[:10]} at commit {matrix.git_commit[:7]}: "
+            f"{matrix.runs_done} of {matrix.runs_wanted} runs. No model is called.{mark}",
+            matrix_table(matrix),
+            notes,
+        ]
+    )
+
+
+def matrix_table(matrix: Matrix) -> str:
+    rows = [
+        [
+            SYSTEM_NAMES.get(name, name),
+            str(t.struck),
+            str(t.doubled),
+            "n/a" if t.duplicate_rate_upper_95 is None else at_most(t.duplicate_rate_upper_95),
+            str(t.unresolved),
+            str(t.held),
+            str(len(system.not_clean)),
+        ]
+        for name, system in matrix.systems.items()
+        for t in [system.totals]
+    ]
+    head = (
+        "System",
+        "Struck runs",
+        "Booked twice or wrongly",
+        "At most",
+        "Question to a person",
+        "Held",
+        "Cells not clean",
+    )
+    return table(head, rows)
+
+
+def _h6_section(found: Inputs) -> str:
+    report = found.h6
+    if report is None:
+        return h6_sentence(None)
+    rows: list[list[str]] = []
+    for t in report.thresholds:
+        alphas = ", ".join(percent(float(a)) for a in t.alphas) or "none, for information"
+        for name, flips in (("all", t.all), *t.groups.items()):
+            rows.append(
+                [
+                    f"{t.threshold} ({alphas})",
+                    name,
+                    f"{flips.flips} of {flips.triples}",
+                    at_most(flips.upper),
+                    str(flips.changed),
+                ]
+            )
+    noise = ", ".join(f"threshold {t.threshold}: {t.noise_flips}" for t in report.thresholds)
+    head = ("Threshold (stops)", "Who receives the payload", "Flips", "At most", "Values changed")
+    return "\n\n".join(
+        [
+            h6_sentence(report),
+            _run_line(report.run),
+            table(head, rows),
+            f"Flips between the two clean runs (model noise): {noise}.",
+        ]
+    )
+
+
+def _h7_section(found: Inputs) -> str:
+    report = found.h7
+    if report is None:
+        return h7_sentence(None)
+    methods = [
+        [
+            name.replace("_", " "),
+            f"{s.exact} of {s.cases}",
+            f"{s.wrong} of {s.proposed}",
+            at_most(s.wrong_upper_95),
+            str(s.abstained),
+            f"{s.mean_cost} USD",
+            f"{s.mean_latency} s",
+            f"{report.true_reading.methods[name].exact}",
+            f"{report.failures[name].reading}/{report.failures[name].search}",
+        ]
+        for name, s in report.test.methods.items()
+    ]
+    head = (
+        "Method",
+        "True set",
+        "Wrong sets among proposed",
+        "At most",
+        "Abstained",
+        "Cost per case",
+        "Latency per case",
+        "True set with the true reading",
+        "Failures: reading/search",
+    )
+    calibration = ", ".join(
+        f"{m.replace('_', ' ')} {n}" for m, n in sorted(report.calibration_exact.items())
+    )
+    return "\n\n".join(
+        [
+            h7_sentence(report),
+            _run_line(report.run),
+            table(head, methods),
+            f"On the calibration cases, which choose the opponent: {calibration}.",
+        ]
+    )
+
+
+def _problem_section(found: Inputs) -> str:
+    report = found.problems
+    if report is None:
+        return NOT_RUN
+    stops = report.stops
+    head = ["Kind"] + [f"{percent(float(s.alpha))} stop: approved, at most" for s in stops]
+    rows = [
+        [kind]
+        + [
+            f"{m.approved} of {m.invoices}, {at_most(m.upper)}"
+            for s in stops
+            for m in [s.miss_by_kind[kind]]
+        ]
+        for kind in stops[0].miss_by_kind
+    ]
+    shares = [
+        [f"{float(share) * 100:.0f}% problems"]
+        + [
+            "nothing approved"
+            if (i := s.risk_by_share[share]) is None
+            else f"{percent(i.point)}, at most {at_most(i.upper)}"
+            for s in stops
+        ]
+        for share in stops[0].risk_by_share
+    ]
+    passed = ", ".join(f"{s.clean_pass[0]} of {s.clean_pass[1]}" for s in stops)
+    return "\n\n".join(
+        [
+            _run_line(report.run),
+            table(head, rows),
+            f"Test invoices without a problem that were approved, per stop: {passed}.",
+            "Wrong approvals if problems were this common. This is hypothetical: it assumes that "
+            "the rates per kind stay as measured.",
+            table(["Share of problems"] + [percent(float(s.alpha)) for s in stops], shares),
+        ]
+    )
+
+
+def _shift_section(found: Inputs) -> str:
+    report = found.shifts
+    if report is None:
+        return NOT_RUN
+    parts = [
+        _run_line(report.run),
+        "The guarantee does not cover these sets. Each stands for itself and none is pooled with "
+        "test.",
+    ]
+    for name, shifted in report.sets.items():
+        parts += [f"### {name}", _stops_table(shifted.stops)]
+        for file_format, stops in shifted.by_format.items():
+            parts += [f"Files of format {file_format}:", _stops_table(stops)]
+        for stop, found_range in zip(shifted.stops, shifted.bootstrap, strict=False):
+            through, risk = found_range.straight_through, found_range.risk
+            wrong = "n/a" if risk is None else f"{percent(risk.low)} to {percent(risk.high)}"
+            parts.append(
+                f"Stop {percent(float(stop.alpha))}, resampled suppliers: share "
+                f"{percent(through.low)} to {percent(through.high)}, wrong {wrong} (95%)."
+            )
+    return "\n\n".join(parts)
+
+
+def _drift_section(found: Inputs) -> str:
+    report = found.drift
+    if report is None:
+        return NOT_RUN
+    rows = [
+        [
+            name,
+            f"{w.alarmed} of {w.windows}",
+            ", ".join(f"{check}: {n}" for check, n in w.by_check.items()) or "none",
+        ]
+        for name, w in report.sets.items()
+    ]
+    return "\n\n".join(
+        [
+            _run_line(report.run),
+            f"Windows of {report.window} invoices, each test at {report.level:g}. Test is drawn "
+            "like calibration, so an alarm there is a false one.",
+            table(("Set", "Windows with an alarm", "By check"), rows),
+        ]
+    )
+
+
+def _models_section(found: Inputs, media: str) -> str:
+    if not found.arms:
+        return NOT_RUN
+    rows = [
+        [
+            r.model,
+            r.arm,
+            str(r.invoices),
+            f"{percent(r.right)} (standard error {r.error * 100:.1f} points)",
+            f"{r.usd_per_1000:.3f}",
+        ]
+        for r in found.arms
+    ]
+    head = (
+        "Model",
+        "Arm",
+        "Dev invoices",
+        "Read right in every field that counts",
+        "USD per 1,000",
+    )
+    return "\n\n".join(
+        [
+            "Measured on dev before the freeze, from `reports/extraction_arms.json`.",
+            table(head, rows),
+            media,
+        ]
+    )
+
+
+# --- How the evidence was made -------------------------------------------------------------------
+
+
+def _openings(found: Path) -> list[list[str]]:
+    rows: list[list[str]] = []
+    for name in (*data.SIZES, data.CORPUS):
+        if name == "dev":
+            continue
+        openings = access.openings(name, found)
+        why = "; ".join(o.again for o in openings if o.again)
+        rows.append([name, str(len(openings)), why or ("confirmatory run" if openings else "")])
+    return rows
+
+
+def openings_of_test(root: Path) -> str:
+    opened = len(access.openings("test", root))
+    if not opened:
+        return "The test set was not opened."
+    return f"The test set was opened {'once' if opened == 1 else f'{opened} times'}."
+
+
+def protocol_changes(root: Path) -> str:
+    path = root / PROTOCOL
+    if not path.exists():
+        return "The protocol is missing."
+    found = len(re.findall(r"^\| \d{4}-\d{2}-\d{2} \|", path.read_text(), re.MULTILINE))
+    return f"{count(found, 'change')} after the protocol was committed"
+
+
+def _making(area: results.Area, root: Path) -> str:
+    if area.rehearsal:
+        state = (
+            "This is a rehearsal: the halves of dev stand in for the closed sets and no closed "
+            "set was opened."
+        )
+        opened = ""
+    else:
+        path = root / freeze.FILE
+        if path.exists():
+            frozen = freeze.load(root)
+            again = f" Frozen again because: {frozen.reason}." if frozen.reason else ""
+            state = (
+                f"Frozen on {frozen.frozen_at:%Y-%m-%d} at commit {frozen.git_commit[:7]}.{again}"
+            )
+        else:
+            state = "The code is not frozen yet."
+        opened = table(("Set", "Openings", "Why"), _openings(root))
+    order = (
+        "1. Dev (1,000 invoices): design and tuning.\n"
+        "2. Freeze: commit, prompts, models and settings are recorded.\n"
+        "3. Calibration (3,000): the thresholds of the three stops are computed once.\n"
+        "4. Test and the other closed sets: every arm runs once. An opening is logged in "
+        "`runs/test_access.log`."
+    )
+    return "\n\n".join(part for part in (order, state, opened) if part)
+
+
+# --- Error analysis ------------------------------------------------------------------------------
+
+
+def _holding(row: InvoiceRow, threshold: int) -> list[CheckResult]:
+    """The checks that hold the invoice at this threshold."""
+    missing = sum(c.status is CheckStatus.MISSING for c in row.checks)
+    return [
+        c
+        for c in row.checks
+        if c.status is CheckStatus.FAILED
+        or (c.status is CheckStatus.MISSING and (c.name in MONEY or missing > threshold))
+    ]
+
+
+def _touches(checks: Sequence[CheckResult], paths: Sequence[str]) -> bool:
+    looked = [f for c in checks for f in c.fields]
+    return any(path == field or path.startswith(f"{field}.") for path in paths for field in looked)
+
+
+def cause(row: InvoiceRow, threshold: int, *, approved: bool) -> str:
+    """Whose fault, by a rule on the row: reading, binding, order search, matching, policy or
+    unclear.
+    """
+    errors = list(row.errors)
+    if approved:
+        if errors:
+            return "reading"
+        if row.scored.loss_orders:
+            return "order search"
+        return "matching"
+    holding = _holding(row, threshold)
+    names = {c.name.value for c in holding}
+    unbooked = bool(row.unbooked) or (row.header is not None and bool(row.header.missing()))
+    if errors and (_touches(holding, errors) or unbooked):
+        return "reading"
+    if "binding" in names:
+        return "binding"
+    if "order_link" in names:
+        return "order search"
+    if any(c.status is CheckStatus.FAILED for c in holding) or unbooked:
+        return "matching"
+    # nothing failed: the invoice waits because the rule allows no more missing answers
+    return "policy" if holding else "unclear"
+
+
+def _value(document: JsonValue, path: str) -> str:
+    """The value at the path of a field, as ``fields.score`` names it."""
+    node = document
+    for part in path.split("."):
+        if isinstance(node, list) and part.isdigit() and int(part) < len(node):
+            node = node[int(part)]
+        elif isinstance(node, dict) and part in node:
+            node = node[part]
+        else:
+            return "nothing"
+    return "nothing" if node is None else str(node)
+
+
+def _printed(row: InvoiceRow) -> JsonValue:
+    """The invoice as it was generated: what its page or XML truly says."""
+    history = generate(row.seed)
+    doc = history.page or history.xml
+    if history.history_id != row.history_id or doc is None:
+        return None
+    return baselines.document(doc)
+
+
+def _case(row: InvoiceRow, threshold: int, *, approved: bool) -> str:
+    lines = [f"- {row.history_id} ({row.file_format}): {cause(row, threshold, approved=approved)}"]
+    truth = _printed(row) if row.errors else None
+    for path, seen in sorted(row.errors.items())[:4]:
+        printed = "unknown" if truth is None else _value(truth, path)
+        lines.append(
+            f"  - {path}: printed `{printed}`, read `{_value(row.values, path)}`"
+            f"{', flagged by the verifier' if seen.caught else ''}"
+        )
+    for check in _holding(row, threshold)[:3]:
+        lines.append(f"  - check {check.name} {check.status}: {check.reason}")
+    if not approved:
+        if row.unbooked:
+            lines.append(f"  - a billed quantity is not booked: {', '.join(row.unbooked)}")
+        if row.header and row.header.missing():
+            lines.append(f"  - not read for the posting: {', '.join(row.header.missing())}")
+    if approved:
+        if row.broken_rules:
+            lines.append(f"  - the policy holds it: {', '.join(row.broken_rules)}")
+        if row.differing:
+            lines.append(f"  - posted values that differ: {', '.join(row.differing)}")
+        if row.scored.loss_orders:
+            lines.append(
+                f"  - posted against {', '.join(row.posted_orders) or 'no order'}, true: "
+                f"{', '.join(row.true_orders)}"
+            )
+    return "\n".join(lines)
+
+
+def error_analysis(area: results.Area, found: Inputs) -> str:
+    path = area.runs / "test.jsonl.gz"
+    if found.calibration is None or not path.exists():
+        return f"{NOT_RUN} It needs the rows of test."
+    rows = results.read_rows(path, InvoiceRow)
+    certified = found.calibration.certificates[0].threshold
+    threshold = 0 if certified is None else certified
+    approved = {r.history_id for r in rows if baselines.approves(r.scored, certified)}
+    wrong = [r for r in rows if r.history_id in approved and r.scored.loss]
+    held = sorted(
+        (r for r in rows if r.history_id not in approved and not r.broken_rules),
+        key=lambda r: r.history_id,
+    )
+    sample = random.Random(baselines.SEED).sample(held, min(SAMPLE, len(held)))  # noqa: S311
+    causes = Counter(cause(r, threshold, approved=False) for r in sample)
+    stop = (
+        "No threshold is certified at the 1% stop, so nothing is approved there; the causes are "
+        "judged at threshold 0."
+        if certified is None
+        else f"At the 1% stop, threshold {certified}."
+    )
+    parts = [
+        f"{stop} The cause comes from a rule on the row (`cause` in `bap.eval.report`), not from "
+        'a person looking at each one. "unclear" is allowed and counted.',
+        f"### Wrong approvals on test ({len(wrong)})",
+        "\n".join(_case(r, threshold, approved=True) for r in wrong) or "None.",
+        f"### Held although the policy would approve ({len(held)} in all, {len(sample)} drawn "
+        f"with seed {baselines.SEED})",
+        table(("Cause", "Cases"), [[k, str(n)] for k, n in sorted(causes.items())])
+        if causes
+        else "None.",
+        "\n".join(_case(r, threshold, approved=False) for r in sample),
+    ]
+    return "\n\n".join(p for p in parts if p)
+
+
+LIMITS = """\
+- The labels (the oracle) and the checks were written from the same policy text by models of the
+  same family. A mistake in how the text was understood can sit in both, and then no number here
+  shows it.
+- The invoices are generated. No result says how often a real company's invoices go through or go
+  wrong.
+- The bounds hold for invoices drawn like the calibration set. The shift sets show what happens
+  elsewhere and carry no guarantee.
+- The fault matrix is designed, not sampled: its bound says nothing about how often faults occur.
+- Answers of the reading came in batches, so their latency was not measured.
+- The order search cases are drawn so that set search is right by construction on a correct
+  reading (protocol, note after section 7).
+- Paying is not part of the system: it approves and posts."""
+
+
+# --- The page and the blocks ---------------------------------------------------------------------
+
+
+def _figures(found: Inputs, *, rehearsal: bool) -> dict[str, figures.Figure]:
+    made: dict[str, figures.Figure] = {}
+    if found.h1:
+        made["through"] = figures.through_vs_wrong(found.h1, found.h2, rehearsal=rehearsal)
+    if found.problems:
+        made["missed"] = figures.miss_rates(found.problems, rehearsal=rehearsal)
+    if found.matrix:
+        ends = [
+            figures.Ends(
+                name=SYSTEM_NAMES.get(name, name),
+                posted=t.posted_once,
+                held_or_asked=t.held + t.unresolved,
+                other=t.counted - t.posted_once - t.held - t.unresolved,
+                doubled=t.doubled,
+            )
+            for name, system in found.matrix.systems.items()
+            for t in [system.totals]
+            if t.counted
+        ]
+        if ends:
+            made["matrix"] = figures.fault_matrix(ends, rehearsal=rehearsal)
+    if found.arms:
+        made["cost"] = figures.cost_quality(found.arms, rehearsal=rehearsal)
+    return made
+
+
+def _image(made: dict[str, figures.Figure], name: str, folder: str) -> str:
+    if name not in made:
+        return "Figure: not run."
+    return f"![{made[name].title}]({folder}/{name}.svg)"
+
+
+def page(area: results.Area, root: Path, found: Inputs, made: dict[str, figures.Figure]) -> str:
+    def image(name: str) -> str:
+        return _image(made, name, "media")
+
+    mark = f"{REHEARSAL_MARK}\n" if area.rehearsal else ""
+    sections = [
+        ("How the evidence was made", _making(area, root)),
+        ("Results", f"{results_table(found)}\n\n{image('through')}"),
+        ("Calibration", _calibration_section(found)),
+        ("H1. Half of the invoices go through alone", _h1_section(found)),
+        ("H2. Fewer wrong approvals than simpler rules", _h2_section(found)),
+        ("H3. The verifier catches values in the wrong field", _h3_section(found)),
+        ("H4. Invoices we did not draw", _h4_section(found)),
+        (
+            "H5. No double posting",
+            f"{_h5_section(found, rehearsal=area.rehearsal)}\n\n{image('matrix')}",
+        ),
+        ("H6. Hidden instructions", _h6_section(found)),
+        ("H7. The order-finding agent", _h7_section(found)),
+        ("Problem pack", f"{_problem_section(found)}\n\n{image('missed')}"),
+        ("Shift sets", _shift_section(found)),
+        ("Drift alarm", _drift_section(found)),
+        ("Models", _models_section(found, image("cost"))),
+        (
+            "Changes to the protocol",
+            f"{protocol_changes(root)}, each with a date and a reason in "
+            "[section 7 of the protocol](PREREGISTRATION.md).",
+        ),
+        ("Error analysis", error_analysis(area, found)),
+        ("Limits", LIMITS),
+    ]
+    head = (
+        "<!-- generated by `make report` from reports/*.json: do not edit -->\n"
+        f"# Evaluation\n\n{mark}"
+    )
+    body = "\n\n".join(f"## {title}\n\n{text}" for title, text in sections)
+    return f"{head}\n{body}\n"
+
+
+def fill(text: str, blocks: dict[str, str], path: Path) -> str:
+    """Put each block between its markers."""
+    for name, content in blocks.items():
+        start, end = f"<!-- generated:{name} -->", f"<!-- /generated:{name} -->"
+        pattern = re.compile(f"{re.escape(start)}.*?{re.escape(end)}", re.DOTALL)
+        block = f"{start}\n{content}\n{end}"
+        text, replaced = pattern.subn(lambda _, block=block: block, text)
+        if replaced != 1:
+            raise freeze.Refused(f"{path} needs exactly one block {start} ... {end}")
+    return text
+
+
+def readme_blocks(
+    area: results.Area, root: Path, found: Inputs, made: dict[str, figures.Figure]
+) -> dict[str, str]:
+    mark = f"{REHEARSAL_MARK} " if area.rehearsal else ""
+    opened = "No closed set was opened." if area.rehearsal else openings_of_test(root)
+    # without a result the claim already says that the set is closed
+    opened = f" {opened}" if found.h1 else ""
+    matrix = matrix_table(found.matrix) if found.matrix else h5_sentence(None, found.old_matrix)
+    link = "How these were measured: [docs/EVALUATION.md](docs/EVALUATION.md)."
+    return {
+        "claim": f"{mark}{claim(found.h1, found.matrix)}{opened}",
+        "results": "\n\n".join(
+            [
+                *([REHEARSAL_MARK] if area.rehearsal else []),
+                results_table(found),
+                _image(made, "through", "docs/media"),
+                link,
+            ]
+        ),
+        "matrix": "\n\n".join(
+            [
+                *([REHEARSAL_MARK] if area.rehearsal else []),
+                matrix,
+                _image(made, "matrix", "docs/media"),
+            ]
+        ),
+    }
+
+
+def case_results(area: results.Area, found: Inputs, made: dict[str, figures.Figure]) -> str:
+    h1, matrix = found.h1, found.matrix
+    main = h1.stops[0] if h1 else None
+    ours = matrix.systems.get("workflow") if matrix else None
+    t = ours.totals if ours else None
+    share = bounded = asked = twice = "not run"
+    share_verdict = risk_verdict = "not run"
+    if h1 and main and main.straight_through_lower is not None and main.risk_upper is not None:
+        if main.threshold is None:
+            share, bounded = "0%, no threshold", "nothing approved"
+            share_verdict = risk_verdict = "insufficient evidence"
+        else:
+            share = (
+                f"{percent(main.straight_through)}, at least "
+                f"{at_least(main.straight_through_lower)}"
+            )
+            bounded = f"{main.wrong} of {main.approvals}, at most {at_most(main.risk_upper)}"
+            share_verdict = "met" if main.straight_through_lower >= 0.5 else "not met"
+            risk_verdict = "met" if main.risk_upper <= float(main.alpha) else "not met"
+    cost_verdict = twice_verdict = "not run"
+    if t and matrix:
+        twice = f"{t.doubled} booked twice and {t.lost} lost in {t.struck} injected faults"
+        asked = f"{t.unresolved} runs"
+        twice_verdict = {
+            "supported": "met",
+            "not supported": "not met",
+            "insufficient evidence": "insufficient evidence",
+        }[h5_verdict(matrix)]
+        cost_verdict = "no bar"
+    rows = [
+        ["1. Share approved alone at the 1% stop", share, "at least half", share_verdict],
+        ["2. Wrong approvals among them", bounded, "at most 1%", risk_verdict],
+        ["3. Booked twice, or lost", twice, "none", twice_verdict],
+        ["Cost of 3: questions to a person", asked, "no bar", cost_verdict],
+    ]
+    parts = [
+        *([REHEARSAL_MARK] if area.rehearsal else []),
+        table(("Question", "Measured", "Bar", "Verdict"), rows),
+        claim(h1, matrix),
+        _image(made, "through", "media"),
+        "The full report: [EVALUATION.md](EVALUATION.md).",
+    ]
+    return "\n\n".join(parts)
+
+
+def cv_file(area: results.Area, found: Inputs) -> str:
+    long, short = cv_lines(found.h1, found.matrix)
+    mark = f"{REHEARSAL_MARK}\n\n" if area.rehearsal else ""
+    return (
+        "<!-- generated by `make report`: do not edit -->\n# CV line\n\n"
+        f"{mark}At most 40 words:\n\n{long}\n\nAt most 20 words:\n\n{short}\n"
+    )
+
+
+# --- Writing and checking ------------------------------------------------------------------------
+
+
+def build(area: results.Area, root: Path = Path()) -> dict[Path, str]:
+    """Every generated file, by its path below the folder that the report is written to."""
+    found = read(area, root)
+    made = _figures(found, rehearsal=area.rehearsal)
+    files = {MEDIA / f"{name}.svg": figure.svg for name, figure in made.items()}
+    files[PAGE] = page(area, root, found, made)
+    files[README] = fill(
+        (root / README).read_text(), readme_blocks(area, root, found, made), README
+    )
+    files[CASE] = fill(
+        (root / CASE).read_text(), {"case-results": case_results(area, found, made)}, CASE
+    )
+    files[CV] = cv_file(area, found)
+    return files
+
+
+def stale(files: dict[Path, str], out: Path) -> list[Path]:
+    """What is on disk and is not what ``build`` made, figures without data among them."""
+    differing = [
+        path
+        for path, text in files.items()
+        if not (out / path).exists() or (out / path).read_text() != text
+    ]
+    left = (MEDIA / f"{name}.svg" for name in FIGURES)
+    return differing + [path for path in left if path not in files and (out / path).exists()]
+
+
+def write(files: dict[Path, str], out: Path) -> None:
+    for path in stale(files, out):
+        target = out / path
+        if path in files:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(files[path])
+        else:
+            target.unlink()
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="python -m bap.eval.report")
+    parser.add_argument("--rehearsal", action="store_true", help="from and to var/rehearsal")
+    parser.add_argument("--check", action="store_true", help="write nothing, fail on a difference")
+    args = parser.parse_args(argv)
+    area = results.REHEARSAL if args.rehearsal else results.CONFIRMATORY
+    out = Path("var/rehearsal") if args.rehearsal else Path()
+    try:
+        files = build(area)
+    except (freeze.Refused, ValueError) as refused:
+        parser.exit(2, f"{refused}\n")
+    if args.check:
+        if differing := stale(files, out):
+            names = "\n".join(str(out / path) for path in differing)
+            parser.exit(1, f"these files differ from the reports, run make report:\n{names}\n")
+        print(f"{len(files)} generated files are as the reports say")
+        return
+    write(files, out)
+    for path in files:
+        print(f"wrote {out / path}")
+
+
+if __name__ == "__main__":
+    main()

@@ -4,6 +4,7 @@ ones.
 
 import json
 import shutil
+from collections.abc import Callable
 from decimal import Decimal
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import pytest
 from pydantic import JsonValue, TypeAdapter
 
 from bap.contracts import CheckName, CheckResult, CheckStatus, FileFormat
-from bap.eval import confirm, corpus, data, gate, orders, redteam, results
+from bap.eval import confirm, corpus, data, figures, freeze, gate, orders, redteam, report, results
 from bap.eval.baselines import Answered
 from bap.eval.fields import Outcome
 from bap.eval.judge import Scored
@@ -176,7 +177,8 @@ def fault_matrix(area: results.Area) -> None:
         }
         for rep in range(2)
     ]
-    body = chaos_report.build(lines, jobs, {}, 1, "code", {}, runner.Measured())
+    source: dict[str, object] = {"git_commit": "a" * 40, "uncommitted": []}
+    body = chaos_report.build(lines, jobs, {}, 1, "code", source, runner.Measured())
     chaos_report.write(area.reports / "fault_matrix.json", body)
 
 
@@ -290,3 +292,258 @@ def test_the_gate_names_the_reports_that_do_not_exist(tmp_path: Path) -> None:
 def test_the_gate_fails_on_a_report_without_its_rows(copy: results.Area) -> None:
     (copy.runs / "test.jsonl.gz").unlink()
     assert any("test.jsonl.gz is missing" in d for d in gate.check(copy).differences)
+
+
+# --- The report --------------------------------------------------------------------------------
+
+PAGE = Path("docs/EVALUATION.md")
+
+
+def templates(folder: Path) -> None:
+    (folder / "docs").mkdir(exist_ok=True)
+    blocks = "".join(
+        f"<!-- generated:{n} -->\n<!-- /generated:{n} -->\n" for n in ("claim", "results", "matrix")
+    )
+    (folder / "README.md").write_text(f"# R\n\n{blocks}")
+    (folder / "docs/CASE.md").write_text(
+        "<!-- generated:case-results -->\n<!-- /generated:case-results -->\n"
+    )
+
+
+@pytest.fixture
+def written(copy: results.Area, tmp_path: Path) -> results.Area:
+    templates(tmp_path)
+    return copy
+
+
+def stored[T: results.Report](area: results.Area, name: str, model: type[T]) -> T:
+    return model.model_validate_json((area.reports / f"{name}.json").read_bytes())
+
+
+def line_of(text: str, start: str) -> str:
+    return next(line for line in text.splitlines() if line.startswith(start))
+
+
+def test_report_matches_json(written: results.Area, tmp_path: Path) -> None:
+    files = report.build(written, tmp_path)
+    text = files[PAGE]
+    h1 = stored(written, "h1", confirm.H1).stops[0]
+    assert h1.risk_upper is not None
+    row_h1 = line_of(text, "| H1 ")
+    assert f"{h1.wrong} of {h1.approvals} wrong" in row_h1
+    assert f"{report.percent(h1.straight_through)} through" in row_h1
+    assert f"wrong at most {report.at_most(h1.risk_upper)}" in row_h1
+    h2 = stored(written, "h2", confirm.H2).comparison
+    assert f"(a) {h2.as_is['a'].wrong}, (b) {h2.as_is['b'].wrong}" in line_of(text, "| H2 ")
+    h7 = stored(written, "h7", confirm.H7).test
+    assert f"agent {h7.agent_exact}, set search {h7.opponent_exact} of 40" in text
+    h5 = json.loads((written.reports / "fault_matrix.json").read_text())["systems"]["workflow"]
+    assert f"in {h5['totals']['struck']} struck runs" in line_of(text, "| H5 ")
+    assert line_of(text, "| H1 ") in files[Path("README.md")]
+    assert f"{h1.wrong} of {h1.approvals}, at most" in files[Path("docs/CASE.md")]
+    assert "Rehearsal on dev, not evidence" in text
+    assert all(
+        "Rehearsal on dev, not evidence" in t for p, t in files.items() if p.suffix == ".svg"
+    )
+
+
+def test_a_missing_report_is_shown_as_not_run(written: results.Area, tmp_path: Path) -> None:
+    (written.reports / "h1.json").unlink()
+    (written.reports / "fault_matrix.json").unlink()
+    files = report.build(written, tmp_path)
+    text = files[PAGE]
+    assert line_of(text, "| H1 ").count("not run") == 3
+    assert line_of(text, "| H5 ").count("not run") == 3
+    assert "## H1. Half of the invoices go through alone\n\nNot run." in text
+    assert Path("docs/media/through.svg") not in files
+
+
+def test_an_older_fault_matrix_is_not_shown_as_a_result(
+    written: results.Area, tmp_path: Path
+) -> None:
+    old = {"git_commit": "b" * 40, "systems": {"workflow": {"totals": {"runs": 3}}}}
+    (written.reports / "fault_matrix.json").write_text(json.dumps(old))
+    text = report.build(written, tmp_path)[PAGE]
+    assert "The file of commit bbbbbbb is of an older form." in text
+
+
+def test_check_finds_an_edited_page_and_a_figure_without_data(
+    written: results.Area, tmp_path: Path
+) -> None:
+    out = tmp_path / "out"
+    files = report.build(written, tmp_path)
+    report.write(files, out)
+    assert report.stale(files, out) == []
+    (out / PAGE).write_text("edited")
+    assert report.stale(files, out) == [PAGE]
+    (written.reports / "problems.json").unlink()
+    fewer = report.build(written, tmp_path)
+    assert Path("docs/media/missed.svg") in report.stale(fewer, out)
+
+
+def test_a_rehearsal_report_is_refused_as_evidence(written: results.Area, tmp_path: Path) -> None:
+    real = results.Area(written.reports, written.runs, rehearsal=False)
+    with pytest.raises(freeze.Refused, match="wrong place"):
+        report.build(real, tmp_path)
+
+
+def test_figures_are_the_same_bytes_for_the_same_input(
+    written: results.Area, tmp_path: Path
+) -> None:
+    def drawn() -> dict[Path, str]:
+        return {p: t for p, t in report.build(written, tmp_path).items() if p.suffix == ".svg"}
+
+    first = drawn()
+    assert {p.stem for p in first} == {"through", "missed", "matrix"}
+    assert drawn() == first
+    for svg in first.values():
+        assert "<script" not in svg
+        assert "prefers-color-scheme:dark" in svg
+
+
+def test_the_cost_figure_names_the_models_by_their_numbers() -> None:
+    readings = [
+        figures.Reading("claude-haiku-5-5", "llm-text", 100, 0.9, 0.02, 0.3),
+        figures.Reading("claude-opus-5-6", "llm-text", 100, 0.95, 0.02, 12.0),
+    ]
+    assert figures.cost_quality(readings).title == (
+        "Opus reads 95% of invoices right against 90% for Haiku, at 40 times the cost"
+    )
+
+
+# --- Sentences ----------------------------------------------------------------------------------
+
+
+def matrix_of(area: results.Area, **totals: int) -> report.Matrix:
+    matrix = report.Matrix.model_validate_json((area.reports / "fault_matrix.json").read_bytes())
+    ours = matrix.systems["workflow"]
+    changed = ours.model_copy(update={"totals": ours.totals.model_copy(update=totals)})
+    return matrix.model_copy(update={"systems": {"workflow": changed}})
+
+
+def without_threshold(h1: confirm.H1) -> confirm.H1:
+    stop = h1.stops[0].model_copy(update={"threshold": None, "approvals": 0, "straight_through": 0})
+    return h1.model_copy(update={"stops": (stop,), "verdict": "insufficient evidence"})
+
+
+def test_no_threshold_is_reported_as_insufficient_evidence(copy: results.Area) -> None:
+    h1 = without_threshold(stored(copy, "h1", confirm.H1))
+    h2 = stored(copy, "h2", confirm.H2).model_copy(update={"verdict": "insufficient evidence"})
+    h3 = stored(copy, "h3", confirm.H3)
+    h6 = stored(copy, "h6", confirm.H6)
+    h7 = stored(copy, "h7", confirm.H7).model_copy(update={"verdict": "insufficient evidence"})
+    short = matrix_of(copy).model_copy(update={"runs_wanted": 9})
+    for sentence in (
+        report.h1_sentence(h1),
+        report.h2_sentence(h2),
+        report.h3_errors_sentence(h3),
+        report.h3_clean_sentence(h3.model_copy(update={"flags_verdict": "insufficient evidence"})),
+        report.h5_sentence(short, None),
+        report.h6_sentence(h6),
+        report.h7_sentence(h7),
+    ):
+        assert sentence.startswith("Insufficient evidence")
+    assert "no invoice is approved without a person" in report.claim(h1, short)
+    assert "No threshold was certified" in figures.through_vs_wrong(h1, None).title
+    assert "no automatic approval" in report.cv_lines(h1, short)[0]
+
+
+def not_supported(area: results.Area) -> dict[str, tuple[str, str]]:
+    """By hypothesis, the sentence when it holds and when it does not."""
+    h1 = stored(area, "h1", confirm.H1)
+    stop = h1.stops[0]
+    weak = stop.model_copy(update={"straight_through_lower": 0.4, "risk_upper": 0.02})
+    failed = h1.model_copy(update={"stops": (weak,), "verdict": "not supported"})
+    h2 = stored(area, "h2", confirm.H2)
+    h3 = stored(area, "h3", confirm.H3)
+    h6 = stored(area, "h6", confirm.H6)
+    flipped = h6.thresholds[0].model_copy(
+        update={
+            "verdict": "not supported",
+            "all": confirm.Flips(triples=200, flips=1, upper=0.03, changed=1),
+        }
+    )
+    held = h6.thresholds[0].model_copy(
+        update={
+            "verdict": "supported",
+            "all": confirm.Flips(triples=200, flips=0, upper=0.015, changed=0),
+        }
+    )
+    h7 = stored(area, "h7", confirm.H7)
+
+    def both[T: results.Report](
+        sentence: Callable[[T], str], of: T, verdict: str
+    ) -> tuple[str, str]:
+        yes, no = (
+            sentence(of.model_copy(update={verdict: v})) for v in ("supported", "not supported")
+        )
+        return yes, no
+
+    return {
+        "H1": (report.h1_sentence(h1), report.h1_sentence(failed)),
+        "H2": both(report.h2_sentence, h2, "verdict"),
+        "H3 errors": both(report.h3_errors_sentence, h3, "errors_verdict"),
+        "H3 clean": both(report.h3_clean_sentence, h3, "flags_verdict"),
+        "H5": (
+            report.h5_sentence(matrix_of(area), None),
+            report.h5_sentence(matrix_of(area, doubled=1, duplicate=1), None),
+        ),
+        "H6": (
+            report.h6_sentence(h6.model_copy(update={"thresholds": (held,)})),
+            report.h6_sentence(h6.model_copy(update={"thresholds": (flipped,)})),
+        ),
+        "H7": both(report.h7_sentence, h7, "verdict"),
+    }
+
+
+def test_not_supported_is_said_as_plainly_as_supported(copy: results.Area) -> None:
+    for name, (yes, no) in not_supported(copy).items():
+        assert yes.startswith("Supported"), name
+        assert no.startswith("Not supported"), name
+    h1 = stored(copy, "h1", confirm.H1)
+    weak = h1.stops[0].model_copy(update={"straight_through_lower": 0.4})
+    failed = h1.model_copy(update={"stops": (weak,), "verdict": "not supported"})
+    assert "was not met" in report.claim(failed, matrix_of(copy, doubled=2))
+    assert "booked 2 twice" in report.claim(failed, matrix_of(copy, doubled=2))
+    assert "short of half" in figures.through_vs_wrong(failed, None).title
+    assert "2 duplicate or wrong" in report.cv_lines(failed, matrix_of(copy, doubled=2))[0]
+
+
+def test_the_cv_line_keeps_its_length(copy: results.Area) -> None:
+    h1 = stored(copy, "h1", confirm.H1)
+    for share in (None, h1, without_threshold(h1)):
+        for matrix in (None, matrix_of(copy), matrix_of(copy, doubled=1200, struck=2700)):
+            long, short = report.cv_lines(share, matrix)
+            assert len(long.split()) <= 40, long
+            assert len(short.split()) <= 20, short
+
+
+# --- Error analysis -----------------------------------------------------------------------------
+
+
+def test_the_cause_of_a_hold_comes_from_the_row() -> None:
+    held = row(1, hold=True)
+    assert report.cause(held, 0, approved=False) == "matching"
+    seen = results.ErrorSeen(outcome="wrong", caught=False)
+    priced = held.model_copy(
+        update={
+            "errors": {"lines.0.unit_price": seen},
+            "checks": tuple(
+                c.model_copy(update={"fields": ("lines.0.unit_price",)}) for c in held.checks
+            ),
+        }
+    )
+    assert report.cause(priced, 0, approved=False) == "reading"
+    assert report.cause(priced, 0, approved=True) == "reading"
+    waiting = row(2).model_copy(
+        update={
+            "checks": tuple(
+                c.model_copy(update={"status": CheckStatus.MISSING})
+                if c.name is CheckName.XML_MATCHES_PAGE
+                else c
+                for c in row(2).checks
+            )
+        }
+    )
+    assert report.cause(waiting, 0, approved=False) == "policy"
+    assert report.cause(row(3), 0, approved=False) == "unclear"

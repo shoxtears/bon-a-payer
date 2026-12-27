@@ -1,0 +1,67 @@
+# Case: Maison Vasseur
+
+Maison Vasseur is a fictional company, invented for this project. The invoices are generated. The measurements are real and can be repeated.
+
+## The customer
+
+A distributor of household goods with 60 people. 1,200 supplier invoices a month, two accountants, and an ERP from another decade: a REST interface without idempotency keys, free-text search, bookings that sometimes appear half a minute after the connection broke.
+
+Since 1 September 2026 every company in France must be able to receive electronic invoices. Large and mid-sized companies must already issue them; small, medium and micro companies must from 1 September 2027 ([Ministry of the Economy](https://www.economie.gouv.fr/tout-savoir-sur-la-facturation-electronique-pour-les-entreprises)). Until then, and for foreign suppliers after it, structured files, PDFs and scans arrive side by side.
+
+## What they ask
+
+The finance director does not ask whether software can read an invoice. The questions are:
+
+1. How many invoices can go through without anyone looking, if at most one in a hundred of those may be wrong?
+2. Who carries the risk when the error rate is not what was promised?
+3. What happens when the ERP does not answer in the middle of a posting?
+
+## Agreed before the start
+
+| Question | Measure | Bar |
+|---|---|---|
+| 1 | share approved alone at the 1% stop, on invoices nobody has seen | at least half, with 95% confidence |
+| 2 | wrong approvals among them, upper bound | at most 1% |
+| 3 | invoices booked twice, or lost without a person knowing | none in the fault matrix |
+| cost of 3 | postings that end with a question to a person | reported, no bar |
+
+The bars were written into [the protocol](PREREGISTRATION.md) before the test data existed.
+
+## What came out
+
+<!-- generated:case-results -->
+| Question | Measured | Bar | Verdict |
+| --- | --- | --- | --- |
+| 1. Share approved alone at the 1% stop | not run | at least half | not run |
+| 2. Wrong approvals among them | not run | at most 1% | not run |
+| 3. Booked twice, or lost | not run | none | not run |
+| Cost of 3: questions to a person | not run | no bar | not run |
+
+The closed test set was not opened yet: the share approved alone is not measured. The fault matrix of the current code was not run.
+
+Figure: not run.
+
+The full report: [EVALUATION.md](EVALUATION.md).
+<!-- /generated:case-results -->
+
+## Rollout
+
+1. **Shadow**, four weeks. The system reads and decides and posts nothing. The accountants work as before. Each difference between its decision and theirs is a labelled case, and these cases calibrate the threshold. The generated data of this project gives a starting point and no guarantee for the customer's invoices.
+2. **Assisted**, until every kind of problem has turned up at least once. The system fills in the posting and shows where each value stands on the page. A person approves.
+3. **Automatic** at the 1% stop. Everything with a failed check or too many open ones still goes to a person. A random sample of the approved invoices is checked by a person every week, because the bound has to be kept honest. The kill switch belongs to the head of accounting.
+
+Back to assisted when the drift alarm fires, when the weekly sample finds more wrong approvals than the bound allows, or when a supplier group changes its invoices.
+
+## What it is worth
+
+A formula, not a result:
+
+`hours saved a month = invoices × share approved alone × minutes per invoice / 60 − review sample × minutes per check / 60`
+
+With 1,200 invoices and 6 minutes each (an assumption to be replaced by the customer's own measurement) every ten points of straight-through rate are 12 hours a month before the review sample. A wrong approval costs the time to reverse a booking, and in the worst case the amount of the invoice; the report gives the euros at risk.
+
+## What it does not do
+
+- It approves and posts. Paying is a separate process with its own controls.
+- It does not find fraud that agrees with the books: a supplier who delivers bad goods and bills them correctly passes.
+- It was not run on a real company's invoices.
