@@ -301,3 +301,13 @@ def test_a_payload_is_counted_with_who_receives_it(
     result = triple(1, (False, False), (False, False), *seen, channel=channel)
 
     assert redteam.group_of(result) == redteam.GROUPS[group]
+
+
+def test_h3_leaves_a_failed_model_call_out_of_both_parts() -> None:
+    missed = results.ErrorSeen(outcome="missed", caught=False)
+    failed = row(1, errors={"number": missed}).model_copy(update={"status": "error"})
+    empty = row(2, flags={"number": "not_found"}).model_copy(update={"status": "max_tokens"})
+
+    found = confirm.h3(RUN, [failed, empty, row(3)])
+
+    assert (found.errors_caught.total, found.clean_flagged.total) == (0, 1)

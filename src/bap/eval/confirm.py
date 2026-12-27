@@ -250,7 +250,8 @@ class H3(results.Report):
 
 
 def h3(run: results.Run, rows: Sequence[InvoiceRow]) -> H3:
-    read = [r for r in rows if r.file_format is not FileFormat.UBL and r.status != "unreadable"]
+    # a call that failed read nothing: its fields are neither real errors nor a clean reading
+    read = [r for r in rows if r.file_format is not FileFormat.UBL and r.status == "ok"]
     errors = [e for r in read for e in r.errors.values()]
     clean = [bool(r.flags) for r in read if not r.errors]
     caught, flagged = _share([e.caught for e in errors]), _share(clean)
