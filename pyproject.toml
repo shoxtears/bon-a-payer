@@ -38,6 +38,8 @@ dev = [
     "hypothesis>=6.179",
     "pytest-asyncio>=1.5.0",
     "pytest-xdist>=3.9.0",
+    "saxonche>=13.1.1",
+    "types-reportlab>=5.1.3.20261226",
 ]
 
 [build-system]

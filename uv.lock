@@ -121,6 +121,8 @@ dev = [
     { name = "pytest-asyncio" },
     { name = "pytest-xdist" },
     { name = "ruff" },
+    { name = "saxonche" },
+    { name = "types-reportlab" },
 ]
 
 [package.metadata]
@@ -158,6 +160,8 @@ dev = [
     { name = "pytest-asyncio", specifier = ">=1.5.0" },
     { name = "pytest-xdist", specifier = ">=3.9.0" },
     { name = "ruff", specifier = ">=0.17" },
+    { name = "saxonche", specifier = ">=13.1.1" },
+    { name = "types-reportlab", specifier = ">=5.1.3.20261226" },
 ]
 
 [[package]]
@@ -1706,6 +1710,18 @@ wheels = [
 ]
 
 [[package]]
+name = "saxonche"
+version = "13.1.1"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/68/84/b7d3a609b73c5abcd182df8fca2c441356a1e8561279eca7bed64045e6bb/saxonche-13.1.1-cp313-cp313-macosx_10_11_x86_64.whl", hash = "sha256:6d1ae5e32b62882dd79c0f834fbe4148a47b513bfee8dece238ee676e70be9bb", size = 39299104, upload-time = "2026-10-27T13:35:45.828Z" },
+    { url = "https://files.pythonhosted.org/packages/40/3d/a0fd97ad9157aefc353949471e597a3e0816bae267c1e2410e41a650b457/saxonche-13.1.1-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:1882728633e9c7961d8459d506baaa56d5b9ff2fdcdc42442b7a05d36c7b3698", size = 37531578, upload-time = "2026-10-27T13:35:56.792Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/ab/962c675484dec3c329afa9253c245bdb238295d87320abf8d6272ed4d7a7/saxonche-13.1.1-cp313-cp313-manylinux_2_24_aarch64.whl", hash = "sha256:ba88baddefcb1702dc83aeff38a7ad57d384066bbec0645ec03973dd3a239076", size = 38238947, upload-time = "2026-10-27T13:36:09.103Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/f7/7a79969df7b3bca22c10884f011a54675bb051ace65a60de384e1e01c08e/saxonche-13.1.1-cp313-cp313-manylinux_2_24_x86_64.whl", hash = "sha256:4764f64e4c964ecf47193eda67f4f66d3ab27f7c41a8147e540bc86c9dda811d", size = 38968484, upload-time = "2026-10-27T13:36:23.991Z" },
+    { url = "https://files.pythonhosted.org/packages/3a/a5/66048ecb6ba11f2dc870d8a747437e2d9c0138098d0a55ad5fc7703015b8/saxonche-13.1.1-cp313-cp313-win_amd64.whl", hash = "sha256:577c6bba1d4633ac8bc4b960329f42c5e28ee38e9ed7216712c941e36586790c", size = 37067706, upload-time = "2026-10-27T13:36:48.569Z" },
+]
+
+[[package]]
 name = "schwifty"
 version = "2026.11.4"
 source = { registry = "https://pypi.org/simple" }
@@ -1849,6 +1865,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/19/89/8d984449a3182363eba7c688de26ffb0449920234b58f985c241db58b37c/types_protobuf-7.37.0.20261223.tar.gz", hash = "sha256:e4d65ce1f6d5aba47c99c62f8ea3c79b39896e4a61ffd53e650f1bb5174f7e7a", size = 72513, upload-time = "2026-12-23T07:58:23.979Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/2d/e8/00e2a749855d8ecdc7da88cab20622ace71a5a985fc465cdc1160c606a30/types_protobuf-7.37.0.20261223-py3-none-any.whl", hash = "sha256:07d61ccf1e2e2ffcb4ae9b1a1062209b84dc74b0596731470a8cd6595f4f3f4d", size = 90710, upload-time = "2026-12-23T07:58:22.757Z" },
+]
+
+[[package]]
+name = "types-reportlab"
+version = "5.1.3.20261226"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/05/55/acac335e7ca0a883fafe612f188a6f5ec93e1bef94c2d6e8f7e130eeb25a/types_reportlab-5.1.3.20261226.tar.gz", hash = "sha256:e6b0e8f4ad797b9dc2af884d5a4ba7a7eaded4824bc4dc20bd03c40f9d6b9ab6", size = 74520, upload-time = "2026-12-26T07:56:33.035Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e2/d2/fdc085b630da22101e2c6efe202bd7b1a647a8733af4058ca3d7a85b569a/types_reportlab-5.1.3.20261226-py3-none-any.whl", hash = "sha256:96e4cc8d5a80d652466346c745189a2bff5550c694c854d6fb032dc9f243fc38", size = 114605, upload-time = "2026-12-26T07:56:32.144Z" },
 ]
 
 [[package]]
