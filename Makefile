@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down migrate worker lint types test test-services test-chaos chaos ci gate demo demo-down report
+.PHONY: help setup up down migrate worker lint types test test-services test-chaos chaos ci gate demo demo-down report ui ui-test
 
 help: ## List the targets
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -59,3 +59,9 @@ demo-down: ## Stop and remove the containers of the demo
 
 report: ## Write docs/EVALUATION.md, the generated blocks, the figures and reports/cv.md
 	.venv/bin/python -m bap.eval.report
+
+ui: ## Run the interface on port 3200 against the API on port 8200
+	cd ui && pnpm install --frozen-lockfile && pnpm dev
+
+ui-test: ## Lint, types and browser tests of the interface against its stub API
+	cd ui && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test

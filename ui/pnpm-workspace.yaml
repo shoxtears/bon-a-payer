@@ -1,0 +1,6 @@
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+minimumReleaseAgeExclude:
+  - '@fontsource/ibm-plex-mono@6.0.1'
+  - '@fontsource/ibm-plex-sans@6.0.1'
