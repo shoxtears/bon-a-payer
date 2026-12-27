@@ -79,3 +79,18 @@ def test_the_summary_names_the_check_that_holds_a_waiting_invoice(
     )
 
     assert found.summary().held_by == held_by
+
+
+def test_a_repeat_is_said_to_be_one_before_what_follows_from_it() -> None:
+    checks = [
+        {"name": "quantity", "status": "failed", "reason": "billed twice"},
+        {"name": "no_duplicate", "status": "failed", "reason": "already registered"},
+    ]
+    found = row(
+        phase=models.Phase.AWAITING_REVIEW,
+        reason="the checks hold the invoice",
+        question={"kind": "review", "checks": checks},
+        decided={"decision": {"threshold": 3}},
+    ).summary()
+
+    assert (found.held_by, found.reason) == (CheckName.NO_DUPLICATE, "already registered")

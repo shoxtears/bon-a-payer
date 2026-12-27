@@ -134,6 +134,8 @@ class Row(Model):
         asked = _Judged.model_validate(self.question or {}).checks
         failed = [c for c in asked if c.status is CheckStatus.FAILED]
         missing = [c for c in asked if c.status is CheckStatus.MISSING]
+        # A second copy also fails on the quantities. That it is a repeat says more.
+        failed.sort(key=lambda c: c.name is not CheckName.NO_DUPLICATE)
         return failed + [c for c in missing if c.name in MONEY]
 
     def _shown_reason(self) -> str:
