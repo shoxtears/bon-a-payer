@@ -3,6 +3,7 @@
 import asyncio
 from collections.abc import Awaitable
 from datetime import date, timedelta
+from decimal import Decimal
 
 import psycopg
 import pytest
@@ -21,6 +22,7 @@ from workflow_harness import (
 )
 
 from bap.contracts import CheckStatus, FinalState, LinkSource, Mode, OrderLink, PostingState
+from bap.db.store import IllegalTransition
 from bap.workflow.models import (
     Attempt,
     Dispatch,
@@ -31,6 +33,7 @@ from bap.workflow.models import (
     Values,
 )
 from bap.workflow.posting import values_of
+from bap.workflow.posting_activities import Timing
 from bap.workflow.probes import Point
 from bap.workflow.workflow import InvoiceWorkflow
 
@@ -93,7 +96,7 @@ async def test_a_missing_order_link_is_searched_once(system: System) -> None:
 
 
 async def test_shadow_never_posts(system: System) -> None:
-    await system.database.set_mode(Mode.SHADOW)
+    await system.database.set_mode(Mode.SHADOW, "Claire")
     async with system.worker():
         handle = await system.start(system.invoice())
         result = await handle.result()
@@ -107,11 +110,11 @@ async def test_shadow_never_posts(system: System) -> None:
 
 
 async def test_shadow_switched_on_during_a_review_stops_the_dispatch(system: System) -> None:
-    await system.database.set_mode(Mode.ASSISTED)
+    await system.database.set_mode(Mode.ASSISTED, "Claire")
     async with system.worker():
         handle = await system.start(system.invoice())
         await system.until(handle, Phase.AWAITING_REVIEW)
-        await system.database.set_mode(Mode.SHADOW)
+        await system.database.set_mode(Mode.SHADOW, "Claire")
         await system.approve(handle)
         status = await system.until(handle, Phase.AWAITING_REVIEW)
 
@@ -124,7 +127,7 @@ async def test_kill_switch_between_decision_and_dispatch(system: System) -> None
     async def throw_the_switch(point: str) -> None:
         if point == Point.DISPATCH_BEFORE and not switched:
             switched.append(True)
-            await system.database.set_kill_switch(True)
+            await system.database.set_kill_switch(True, "Claire")
 
     switched: list[bool] = []
     async with system.worker(throw_the_switch):
@@ -137,7 +140,7 @@ async def test_kill_switch_between_decision_and_dispatch(system: System) -> None
         await system.until(handle, Phase.AWAITING_REVIEW)
         assert system.sent() == 0
 
-        await system.database.set_kill_switch(False)
+        await system.database.set_kill_switch(False, "Claire")
         await system.approve(handle)
         result = await handle.result()
         await capture(handle, "kill_switch")
@@ -147,7 +150,7 @@ async def test_kill_switch_between_decision_and_dispatch(system: System) -> None
 
 
 async def test_kill_switch_at_decision_waits_for_a_person(system: System) -> None:
-    await system.database.set_kill_switch(True)
+    await system.database.set_kill_switch(True, "Claire")
     async with system.worker():
         handle = await system.start(system.invoice())
         status = await system.until(handle, Phase.AWAITING_REVIEW)
@@ -157,7 +160,7 @@ async def test_kill_switch_at_decision_waits_for_a_person(system: System) -> Non
 
 
 async def test_approval_survives_worker_restart(system: System) -> None:
-    await system.database.set_mode(Mode.ASSISTED)
+    await system.database.set_mode(Mode.ASSISTED, "Claire")
     async with system.worker():
         handle = await system.start(system.invoice())
         await system.until(handle, Phase.AWAITING_REVIEW)
@@ -231,13 +234,122 @@ async def test_rejection_holds_the_invoice(system: System) -> None:
     system.erp.fault(REFERENCE, "reject")
     async with system.worker():
         handle = await system.start(system.invoice())
+        status = await system.until(handle, Phase.AWAITING_REVIEW)
+        assert status.detail == "the ERP refused the invoice: the supplier account is blocked"
+        assert await system.state() is PostingState.REJECTED
+
+        await system.approve(handle, approve=False)
         result = await handle.result()
         await capture(handle, "rejected_by_erp")
 
     assert result.state is FinalState.HELD
-    assert result.reason == "the ERP refused the invoice: the supplier account is blocked"
+    assert result.reason == "rejected by Claire: looked at it"
     assert await system.state() is PostingState.REJECTED
     assert system.sent() == 1
+
+
+async def test_a_refused_invoice_is_sent_again_on_a_persons_word(system: System) -> None:
+    system.erp.fault(REFERENCE, "reject")
+    system.erp.fault(REFERENCE, "reject")
+    async with system.worker():
+        handle = await system.start(system.invoice())
+        await system.until(handle, Phase.AWAITING_REVIEW)
+        await system.approve(handle)  # refused once more: it asks again
+        await system.until(handle, Phase.AWAITING_REVIEW)
+        assert system.sent() == 2
+
+        await system.approve(handle)
+        result = await handle.result()
+        await capture(handle, "resent_after_refusal")
+
+    assert result.state is FinalState.POSTED
+    assert system.sent() == 3
+    assert len(system.erp.ledger(REFERENCE)) == 1
+    reopened = [
+        e for e in await system.database.events(handle.id) if e.action == "rejected -> ready"
+    ]
+    assert [e.actor for e in reopened] == ["Claire", "Claire"]
+    assert [e.data["attempt"] for e in reopened] == [2, 3]
+
+
+async def test_a_correction_after_a_refusal_makes_a_new_posting(system: System) -> None:
+    system.erp.fault(REFERENCE, "reject")
+    async with system.worker():
+        handle = await system.start(system.invoice())
+        await system.until(handle, Phase.AWAITING_REVIEW)
+        fixed = Review(
+            approve=True,
+            name="Claire",
+            reason="the total was misread",
+            corrections=Values(total_gross=Decimal("14.41")),
+        )
+        await handle.execute_update(InvoiceWorkflow.review, fixed)
+        result = await handle.result()
+
+    assert result.state is FinalState.POSTED
+    assert result.reference != REFERENCE
+    assert await system.state() is PostingState.REJECTED
+    assert system.sent() == 2
+
+
+async def test_only_our_own_refused_posting_is_reopened(system: System) -> None:
+    attempt = await prepared(system)
+    system.erp.fault(REFERENCE, "reject")
+    activities = system.posting_activities()
+    send = Dispatch(**attempt.model_dump(), approved_by=None)
+    await ActivityEnvironment().run(activities.dispatch, send)
+    assert await system.state() is PostingState.REJECTED
+
+    async def move(**who: str) -> object:
+        return await system.database.transition(
+            KEY, PostingState.REJECTED, PostingState.READY, attempt=attempt.attempt, **who
+        )
+
+    with pytest.raises(IllegalTransition):
+        await move()  # nobody's name and nobody's row
+    posting = await system.database.posting(KEY)
+    assert posting is not None
+    owner = (posting.workflow_id, posting.run_id)
+    with pytest.raises(IllegalTransition):
+        await system.database.transition(
+            KEY, PostingState.REJECTED, PostingState.READY, attempt=attempt.attempt, owner=owner
+        )
+    assert (
+        await system.database.transition(
+            KEY,
+            PostingState.REJECTED,
+            PostingState.READY,
+            attempt=attempt.attempt,
+            actor="Claire",
+            owner=("another", "run"),
+        )
+        is None
+    )
+
+    doc = invoice_doc()
+    order = Prepare(values=values_of(doc, "F001"), doc=doc, link=None)
+    stale = order.model_copy(
+        update={
+            "approved_by": "Claire",
+            "refused": attempt.model_copy(update={"attempt": attempt.attempt - 1}),
+        }
+    )
+    for unchanged in (order, stale):
+        answer = await ActivityEnvironment().run(activities.prepare, unchanged)
+        assert answer.posting is not None
+        assert answer.posting.state is PostingState.REJECTED
+
+
+async def test_changes_of_the_settings_are_audited(system: System) -> None:
+    await system.database.set_mode(Mode.SHADOW, "Claire")
+    await system.database.set_kill_switch(True, "Paul")
+
+    events = await system.database.events("settings")
+
+    assert [(e.actor, e.action, e.data) for e in events[-2:]] == [
+        ("Claire", "mode changed", {"old": "automatic", "new": "shadow"}),
+        ("Paul", "kill switch changed", {"old": False, "new": True}),
+    ]
 
 
 @pytest.mark.parametrize("fault", ["drop_response", "error_500_after", "timeout"])
@@ -329,30 +441,88 @@ async def test_resubmission_needs_a_closed_day(system: System) -> None:
     assert len(refused) == 2
 
 
-async def test_two_entries_with_our_reference_are_never_resent(system: System) -> None:
+def book_by_hand(system: System, gross: str = "14.40") -> str:
+    """Someone books an entry with our reference in the ERP."""
+    booking = {
+        "REF_LIBRE": REFERENCE,
+        "CODE_FRS": "F001",
+        "NO_FACT": "FA-2026-101",
+        "DT_FACT": "20261201",
+        "NO_CDES": ["CDE-1"],
+        "MT_HT": "12.00",
+        "MT_TVA": "2.40",
+        "MT_TTC": gross,
+        "DEV": "EUR",
+    }
+    response = system.erp.http.post("/api/ecritures", json=booking)
+    response.raise_for_status()
+    return response.json()["NO_ECR"]
+
+
+async def test_of_two_entries_a_person_can_name_the_one_that_counts(system: System) -> None:
     system.erp.fault(REFERENCE, "lost_request")
     async with system.worker():
         handle = await system.start(system.invoice())
         await system.until(handle, Phase.UNRESOLVED)
         day = today_of(system)
-        booking = {
-            "REF_LIBRE": REFERENCE,
-            "CODE_FRS": "F001",
-            "NO_FACT": "FA-2026-101",
-            "DT_FACT": "20261201",
-            "NO_CDES": ["CDE-1"],
-            "MT_HT": "12.00",
-            "MT_TVA": "2.40",
-            "MT_TTC": "14.40",
-            "DEV": "EUR",
-        }
-        for _ in range(2):
-            system.erp.http.post("/api/ecritures", json=booking).raise_for_status()
+        first, second = book_by_hand(system), book_by_hand(system)
         system.erp.close_day()
-        twice = handle.execute_update(InvoiceWorkflow.resolve, ledger_of(day))
-        assert "2 entries" in await refusal(twice)
+
+        unnamed = handle.execute_update(InvoiceWorkflow.resolve, ledger_of(day))
+        why = await refusal(unnamed)
+        assert "2 entries" in why
+        assert first in why
+        assert second in why
+        foreign = ledger_of(day).model_copy(update={"entry_id": "EC99999999"})
+        assert first in await refusal(handle.execute_update(InvoiceWorkflow.resolve, foreign))
+        assert await system.state() is PostingState.UNRESOLVED
+
+        named = ledger_of(day).model_copy(update={"entry_id": second})
+        await handle.execute_update(InvoiceWorkflow.resolve, named)
+        result = await handle.result()
+
+    assert result.state is FinalState.POSTED
+    assert result.erp_entry_id == second
+    assert system.sent() == 3  # ours, and the two by hand
+    posting = await system.database.posting(KEY)
+    assert posting is not None
+    assert "Claire" in posting.detail
+    assert "2 entries" in posting.detail
+
+
+async def test_an_entry_with_other_amounts_can_be_accepted(system: System) -> None:
+    system.erp.fault(REFERENCE, "lost_request")
+    async with system.worker():
+        handle = await system.start(system.invoice())
+        await system.until(handle, Phase.UNRESOLVED)
+        day = today_of(system)
+        entry = book_by_hand(system, gross="15.00")
+        system.erp.close_day()
+        unnamed = handle.execute_update(InvoiceWorkflow.resolve, ledger_of(day))
+        assert entry in await refusal(unnamed)
+
+        named = ledger_of(day).model_copy(update={"entry_id": entry})
+        await handle.execute_update(InvoiceWorkflow.resolve, named)
+        assert (await handle.result()).state is FinalState.POSTED
+
+    posting = await system.database.posting(KEY)
+    assert posting is not None
+    assert "total_gross 15.00 EUR instead of 14.40 EUR" in posting.detail
+    assert "Claire" in posting.detail
+
+
+async def test_naming_an_entry_never_leads_to_a_resubmission(system: System) -> None:
+    system.erp.fault(REFERENCE, "lost_request")
+    async with system.worker():
+        handle = await system.start(system.invoice())
+        await system.until(handle, Phase.UNRESOLVED)
+        day = today_of(system)
+        system.erp.close_day()
+        named = ledger_of(day).model_copy(update={"entry_id": "EC00000001"})
+        assert "no entry" in await refusal(handle.execute_update(InvoiceWorkflow.resolve, named))
 
     assert await system.state() is PostingState.UNRESOLVED
+    assert system.sent() == 1
 
 
 @pytest.mark.parametrize(
@@ -419,11 +589,13 @@ async def test_a_delayed_dispatch_of_a_withdrawn_attempt_sends_nothing(system: S
 async def test_a_dispatch_that_stalled_after_the_mark_does_not_send(system: System) -> None:
     async def stall(point: str) -> None:
         if point == Point.BEFORE_SEND:
-            await asyncio.sleep(1.2)
+            await asyncio.sleep(0.7)
 
     attempt = await prepared(system)
     order = Dispatch(**attempt.model_dump(), approved_by=None)
-    why = await ActivityEnvironment().run(system.posting_activities(stall).dispatch, order)
+    impatient = Timing(margin=2.0, http_timeout=1.0, send_deadline=0.5)
+    activities = system.posting_activities(stall, impatient)
+    why = await ActivityEnvironment().run(activities.dispatch, order)
 
     assert why == "too late to send"
     assert system.sent() == 0

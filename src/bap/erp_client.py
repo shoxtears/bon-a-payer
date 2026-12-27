@@ -397,6 +397,10 @@ class _Journal(BaseModel):
     LIGNES: list[_Entry]
 
 
+class _Clock(BaseModel):
+    JOUR_COMPTABLE: Day
+
+
 class _Booked(BaseModel):
     NO_ECR: str
 
@@ -448,6 +452,24 @@ class ErpClient:
             return None
         response.raise_for_status()
         return _Supplier.model_validate_json(response.content).record()
+
+    async def accounting_day(self) -> date:
+        """The day the ERP has open."""
+        response = await self._http.get("/api/societe")
+        response.raise_for_status()
+        return _Clock.model_validate_json(response.content).JOUR_COMPTABLE
+
+    async def suppliers(self) -> tuple[SupplierRecord, ...]:
+        rows = await self._pages(_Page[_Supplier], "/api/tiers", {})
+        return tuple(row.record() for row in rows)
+
+    async def order(self, number: str) -> PurchaseOrder | None:
+        """The order with this number, whoever the supplier is."""
+        response = await self._http.get("/api/commandes", params={"NO_CDE": number})
+        if response.status_code == 404:
+            return None
+        response.raise_for_status()
+        return _Order.model_validate_json(response.content).order()
 
     async def catalogue(self, supplier_id: str) -> tuple[CatalogueEntry, ...]:
         rows = await self._pages(_Page[_Article], "/api/articles", {"CODE_FRS": supplier_id})

@@ -1,7 +1,7 @@
 """The typed client: every record type there and back, and writes that are sent once."""
 
 from collections.abc import AsyncIterator
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 from erp_harness import Erp, posting, world
@@ -119,3 +119,36 @@ async def test_unreachable_erp_is_an_unknown_outcome(erp: Erp, client: ErpClient
     erp.kill()
     with pytest.raises(PostingOutcomeUnknown):
         await client.post(posting("R"))
+
+
+async def test_suppliers_are_listed_in_pages(erp: Erp) -> None:
+    records = world()
+    [first] = records.suppliers
+    many = tuple(first.model_copy(update={"supplier_id": f"F{i:03d}"}) for i in range(1, 121))
+    erp.load(records.model_copy(update={"suppliers": many}))
+    erp.load(records)  # F001 a second time is still one supplier
+
+    async with ErpClient(erp.url) as client:
+        listed = await client.suppliers()
+
+    assert [s.supplier_id for s in listed] == [f"F{i:03d}" for i in range(1, 121)]
+    page = erp.http.get("/api/tiers", params={"PAGE": "3"}).json()
+    assert (page["NB_PAGES"], len(page["LIGNES"])) == (3, 20)
+
+
+async def test_an_order_is_found_by_its_number_alone(erp: Erp) -> None:
+    erp.load(world())
+
+    async with ErpClient(erp.url) as client:
+        found = await client.order("CDE-2")
+        assert await client.order("CDE-99") is None
+
+    assert found == world().orders[1]
+    assert erp.http.get("/api/commandes").status_code == 422
+
+
+async def test_the_open_accounting_day(erp: Erp) -> None:
+    async with ErpClient(erp.url) as client:
+        first = await client.accounting_day()
+        assert erp.close_day() == first
+        assert await client.accounting_day() == first + timedelta(days=1)

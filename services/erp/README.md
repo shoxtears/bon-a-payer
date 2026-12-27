@@ -20,6 +20,8 @@ from `bap`. `src/bap/erp_client.py` translates between its records and ours.
 Records use the ERP's own names (`services/erp/shapes.py`). Dates are `YYYYMMDD` strings and
 amounts are decimal strings. Lists come in pages of 50 (`PAGE`, `NB_PAGES`).
 
+- `GET /api/tiers` lists all suppliers. `GET /api/commandes?NO_CDE=` returns one order, whoever
+  the supplier is.
 - `GET /api/societe`, `/api/tiers?CODE_FRS=`, `/api/articles?CODE_FRS=`,
   `/api/commandes?CODE_FRS=`, `/api/receptions?NO_CDE=`, `/api/factures?CODE_FRS=`
 - `POST /api/ecritures` books an invoice and returns `NO_ECR`.

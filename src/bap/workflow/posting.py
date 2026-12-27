@@ -7,12 +7,9 @@ from collections.abc import Sequence
 
 from bap.contracts import InvoiceDoc, Money, OrderLink, PostingRequest, Records
 from bap.erp_client import LedgerEntry
+from bap.match.normalise import reference
 from bap.workflow.allocate import allocate
 from bap.workflow.models import Values
-
-
-def normalised(number: str) -> str:
-    return "".join(c for c in number.upper() if c.isalnum())
 
 
 def values_of(doc: InvoiceDoc, supplier_id: str | None) -> Values:
@@ -32,7 +29,7 @@ def business_key(values: Values) -> str:
     assert values.number is not None
     assert values.total_gross is not None
     total = format(values.total_gross.normalize(), "f")
-    return f"{values.supplier_id}|{normalised(values.number)}|{values.currency}|{total}"
+    return f"{values.supplier_id}|{reference(values.number)}|{values.currency}|{total}"
 
 
 def reference_for(key: str) -> str:
@@ -51,7 +48,11 @@ def payload_hash(request: PostingRequest) -> str:
 def build_request(
     values: Values, doc: InvoiceDoc, link: OrderLink | None, records: Records
 ) -> PostingRequest:
-    """The values must be complete. ``records`` are those of the supplier."""
+    """The values must be complete.
+
+    Only the supplier's own orders are booked against, even if a person approves an invoice
+    that names another supplier's order.
+    """
     assert not values.missing()
     assert values.supplier_id is not None
     assert values.number is not None
@@ -62,11 +63,15 @@ def build_request(
     assert values.total_gross is not None
     stated = [f.value for f in doc.order_references]
     stated += [line.order_reference.value for line in doc.lines]
-    named = {normalised(number) for number in stated if number}
+    named = {reference(number) for number in stated if number}
     if link is not None:
-        named |= {normalised(number) for number in link.order_numbers}
+        named |= {reference(number) for number in link.order_numbers}
     billed = sorted(
-        (order for order in records.orders if normalised(order.number) in named),
+        (
+            order
+            for order in records.orders
+            if order.supplier_id == values.supplier_id and reference(order.number) in named
+        ),
         key=lambda order: (order.ordered_on, order.number),
     )
     numbers = {order.number for order in billed}
@@ -90,6 +95,23 @@ def build_request(
     )
 
 
+def differences(request: PostingRequest, entry: LedgerEntry) -> str:
+    """What the ERP's entry says instead of what we sent. Empty when they agree."""
+    found: list[str] = []
+    if entry.supplier_id != request.supplier_id:
+        found.append(f"supplier {entry.supplier_id} instead of {request.supplier_id}")
+    for name, ours, theirs in (
+        ("total_net", request.total_net, entry.total_net),
+        ("total_vat", request.total_vat, entry.total_vat),
+        ("total_gross", request.total_gross, entry.total_gross),
+    ):
+        if ours != theirs:
+            found.append(
+                f"{name} {theirs.amount} {theirs.currency} instead of {ours.amount} {ours.currency}"
+            )
+    return ", ".join(found)
+
+
 def compare(request: PostingRequest, entries: Sequence[LedgerEntry]) -> tuple[str | None, str]:
     """For entries found under our reference: the entry number if it is exactly our posting,
     otherwise None and what a person has to look at.
@@ -97,9 +119,7 @@ def compare(request: PostingRequest, entries: Sequence[LedgerEntry]) -> tuple[st
     numbers = ", ".join(entry.entry_id for entry in entries)
     if len(entries) > 1:
         return None, f"the ERP holds {len(entries)} entries with our reference: {numbers}"
-    entry = entries[0]
-    ours = (request.supplier_id, request.total_net, request.total_vat, request.total_gross)
-    theirs = (entry.supplier_id, entry.total_net, entry.total_vat, entry.total_gross)
-    if ours != theirs:
-        return None, f"entry {numbers} has our reference and another supplier or other amounts"
-    return entry.entry_id, ""
+    differs = differences(request, entries[0])
+    if differs:
+        return None, f"entry {numbers} has our reference and {differs}"
+    return entries[0].entry_id, ""

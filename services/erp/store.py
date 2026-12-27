@@ -88,6 +88,15 @@ class Store:
         docs = self._books("tiers", code)
         return shapes.Supplier.model_validate_json(docs[0]) if docs else None
 
+    def suppliers(self) -> list[shapes.Supplier]:
+        """One row per code, the first loaded, as ``supplier`` answers."""
+        query = "SELECT doc FROM books WHERE kind = 'tiers' ORDER BY rowid"
+        found: dict[str, shapes.Supplier] = {}
+        for (doc,) in self.db.execute(query):
+            supplier = shapes.Supplier.model_validate_json(doc)
+            found.setdefault(supplier.CODE_FRS, supplier)
+        return list(found.values())
+
     def articles(self, supplier: str) -> list[shapes.Article]:
         return [shapes.Article.model_validate_json(d) for d in self._books("articles", supplier)]
 

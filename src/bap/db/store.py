@@ -67,6 +67,9 @@ UPDATE postings AS p SET
     updated_at = now()
 FROM current
 WHERE p.business_key = %(key)s AND p.state = %(source)s AND p.attempt = %(attempt)s
+  -- A refused posting is reopened only by the workflow that owns it.
+  AND (%(source)s <> 'rejected'
+       OR (p.workflow_id = %(workflow)s AND p.run_id = %(run)s))
   AND (%(target)s <> 'dispatched'
        OR (NOT current.kill_switch
            AND (current.mode = 'automatic'
@@ -93,13 +96,21 @@ class Database:
             cursor = await connection.execute("SELECT mode, kill_switch FROM settings")
             return Settings.model_validate(await cursor.fetchone())
 
-    async def set_mode(self, mode: Mode) -> None:
+    async def set_mode(self, mode: Mode, actor: str) -> None:
         async with self._transaction() as connection:
+            old = await _locked_settings(connection)
             await connection.execute("UPDATE settings SET mode = %s", (mode,))
+            await _insert_event(
+                connection, _settings_event(actor, "mode changed", old.mode.value, mode.value)
+            )
 
-    async def set_kill_switch(self, on: bool) -> None:
+    async def set_kill_switch(self, on: bool, actor: str) -> None:
         async with self._transaction() as connection:
+            old = await _locked_settings(connection)
             await connection.execute("UPDATE settings SET kill_switch = %s", (on,))
+            await _insert_event(
+                connection, _settings_event(actor, "kill switch changed", old.kill_switch, on)
+            )
 
     # --- audit trail --------------------------------------------------------------------------
 
@@ -178,13 +189,19 @@ class Database:
         erp_entry_id: str | None = None,
         settle_day: date | None = None,
         person_approved: bool = False,
+        owner: tuple[str, str] | None = None,
     ) -> Posting | None:
         """The only way a posting changes state. None means that this call changed nothing.
 
         A move to DISPATCHED also needs the kill switch off and a mode that allows the send.
+        A move out of REJECTED needs a person as actor, and ``owner``, the workflow and run that
+        the row must belong to.
         """
         if target not in POSTING_TRANSITIONS[source]:
             raise IllegalTransition(f"{source} -> {target}")
+        if source is PostingState.REJECTED and (actor == SYSTEM or owner is None):
+            raise IllegalTransition("only a person reopens a refused posting, for its own workflow")
+        workflow_id, run_id = owner or (None, None)
         async with self._transaction() as connection:
             cursor = await connection.execute(
                 _TRANSITION,
@@ -197,6 +214,8 @@ class Database:
                     "entry": erp_entry_id,
                     "day": settle_day,
                     "person": person_approved,
+                    "workflow": workflow_id,
+                    "run": run_id,
                 },
             )
             if await cursor.fetchone() is None:
@@ -228,6 +247,17 @@ class Database:
                 " AND state = 'unresolved' AND settle_day IS NULL",
                 (day, business_key),
             )
+
+
+async def _locked_settings(connection: AsyncConnection[DictRow]) -> Settings:
+    cursor = await connection.execute("SELECT mode, kill_switch FROM settings FOR UPDATE")
+    return Settings.model_validate(await cursor.fetchone())
+
+
+def _settings_event(actor: str, action: str, old: JsonValue, new: JsonValue) -> Event:
+    return Event(
+        workflow_id="settings", step=None, actor=actor, action=action, data={"old": old, "new": new}
+    )
 
 
 async def _posting(connection: AsyncConnection[DictRow], business_key: str) -> Posting | None:

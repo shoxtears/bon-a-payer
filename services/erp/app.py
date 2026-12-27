@@ -93,7 +93,11 @@ class Erp:
             answer.update(company.model_dump())
         return answer
 
-    async def supplier(self, CODE_FRS: str) -> shapes.Supplier:
+    async def supplier(
+        self, CODE_FRS: str | None = None, PAGE: int = 1
+    ) -> shapes.Supplier | dict[str, object]:
+        if CODE_FRS is None:
+            return _page(self.store.suppliers(), max(PAGE, 1))
         supplier = self.store.supplier(CODE_FRS)
         if supplier is None:
             raise HTTPException(404, "unknown supplier")
@@ -102,7 +106,16 @@ class Erp:
     async def articles(self, CODE_FRS: str, PAGE: int = 1) -> dict[str, object]:
         return _page(self.store.articles(CODE_FRS), max(PAGE, 1))
 
-    async def orders(self, CODE_FRS: str, PAGE: int = 1) -> dict[str, object]:
+    async def orders(
+        self, CODE_FRS: str | None = None, NO_CDE: str | None = None, PAGE: int = 1
+    ) -> shapes.Order | dict[str, object]:
+        if NO_CDE is not None:
+            order = self.store.order(NO_CDE)
+            if order is None:
+                raise HTTPException(404, "unknown order")
+            return order
+        if CODE_FRS is None:
+            raise HTTPException(422, "give CODE_FRS or NO_CDE")
         return _page(self.store.orders(CODE_FRS), max(PAGE, 1))
 
     async def receipts(self, NO_CDE: str, PAGE: int = 1) -> dict[str, object]:

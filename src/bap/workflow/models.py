@@ -18,6 +18,7 @@ from bap.contracts import (
     OrderLink,
     PostingState,
 )
+from bap.match.normalise import reference
 
 Text = Annotated[str, Constraint(min_length=1, pattern=r"\S")]
 
@@ -48,7 +49,7 @@ class Values(Model):
 
     def missing(self) -> list[str]:
         absent = [name for name, value in self if value is None]
-        if self.number is not None and not any(c.isalnum() for c in self.number):
+        if self.number is not None and not reference(self.number):
             absent.append("number")
         return absent
 
@@ -81,6 +82,9 @@ class LedgerEvidence(Model):
     name: Text
     day: date
     reason: Text
+    entry_id: str | None = None
+    """When the ERP holds something else than our posting under our reference: the entry that
+    stands for this invoice."""
 
 
 class Note(Model):
@@ -102,12 +106,6 @@ class PostingView(Model):
     detail: str
 
 
-class Prepare(Model):
-    values: Values
-    doc: InvoiceDoc
-    link: OrderLink | None
-
-
 class Prepared(Model):
     posting: PostingView | None = None
     refusal: str = ""
@@ -116,6 +114,15 @@ class Prepared(Model):
 class Attempt(Model):
     business_key: str
     attempt: int
+
+
+class Prepare(Model):
+    values: Values
+    doc: InvoiceDoc
+    link: OrderLink | None
+    refused: Attempt | None = None
+    """The attempt the ERP refused and a person has now asked to send again."""
+    approved_by: str | None = None
 
 
 class Dispatch(Attempt):

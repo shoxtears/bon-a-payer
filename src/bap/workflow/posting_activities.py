@@ -1,7 +1,6 @@
 """The posting protocol. ``dispatch`` is the only code that writes to the ERP."""
 
 import asyncio
-from datetime import date
 
 import httpx
 from pydantic import BaseModel, ValidationError, model_validator
@@ -50,20 +49,6 @@ class Timing(BaseModel, frozen=True):
         return self
 
 
-class _AccountingDay(BaseModel):
-    JOUR_COMPTABLE: str
-
-
-async def accounting_day(erp_url: str, timeout: float) -> date:
-    """The day the ERP has open. ``erp_client`` reads the same answer but drops this field."""
-    async with httpx.AsyncClient(base_url=erp_url, timeout=timeout, trust_env=False) as http:
-        response = await http.get("/api/societe")
-        response.raise_for_status()
-        return date.fromisoformat(
-            _AccountingDay.model_validate_json(response.content).JOUR_COMPTABLE
-        )
-
-
 def view(posting: Posting) -> PostingView:
     return PostingView(
         business_key=posting.request.business_key,
@@ -105,10 +90,28 @@ class PostingActivities:
         key = rules.business_key(order.values)
         posting = await self.database.posting(key)
         ours = posting is None or (posting.workflow_id, posting.run_id) == owner
-        if ours and (posting is None or posting.state is PostingState.READY):
+        reopen = (
+            ours
+            and posting is not None
+            and posting.state is PostingState.REJECTED
+            and order.approved_by is not None
+            and order.refused == Attempt(business_key=key, attempt=posting.attempt)
+        )
+        if reopen or (ours and (posting is None or posting.state is PostingState.READY)):
             async with self._erp() as erp:
                 records = await load_records(erp, order.values.supplier_id)
             request = rules.build_request(order.values, order.doc, order.link, records)
+            if reopen:
+                assert posting is not None
+                assert order.approved_by is not None
+                await self.database.transition(
+                    key,
+                    PostingState.REJECTED,
+                    PostingState.READY,
+                    attempt=posting.attempt,
+                    actor=order.approved_by,
+                    owner=owner,
+                )
             posting = await self.database.prepare(request, rules.payload_hash(request), *owner)
         assert posting is not None
         if (posting.workflow_id, posting.run_id) != owner:
@@ -224,8 +227,9 @@ class PostingActivities:
         day = None
         if entry_id is None:
             try:
-                day = await accounting_day(self.erp_url, self.timing.http_timeout)
-            except (httpx.HTTPError, ValidationError, ValueError):
+                async with self._erp() as erp:
+                    day = await erp.accounting_day()
+            except (httpx.HTTPError, ValidationError):
                 day = None  # read when the person answers
         await self.database.transition(
             posting.request.business_key,
@@ -255,7 +259,8 @@ class PostingActivities:
         key, day = order.business_key, order.evidence.day
         settle_day = posting.settle_day
         if settle_day is None:
-            settle_day = await accounting_day(self.erp_url, self.timing.http_timeout)
+            async with self._erp() as erp:
+                settle_day = await erp.accounting_day()
             await self.database.set_settle_day(key, settle_day)
         if day < settle_day:
             return await self._refuse(
@@ -273,8 +278,31 @@ class PostingActivities:
             # includes everything the ERP had accepted.
             found = {e.entry_id: e for e in await erp.search(posting.request.reference)}
         found |= {e.entry_id: e for e in journal if e.reference == posting.request.reference}
-        entry_id, doubt = None, ""
-        if found:
+        entry_id, detail = None, f"ledger of {day}: {order.evidence.reason}"
+        named = order.evidence.entry_id
+        if named is not None:
+            # A named entry only ever confirms. It never leads to a resubmission.
+            if named not in found:
+                listed = ", ".join(found) or "none"
+                return await self._refuse(
+                    posting,
+                    order,
+                    f"no entry {named} under our reference; entries found: {listed}",
+                )
+            _, doubt = rules.compare(posting.request, list(found.values()))
+            differs = rules.differences(posting.request, found[named])
+            entry_id = named
+            detail = "; ".join(
+                part
+                for part in (
+                    f"ledger of {day}: {order.evidence.name} chose entry {named}",
+                    doubt,
+                    differs and f"it says {differs}",
+                    order.evidence.reason,
+                )
+                if part
+            )
+        elif found:
             entry_id, doubt = rules.compare(posting.request, list(found.values()))
             if entry_id is None:
                 return await self._refuse(posting, order, doubt)
@@ -284,7 +312,7 @@ class PostingActivities:
             PostingState.READY if entry_id is None else PostingState.CONFIRMED,
             attempt=order.attempt,
             actor=order.evidence.name,
-            detail=f"ledger of {day}: {order.evidence.reason}",
+            detail=detail,
             erp_entry_id=entry_id,
         )
         return ""

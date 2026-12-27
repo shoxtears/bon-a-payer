@@ -13,6 +13,7 @@ from bap.contracts import (
     Model,
     OrderLink,
     Records,
+    SupplierRecord,
 )
 
 
@@ -33,8 +34,10 @@ class Steps(Protocol):
         self, document: str, xml: InvoiceDoc | None, page: InvoiceDoc | None
     ) -> tuple[FieldBinding, ...]: ...
 
-    async def identify_supplier(self, document: str, reading: InvoiceReading) -> str | None:
-        """The ERP's code of the supplier. The ERP has no search by name or identifier."""
+    async def identify_supplier(
+        self, document: str, reading: InvoiceReading, suppliers: tuple[SupplierRecord, ...]
+    ) -> str | None:
+        """The ERP's code of the supplier among those on the books."""
         ...
 
     async def find_orders(
@@ -85,7 +88,9 @@ class RecordedSteps:
     ) -> tuple[FieldBinding, ...]:
         return self._of(document).bindings
 
-    async def identify_supplier(self, document: str, reading: InvoiceReading) -> str | None:
+    async def identify_supplier(
+        self, document: str, reading: InvoiceReading, suppliers: tuple[SupplierRecord, ...]
+    ) -> str | None:
         return self._of(document).supplier_id
 
     async def find_orders(

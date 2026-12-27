@@ -138,6 +138,7 @@ class InvoiceWorkflow:
             return _held(f"shadow mode: would {would}")
 
         approved_by: str | None = None
+        refused: Attempt | None = None
         why = ""
         if decided.mode is Mode.ASSISTED:
             why = "assisted mode"
@@ -159,7 +160,13 @@ class InvoiceWorkflow:
             try:
                 prepared = await workflow.execute_activity_method(
                     PostingActivities.prepare,
-                    Prepare(values=values, doc=doc, link=matched.link),
+                    Prepare(
+                        values=values,
+                        doc=doc,
+                        link=matched.link,
+                        refused=refused,
+                        approved_by=approved_by,
+                    ),
                     start_to_close_timeout=SHORT,
                     schedule_to_close_timeout=LONG,
                     heartbeat_timeout=HEARTBEAT_TIMEOUT,
@@ -181,7 +188,9 @@ class InvoiceWorkflow:
                     erp_entry_id=posting.erp_entry_id,
                 )
             if posting.state is PostingState.REJECTED:
-                return _held(f"the ERP refused the invoice: {posting.detail}", posting.reference)
+                # A person may have it sent again, or corrected, or reject it.
+                refused = Attempt(business_key=posting.business_key, attempt=posting.attempt)
+                why = f"the ERP refused the invoice: {posting.detail}"
 
     async def _read(self, invoice: InvoiceInput) -> tuple[Matched, InvoiceDoc]:
         await workflow.execute_activity_method(
@@ -316,5 +325,5 @@ class InvoiceWorkflow:
         self._status = self._status.model_copy(update=changes)
 
 
-def _held(reason: str, reference: str | None = None) -> InvoiceResult:
-    return InvoiceResult(state=FinalState.HELD, reason=reason, reference=reference)
+def _held(reason: str) -> InvoiceResult:
+    return InvoiceResult(state=FinalState.HELD, reason=reason)

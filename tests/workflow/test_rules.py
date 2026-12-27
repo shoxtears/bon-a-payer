@@ -130,3 +130,15 @@ def test_reference_and_hash_are_stable_and_distinct() -> None:
 
 def test_a_number_without_letters_or_digits_is_missing() -> None:
     assert values_of(invoice_doc("--/--"), "F001").missing() == ["number"]
+
+
+def test_a_line_is_booked_against_the_order_it_names_first() -> None:
+    orders = [order("CDE-1", 1), order("CDE-2", 2)]
+    receipts = [receipt("CDE-1", 100), receipt("CDE-2", 60)]
+    named = line(70, order_reference=Field(value="cde 2"))
+    unknown = line(10, order_reference=Field(value="CDE-9"))
+
+    lines = allocate([line(50), named, unknown], orders, receipts, [])
+
+    # The named line takes its 60 before the others are placed; all else fills the oldest.
+    assert lines == (billed("CDE-2", 60), billed("CDE-1", 70))

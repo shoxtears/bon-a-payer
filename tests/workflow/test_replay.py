@@ -17,6 +17,7 @@ PATHS = {
     "reconciled",
     "rejected_by_erp",
     "rejected_by_person",
+    "resent_after_refusal",
     "resubmitted",
     "second_workflow",
     "settled_by_ledger",

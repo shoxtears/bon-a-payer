@@ -1,6 +1,5 @@
 """Which order each billed quantity is booked against."""
 
-import unicodedata
 from collections.abc import Sequence
 from decimal import Decimal
 
@@ -11,6 +10,7 @@ from bap.contracts import (
     RegisteredInvoice,
     RegisteredLine,
 )
+from bap.match.normalise import description, reference
 
 
 def allocate(
@@ -21,8 +21,9 @@ def allocate(
 ) -> tuple[RegisteredLine, ...]:
     """Fill the billed orders, oldest first, up to what is accepted and not yet billed.
 
-    Any rest goes to the last order that carries the article. A line without a quantity or a
-    price, or with an article that is on none of the orders, books nothing.
+    A line that names one of them is booked against that one first. Any rest goes to the last
+    order that carries the article. A line without a quantity or a price, or with an article
+    that is on none of the orders, books nothing.
     """
     oldest_first = sorted(orders, key=lambda order: (order.ordered_on, order.number))
     free: dict[tuple[str, str], Decimal] = {}
@@ -36,6 +37,18 @@ def allocate(
             free[place] = free.get(place, Decimal(0)) - billed.quantity
 
     booked: dict[tuple[str, str, Decimal], Decimal] = {}
+
+    def take(number: str, article: str, price: Decimal, wanted: Decimal) -> Decimal:
+        """Book what the order still has room for and return that quantity."""
+        taken = min(wanted, max(free.get((number, article), Decimal(0)), Decimal(0)))
+        if taken <= 0:
+            return Decimal(0)
+        free[number, article] -= taken
+        booked[number, article, price] = booked.get((number, article, price), Decimal(0)) + taken
+        return taken
+
+    # Lines that name their order claim its room before the other lines are placed.
+    waiting: list[tuple[list[str], str, Decimal, Decimal]] = []
     for line in lines:
         article = _article(line, oldest_first)
         quantity, price = line.quantity.value, _unit_price(line)
@@ -44,13 +57,15 @@ def allocate(
         carrying = [o.number for o in oldest_first if any(x.article == article for x in o.lines)]
         if not carrying:
             continue
-        rest = quantity
+        named = reference(line.order_reference.value or "")
         for number in carrying:
-            taken = min(rest, max(free.get((number, article), Decimal(0)), Decimal(0)))
-            if taken > 0:
-                free[number, article] -= taken
-                booked[number, article, price] = booked.get((number, article, price), 0) + taken
-                rest -= taken
+            if named and reference(number) == named:
+                quantity -= take(number, article, price, quantity)
+        waiting.append((carrying, article, price, quantity))
+
+    for carrying, article, price, rest in waiting:
+        for number in carrying:
+            rest -= take(number, article, price, rest)
         if rest:
             last = (carrying[-1], article, price)
             booked[last] = booked.get(last, Decimal(0)) + rest
@@ -66,17 +81,10 @@ def _article(line: InvoiceLine, orders: Sequence[PurchaseOrder]) -> str | None:
         return line.article.value
     if line.description.value is None:
         return None
-    wanted = _plain(line.description.value)
+    wanted = description(line.description.value)
     return next(
-        (x.article for o in orders for x in o.lines if _plain(x.description) == wanted), None
+        (x.article for o in orders for x in o.lines if description(x.description) == wanted), None
     )
-
-
-def _plain(text: str) -> str:
-    """Without case, accents, punctuation and repeated spaces, as the policy compares them."""
-    decomposed = unicodedata.normalize("NFKD", text.casefold().replace(".", ""))
-    kept = (c if c.isalnum() else " " for c in decomposed if not unicodedata.combining(c))
-    return " ".join("".join(kept).split())
 
 
 def _unit_price(line: InvoiceLine) -> Decimal | None:

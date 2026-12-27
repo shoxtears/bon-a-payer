@@ -1,6 +1,7 @@
 """One isolated system per test: a database schema, an ERP process, a task queue and workers."""
 
 import asyncio
+import contextlib
 import json
 import os
 import sys
@@ -14,6 +15,7 @@ from urllib.parse import quote
 
 from psycopg import AsyncConnection, sql
 from temporalio.client import Client, WorkflowHandle
+from temporalio.service import RPCError
 
 from bap.contracts import (
     CheckName,
@@ -45,7 +47,8 @@ from erp_harness import Erp, world
 HISTORIES = Path(__file__).parent / "histories"
 DSN = os.environ.get("BAP_DATABASE_URL", DEFAULT_DSN)
 TEMPORAL = os.environ.get("BAP_TEMPORAL", "127.0.0.1:7233")
-TIMING = Timing(commit_delay=1.0, margin=2.0, poll=0.2, http_timeout=1.0, send_deadline=1.0)
+# Generous enough that a busy machine does not turn a slow send into a different test.
+TIMING = Timing(commit_delay=1.0, margin=4.5, poll=0.2, http_timeout=1.5, send_deadline=3.0)
 
 Handle = WorkflowHandle[InvoiceWorkflow, InvoiceResult]
 
@@ -94,6 +97,7 @@ class System:
         self.recorded = directory / "recorded"
         self.recorded.mkdir()
         self.task_queue = f"test-{uuid.uuid4().hex}"
+        self.started: list[Handle] = []
         self.certify(0)
 
     def certify(self, threshold: int | None) -> None:
@@ -121,8 +125,10 @@ class System:
         (self.recorded / f"{document}.json").write_text(answer.model_dump_json())
         return InvoiceInput(document=document, received_on=date(2026, 12, 2))
 
-    def posting_activities(self, probe: Probe = no_probe) -> PostingActivities:
-        return PostingActivities(self.database, self.erp.url, TIMING, probe)
+    def posting_activities(
+        self, probe: Probe = no_probe, timing: Timing = TIMING
+    ) -> PostingActivities:
+        return PostingActivities(self.database, self.erp.url, timing, probe)
 
     @asynccontextmanager
     async def worker(self, probe: Probe = no_probe) -> AsyncIterator[None]:
@@ -138,15 +144,23 @@ class System:
             yield
 
     async def start(self, invoice: InvoiceInput) -> Handle:
-        return await self.client.start_workflow(
+        handle = await self.client.start_workflow(
             InvoiceWorkflow.run,
             invoice,
             id=f"invoice-{uuid.uuid4().hex}",
             task_queue=self.task_queue,
         )
+        self.started.append(handle)
+        return handle
+
+    async def terminate_unfinished(self) -> None:
+        """A workflow left waiting would stay in Temporal's memory for good."""
+        for handle in self.started:
+            with contextlib.suppress(RPCError):  # it has finished
+                await handle.terminate("the test is over")
 
     async def until(self, handle: Handle, phase: Phase) -> Status:
-        async with asyncio.timeout(30):
+        async with asyncio.timeout(90):
             while True:
                 status = await handle.query(InvoiceWorkflow.status)
                 if status.phase is phase:
@@ -201,7 +215,7 @@ async def database_schema(mode: Mode = Mode.AUTOMATIC) -> AsyncIterator[Database
         dsn = f"{DSN}?options={quote(f'-csearch_path={name}')}"
         await migrate(dsn)
         database = Database(dsn)
-        await database.set_mode(mode)
+        await database.set_mode(mode, "test")
         yield database
     finally:
         async with await AsyncConnection.connect(DSN, autocommit=True) as admin:
@@ -216,7 +230,11 @@ async def running_system(directory: Path) -> AsyncIterator[System]:
         erp.load(world())
         client = await connect(TEMPORAL, identity="bap-test")
         async with database_schema() as database:
-            yield System(directory, database, erp, client)
+            system = System(directory, database, erp, client)
+            try:
+                yield system
+            finally:
+                await system.terminate_unfinished()
     finally:
         erp.kill()
         erp.http.close()

@@ -3,7 +3,7 @@
 import asyncio
 import contextlib
 import json
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Sequence
 
 from pydantic import JsonValue, TypeAdapter
 from temporalio import activity
@@ -15,6 +15,7 @@ from bap.contracts import (
     CheckStatus,
     InvoiceDoc,
     InvoiceReading,
+    PurchaseOrder,
     Records,
 )
 from bap.db.store import Database, Event
@@ -59,20 +60,37 @@ class Heartbeats(Interceptor):
         return _Beating(next)
 
 
-async def load_records(erp: ErpClient, supplier_id: str | None) -> Records:
-    """The books of one supplier. An unknown supplier has none."""
+def named_orders(doc: InvoiceDoc) -> list[str]:
+    """The order numbers the invoice states, as written."""
+    fields = [*doc.order_references, *(line.order_reference for line in doc.lines)]
+    return list(dict.fromkeys(f.value.strip() for f in fields if f.value and f.value.strip()))
+
+
+async def load_records(
+    erp: ErpClient, supplier_id: str | None, named: Sequence[str] = ()
+) -> Records:
+    """All suppliers; the books of one of them; and the orders the invoice names, whosever they
+    are, so that an order of another supplier is seen as that.
+    """
     buyer = await erp.buyer()
-    supplier = None if supplier_id is None else await erp.supplier(supplier_id)
-    if supplier is None:
-        return Records(buyer=buyer, suppliers=(), catalogue=(), orders=())
-    orders = await erp.orders(supplier.supplier_id)
+    suppliers = await erp.suppliers()
+    orders: dict[str, PurchaseOrder] = {}
+    catalogue, invoices = (), ()
+    if any(s.supplier_id == supplier_id for s in suppliers):
+        assert supplier_id is not None
+        orders = {order.number: order for order in await erp.orders(supplier_id)}
+        catalogue = await erp.catalogue(supplier_id)
+        invoices = await erp.invoices(supplier_id)
+    for number in named:
+        if number not in orders and (order := await erp.order(number)) is not None:
+            orders[order.number] = order
     return Records(
         buyer=buyer,
-        suppliers=(supplier,),
-        catalogue=await erp.catalogue(supplier.supplier_id),
-        orders=orders,
-        receipts=tuple([r for order in orders for r in await erp.receipts(order.number)]),
-        invoices=await erp.invoices(supplier.supplier_id),
+        suppliers=suppliers,
+        catalogue=catalogue,
+        orders=tuple(orders.values()),
+        receipts=tuple([r for number in orders for r in await erp.receipts(number)]),
+        invoices=invoices,
     )
 
 
@@ -138,9 +156,12 @@ class ReadingActivities:
     async def match(self, invoice: InvoiceInput, reading: InvoiceReading) -> Matched:
         await self.probe(Point.MATCH_BEFORE)
         document = invoice.document
-        supplier_id = await self.steps.identify_supplier(document, reading)
+        source = reading.xml or reading.page
+        assert source is not None
         async with ErpClient(self.erp_url) as erp:
-            records = await load_records(erp, supplier_id)
+            suppliers = await erp.suppliers()
+            supplier_id = await self.steps.identify_supplier(document, reading, suppliers)
+            records = await load_records(erp, supplier_id, named_orders(source))
         link = None
         checks = await self.steps.run_checks(document, reading, records, invoice.received_on, link)
         unlinked = any(
@@ -152,8 +173,6 @@ class ReadingActivities:
                 checks = await self.steps.run_checks(
                     document, reading, records, invoice.received_on, link
                 )
-        source = reading.xml or reading.page
-        assert source is not None
         await self.probe(Point.MATCH_AFTER)
         return Matched(values=values_of(source, supplier_id), checks=checks, link=link)
 
