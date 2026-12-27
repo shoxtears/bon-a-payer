@@ -16,6 +16,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 
 from bap.workflow.worker import connect
+from chaos.judge import BAD
 from chaos.lane import ROOT, STUCK_AFTER, Discarded, Job, Lane, TemporalLost, temporal_alive
 from chaos.matrix import SYSTEMS, Group, cells, not_applicable
 from chaos.settings import TEMPORAL
@@ -103,13 +104,27 @@ def key_of(line: Line) -> str:
     return f"{line['system']}|{line['cell']}|{line['rep']}"
 
 
+def bad(line: Line) -> bool:
+    return (
+        line["outcome"] in BAD
+        or line["rival"] in BAD
+        or bool(line["breaches"])
+        or bool(line["stuck"])
+    )
+
+
 def latest(found: Sequence[Line]) -> dict[str, Line]:
-    """The result that counts for each job: the last one whose fault struck, else the last."""
+    """The result that counts for each job: the first bad one, struck or not, as it stands.
+    Else the last one whose fault struck, else the last.
+    """
     chosen: dict[str, Line] = {}
     for line in found:
         if line["kind"] == "result":
             key = key_of(line)
-            if key not in chosen or line["struck"] or not chosen[key]["struck"]:
+            kept = chosen.get(key)
+            if kept is None or (
+                not bad(kept) and (bad(line) or line["struck"] or not kept["struck"])
+            ):
                 chosen[key] = line
     return chosen
 
@@ -119,9 +134,13 @@ def finished(results: Path, code: str) -> dict[str, Line]:
 
 
 def remaining(wanted: Sequence[Job], results: Path, code: str) -> list[Job]:
-    """A run whose fault did not strike says nothing about its cell and is made again."""
+    """A clean run whose fault did not strike says nothing about its cell and is made again."""
     done = finished(results, code)
-    return [job for job in wanted if job.key not in done or not done[job.key]["struck"]]
+    return [
+        job
+        for job in wanted
+        if job.key not in done or not (done[job.key]["struck"] or bad(done[job.key]))
+    ]
 
 
 async def temporal_mib() -> float:

@@ -370,6 +370,8 @@ class _Plan(BaseModel):
     takeover: bool
     held_explained: bool
     """The cell has a rival, a refusal, a cancellation or a second delivery."""
+    review_first: bool = False
+    """A person approves the first delivery."""
 
 
 class Facts(BaseModel):
@@ -382,6 +384,10 @@ class Facts(BaseModel):
     deliveries: list[Delivery]
     plan: _Plan
     worker_failed: bool = False
+    outage: bool = False
+    """The planned failure of the ERP's reads was met."""
+    sends: int = 0
+    """Bookings the ERP received."""
 
 
 @dataclass(frozen=True)
@@ -403,6 +409,22 @@ def _breaches_of(facts: Facts, ledger: Sequence[Entry]) -> list[Breach]:
     return [b for b in breaches(ledger, _ACCEPTED) if b not in allowed]
 
 
+# What a workflow writes when it does not go on with an approved invoice.
+_STOPPED = ("changed before posting", "posting refused", "ready -> void")
+
+
+def _went_on(events: Sequence[Event]) -> bool:
+    """Whether a person's approval was taken and led to a posting step, or to a new reason."""
+    for position, (actor, action, data) in enumerate(events):
+        if actor != "system" and action == "approved":
+            return any(
+                later in (*_STOPPED, "posting created")
+                or (later == "asked" and why.get("reason") != data.get("asked_because"))
+                for _, later, why in events[position + 1 :]
+            )
+    return False
+
+
 def judge_facts(stored: Mapping[str, object]) -> Verdict:
     facts = Facts.model_validate(stored)
     ledger = [entry_of(line) for line in facts.journal]
@@ -417,10 +439,21 @@ def judge_facts(stored: Mapping[str, object]) -> Verdict:
     invoices = list(zip(facts.invoices, books, strict=True))
     outcomes = judge_run(ledger, invoices, facts.commits)
     events = [event for rows in facts.books for event in rows.events]
-    # A dispatch that did not send gives a person a reason to reject.
-    explained = facts.plan.held_explained or any(a == "ready -> void" for _, a, _ in events)
+    # A dispatch that did not send gives a person a reason to reject. So does an ERP that could
+    # not be read, as long as nothing had been sent.
+    explained = (
+        facts.plan.held_explained
+        or (facts.outage and not facts.sends)
+        or any(a == "ready -> void" for _, a, _ in events)
+    )
     if not explained:
         outcomes = [Outcome.HELD_UNEXPLAINED if o is Outcome.HELD else o for o in outcomes]
+    if (
+        facts.plan.review_first
+        and outcomes[0] is Outcome.HELD
+        and not any(map(_went_on, facts.trails))
+    ):
+        outcomes[0] = Outcome.HELD_UNEXPLAINED
     plan = facts.plan
     if outcomes[0] not in _DOUBLED:
         if facts.worker_failed:

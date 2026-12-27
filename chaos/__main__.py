@@ -10,6 +10,7 @@ import time
 from collections.abc import Generator
 from pathlib import Path
 
+import bap
 from chaos import report, runner
 from chaos.lane import ROOT
 from chaos.matrix import SYSTEMS, Group
@@ -70,6 +71,12 @@ def main() -> int:
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
+    package = Path(bap.__file__).resolve()
+    if not package.is_relative_to((ROOT / "src").resolve()):
+        parser.error(
+            f"bap is loaded from {package}, not from {ROOT / 'src'}: what runs would not be what "
+            "is fingerprinted. Use the environment of this checkout (uv sync --frozen)."
+        )
     stop_on_signals()
 
     reps = {Group.SINGLE: args.singles, Group.PAIR: args.pairs, Group.CANCEL: args.singles}

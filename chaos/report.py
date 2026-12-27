@@ -19,7 +19,7 @@ from bap.risk.bounds import upper
 from chaos.judge import BAD, Breach, Outcome
 from chaos.lane import ROOT, Job
 from chaos.matrix import SYSTEMS, Group, cells, not_applicable
-from chaos.runner import LANES_ALWAYS, MAX_LOAD, SOURCES, Line, Measured, key_of, latest
+from chaos.runner import LANES_ALWAYS, MAX_LOAD, SOURCES, Line, Measured, bad, key_of, latest
 from chaos.settings import BACKOFF, TIMING
 
 _BREACHES = TypeAdapter(list[str])
@@ -28,11 +28,14 @@ LOOPS_NOTE = (
     "redelivery columns hold by construction."
 )
 NOTES = [
-    "The bound is the exact one-sided 95% Clopper-Pearson bound for the duplicate rate over the "
-    "runs in which the planned fault struck. A run counts as one if any of its invoices has two "
-    "entries or a wrong or foreign one, or if the ledger breaks a rule no person approved. The "
-    "cells and their repetitions are fixed by design: the runs are not a random sample of the "
-    "faults of production, so the bound says nothing about their frequency.",
+    "The bound is the exact one-sided 95% Clopper-Pearson bound for the duplicate rate over "
+    "the runs in which the planned fault struck and every bad run, struck or not "
+    "(bad_unstruck). A run counts as one if any of its invoices has two entries or a wrong or"
+    " foreign one, or if the ledger breaks a rule no person approved. The cells and their "
+    "repetitions are fixed by design: the runs are not a random sample of the faults of "
+    "production, so the bound says nothing about their frequency. A hold in a rival, "
+    "redelivery or cancel cell is taken as explained by the cell: there only a lost approval "
+    "is detected, any other unfounded hold reads as held.",
     LOOPS_NOTE,
     "In the rival cells the first invoice is held at the point until the second has gone as far "
     "as it goes: the worst order of the two, which production meets far less often.",
@@ -78,22 +81,26 @@ def _doubled(run: Line) -> bool:
 
 
 def _counts(runs: Sequence[Line]) -> dict[str, object]:
-    """Outcomes and breaches are counted over the runs in which the fault struck."""
-    struck = [r for r in runs if r["struck"]]
-    counts: dict[str, object] = {"runs": len(runs), "struck": len(struck)}
-    counts["clean"] = sum(not _wrong(r) for r in struck)
+    """Outcomes and breaches are counted over the runs in which the fault struck, and over every
+    bad run: a double posting is one whether or not the planned fault struck.
+    """
+    counted = [r for r in runs if r["struck"] or bad(r)]
+    struck = sum(bool(r["struck"]) for r in runs)
+    counts: dict[str, object] = {"runs": len(runs), "struck": struck}
+    counts["bad_unstruck"] = len(counted) - struck
+    counts["clean"] = sum(not _wrong(r) for r in counted)
     for outcome in Outcome:
-        counts[outcome.value] = sum(r["outcome"] == outcome for r in struck)
+        counts[outcome.value] = sum(r["outcome"] == outcome for r in counted)
     for breach in Breach:
         counts[breach.value] = sum(
-            breach in _BREACHES.validate_python(r["breaches"]) for r in struck
+            breach in _BREACHES.validate_python(r["breaches"]) for r in counted
         )
-    counts["rival_bad"] = sum(r["rival"] in BAD for r in struck)
-    counts["doubled"] = sum(_doubled(r) for r in struck)
+    counts["rival_bad"] = sum(r["rival"] in BAD for r in counted)
+    counts["doubled"] = sum(_doubled(r) for r in counted)
     counts["real_kills"] = sum(int(str(r["kills"])) for r in runs)
-    counts["fault_not_reached"] = len(runs) - len(struck)
-    counts["stuck"] = sum(bool(r["stuck"]) for r in struck)
-    times = [float(str(r["settle_s"])) for r in struck]
+    counts["fault_not_reached"] = len(runs) - struck
+    counts["stuck"] = sum(bool(r["stuck"]) for r in counted)
+    times = [float(str(r["settle_s"])) for r in counted]
     counts["median_settle_s"] = round(statistics.median(times), 2) if times else None
     return counts
 
@@ -153,9 +160,9 @@ def build(
                 rows.append(row | {"not_applicable": reason})
             elif of_cell:
                 rows.append(row | _counts(of_cell))
-        struck = [r for r in ours if r["struck"]]
-        doubled = sum(map(_doubled, struck))
-        bad = _bad_runs([r for r in attempts if r["system"] == system])
+        counted = [r for r in ours if r["struck"] or bad(r)]
+        doubled = sum(map(_doubled, counted))
+        listed = _bad_runs([r for r in attempts if r["system"] == system])
         systems[system] = {
             "totals": _counts(ours)
             | {
@@ -165,10 +172,10 @@ def build(
                     )
                     for group in Group
                 },
-                "duplicate_rate_upper_95": upper(doubled, len(struck), 0.95) if struck else None,
+                "duplicate_rate_upper_95": upper(doubled, len(counted), 0.95) if counted else None,
             },
-            "not_clean": list(dict.fromkeys(str(run["cell"]) for run in bad)),
-            "bad_runs": bad,
+            "not_clean": list(dict.fromkeys(str(run["cell"]) for run in listed)),
+            "bad_runs": listed,
             "cells": rows,
         }
     return {

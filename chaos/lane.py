@@ -717,6 +717,10 @@ class Lane:
                 raise
             # A failed attempt: the ledger is judged even if our database no longer answers.
         chosen = run.plan
+        sends = sum(
+            e["event"] == "request" and e["method"] == "POST" and e["path"] == "/api/ecritures"
+            for e in audit
+        )
         facts: dict[str, object] = {
             "invoices": [asdict(invoice.expected) for invoice in expected],
             "journal": journal,
@@ -729,7 +733,10 @@ class Lane:
                 "takeover": chosen.takeover,
                 "held_explained": chosen.action in (*RIVALS, "same", "new", "cancel")
                 or chosen.behaviour == "reject",
+                "review_first": chosen.review_first,
             },
+            "outage": bool(chosen.reads) and self.proxy.failed > 0,
+            "sends": sends,
             "worker_failed": bool(worker_failed),
         }
         return _plain(facts), audit
@@ -759,10 +766,6 @@ class Lane:
         note: str,
     ) -> Record:
         verdict = judge_facts(facts)
-        sends = sum(
-            e["event"] == "request" and e["method"] == "POST" and e["path"] == "/api/ecritures"
-            for e in audit
-        )
         rival = verdict.outcomes[1] if len(verdict.outcomes) > 1 else None
         record = Record(
             system=run.job.system,
@@ -771,7 +774,7 @@ class Lane:
             outcome=verdict.outcomes[0],
             kills=run.kills,
             struck=self._struck(run, any(e["event"] == "fault" for e in audit)),
-            sends=sends,
+            sends=int(str(facts["sends"])),
             entries=verdict.entries,
             rival=rival,
             breaches=verdict.breaches,

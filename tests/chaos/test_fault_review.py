@@ -3,6 +3,7 @@
 import asyncio
 import contextlib
 import json
+import sys
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import ClassVar
@@ -10,6 +11,8 @@ from typing import ClassVar
 import pytest
 from pydantic import JsonValue, TypeAdapter
 
+import bap
+from chaos import __main__ as entry
 from chaos import report, runner
 from chaos.judge import (
     BAD,
@@ -342,3 +345,97 @@ async def test_a_probe_that_gives_up_says_so(
     await probe_of(tmp_path)("p")
 
     assert (tmp_path / GAVE_UP).exists()
+
+
+# D1: a bad result stands, whether or not its fault struck
+
+
+def test_a_bad_run_whose_fault_did_not_strike_is_final_and_counted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    todo = fake_runner(monkeypatch)
+    results = tmp_path / "runs.jsonl"
+    code = runner.fingerprint()
+    FakeLane.script[:] = [{"outcome": Outcome.DUPLICATE, "struck": False}]
+
+    start(todo, results, code)
+
+    assert runner.remaining(todo, results, code) == []
+    found = totals_of(totals(todo, results, code))
+    assert (found["struck"], found["bad_unstruck"], found["clean"]) == (0, 1, 0)
+    assert (found["duplicate"], found["doubled"]) == (1, 1)
+    assert found["duplicate_rate_upper_95"] == 1.0
+    assert "fault_not_reached" in json.dumps(workflow_of(totals(todo, results, code))["bad_runs"])
+
+
+def test_a_later_clean_run_does_not_replace_a_bad_one(tmp_path: Path) -> None:
+    results = tmp_path / "runs.jsonl"
+    [job] = runner.jobs(
+        dict.fromkeys(Group, 1), ["single/dispatch:before_send/late_beyond"], ["workflow"]
+    )
+    bad = asdict(record(job, outcome=Outcome.LOST, struck=False))
+    clean = asdict(record(job))
+    results.write_text("".join(json.dumps(x | {"code": "c"}) + "\n" for x in (bad, clean)))
+
+    assert runner.finished(results, "c")[job.key]["outcome"] == "lost"
+
+
+# D2: a read outage explains a hold, and nothing wider does
+
+
+def test_a_read_outage_before_anything_was_sent_explains_a_hold() -> None:
+    gave_up = facts([]) | {"books": [{"job": {"status": "failed"}}], "deliveries": []}
+
+    assert outcome(gave_up | {"outage": True, "sends": 0}) is Outcome.HELD
+    assert outcome(gave_up | {"outage": False, "sends": 0}) is Outcome.HELD_UNEXPLAINED
+    assert outcome(gave_up | {"outage": True, "sends": 1}) is Outcome.HELD_UNEXPLAINED
+
+
+# An approval that led nowhere
+
+
+def test_an_approval_after_which_the_invoice_did_not_go_on_is_not_a_hold() -> None:
+    held = [Delivery(status="COMPLETED", state="held", reason="rejected by Claire")]
+    approved: list[object] = [
+        ["system", "asked", {"kind": "review", "question": 1, "reason": "quantity"}],
+        ["Claire", "approved", {"kind": "review", "question": 1, "asked_because": "quantity"}],
+    ]
+    again: list[object] = [
+        ["system", "asked", {"kind": "review", "question": 2, "reason": "quantity"}],
+        ["Claire", "rejected", {"kind": "review", "question": 2}],
+    ]
+
+    def judged(events: list[object]) -> Outcome:
+        found = facts([], ("void",), events, held, held_explained=True)
+        found["plan"] = {"cancels": False, "takeover": False, "held_explained": True} | {
+            "review_first": True
+        }
+        return outcome(found)
+
+    assert judged([*approved, *again]) is Outcome.HELD_UNEXPLAINED
+    assert judged(again) is Outcome.HELD_UNEXPLAINED  # no approval was ever taken
+    for reason in ("changed before posting", "posting refused", "ready -> void"):
+        assert judged([*approved, ["system", reason, {}], *again]) is Outcome.HELD, reason
+    new_question = ["system", "asked", {"kind": "review", "question": 2, "reason": "earlier run"}]
+    assert judged([*approved, new_question, again[1]]) is Outcome.HELD
+
+
+# D3: the code that is hashed is the code that runs
+
+
+def test_it_refuses_to_start_with_another_checkout_of_the_package(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def never(*_: object) -> None:
+        raise AssertionError("it started")
+
+    monkeypatch.setattr(runner, "run", never)
+    monkeypatch.setattr(bap, "__file__", str(tmp_path / "src/bap/__init__.py"))
+    argv = ["chaos", "run", "--cells", "none", "--results", str(tmp_path / "r.jsonl")]
+    monkeypatch.setattr(sys, "argv", [*argv, "--out", str(tmp_path / "out.json")])
+    monkeypatch.setattr(entry, "stop_on_signals", lambda: None)
+
+    with pytest.raises(SystemExit) as refused:
+        entry.main()
+
+    assert refused.value.code == 2
