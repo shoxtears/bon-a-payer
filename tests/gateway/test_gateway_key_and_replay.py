@@ -194,3 +194,20 @@ def test_key_only_goes_to_anthropic_or_loopback(
                 upstream=upstream_url,
             )
         )
+
+
+def test_no_traceparent_goes_upstream_with_telemetry_on(
+    upstream: FakeUpstream, start_gateway: StartGateway
+) -> None:
+    """Nothing listens on the collector's port: the gateway starts its telemetry all the same."""
+    gateway = start_gateway(OTEL_EXPORTER_OTLP_ENDPOINT="http://127.0.0.1:1")
+    traceparent = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+
+    httpx.post(
+        f"{gateway.url}/v1/messages",
+        json={"model": HAIKU, "max_tokens": 10, "messages": [{"role": "user", "content": "a"}]},
+        headers={"traceparent": traceparent},
+    ).raise_for_status()
+
+    [seen] = upstream.seen
+    assert "traceparent" not in seen.headers

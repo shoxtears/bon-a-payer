@@ -28,6 +28,7 @@ from bap.contracts import CheckName, CheckStatus, FinalState, PostingState
 
 if TYPE_CHECKING:
     from fastapi import FastAPI
+    from opentelemetry.instrumentation.instrumentor import BaseInstrumentor
     from opentelemetry.metrics import Counter, Histogram, Meter
     from opentelemetry.sdk.metrics import MeterProvider
     from opentelemetry.sdk.metrics.export import MetricReader
@@ -152,12 +153,20 @@ def start(
     meter = meters.get_meter("bap")
     _running = _Running(tracers, meters, meter, _instruments(meter))
     if clients:
-        from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
         from opentelemetry.metrics import NoOpMeterProvider
 
-        HTTPXClientInstrumentor().instrument(
-            tracer_provider=tracers, meter_provider=NoOpMeterProvider()
-        )
+        for client in _http_instrumentors():
+            client.instrument(tracer_provider=tracers, meter_provider=NoOpMeterProvider())
+
+
+def _http_instrumentors() -> list[BaseInstrumentor]:
+    """Our calls go through ``httpx``; the Anthropic SDK sends through ``httpx2``."""
+    from opentelemetry.instrumentation.httpx import (
+        HTTPX2ClientInstrumentor,
+        HTTPXClientInstrumentor,
+    )
+
+    return [HTTPXClientInstrumentor(), HTTPX2ClientInstrumentor()]
 
 
 def shutdown() -> None:
@@ -166,11 +175,9 @@ def shutdown() -> None:
     running, _running = _running, None
     if running is None:
         return
-    from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
-
-    instrumentor = HTTPXClientInstrumentor()
-    if instrumentor.is_instrumented_by_opentelemetry:
-        instrumentor.uninstrument()
+    for client in _http_instrumentors():
+        if client.is_instrumented_by_opentelemetry:
+            client.uninstrument()
 
     def flush() -> None:
         running.tracers.shutdown()

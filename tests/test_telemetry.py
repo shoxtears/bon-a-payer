@@ -10,9 +10,11 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import ClassVar
 
+import anthropic
 import httpx
 import pytest
 import uvicorn
+from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
 from fastapi import FastAPI, Request
 from opentelemetry.sdk.metrics.export import InMemoryMetricReader
 from opentelemetry.sdk.trace import ReadableSpan
@@ -177,14 +179,13 @@ class _Erp:
 
 
 class _AsksAModel(RealChecks):
-    """Recorded reading that also sends the invoice to the gateway, as a real reading does."""
+    """Recorded reading that also sends the invoice to the gateway, with the worker's client."""
 
-    gateway = ""
-    params: ClassVar[dict[str, object]] = {}
+    model: anthropic.Anthropic
+    params: ClassVar[MessageCreateParamsNonStreaming]
 
     async def verify_bindings(self, document, xml, page):
-        async with httpx.AsyncClient(base_url=self.gateway, trust_env=False) as client:
-            (await client.post("/v1/messages", json=self.params)).raise_for_status()
+        await asyncio.to_thread(self.model.messages.create, **self.params)
         return await super().verify_bindings(document, xml, page)
 
 
@@ -232,14 +233,16 @@ async def test_one_trace_per_invoice_and_no_invoice_content_leaves(tmp_path: Pat
     spans, reader = InMemorySpanExporter(), InMemoryMetricReader()
     telemetry.start("test", spans=spans, metrics=reader)
 
-    params: dict[str, object] = {
+    params: MessageCreateParamsNonStreaming = {
         "model": HAIKU,
         "max_tokens": 100,
         "messages": [{"role": "user", "content": f"Visserie Durand {NUMBER} {IBAN} 21.60"}],
     }
     recordings = tmp_path / "recordings"
     usage = {"input_tokens": 70, "output_tokens": 9}
-    Recordings(recordings).save(params, 0, {"content": [], "usage": usage})
+    answer = {"id": "msg_1", "type": "message", "role": "assistant", "model": HAIKU}
+    answer |= {"content": [], "stop_reason": "end_turn", "stop_sequence": None, "usage": usage}
+    Recordings(recordings).save(dict(params), 0, answer)
     gateway = create_gateway(
         GatewaySettings(
             mode="replay",
@@ -265,8 +268,8 @@ async def test_one_trace_per_invoice_and_no_invoice_content_leaves(tmp_path: Pat
         client = await connect(TEMPORAL, identity="bap-test")
         system = System(tmp_path, database, _Erp(erp_url), client)
         steps = _AsksAModel(system.recorded)
-        steps.gateway, system.steps = gateway_url, steps
-        steps.params.update(params)
+        steps.model = anthropic.Anthropic(base_url=gateway_url, api_key="unused")
+        steps.params, system.steps = params, steps
         context = Context(
             database=database,
             documents=system.documents,
