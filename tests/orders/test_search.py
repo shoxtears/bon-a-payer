@@ -87,6 +87,17 @@ def test_set_search_counts_what_is_already_billed_and_accepted() -> None:
     assert set_search(invoice({"A": "11"}), records).order_numbers == ()
 
 
+def test_set_search_gives_up_on_too_many_open_orders() -> None:
+    numbers = [f"CDE-{i}" for i in range(40)]
+    records = books(
+        tuple(order(n, {"A": "10"}) for n in numbers),
+        tuple(receipt(f"BL{n}", n, {"A": "10"}) for n in numbers),
+    )
+    found = set_search(invoice({"A": "390"}), records)
+    assert found.order_numbers == ()
+    assert "too many" in found.evidence[0]
+
+
 def test_a_proposal_becomes_an_order_link() -> None:
     records = books((order("CDE-1", {"A": "10"}),), (receipt("BL1", "CDE-1", {"A": "10"}),))
     link = to_link(set_search(invoice({"A": "10"}), records))

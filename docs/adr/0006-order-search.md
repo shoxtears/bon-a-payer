@@ -23,6 +23,8 @@ checks. It runs only when `order_link` is `missing` (policy, part 2).
 
 - "Smallest" means fewest orders. The policy speaks of sets from which no order can be left out,
   which is wider: a second, larger set of that kind would make the policy hold the invoice.
+- The search tries at most 100,000 sets, which is every set of 16 open orders. Beyond that it
+  proposes nothing. Without a limit a supplier with 40 open orders would block the worker.
 - The delivery date and delivery note number are not in `InvoiceDoc`. `bap.orders.delivery`
   reads them from the XML and the words on the page.
 - The agent's answer is one JSON object in its last message. The SDK's structured output would

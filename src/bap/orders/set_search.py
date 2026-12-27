@@ -1,18 +1,30 @@
 """The smallest sets of open orders whose unbilled accepted quantities cover the invoice."""
 
 from itertools import combinations
+from math import comb
 
 from bap.contracts import InvoiceDoc, PurchaseOrder, Records
 
 from .books import Books, available, covers, lines_on, open_books
 from .model import NO_DELIVERY, Delivery, Method, Proposal
 
+MAX_SETS = 100_000
+"""Sets tried for one invoice. All sets of 16 open orders; a supplier with more gets a person."""
+
+
+class TooManySets(Exception):
+    pass
+
 
 def _smallest(
     books: Books, forced: list[PurchaseOrder], pool: list[PurchaseOrder]
 ) -> list[list[PurchaseOrder]]:
     """All sets of the smallest size that covers: ``forced`` plus some of ``pool``."""
+    tried = 0
     for extra in range(0 if forced else 1, len(pool) + 1):
+        tried += comb(len(pool), extra)
+        if tried > MAX_SETS:
+            raise TooManySets
         sets = ([*forced, *more] for more in combinations(pool, extra))
         fits = [chosen for chosen in sets if covers(books.case, chosen)]
         if fits:
@@ -45,8 +57,11 @@ def set_search(doc: InvoiceDoc, records: Records, delivery: Delivery = NO_DELIVE
     pool = [o for o in pool if o not in noted]
     # an accountant looks first at what arrived on that delivery
     delivered = [o for o in pool if books.delivered(o)]
-    fits = _smallest(books, forced, delivered) if delivered else []
-    fits = fits or _smallest(books, forced, pool)
+    try:
+        fits = _smallest(books, forced, delivered) if delivered else []
+        fits = fits or _smallest(books, forced, pool)
+    except TooManySets:
+        return _abstain(f"too many sets of {len(pool)} open orders to try them all")
     if not fits:
         return _abstain("no set of open orders covers the billed goods")
     if len(fits) > 1:
