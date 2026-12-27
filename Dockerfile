@@ -10,6 +10,9 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project --no-cache
 COPY src ./src
 RUN uv sync --locked --no-dev --no-editable --no-cache
+# The worker names the version of each library that reads, decides or posts, and does not start
+# without one of them.
+RUN .venv/bin/python -c "from bap.risk.release import release; release()"
 # The OCR models are fetched now, so that nothing is downloaded at run time.
 RUN .venv/bin/python -c "from rapidocr import RapidOCR; RapidOCR()"
 

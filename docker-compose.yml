@@ -42,7 +42,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
-    mem_limit: 1g
+    mem_limit: 2g
 
   grafana:
     image: grafana/otel-lgtm:0.44.0@sha256:9fe7517699e00adb1573b52f5c6217813b1360090629e1f115e2d9f5721a53a2

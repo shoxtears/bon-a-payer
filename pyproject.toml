@@ -7,6 +7,7 @@ license = "MIT"
 dependencies = [
     "anthropic>=2.25.0",
     "claude-agent-sdk>=0.2.205",
+    "defusedxml>=0.7.1",
     "factur-x>=7.10",
     "fastapi>=0.168.5",
     "fastmcp>=4.2.11",
