@@ -53,12 +53,13 @@ demo: ## Run the demo: needs Docker only, no API key
 	$(DEMO) up --build --wait --wait-timeout 300
 	$(DEMO) exec -T api python -m bap.demo.seed
 	@echo "API: http://127.0.0.1:8200/api/docs"
+	@echo "Interface: http://127.0.0.1:3200"
 
 demo-certificate: ## Certify the demo's thresholds for the code as it is now (no key, no calls)
 	.venv/bin/python -m bap.demo.certify
 
 demo-down: ## Stop and remove the containers of the demo
-	$(DEMO) rm --stop --force worker gateway erp api net
+	$(DEMO) rm --stop --force ui worker gateway erp api net
 
 report: ## Write docs/EVALUATION.md, the generated blocks, the figures and reports/cv.md
 	.venv/bin/python -m bap.eval.report

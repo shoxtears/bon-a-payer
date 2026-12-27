@@ -250,8 +250,8 @@ def test_no_demo_process_owns_the_network_of_the_others() -> None:
     """A restarted container gets a new network. Those that shared its old one would be cut off."""
     compose = (ROOT / "docker-compose.yml").read_text()
 
-    assert compose.count("network_mode: service:net\n") == 4  # API, ERP, gateway, worker
-    assert compose.count("network_mode:") == 4
+    assert compose.count("network_mode: service:net\n") == 5  # API, ERP, gateway, worker, interface
+    assert compose.count("network_mode:") == 5
 
 
 def test_the_demo_holds_what_it_promises() -> None:

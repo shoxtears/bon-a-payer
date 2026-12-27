@@ -64,10 +64,11 @@ services:
       retries: 60
     mem_limit: 1536m
 
-  # The demo: one image, no key, its own database and task queue. The API, the ERP, the gateway
-  # and the worker share one network, so that they reach each other on 127.0.0.1 and none of
-  # them is open to the host or to other containers. Only the API's port is published.
-  # The network belongs to a container that only sleeps: each of the four can restart by itself.
+  # The demo: no key, its own database and task queue. The API, the ERP, the gateway, the worker
+  # and the interface share one network, so that they reach each other on 127.0.0.1 and none of
+  # them is open to the host or to other containers. Only the ports of the API and the interface
+  # are published.
+  # The network belongs to a container that only sleeps: each of the five can restart by itself.
   net:
     build: .
     image: bap-demo
@@ -77,6 +78,7 @@ services:
     init: true
     ports:
       - "127.0.0.1:8200:8200"
+      - "127.0.0.1:3200:3200"
     mem_limit: 32m
 
   api:
@@ -113,6 +115,26 @@ services:
       timeout: 5s
       retries: 40
     mem_limit: 768m
+
+  ui:
+    build: ./ui
+    image: bap-ui
+    container_name: bap-demo-ui
+    profiles: [demo]
+    network_mode: service:net
+    environment:
+      BAP_API_URL: http://127.0.0.1:8200
+      # The published port reaches the container's own interface, not its loopback.
+      HOSTNAME: 0.0.0.0
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3200/control').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    mem_limit: 256m
 
   erp:
     image: bap-demo
