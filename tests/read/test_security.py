@@ -90,7 +90,7 @@ def blank(*sizes: tuple[float, float]) -> bytes:
 @pytest.mark.parametrize(
     ("content", "reason"),
     [
-        (blank(*[(595, 842)] * 101), "101 pages"),
+        (blank(*[(595, 842)] * 51), "51 pages"),
         (blank((595, 842), (6000, 842)), "page 2"),
         (blank((595, 0.5)), "page 1"),
     ],
@@ -103,4 +103,4 @@ def test_pages_are_limited_before_anything_renders_them(content: bytes, reason: 
 
 
 def test_the_largest_allowed_file_opens() -> None:
-    assert open_file(blank(*[(3370, 2384)] * 100)).page_count == 100
+    assert open_file(blank(*[(3370, 2384)] * 50)).page_count == 50

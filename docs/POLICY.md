@@ -112,6 +112,8 @@ and a net amount, and a total including VAT.
 - A change of account that was announced and verified is such a record: the new account is
   accepted from its first day of validity. A change that was announced and not yet verified is
   held. An account whose validity has ended is held.
+- A national account number that stands beside the IBAN is an account of its own and must be on
+  the record too.
 - An invoice without a bank account is acceptable. The account on record is used.
 
 ### R8. The invoice is not a second one for the same goods
@@ -208,3 +210,4 @@ Disagreements between the generator and the matching code, and how the text was 
 | 2026-12-27 | code review | R4 and R5: 1,010 pieces at 2.52 and a return of 1,000 pieces at 0.10 add up to the 10 pieces accepted, at prices below the agreed one | every quantity is greater than zero and no unit price is negative |
 | 2026-12-27 | code review | R6: every empty rate in the VAT table added a cent to the tolerance of the total VAT | only rates of lines, charges and allowances count |
 | 2026-12-27 | code review | R2: a SIRET with the right first nine characters and any ending was correct | it must have 14 digits |
+| 2026-12-27 | author of the reader | R7: five invoices of the public ZUGFeRD corpus state a national account number beside the IBAN | it is an account of its own; the text now says so and the check does not change |

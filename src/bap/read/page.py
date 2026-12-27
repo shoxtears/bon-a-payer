@@ -29,7 +29,8 @@ OCR_SCALE = 2.35
 # The long side of an A4 page at OCR_SCALE. A larger page is scaled down to it, so that no page
 # costs more memory than an A4 one. RapidOCR shrinks anything above 2000.
 OCR_LONG_SIDE = 1979
-MAX_PAGES = 100
+# OCR takes two to three seconds a page, and a reading step of the workflow has five minutes.
+MAX_PAGES = 50
 # In points. A0 is 3,370 long.
 MIN_PAGE_SIDE, MAX_PAGE_SIDE = 1, 5000
 
