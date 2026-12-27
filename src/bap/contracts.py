@@ -428,17 +428,26 @@ class PostingState(StrEnum):
     CONFIRMED = "confirmed"
     REJECTED = "rejected"
     UNRESOLVED = "unresolved"
+    VOID = "void"
+    """Reserved and provably never sent. It keeps the business key and holds no goods."""
+    DISCREPANT = "discrepant"
+    """Booked, but not once and as sent. A person named the entry that stands for it."""
 
 
 POSTING_TRANSITIONS: dict[PostingState, frozenset[PostingState]] = {
-    PostingState.READY: frozenset({PostingState.DISPATCHED}),
+    PostingState.READY: frozenset({PostingState.DISPATCHED, PostingState.VOID}),
+    # A new reservation after another look at the books, under a new attempt number.
+    PostingState.VOID: frozenset({PostingState.READY}),
     PostingState.DISPATCHED: frozenset(
         {PostingState.CONFIRMED, PostingState.REJECTED, PostingState.UNRESOLVED}
     ),
     # Only a person moves a posting out of UNRESOLVED, on the evidence of the ERP's
     # end-of-day ledger: it was posted after all, or it was not and may be sent again.
-    PostingState.UNRESOLVED: frozenset({PostingState.CONFIRMED, PostingState.READY}),
+    PostingState.UNRESOLVED: frozenset(
+        {PostingState.CONFIRMED, PostingState.DISCREPANT, PostingState.READY}
+    ),
     PostingState.CONFIRMED: frozenset(),
+    PostingState.DISCREPANT: frozenset(),
     # The ERP refused and booked nothing. A person may send it again once the cause is fixed.
     PostingState.REJECTED: frozenset({PostingState.READY}),
 }
@@ -479,3 +488,5 @@ class FinalState(StrEnum):
     POSTED = "posted"
     HELD = "held"
     UNRESOLVED = "unresolved"
+    DISCREPANT = "discrepant"
+    """In the ledger, but not once and as sent. Never counted as posted."""

@@ -96,7 +96,9 @@ def test_each_check_appears_exactly_once() -> None:
 
 
 def test_what_may_have_been_booked_never_returns_to_ready() -> None:
-    """A refusal booked nothing; UNRESOLVED goes back only on the ERP's closed ledger."""
+    """A refusal booked nothing, a void reservation was never sent, and UNRESOLVED goes back only
+    on the ERP's closed ledger.
+    """
     sources = {s for s, targets in POSTING_TRANSITIONS.items() if PostingState.READY in targets}
-    assert sources == {PostingState.UNRESOLVED, PostingState.REJECTED}
+    assert sources == {PostingState.UNRESOLVED, PostingState.REJECTED, PostingState.VOID}
     assert set(POSTING_TRANSITIONS) == set(PostingState)
