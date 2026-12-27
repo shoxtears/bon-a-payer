@@ -200,10 +200,13 @@ async def test_a_held_invoice_can_be_rejected_or_approved_by_a_person(system: Sy
         second = await system.start(system.invoice(results=checks(price=CheckStatus.FAILED)))
         await system.until(second, Phase.AWAITING_REVIEW)
         await system.approve(second)
+        # The rejection is remembered: she is also asked about it.
+        await system.until_detail(second, "rejected by Claire")
+        await system.approve(second)
         assert (await second.result()).state is FinalState.POSTED
 
-    [approval] = [e for e in await system.database.events(second.id) if e.action == "approved"]
-    assert approval.actor == "Claire"
+    events = await system.database.events(second.id)
+    assert [e.actor for e in events if e.action == "approved"] == ["Claire", "Claire"]
 
 
 async def test_incomplete_values_need_a_correction(system: System) -> None:

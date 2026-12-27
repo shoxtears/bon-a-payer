@@ -1,7 +1,7 @@
 """The lines that are booked: each billed quantity on the order where R5 places it."""
 
 from collections.abc import Sequence
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 
 from bap.contracts import (
     InvoiceLine,
@@ -59,4 +59,18 @@ def _unit_price(line: Line) -> Decimal | None:
         return line.unit_price
     if line.net is None or not line.quantity:
         return None
-    return line.net / line.quantity
+    return derived_price(line.net, line.quantity)
+
+
+def derived_price(net: Decimal, quantity: Decimal) -> Decimal:
+    """For a line whose unit price was not read: net divided by quantity, with the fewest
+    decimals, at least 2, that give the net again to the cent. At most 10 decimals.
+    """
+    cent = Decimal("0.01")
+    with localcontext(prec=100):  # read numbers have at most 40 digits and magnitude 30
+        exact = net / quantity
+        for places in range(2, 11):
+            price = exact.quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP)
+            if (price * quantity).quantize(cent, ROUND_HALF_UP) == net:
+                return price
+        return exact.quantize(Decimal("1e-10"), ROUND_HALF_UP)

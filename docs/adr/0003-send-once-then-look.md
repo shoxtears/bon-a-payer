@@ -41,19 +41,34 @@ Option 3.
   let three invoices share two units. A took order 1, B moved from order 1 to order 2, and C had
   read B on order 1 in between. A lock held over the ERP reads would also work, and was not taken:
   one slow ERP answer would stop every invoice of the supplier.
+- **Our rows that the ERP shows are known by the order of the reads.** `prepare` notes which rows
+  are `CONFIRMED` or `DISCREPANT`, then reads the ERP, which shows those. Every other row that may
+  hold goods is added to the books, also one that is confirmed meanwhile: counted twice for a
+  moment, it only asks a person. A row is never recognised in the ERP by its number and total,
+  because another invoice can have both.
+- **The rows of this workflow are read by its id too.** The business key comes from values read
+  from the document, and a corrected number, total or supplier changes it. If the file is already
+  in the ledger under another key, it is refused and the refusal names the number and the entry.
+  A reservation that an earlier run gave up under another key is shown to a person first.
 - A billed quantity that the request does not hold goes to a person, with one sentence for each.
-  Nothing incomplete is sent without that approval.
+  Nothing incomplete is sent without that approval. A line whose unit price was not read is
+  always such a sentence, with the price derived from its net amount.
 - A dispatch names the hash of the request that was checked. A row that holds something else is
   not sent.
 - **`VOID` is a reservation that was never sent.** A dispatch that did not happen, a failed
   `prepare`, a rejection, a cancellation and a corrected number or total all end in `VOID`. It
   holds no goods and keeps the business key. The same run may reserve again. Another run or
   workflow asks a person first, so a rejected invoice never posts by itself when delivered again.
-  Nothing expires by age.
-- Limit: a workflow that an operator terminates between `prepare` and the dispatch leaves a
-  `READY` row. It holds its goods until a new run of the same id, after a person, takes it over. An
-  execution of `prepare` that Temporal has given up on could do the same if it wakes up after the
-  workflow has ended. Neither can lead to a second posting.
+  Nothing expires by age. A person's rejection is remembered in the same way when nothing was
+  reserved: a `VOID` row without lines, for the key as read and as corrected. The same invoice in
+  another file then asks a person. Every workflow releases what it has not sent when it ends,
+  also after it posted.
+- Limit: a workflow that an operator terminates runs no more code. Between `prepare` and the
+  dispatch this leaves a `READY` row, which holds its goods until a new run of the same id, after
+  a person, takes it over; during a dispatch it leaves a posting that nobody is asked about until
+  a new run adopts it. An execution of `prepare` that Temporal has given up on could leave a
+  `READY` row if it wakes up after the workflow has ended. None of these can lead to a second
+  posting.
 - Only a documented refusal code (`services/erp/README.md`) makes a posting `REJECTED`, and only
   a person reopens it. Every other answer leaves the outcome unknown until the search or the
   ledger settles it.
@@ -62,7 +77,10 @@ Option 3.
 - A search and the ledger are compared with every field the ERP returns: supplier, invoice number,
   issue date, order numbers, the three totals with their currency, and the billed lines.
 - A new run of the same workflow only follows a posting that an earlier run left in flight. A
-  cancellation waits until a posting in flight is `CONFIRMED`, `REJECTED` or `UNRESOLVED`.
+  cancelled workflow whose posting may be in flight follows it to the end, a person's answer from
+  the ledger included: while it is unresolved the workflow keeps running and takes the answer.
+  Then it frees what was not sent and ends as cancelled. A cancellation never leaves a posting
+  that nobody is asked about.
 - Every wait for a person is preceded by an `asked` event with the question number (the attempt for
   the ledger). The answer event names the same number, and an answer to another question is refused.
 

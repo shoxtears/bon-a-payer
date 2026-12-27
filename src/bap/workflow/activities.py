@@ -23,7 +23,7 @@ from bap.erp_client import ErpClient
 from bap.risk.decide import decide
 from bap.workflow.documents import Documents
 from bap.workflow.models import Decided, InvoiceInput, Matched, Note
-from bap.workflow.posting import values_of
+from bap.workflow.posting import build_request, not_booked, values_of
 from bap.workflow.probes import Point, Probe, no_probe
 from bap.workflow.steps import Steps
 
@@ -173,8 +173,15 @@ class ReadingActivities:
                 checks = await self.steps.run_checks(
                     document, reading, records, invoice.received_on, link
                 )
+        values = values_of(source, supplier_id)
+        left_out: tuple[str, ...] = ()
+        if not values.missing():
+            try:
+                left_out = not_booked(source, build_request(values, source, link, records))
+            except ValueError as error:  # the invoice still goes to a person
+                left_out = (f"no posting could be built: {error}",)
         await self.probe(Point.MATCH_AFTER)
-        return Matched(values=values_of(source, supplier_id), checks=checks, link=link)
+        return Matched(values=values, checks=checks, link=link, not_booked=left_out)
 
     @activity.defn
     async def decide(self, matched: Matched) -> Decided:

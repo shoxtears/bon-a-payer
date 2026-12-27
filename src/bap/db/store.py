@@ -138,6 +138,60 @@ class Database:
         async with self._transaction() as connection:
             return await _posting(connection, business_key)
 
+    async def rows_of_workflow(self, workflow_id: str, except_key: str) -> list[Posting]:
+        """The other rows of this workflow. Its own id finds them, whatever was read."""
+        async with self._transaction() as connection:
+            cursor = await connection.execute(
+                "SELECT business_key FROM postings WHERE workflow_id = %s AND business_key <> %s"
+                " ORDER BY created_at, business_key",
+                (workflow_id, except_key),
+            )
+            keys = [str(row["business_key"]) for row in await cursor.fetchall()]
+            found = [await _posting(connection, key) for key in keys]
+            return [posting for posting in found if posting is not None]
+
+    async def settled_of_supplier(self, supplier_id: str) -> frozenset[str]:
+        """The keys of our rows that the ERP has booked. They stay so."""
+        async with self._transaction() as connection:
+            cursor = await connection.execute(
+                "SELECT business_key FROM postings WHERE request->>'supplier_id' = %s"
+                " AND state IN ('confirmed', 'discrepant')",
+                (supplier_id,),
+            )
+            return frozenset(str(row["business_key"]) for row in await cursor.fetchall())
+
+    async def remember_rejection(
+        self,
+        request: PostingRequest,
+        payload_hash: str,
+        workflow_id: str,
+        run_id: str,
+        reason: str,
+    ) -> None:
+        """A VOID row for a key that has none, so that the same invoice asks a person."""
+        key = _text(request.business_key)
+        async with self._transaction() as connection:
+            cursor = await connection.execute(
+                "INSERT INTO postings (business_key, state, reference, payload_hash, request,"
+                " workflow_id, run_id, detail) VALUES (%s, 'void', %s, %s, %s, %s, %s, %s)"
+                " ON CONFLICT DO NOTHING",
+                (
+                    key,
+                    request.reference,
+                    payload_hash,
+                    Jsonb(_clean(request.model_dump(mode="json"))),
+                    workflow_id,
+                    run_id,
+                    _text(reason),
+                ),
+            )
+            if cursor.rowcount:
+                posting = await _posting(connection, key)
+                assert posting is not None
+                await _insert_event(
+                    connection, _posting_event(posting, SYSTEM, "rejection remembered")
+                )
+
     async def revision(self, supplier_id: str) -> int:
         """Read it before the rows of the supplier, and hand it to ``reserve``."""
         async with self._transaction() as connection:

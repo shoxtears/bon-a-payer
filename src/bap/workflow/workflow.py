@@ -35,6 +35,7 @@ with workflow.unsafe.imports_passed_through():
         PostingView,
         Prepare,
         Prepared,
+        Release,
         Resolve,
         Review,
         Status,
@@ -64,17 +65,21 @@ class InvoiceWorkflow:
         self._resolved: tuple[PostingView, str] | None = None
         self._posting: PostingView | None = None
         self._notes = 0
+        self._patched = False
+        self._rejected: tuple[Values, ...] = ()
 
     @workflow.run
     async def run(self, invoice: InvoiceInput) -> InvoiceResult:
+        self._patched = workflow.patched(RELEASE)
         try:
             result = await self._process(invoice)
         except BaseException as error:
-            if is_cancelled_exception(error) and workflow.patched(RELEASE):
+            if self._patched and is_cancelled_exception(error):
                 await _to_the_end(self._release("the workflow was cancelled"))
             raise
-        if result.state is not FinalState.POSTED and workflow.patched(RELEASE):
-            await self._release(result.reason)
+        if self._patched:
+            # However it ended: a ``prepare`` that was given up on may have left a row.
+            await _to_the_end(self._release(result.reason))
         await self._note("system", "finished", result.model_dump(mode="json"))
         self._update(phase=Phase.DONE, detail=result.reason)
         await workflow.wait_condition(workflow.all_handlers_finished)
@@ -143,18 +148,15 @@ class InvoiceWorkflow:
 
     async def _process(self, invoice: InvoiceInput) -> InvoiceResult:
         released = ""
-        adopted = await workflow.execute_activity_method(
-            PostingActivities.adopt,
-            start_to_close_timeout=SHORT,
-            heartbeat_timeout=HEARTBEAT_TIMEOUT,
-            retry_policy=KEEP,
-        )
+        if self._patched:
+            adopted = await _to_the_end(self._adopt())
+        else:
+            adopted = await self._adopt()
         if adopted is not None:
-            posting, _ = await self._follow(adopted)
-            if posting.state is PostingState.CONFIRMED:
-                return _posted(posting)
-            if posting.state is PostingState.DISCREPANT:
-                return _discrepant(posting)
+            if adopted.state is PostingState.CONFIRMED:
+                return _posted(adopted)
+            if adopted.state is PostingState.DISCREPANT:
+                return _discrepant(adopted)
             released = "the ledger released the posting of an earlier run: post it now?"
 
         try:
@@ -168,7 +170,8 @@ class InvoiceWorkflow:
         approves = decided.decision.outcome is Outcome.APPROVE
         missing = matched.values.missing()
         if decided.mode is Mode.SHADOW:
-            would = "post" if approves and not missing else "hold"
+            complete = not missing and not matched.not_booked
+            would = "post" if approves and complete else "hold"
             await self._note(
                 "system", f"shadow: would {would}", matched.values.model_dump(mode="json")
             )
@@ -184,6 +187,19 @@ class InvoiceWorkflow:
         elif missing:
             why = why or f"values are missing: {missing}"
         return await self._post(invoice, reading, matched, why)
+
+    async def _adopt(self) -> PostingView | None:
+        """Follow to its end what an earlier run left in flight."""
+        adopted = await workflow.execute_activity_method(
+            PostingActivities.adopt,
+            start_to_close_timeout=SHORT,
+            heartbeat_timeout=HEARTBEAT_TIMEOUT,
+            retry_policy=KEEP,
+        )
+        if adopted is None:
+            return None
+        posting, _ = await self._follow(adopted)
+        return posting
 
     async def _post(
         self, invoice: InvoiceInput, reading: InvoiceReading, matched: Matched, why: str
@@ -206,6 +222,7 @@ class InvoiceWorkflow:
                 corrections = corrections.corrected(review.corrections)
                 self._update(values=values)
                 if not review.approve:
+                    self._rejected = _complete(matched.values, values)
                     return _held(f"rejected by {review.name}: {review.reason}")
                 approved_by, seen, why = review.name, self._status.checks, ""
                 shown_not_booked = not_booked
@@ -222,13 +239,16 @@ class InvoiceWorkflow:
                     shown_not_booked=shown_not_booked,
                     approved_by=approved_by,
                 )
-                # A cancellation waits, so that no reservation appears after the release.
-                prepared = await _to_the_end(self._prepare(order))
+                if self._patched:
+                    # A cancellation waits, so that no reservation appears after the release.
+                    prepared = await _to_the_end(self._prepare(order))
+                else:
+                    prepared = await self._prepare(order)
             except ActivityError as error:
                 if is_cancelled_exception(error):
                     raise
                 why = f"the posting could not be prepared: {error.cause}"
-                if workflow.patched(RELEASE):
+                if self._patched:
                     await self._release(why)
                 continue
             if prepared.refusal:
@@ -244,16 +264,16 @@ class InvoiceWorkflow:
                 continue
             if prepared.earlier is not None:
                 asked_about = _attempt(prepared.earlier)
-                why = prepared.note
+                # A history from before the note has none.
+                state = prepared.earlier.state
+                why = prepared.note or f"an earlier run of this workflow left this posting {state}"
                 continue
             assert prepared.posting is not None
 
-            posting, sent = prepared.posting, Dispatched()
-            if posting.state is PostingState.READY:
-                posting, sent = await self._send(posting, prepared.payload_hash, approved_by)
-            released_by = None
-            if posting.state is not PostingState.READY:
-                posting, released_by = await self._follow(posting)
+            once = self._send_and_follow(prepared.posting, prepared.payload_hash, approved_by)
+            # What may be in flight is followed to its end, a ledger answer included. A
+            # cancellation takes effect afterwards.
+            posting, sent, released_by = await (_to_the_end(once) if self._patched else once)
 
             match posting.state:
                 case PostingState.CONFIRMED:
@@ -272,6 +292,18 @@ class InvoiceWorkflow:
                     why = "" if sent.stale else sent.reason or "the posting was not sent"
 
     # --- the posting --------------------------------------------------------------------------
+
+    async def _send_and_follow(
+        self, posting: PostingView, payload_hash: str, approved_by: str | None
+    ) -> tuple[PostingView, Dispatched, str | None]:
+        """Send if it is READY, settle it, and say who released it on the ledger, if anyone."""
+        sent = Dispatched()
+        if posting.state is PostingState.READY:
+            posting, sent = await self._send(posting, payload_hash, approved_by)
+        released_by = None
+        if posting.state is not PostingState.READY:
+            posting, released_by = await self._follow(posting)
+        return posting, sent, released_by
 
     async def _send(
         self, posting: PostingView, payload_hash: str, approved_by: str | None
@@ -426,9 +458,11 @@ class InvoiceWorkflow:
         )
 
     async def _release(self, reason: str) -> None:
+        # A ledger answer that is still running may yet make a row READY.
+        await workflow.wait_condition(workflow.all_handlers_finished)
         await workflow.execute_activity_method(
             PostingActivities.release,
-            reason,
+            Release(reason=reason, rejected=self._rejected),
             start_to_close_timeout=SHORT,
             heartbeat_timeout=HEARTBEAT_TIMEOUT,
             retry_policy=KEEP,
@@ -497,6 +531,12 @@ async def _to_the_end[T](work: Coroutine[object, object, T]) -> T:
     if cancelled:
         raise asyncio.CancelledError
     return task.result()
+
+
+def _complete(*versions: Values) -> tuple[Values, ...]:
+    """Those that have a key, once each."""
+    whole = [v for v in versions if not v.missing()]
+    return tuple(v for position, v in enumerate(whole) if v not in whole[:position])
 
 
 def _attempt(posting: PostingView) -> Attempt:

@@ -1,0 +1,299 @@
+"""What a later delivery, a cancellation or a late activity finds. From the fourth review."""
+
+import asyncio
+from datetime import date
+from decimal import Decimal
+
+import pytest
+from psycopg import AsyncConnection
+from temporalio.client import WorkflowExecutionStatus, WorkflowFailureError
+from test_reservations import Invoice, bill, booked, books, load
+from test_review_repairs import start_again
+from workflow_harness import KEY, REFERENCE, Handle, System, capture, full_doc, invoice_doc
+
+from bap.contracts import (
+    Field,
+    FinalState,
+    Mode,
+    PostingState,
+    RegisteredInvoice,
+    RegisteredLine,
+)
+from bap.db.store import Database
+from bap.workflow.models import LedgerEvidence, Phase, Values
+from bap.workflow.posting import business_key, reference_for, values_of
+from bap.workflow.probes import Point, Probe
+from bap.workflow.workflow import InvoiceWorkflow
+
+pytestmark = pytest.mark.services
+
+MISREAD = "FA-2026-1O1"
+
+
+def entries(system: System) -> list[dict[str, object]]:
+    day = system.erp.close_day()
+    return system.erp.http.get(f"/api/journal/{day.isoformat()}").json()["LIGNES"]
+
+
+def today(system: System) -> date:
+    return date.fromisoformat(system.erp.http.get("/api/societe").json()["JOUR_COMPTABLE"])
+
+
+def switch_at(system: System, point: Point) -> Probe:
+    """The kill switch comes on the first time ``point`` is passed."""
+    done: list[bool] = []
+
+    async def probe(name: str) -> None:
+        if name == point and not done:
+            done.append(True)
+            await system.database.set_kill_switch(True, "test")
+
+    return probe
+
+
+async def correct_the_number(system: System, handle: Handle) -> None:
+    await system.until(handle, Phase.AWAITING_REVIEW)
+    await system.database.set_kill_switch(False, "test")
+    review = await system.answer(handle, corrections=Values(number="FA-2026-101"))
+    await handle.execute_update(InvoiceWorkflow.review, review)
+
+
+async def test_a_file_posted_under_a_corrected_number_is_not_posted_again(system: System) -> None:
+    system.judge_for_real()
+    doc = full_doc(MISREAD, 100)
+    system.erp.fault(REFERENCE, "late_commit", delay=3)
+    await system.database.set_kill_switch(True, "test")
+    async with system.worker():
+        first = await system.start(system.invoice(doc=doc))
+        await correct_the_number(system, first)
+        await system.until(first, Phase.RECONCILING)
+        await first.cancel()
+        with pytest.raises(WorkflowFailureError):
+            await first.result()
+        assert await system.state() is PostingState.CONFIRMED
+
+        # the same file is uploaded again
+        second = await system.start(system.invoice(doc=doc), workflow_id=first.id)
+        result = await second.result()
+
+    assert result.state is FinalState.HELD
+    assert "already in the ledger as number FA-2026-101, entry EC" in result.reason
+    assert len(entries(system)) == 1
+
+
+@pytest.mark.parametrize("state", [PostingState.VOID, PostingState.REJECTED])
+async def test_a_new_run_asks_about_a_row_under_another_number(
+    system: System, state: PostingState
+) -> None:
+    misread = business_key(values_of(invoice_doc(MISREAD), "F001"))
+    if state is PostingState.REJECTED:
+        system.erp.fault(reference_for(misread), "reject")
+
+    async def stop(point: str) -> None:
+        if state is PostingState.VOID and point == Point.DISPATCH_BEFORE:
+            await system.database.set_kill_switch(True, "test")
+
+    invoice = system.invoice(doc=invoice_doc(MISREAD))
+    async with system.worker(stop):
+        first = await system.start(invoice)
+        await system.until(first, Phase.AWAITING_REVIEW)
+        await first.terminate()
+        assert await system.state(misread) is state
+        sent = system.sent()
+
+    await system.database.set_kill_switch(False, "test")
+    system.invoice()  # the same file, now read with the right number
+    async with system.worker():
+        second = await start_again(system, first)
+        status = await system.until(second, Phase.AWAITING_REVIEW)
+        assert f"(number {MISREAD})" in status.detail
+        assert system.sent() == sent
+
+        await system.approve(second)
+        assert (await second.result()).state is FinalState.POSTED
+        if state is PostingState.VOID:
+            await capture(second, "asked_about_another_number")
+
+    assert system.sent() == sent + 1
+
+
+async def test_an_erp_invoice_with_our_number_and_total_does_not_hide_our_row(
+    system: System,
+) -> None:
+    """The ERP already holds FA-A over 14.40. Ours, same number and total, bills 100 more."""
+    there = RegisteredInvoice(
+        number="FA-A",
+        supplier_id="F001",
+        issue_date=date(2026, 11, 1),
+        total_gross=Decimal("14.40"),
+        lines=(
+            RegisteredLine(
+                order_number="CDE-A",
+                article="VIS-8",
+                quantity=Decimal(100),
+                unit_price=Decimal("0.12"),
+            ),
+        ),
+    )
+    load(system, books({"CDE-A": 200}).model_copy(update={"invoices": (there,)}))
+    activities = system.posting_activities()
+    ours = Invoice(system, "a", bill("FA-A", 100, "0.120", "CDE-A"), activities)
+    stopped = await ours.prepare()
+    ours.order = ours.order.model_copy(update={"seen": stopped.changed, "approved_by": "Claire"})
+    assert (await ours.prepare()).posting is not None
+    other = Invoice(system, "c", bill("FA-C", 100, "0.118", "CDE-A"), activities)
+
+    answer = await other.prepare()
+
+    assert answer.posting is None
+    await ours.dispatch()
+    await other.dispatch()
+    assert booked(system, [ours, other]) == {"CDE-A": Decimal(100)}
+
+
+@pytest.mark.parametrize("corrected", [False, True], ids=["as read", "after a correction"])
+async def test_an_invoice_rejected_before_a_reservation_asks_again(
+    system: System, corrected: bool
+) -> None:
+    await system.database.set_kill_switch(True, "test")
+    read = invoice_doc(MISREAD) if corrected else invoice_doc()
+    async with system.worker():
+        first = await system.start(system.invoice(doc=read, content=b"first"))
+        await system.until(first, Phase.AWAITING_REVIEW)
+        changes = Values(number="FA-2026-101") if corrected else Values()
+        review = await system.answer(first, approve=False, corrections=changes)
+        await first.execute_update(InvoiceWorkflow.review, review)
+        assert (await first.result()).state is FinalState.HELD
+        await system.database.set_kill_switch(False, "test")
+
+        # The same invoice in another file, and for a correction, read either way.
+        deliveries = [invoice_doc(), *([invoice_doc(MISREAD)] if corrected else [])]
+        for position, doc in enumerate(deliveries):
+            again = await system.start(system.invoice(doc=doc, content=f"{position}".encode()))
+            status = await system.until(again, Phase.AWAITING_REVIEW)
+            assert status.detail.startswith(f"workflow {first.id} left this posting void: ")
+            assert "rejected by Claire" in status.detail
+            await system.approve(again, approve=False)
+            await again.result()
+
+    assert system.sent() == 0
+
+
+async def test_a_late_reservation_is_released_after_posting(system: System) -> None:
+    workflow_id = "invoice-late-reservation"
+
+    async def late_prepare(point: str) -> None:
+        """A ``prepare`` given up on writes a row under another key, before the end."""
+        if point != Point.DISPATCH_AFTER:
+            return
+        posting = await system.database.posting(KEY)
+        assert posting is not None
+        other = posting.request.model_copy(
+            update={"business_key": "F001|OLD|EUR|14.4", "reference": "BAP-OLD"}
+        )
+        async with await AsyncConnection.connect(
+            system.database.dsn, autocommit=True
+        ) as connection:
+            await connection.execute(
+                "INSERT INTO postings (business_key, state, reference, payload_hash, request,"
+                " workflow_id, run_id) VALUES (%s, 'ready', %s, 'x', %s, %s, 'r')",
+                (other.business_key, other.reference, other.model_dump_json(), workflow_id),
+            )
+
+    async with system.worker(late_prepare):
+        handle = await system.start(system.invoice(), workflow_id=workflow_id)
+        assert (await handle.result()).state is FinalState.POSTED
+
+    assert await system.state("F001|OLD|EUR|14.4") is PostingState.VOID
+
+
+async def test_a_cancellation_at_the_end_does_not_drop_the_release(system: System) -> None:
+    started, go = asyncio.Event(), asyncio.Event()
+
+    class Slow(Database):
+        async def release(self, workflow_id: str, reason: str) -> None:
+            started.set()
+            await go.wait()
+            await super().release(workflow_id, reason)
+
+    database = system.database
+    system.database = Slow(database.dsn)
+    await database.set_mode(Mode.ASSISTED, "test")
+    async with system.worker():
+        handle = await system.start(system.invoice())
+        await system.until(handle, Phase.AWAITING_REVIEW)
+        await system.approve(handle, approve=False)
+        await started.wait()
+        await handle.cancel()
+        await asyncio.sleep(0.5)
+        assert await running(handle)  # it waits for the release
+        go.set()
+        with pytest.raises(WorkflowFailureError):
+            await handle.result()
+        events = await database.events(handle.id)
+
+    assert [e for e in events if e.action == "finished"] == []
+
+
+async def running(handle: Handle) -> bool:
+    return (await handle.describe()).status is WorkflowExecutionStatus.RUNNING
+
+
+@pytest.mark.parametrize("when", [Phase.RECONCILING, Phase.UNRESOLVED])
+async def test_a_cancelled_workflow_still_takes_the_ledgers_answer(
+    system: System, when: Phase
+) -> None:
+    system.erp.fault(REFERENCE, "lost_request")
+    async with system.worker():
+        handle = await system.start(system.invoice())
+        await system.until(handle, when)
+        await handle.cancel()
+        await system.until(handle, Phase.UNRESOLVED)
+        await asyncio.sleep(0.5)
+        assert await running(handle)
+        events = await system.database.events(handle.id)
+        assert [e.data["kind"] for e in events if e.action == "asked"] == ["ledger"]
+
+        day = today(system)
+        system.erp.close_day()
+        evidence = LedgerEvidence(attempt=1, name="Claire", day=day, reason="read it")
+        state = await handle.execute_update(InvoiceWorkflow.resolve, evidence)
+        with pytest.raises(WorkflowFailureError):
+            await handle.result()
+        if when is Phase.UNRESOLVED:
+            await capture(handle, "cancelled_then_settled_by_ledger")
+
+    assert state is PostingState.READY  # it never arrived
+    assert await system.state() is PostingState.VOID  # and is not sent after a cancellation
+    assert system.sent() == 1
+
+
+async def test_a_cancelled_new_run_still_asks_about_the_adopted_posting(system: System) -> None:
+    system.erp.fault(REFERENCE, "lost_request")
+    async with system.worker():
+        first = await system.start(system.invoice())
+        await system.until(first, Phase.RECONCILING)
+        await first.terminate()
+        second = await start_again(system, first)
+        await system.until(second, Phase.RECONCILING)
+        await second.cancel()
+        await system.until(second, Phase.UNRESOLVED)
+        await asyncio.sleep(0.5)
+        assert await running(second)
+        events = await system.database.events(second.id)
+
+    assert "asked" in [e.action for e in events]
+
+
+async def test_shadow_counts_an_unbooked_quantity_as_a_hold(system: System) -> None:
+    doc = invoice_doc()
+    [line] = doc.lines
+    unknown = line.model_copy(update={"article": Field(value="ECROU")})
+    await system.database.set_mode(Mode.SHADOW, "test")
+    async with system.worker():
+        handle = await system.start(
+            system.invoice(doc=doc.model_copy(update={"lines": (line, unknown)}))
+        )
+        result = await handle.result()
+
+    assert result.reason == "shadow mode: would hold"

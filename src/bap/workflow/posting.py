@@ -23,7 +23,7 @@ from bap.contracts import (
 from bap.erp_client import LedgerEntry
 from bap.match.normalise import reference
 from bap.match.values import money, plain, read_number, read_text, shown
-from bap.workflow.allocate import allocate
+from bap.workflow.allocate import allocate, derived_price
 from bap.workflow.models import Values
 
 
@@ -58,8 +58,11 @@ def with_values(reading: InvoiceReading, corrections: Values) -> InvoiceReading:
 
 
 def with_our_rows(records: Records, ours: Sequence[PostingRequest]) -> Records:
-    """The books with what we are posting added, except what the ERP already shows."""
-    shown = {(i.supplier_id, reference(i.number), i.total_gross) for i in records.invoices}
+    """The books with these postings of ours added as registered invoices.
+
+    The caller leaves out those the ERP is known to show. Nothing is recognised in the ERP by
+    number and total: another invoice may have both.
+    """
     added = tuple(
         RegisteredInvoice(
             number=r.invoice_number,
@@ -69,7 +72,6 @@ def with_our_rows(records: Records, ours: Sequence[PostingRequest]) -> Records:
             lines=r.lines,
         )
         for r in ours
-        if (r.supplier_id, reference(r.invoice_number), r.total_gross.amount) not in shown
     )
     return records.model_copy(update={"invoices": records.invoices + added})
 
@@ -166,7 +168,7 @@ def _price_of(line: InvoiceLine, quantity: Decimal) -> Decimal | None:
     if stated is not None:
         return stated
     net = read_number(line.net)
-    return None if net is None else net / quantity
+    return None if net is None else derived_price(net, quantity)
 
 
 def _short(lines: Sequence[_Billed], booked: Decimal, currency: str) -> str:
@@ -190,6 +192,9 @@ def not_booked(doc: InvoiceDoc, request: PostingRequest) -> tuple[str, ...]:
 
     This reads the document and the request again, without ``allocate``, so that it can notice
     a mistake made there. A line without an article code may be booked under any article.
+
+    A line with a quantity whose unit price was not read is always named, with the price
+    derived for it, so that nothing with a derived price is sent without a person.
     """
     currency = request.total_gross.currency
     held: dict[tuple[str, Decimal], Decimal] = {}
@@ -212,6 +217,12 @@ def not_booked(doc: InvoiceDoc, request: PostingRequest) -> tuple[str, ...]:
             if price is None:
                 found.append((position, f"{label}: no unit price was read, so it is not booked"))
                 continue
+            if read_number(line.unit_price) is None:
+                sentence = (
+                    f"{label}: no unit price was read, it is booked at {money(price)} {currency} "
+                    "(net by quantity)"
+                )
+                found.append((position, sentence))
             billed = _Billed(position, article, description, quantity, price)
             if article is None:
                 nameless.setdefault(price, []).append(billed)

@@ -61,6 +61,8 @@ class Matched(Model):
     values: Values
     checks: tuple[CheckResult, ...]
     link: OrderLink | None
+    not_booked: tuple[str, ...] = ()
+    """What a posting of these values would leave out."""
 
 
 class Decided(Model):
@@ -123,6 +125,14 @@ class Prepared(Model):
     """The ten checks as they are now, when they are worse than what was seen: nothing is sent."""
     not_booked: tuple[str, ...] = ()
     """Billed quantities that the request does not hold, not yet shown to the person."""
+
+
+class Release(Model):
+    """What the end of a workflow leaves behind."""
+
+    reason: str
+    rejected: tuple[Values, ...] = ()
+    """The invoice as a person rejected it: as read, and as corrected."""
 
 
 class Attempt(Model):

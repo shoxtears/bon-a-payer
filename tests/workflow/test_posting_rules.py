@@ -136,20 +136,20 @@ def test_a_line_without_a_code_is_identified_by_its_description() -> None:
     assert lines == (billed("CDE-1", 9),)
 
 
-def test_our_own_rows_join_the_books_unless_the_erp_shows_them() -> None:
+def test_our_own_rows_join_the_books_even_with_the_number_and_total_of_another() -> None:
     books = world()
     [shown] = books.invoices
     in_flight = example_request("R").model_copy(update={"invoice_number": "FA-2026-777"})
-    also_shown = in_flight.model_copy(
+    same = in_flight.model_copy(
         update={
             "invoice_number": "fa 2026 090",
             "total_gross": Money(amount=shown.total_gross),
         }
     )
 
-    merged = with_our_rows(books, [in_flight, also_shown])
+    merged = with_our_rows(books, [in_flight, same])
 
-    assert [i.number for i in merged.invoices] == [shown.number, "FA-2026-777"]
+    assert [i.number for i in merged.invoices] == [shown.number, "FA-2026-777", "fa 2026 090"]
     assert merged.invoices[1].lines == in_flight.lines
 
 
@@ -217,8 +217,76 @@ def test_not_booked_counts_quantities_however_they_were_split() -> None:
     doc = invoice_doc().model_copy(update={"lines": (spaced, nameless)})
     booked = (billed("CDE-1", 7), billed("CDE-2", 3))
 
-    assert not_booked(doc, posting("x").model_copy(update={"lines": booked})) == ()
+    unread = "Line 2 (Vis): no unit price was read, it is booked at 0.12 EUR (net by quantity)"
+    assert not_booked(doc, posting("x").model_copy(update={"lines": booked})) == (unread,)
     extra = posting("x").model_copy(update={"lines": (*booked, billed("CDE-3", 1))})
     assert not_booked(doc, extra) == (
+        unread,
         "The posting books 1 of VIS-8 at 0.12 EUR that no line bills",
     )
+
+
+def unpriced(quantity: str, net: str) -> InvoiceLine:
+    return line(0).model_copy(
+        update={
+            "quantity": Field(value=Decimal(quantity)),
+            "unit_price": Field[Decimal](),
+            "net": Field(value=Decimal(net)),
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    ("quantity", "net", "price"),
+    [
+        ("24.28", "218.76", "9.01"),
+        ("8000", "98.80", "0.01235"),  # 0.0124 would give 99.20
+        ("1000", "12.34", "0.01234"),
+        ("-3", "-0.36", "0.12"),
+        ("3", "1.00", "0.333"),
+        ("3", "1.005", "0.3350000000"),  # no price gives a tenth of a cent again
+    ],
+)
+def test_a_derived_price_is_the_shortest_that_gives_the_net_again(
+    quantity: str, net: str, price: str
+) -> None:
+    stated = unpriced(quantity, net)
+    orders = [order("CDE-1", 1)]
+
+    [row] = booked([stated], orders, [receipt("CDE-1", 10000)])
+
+    assert str(row.unit_price) == price
+    doc = invoice_doc().model_copy(update={"lines": (stated,)})
+    request = posting("x").model_copy(update={"lines": (row,)})
+    assert not_booked(doc, request) == (
+        f"Line 1 (VIS-8): no unit price was read, it is booked at {price} EUR (net by quantity)",
+    )
+
+
+def test_two_lines_of_one_article_of_which_one_has_no_price() -> None:
+    lines = [line(10), unpriced("24.28", "2.91")]
+    orders = [order("CDE-1", 1)]
+
+    rows = booked(lines, orders, [receipt("CDE-1", 100)])
+
+    assert [(r.quantity, r.unit_price) for r in rows] == [
+        (Decimal("34.28"), Decimal("0.12")),
+    ]
+    doc = invoice_doc().model_copy(update={"lines": tuple(lines)})
+    assert not_booked(doc, posting("x").model_copy(update={"lines": rows})) == (
+        "Line 2 (VIS-8): no unit price was read, it is booked at 0.12 EUR (net by quantity)",
+    )
+
+
+def test_an_unpriced_line_split_over_two_orders_is_named_once() -> None:
+    stated = unpriced("24.28", "218.76")
+    orders = [order("CDE-1", 1), order("CDE-2", 2)]
+
+    rows = booked([stated], orders, [receipt("CDE-1", 10), receipt("CDE-2", 60)])
+
+    assert [(r.order_number, r.unit_price) for r in rows] == [
+        ("CDE-1", Decimal("9.01")),
+        ("CDE-2", Decimal("9.01")),
+    ]
+    doc = invoice_doc().model_copy(update={"lines": (stated,)})
+    assert len(not_booked(doc, posting("x").model_copy(update={"lines": rows}))) == 1

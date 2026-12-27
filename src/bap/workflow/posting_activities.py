@@ -7,7 +7,7 @@ from pydantic import BaseModel, ValidationError, model_validator
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
-from bap.contracts import CheckResult, PostingState
+from bap.contracts import CheckResult, Money, PostingRequest, PostingState
 from bap.db.store import Database, Event, Posting
 from bap.erp_client import (
     DayNotClosed,
@@ -26,8 +26,10 @@ from bap.workflow.models import (
     Prepare,
     Prepared,
     Reconciled,
+    Release,
     Resolve,
     Resolved,
+    Values,
 )
 from bap.workflow.probes import Point, Probe, no_probe
 from bap.workflow.steps import Steps
@@ -63,6 +65,37 @@ def _stopped(posting: Posting, same_workflow: bool) -> str:
     who = "an earlier run of this workflow" if same_workflow else f"workflow {posting.workflow_id}"
     why = f": {posting.detail}" if posting.detail else ""
     return f"{who} left this posting {posting.state}{why}"
+
+
+def _in_the_ledger(row: Posting) -> str:
+    number = row.request.invoice_number
+    if row.erp_entry_id is not None:
+        return f"this file is already in the ledger as number {number}, entry {row.erp_entry_id}"
+    return f"this file may already be in the ledger as number {number} ({row.state})"
+
+
+def _header(values: Values) -> PostingRequest:
+    """The key and the header of an invoice, with nothing booked."""
+    assert values.supplier_id is not None
+    assert values.number is not None
+    assert values.issue_date is not None
+    assert values.currency is not None
+    assert values.total_net is not None
+    assert values.total_vat is not None
+    assert values.total_gross is not None
+    key = rules.business_key(values)
+    return PostingRequest(
+        business_key=key,
+        reference=rules.reference_for(key),
+        supplier_id=values.supplier_id,
+        invoice_number=values.number,
+        issue_date=values.issue_date,
+        order_numbers=(),
+        lines=(),
+        total_net=Money(amount=values.total_net, currency=values.currency),
+        total_vat=Money(amount=values.total_vat, currency=values.currency),
+        total_gross=Money(amount=values.total_gross, currency=values.currency),
+    )
 
 
 def view(posting: Posting) -> PostingView:
@@ -126,6 +159,24 @@ class PostingActivities:
         await self.probe(Point.PREPARE_BEFORE)
         owner = _owner()
         key = rules.business_key(order.values)
+        # What this file was posted as may have another key: a number, total or supplier that
+        # was misread once and corrected. The workflow id finds those rows.
+        rows = await self.database.rows_of_workflow(owner[0], key)
+        stopped = (PostingState.READY, PostingState.VOID, PostingState.REJECTED)
+        # Those that may be in the ledger first: they end the question.
+        for other in sorted(rows, key=lambda row: row.state in stopped):
+            match other.state:
+                case PostingState.READY | PostingState.VOID | PostingState.REJECTED:
+                    if other.run_id == owner[1]:
+                        continue  # ``reserve`` retires it
+                    if order.approved_by is None or order.asked_about != Attempt(
+                        business_key=other.request.business_key, attempt=other.attempt
+                    ):
+                        note = f"{_stopped(other, True)} (number {other.request.invoice_number})"
+                        return Prepared(earlier=view(other), note=note)
+                    await self._adopt_stopped(other, owner)
+                case _:
+                    return await self._refused(other, owner, _in_the_ledger(other))
         before = await self.database.posting(key)
         asked = before is not None and order.asked_about == Attempt(
             business_key=key, attempt=before.attempt
@@ -161,13 +212,18 @@ class PostingActivities:
         assert doc is not None
         supplier_id = order.values.supplier_id
         assert supplier_id is not None
+        # Noted before the ERP is read: it shows these. Every other row is added to its books,
+        # also one that is confirmed meanwhile. Counted twice, it only asks a person.
+        settled = await self.database.settled_of_supplier(supplier_id)
         async with self._erp() as erp:
             records = await load_records(erp, supplier_id, named_orders(doc))
 
         for _ in range(ROUNDS):
             revision = await self.database.revision(supplier_id)
             others = await self.database.requests_of_supplier(supplier_id, key, owner[0])
-            books = rules.with_our_rows(records, others)
+            books = rules.with_our_rows(
+                records, [other for other in others if other.business_key not in settled]
+            )
             request = rules.build_request(order.values, doc, order.link, books)
             checks = await self.steps.run_checks(
                 order.document, reading, books, order.received_on, order.link
@@ -221,8 +277,25 @@ class PostingActivities:
         await self.probe(Point.PREPARE_AFTER)
         return Prepared(changed=checks, not_booked=missing)
 
-    async def _refused(self, posting: Posting, owner: tuple[str, str]) -> Prepared:
-        refusal = f"already posted / being posted by {posting.workflow_id} ({posting.state})"
+    async def _adopt_stopped(self, row: Posting, owner: tuple[str, str]) -> None:
+        """A person has seen the row under another key that an earlier run left."""
+        key = row.request.business_key
+        await self.database.take_over(key, *owner)
+        # Nothing of the earlier run may send it any more. A VOID or REJECTED row stays.
+        await self.database.transition(
+            key,
+            PostingState.READY,
+            PostingState.VOID,
+            attempt=row.attempt,
+            detail="replaced by a later run",
+        )
+
+    async def _refused(
+        self, posting: Posting, owner: tuple[str, str], refusal: str = ""
+    ) -> Prepared:
+        refusal = refusal or (
+            f"already posted / being posted by {posting.workflow_id} ({posting.state})"
+        )
         await self.database.record(
             Event(
                 workflow_id=owner[0],
@@ -235,9 +308,15 @@ class PostingActivities:
         return Prepared(refusal=refusal)
 
     @activity.defn
-    async def release(self, reason: str) -> None:
-        """The workflow will not send what it has reserved: free the goods."""
-        await self.database.release(_owner()[0], reason)
+    async def release(self, order: Release) -> None:
+        """The workflow ends: free what it reserved and did not send, and keep a rejection."""
+        workflow_id, run_id = _owner()
+        await self.database.release(workflow_id, order.reason)
+        for values in order.rejected:
+            request = _header(values)
+            await self.database.remember_rejection(
+                request, rules.payload_hash(request), workflow_id, run_id, order.reason
+            )
 
     @activity.defn
     async def dispatch(self, order: Dispatch) -> Dispatched:

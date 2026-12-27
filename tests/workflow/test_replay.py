@@ -11,6 +11,11 @@ from workflow_harness import HISTORIES
 from bap.workflow.workflow import InvoiceWorkflow
 
 PATHS = {
+    "asked_about_another_number",
+    "cancelled_then_settled_by_ledger",
+    # Recorded on 2950e97, before reservations could be released.
+    "before_release_cancelled_in_prepare",
+    "before_release_waiting_about_earlier_run",
     "approved_with_an_unbooked_quantity",
     "cancelled_before_dispatch",
     "discrepant",
