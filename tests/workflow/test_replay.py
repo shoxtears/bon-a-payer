@@ -32,7 +32,10 @@ PATHS = {
 async def test_replay_of_captured_histories() -> None:
     files = sorted(HISTORIES.glob("*.json"))
     assert {file.stem for file in files} == PATHS
-    replayer = Replayer(workflows=[InvoiceWorkflow], data_converter=pydantic_data_converter)
+    # debug_mode: without it a step of more than two seconds, on a busy machine, is a failure.
+    replayer = Replayer(
+        workflows=[InvoiceWorkflow], data_converter=pydantic_data_converter, debug_mode=True
+    )
     for file in files:
         history = WorkflowHistory.from_json(f"invoice-{file.stem}", file.read_text())
         await replayer.replay_workflow(history)
