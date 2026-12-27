@@ -1,14 +1,18 @@
 """One invoice, from arrival to posted once, held, or unresolved and shown to a person."""
 
+import asyncio
 import json
+from collections.abc import Coroutine, Sequence
 from datetime import timedelta
 
+from pydantic import JsonValue
 from temporalio import workflow
 from temporalio.common import RetryPolicy
 from temporalio.exceptions import ActivityError, ApplicationError, is_cancelled_exception
 
 with workflow.unsafe.imports_passed_through():
     from bap.contracts import (
+        CheckResult,
         CheckStatus,
         FinalState,
         InvoiceReading,
@@ -19,7 +23,9 @@ with workflow.unsafe.imports_passed_through():
     from bap.workflow.activities import ReadingActivities
     from bap.workflow.models import (
         Attempt,
+        Decided,
         Dispatch,
+        Dispatched,
         InvoiceInput,
         InvoiceResult,
         LedgerEvidence,
@@ -28,6 +34,7 @@ with workflow.unsafe.imports_passed_through():
         Phase,
         PostingView,
         Prepare,
+        Prepared,
         Resolve,
         Review,
         Status,
@@ -36,13 +43,12 @@ with workflow.unsafe.imports_passed_through():
     from bap.workflow.posting_activities import PostingActivities
 
 HEARTBEAT_TIMEOUT = timedelta(seconds=10)
-FATAL = ["DocumentMissing", "ValidationError", "IllegalTransition"]
+FATAL = ["DocumentMissing", "ValidationError", "IllegalTransition", "BadData"]
 # Reads give up after a few tries, and the workflow decides what that means.
 READ = RetryPolicy(maximum_attempts=5, non_retryable_error_types=FATAL)
 # Our own bookkeeping is idempotent and must not be lost to an outage of the database.
 KEEP = RetryPolicy(maximum_interval=timedelta(minutes=1), non_retryable_error_types=FATAL)
 ONCE = RetryPolicy(maximum_attempts=1)
-_NOT_CONFIRMED = (CheckStatus.FAILED, CheckStatus.MISSING)
 SHORT = timedelta(seconds=30)
 LONG = timedelta(minutes=5)
 
@@ -52,16 +58,15 @@ class InvoiceWorkflow:
     def __init__(self) -> None:
         self._status = Status(phase=Phase.READING)
         self._review: Review | None = None
-        self._posting: PostingView | None = None
         self._resolving = False
         self._resolved: tuple[PostingView, str] | None = None
-        self._released_by: str | None = None
+        self._posting: PostingView | None = None
         self._notes = 0
 
     @workflow.run
     async def run(self, invoice: InvoiceInput) -> InvoiceResult:
         result = await self._process(invoice)
-        await self._note("system", "finished", result.model_dump_json())
+        await self._note("system", "finished", result.model_dump(mode="json"))
         self._update(phase=Phase.DONE, detail=result.reason)
         await workflow.wait_condition(workflow.all_handlers_finished)
         return result
@@ -80,6 +85,11 @@ class InvoiceWorkflow:
     def _check_review(self, review: Review) -> None:
         if self._status.phase is not Phase.AWAITING_REVIEW or self._review is not None:
             raise ApplicationError("this invoice is not waiting for a review")
+        if review.question != self._status.question:
+            raise ApplicationError(
+                f"this answer is for question {review.question}, "
+                f"and the open question is {self._status.question}: read it again"
+            )
         missing = self._status.values.corrected(review.corrections).missing()
         if review.approve and missing:
             raise ApplicationError(f"cannot be posted without a correction of: {missing}")
@@ -114,67 +124,79 @@ class InvoiceWorkflow:
         waiting = self._status.phase is Phase.UNRESOLVED and self._resolved is None
         if not waiting or self._resolving:
             raise ApplicationError("this invoice is not waiting for the ledger")
+        if evidence.attempt != self._status.attempt:
+            raise ApplicationError(
+                f"this answer is for attempt {evidence.attempt}, "
+                f"and the posting is at attempt {self._status.attempt}: read it again"
+            )
 
-    # --- the steps ----------------------------------------------------------------------------
+    # --- the invoice --------------------------------------------------------------------------
 
     async def _process(self, invoice: InvoiceInput) -> InvoiceResult:
+        released = ""
+        adopted = await workflow.execute_activity_method(
+            PostingActivities.adopt,
+            start_to_close_timeout=SHORT,
+            heartbeat_timeout=HEARTBEAT_TIMEOUT,
+            retry_policy=KEEP,
+        )
+        if adopted is not None:
+            posting, _ = await self._follow(adopted)
+            if posting.state is PostingState.CONFIRMED:
+                return _posted(posting)
+            released = "the ledger released the posting of an earlier run: post it now?"
+
         try:
             matched, reading = await self._read(invoice)
-            decided = await workflow.execute_activity_method(
-                ReadingActivities.decide,
-                matched,
-                start_to_close_timeout=SHORT,
-                schedule_to_close_timeout=LONG,
-                heartbeat_timeout=HEARTBEAT_TIMEOUT,
-                retry_policy=READ,
-            )
+            decided = await self._decide(matched)
         except ActivityError as error:
             if is_cancelled_exception(error):
                 raise
             return _held(f"the invoice could not be read or checked: {error.cause}")
-        decision = decided.decision
-        values = matched.values
-        self._update(decision=decision, checks=decision.checks, values=values)
-        await self._note(
-            "system",
-            "decided",
-            json.dumps({"mode": decided.mode, "decision": decision.model_dump(mode="json")}),
-        )
 
-        approves = decision.outcome is Outcome.APPROVE
+        approves = decided.decision.outcome is Outcome.APPROVE
+        missing = matched.values.missing()
         if decided.mode is Mode.SHADOW:
-            would = "post" if approves and not values.missing() else "hold"
-            await self._note("system", f"shadow: would {would}", values.model_dump_json())
+            would = "post" if approves and not missing else "hold"
+            await self._note(
+                "system", f"shadow: would {would}", matched.values.model_dump(mode="json")
+            )
             return _held(f"shadow mode: would {would}")
 
-        approved_by: str | None = None
-        refused: Attempt | None = None
-        why = ""
-        seen = decision.checks
-        corrections = Values()
+        why = released
         if decided.mode is Mode.ASSISTED:
-            why = "assisted mode"
+            why = why or "assisted mode"
         elif not approves:
-            why = "the checks hold the invoice"
+            why = why or "the checks hold the invoice"
         elif decided.kill_switch:
-            why = "the kill switch is on"
-        elif values.missing():
-            why = f"values are missing: {values.missing()}"
+            why = why or "the kill switch is on"
+        elif missing:
+            why = why or f"values are missing: {missing}"
+        return await self._post(invoice, reading, matched, why)
 
+    async def _post(
+        self, invoice: InvoiceInput, reading: InvoiceReading, matched: Matched, why: str
+    ) -> InvoiceResult:
+        """Ask when there is a reason to, then prepare and send, until the invoice has ended.
+
+        Every dispatch follows its own ``prepare``, which looks at the books again.
+        """
+        values = matched.values
+        corrections = Values()
+        seen = self._status.checks
+        approved_by: str | None = None
+        asked_about: Attempt | None = None
         while True:
             if why:
                 review = await self._ask(why)
                 values = values.corrected(review.corrections)
                 corrections = corrections.corrected(review.corrections)
-                seen = self._status.checks
                 self._update(values=values)
                 if not review.approve:
                     return _held(f"rejected by {review.name}: {review.reason}")
-                approved_by = review.name
-                why = ""
+                approved_by, seen, why = review.name, self._status.checks, ""
             try:
-                prepared = await workflow.execute_activity_method(
-                    PostingActivities.prepare,
+                prepared = await self._prepare(
                     Prepare(
                         document=invoice.document,
                         received_on=invoice.received_on,
@@ -183,42 +205,134 @@ class InvoiceWorkflow:
                         values=values,
                         corrections=corrections,
                         seen=seen,
-                        refused=refused,
+                        asked_about=asked_about,
                         approved_by=approved_by,
-                    ),
-                    start_to_close_timeout=SHORT,
-                    schedule_to_close_timeout=LONG,
-                    heartbeat_timeout=HEARTBEAT_TIMEOUT,
-                    retry_policy=READ,
+                    )
                 )
             except ActivityError as error:
                 if is_cancelled_exception(error):
                     raise
                 why = f"the posting could not be prepared: {error.cause}"
                 continue
-            if prepared.posting is None:
+            if prepared.refusal:
                 return _held(prepared.refusal)
             if prepared.changed:
-                names = [c.name.value for c in prepared.changed if c.status in _NOT_CONFIRMED]
                 self._update(checks=prepared.changed)
-                why = f"the checks changed before posting: {', '.join(names)}"
+                why = f"the checks changed before posting: {_not_confirmed(prepared.changed)}"
                 continue
-            posting, why = await self._post(prepared.posting, approved_by)
-            if posting.state is PostingState.CONFIRMED:
-                return InvoiceResult(
-                    state=FinalState.POSTED,
-                    reason="posted",
-                    reference=posting.reference,
-                    erp_entry_id=posting.erp_entry_id,
-                )
-            if posting.state is PostingState.REJECTED:
-                # A person may have it sent again, or corrected, or reject it.
-                refused = Attempt(business_key=posting.business_key, attempt=posting.attempt)
-                why = f"the ERP refused the invoice: {posting.detail}"
-            if posting.state is PostingState.READY and not why:
-                # Released on the ledger. It is sent again after another look at the books.
-                assert self._released_by is not None
-                approved_by = self._released_by
+            if prepared.earlier is not None:
+                asked_about = _attempt(prepared.earlier)
+                why = f"an earlier run of this workflow left this posting {prepared.earlier.state}"
+                continue
+            assert prepared.posting is not None
+
+            posting, sent = prepared.posting, Dispatched()
+            if posting.state is PostingState.READY:
+                posting, sent = await self._send(posting, prepared.payload_hash, approved_by)
+            released_by = None
+            if posting.state is not PostingState.READY:
+                posting, released_by = await self._follow(posting)
+
+            match posting.state:
+                case PostingState.CONFIRMED:
+                    return _posted(posting)
+                case PostingState.REJECTED:
+                    # A person may have it sent again, or corrected, or reject it.
+                    asked_about = _attempt(posting)
+                    why = f"the ERP refused the invoice: {posting.detail}"
+                case _ if released_by is not None:
+                    # Released on the ledger. It is sent again after another look at the books.
+                    approved_by = released_by
+                case _:
+                    # Nothing was sent. A row that changed under us is simply prepared again.
+                    why = "" if sent.stale else sent.reason or "the posting was not sent"
+
+    # --- the posting --------------------------------------------------------------------------
+
+    async def _send(
+        self, posting: PostingView, payload_hash: str, approved_by: str | None
+    ) -> tuple[PostingView, Dispatched]:
+        """One dispatch, followed until the row has left DISPATCHED. A cancellation waits."""
+        return await _to_the_end(self._dispatch_and_settle(posting, payload_hash, approved_by))
+
+    async def _dispatch_and_settle(
+        self, posting: PostingView, payload_hash: str, approved_by: str | None
+    ) -> tuple[PostingView, Dispatched]:
+        self._show(posting, Phase.POSTING)
+        attempt = _attempt(posting)
+        try:
+            sent = await workflow.execute_activity_method(
+                PostingActivities.dispatch,
+                Dispatch(
+                    **attempt.model_dump(), payload_hash=payload_hash, approved_by=approved_by
+                ),
+                start_to_close_timeout=timedelta(minutes=1),
+                schedule_to_close_timeout=timedelta(minutes=2),
+                heartbeat_timeout=HEARTBEAT_TIMEOUT,
+                retry_policy=ONCE,
+            )
+        except ActivityError as error:
+            sent = Dispatched(reason=f"the dispatch failed: {error.cause}")
+        posting = await workflow.execute_activity_method(
+            PostingActivities.close_attempt,
+            attempt,
+            start_to_close_timeout=SHORT,
+            heartbeat_timeout=HEARTBEAT_TIMEOUT,
+            retry_policy=KEEP,
+        )
+        return await self._reconcile(posting), sent
+
+    async def _reconcile(self, posting: PostingView) -> PostingView:
+        while posting.state is PostingState.DISPATCHED:
+            self._show(posting, Phase.RECONCILING)
+            answer = await workflow.execute_activity_method(
+                PostingActivities.reconcile,
+                _attempt(posting),
+                start_to_close_timeout=SHORT,
+                heartbeat_timeout=HEARTBEAT_TIMEOUT,
+                retry_policy=KEEP,
+            )
+            posting = answer.posting
+            if posting.state is PostingState.DISPATCHED:
+                await workflow.sleep(answer.wait)
+        return posting
+
+    async def _follow(self, posting: PostingView) -> tuple[PostingView, str | None]:
+        """Settle a posting that may have been sent, without sending.
+
+        Also return who released it on the ledger, if someone did.
+        """
+        posting = await _to_the_end(self._reconcile(posting))
+        released_by = None
+        while posting.state is PostingState.UNRESOLVED:
+            await self._record_question(
+                "ledger", posting.attempt, posting.detail or "the outcome is unknown"
+            )
+            self._show(posting, Phase.UNRESOLVED)
+            await workflow.wait_condition(lambda: self._resolved is not None)
+            assert self._resolved is not None
+            answered = posting.attempt
+            posting, name = self._resolved
+            self._resolved = None
+            self._update(phase=Phase.POSTING)
+            await self._note(
+                name,
+                "ledger accepted",
+                {"kind": "ledger", "question": answered, "state": posting.state},
+            )
+            released_by = name if posting.state is PostingState.READY else None
+        return posting, released_by
+
+    def _show(self, posting: PostingView, phase: Phase) -> None:
+        self._posting = posting
+        self._update(
+            phase=phase,
+            reference=posting.reference,
+            detail=posting.detail,
+            attempt=posting.attempt,
+        )
+
+    # --- the steps ----------------------------------------------------------------------------
 
     async def _read(self, invoice: InvoiceInput) -> tuple[Matched, InvoiceReading]:
         await workflow.execute_activity_method(
@@ -259,95 +373,76 @@ class InvoiceWorkflow:
         )
         return matched, reading
 
+    async def _decide(self, matched: Matched) -> Decided:
+        decided = await workflow.execute_activity_method(
+            ReadingActivities.decide,
+            matched,
+            start_to_close_timeout=SHORT,
+            schedule_to_close_timeout=LONG,
+            heartbeat_timeout=HEARTBEAT_TIMEOUT,
+            retry_policy=READ,
+        )
+        decision = decided.decision
+        self._update(decision=decision, checks=decision.checks, values=matched.values)
+        await self._note(
+            "system",
+            "decided",
+            {"mode": decided.mode, "decision": decision.model_dump(mode="json")},
+        )
+        return decided
+
+    async def _prepare(self, order: Prepare) -> Prepared:
+        return await workflow.execute_activity_method(
+            PostingActivities.prepare,
+            order,
+            start_to_close_timeout=SHORT,
+            schedule_to_close_timeout=LONG,
+            heartbeat_timeout=HEARTBEAT_TIMEOUT,
+            retry_policy=READ,
+        )
+
     async def _ask(self, why: str) -> Review:
         """Wait, without limit, for a person to approve or reject."""
+        question = self._status.question + 1
+        await self._record_question("review", question, why)
         self._review = None
-        self._update(phase=Phase.AWAITING_REVIEW, detail=why)
+        self._update(phase=Phase.AWAITING_REVIEW, detail=why, question=question)
         await workflow.wait_condition(lambda: self._review is not None)
         review = self._review
         assert review is not None
         self._update(phase=Phase.POSTING, detail="")
-        action = "approved" if review.approve else "rejected"
         decision = self._status.decision
         await self._note(
             review.name,
-            action,
-            json.dumps(
-                {
-                    "asked_because": why,
-                    "review": review.model_dump(mode="json"),
-                    "decision": None if decision is None else decision.model_dump(mode="json"),
-                }
-            ),
+            "approved" if review.approve else "rejected",
+            {
+                "kind": "review",
+                "question": question,
+                "asked_because": why,
+                "review": review.model_dump(mode="json"),
+                "decision": None if decision is None else decision.model_dump(mode="json"),
+            },
         )
         return review
 
-    async def _post(self, posting: PostingView, approved_by: str | None) -> tuple[PostingView, str]:
-        """Dispatch once and follow the posting until it is settled.
+    async def _record_question(self, kind: str, question: int, why: str) -> None:
+        """Written before the wait, so that our database knows who is waited for."""
+        await self._note(
+            "system",
+            "asked",
+            {
+                "kind": kind,
+                "question": question,
+                "reason": why,
+                "checks": [c.model_dump(mode="json") for c in self._status.checks],
+            },
+        )
 
-        It comes back READY if nothing was sent, with the reason, or if the ledger released it,
-        with no reason.
-        """
-        while True:
-            self._posting = posting
-            self._update(reference=posting.reference, detail=posting.detail)
-            attempt = Attempt(business_key=posting.business_key, attempt=posting.attempt)
-            match posting.state:
-                case PostingState.READY:
-                    self._update(phase=Phase.POSTING)
-                    why = await self._dispatch(attempt, approved_by)
-                    posting = await workflow.execute_activity_method(
-                        PostingActivities.close_attempt,
-                        attempt,
-                        start_to_close_timeout=SHORT,
-                        heartbeat_timeout=HEARTBEAT_TIMEOUT,
-                        retry_policy=KEEP,
-                    )
-                    if posting.state is PostingState.READY:
-                        return posting, why or "the posting was not sent"
-                case PostingState.DISPATCHED:
-                    self._update(phase=Phase.RECONCILING)
-                    answer = await workflow.execute_activity_method(
-                        PostingActivities.reconcile,
-                        attempt,
-                        start_to_close_timeout=SHORT,
-                        heartbeat_timeout=HEARTBEAT_TIMEOUT,
-                        retry_policy=KEEP,
-                    )
-                    posting = answer.posting
-                    if posting.state is PostingState.DISPATCHED:
-                        await workflow.sleep(answer.wait)
-                case PostingState.UNRESOLVED:
-                    self._update(phase=Phase.UNRESOLVED)
-                    await workflow.wait_condition(lambda: self._resolved is not None)
-                    assert self._resolved is not None
-                    posting, self._released_by = self._resolved
-                    self._resolved = None
-                    if posting.state is PostingState.READY:
-                        return posting, ""
-                case PostingState.CONFIRMED | PostingState.REJECTED:
-                    return posting, ""
-
-    async def _dispatch(self, attempt: Attempt, approved_by: str | None) -> str:
-        try:
-            return await workflow.execute_activity_method(
-                PostingActivities.dispatch,
-                Dispatch(**attempt.model_dump(), approved_by=approved_by),
-                start_to_close_timeout=timedelta(minutes=1),
-                schedule_to_close_timeout=timedelta(minutes=2),
-                heartbeat_timeout=HEARTBEAT_TIMEOUT,
-                retry_policy=ONCE,
-            )
-        except ActivityError as error:
-            if is_cancelled_exception(error):
-                raise
-            return f"the dispatch failed: {error.cause}"
-
-    async def _note(self, actor: str, action: str, data: str) -> None:
+    async def _note(self, actor: str, action: str, data: dict[str, JsonValue]) -> None:
         self._notes += 1
         await workflow.execute_activity_method(
             ReadingActivities.record,
-            Note(step=f"note:{self._notes}", actor=actor, action=action, data=data),
+            Note(step=f"note:{self._notes}", actor=actor, action=action, data=json.dumps(data)),
             start_to_close_timeout=SHORT,
             heartbeat_timeout=HEARTBEAT_TIMEOUT,
             retry_policy=KEEP,
@@ -355,6 +450,38 @@ class InvoiceWorkflow:
 
     def _update(self, **changes: object) -> None:
         self._status = self._status.model_copy(update=changes)
+
+
+async def _to_the_end[T](work: Coroutine[object, object, T]) -> T:
+    """Let ``work`` finish even if the workflow is cancelled, then pass the cancellation on."""
+    task = asyncio.create_task(work)
+    cancelled = False
+    while not task.done():
+        try:
+            await asyncio.shield(task)
+        except asyncio.CancelledError:
+            cancelled = True
+    if cancelled:
+        raise asyncio.CancelledError
+    return task.result()
+
+
+def _attempt(posting: PostingView) -> Attempt:
+    return Attempt(business_key=posting.business_key, attempt=posting.attempt)
+
+
+def _not_confirmed(checks: Sequence[CheckResult]) -> str:
+    worse = (CheckStatus.FAILED, CheckStatus.MISSING)
+    return ", ".join(c.name.value for c in checks if c.status in worse)
+
+
+def _posted(posting: PostingView) -> InvoiceResult:
+    return InvoiceResult(
+        state=FinalState.POSTED,
+        reason="posted",
+        reference=posting.reference,
+        erp_entry_id=posting.erp_entry_id,
+    )
 
 
 def _held(reason: str) -> InvoiceResult:

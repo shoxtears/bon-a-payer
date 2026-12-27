@@ -11,6 +11,8 @@ from workflow_harness import HISTORIES
 from bap.workflow.workflow import InvoiceWorkflow
 
 PATHS = {
+    "adopted_from_an_earlier_run",
+    "cancelled_in_flight",
     "changed_before_posting",
     "changed_before_posting_automatic",
     "kill_switch",

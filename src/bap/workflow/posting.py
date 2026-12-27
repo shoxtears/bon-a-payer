@@ -155,8 +155,14 @@ def build_request(
 def differences(request: PostingRequest, entry: LedgerEntry) -> str:
     """What the ERP's entry says instead of what we sent. Empty when they agree."""
     found: list[str] = []
-    if entry.supplier_id != request.supplier_id:
-        found.append(f"supplier {entry.supplier_id} instead of {request.supplier_id}")
+    for name, ours, theirs in (
+        ("supplier", request.supplier_id, entry.supplier_id),
+        ("number", request.invoice_number, entry.invoice_number),
+        ("issue date", request.issue_date, entry.issue_date),
+        ("orders", ", ".join(request.order_numbers), ", ".join(entry.order_numbers)),
+    ):
+        if ours != theirs:
+            found.append(f"{name} {theirs} instead of {ours}")
     for name, ours, theirs in (
         ("total_net", request.total_net, entry.total_net),
         ("total_vat", request.total_vat, entry.total_vat),
@@ -166,6 +172,8 @@ def differences(request: PostingRequest, entry: LedgerEntry) -> str:
             found.append(
                 f"{name} {theirs.amount} {theirs.currency} instead of {ours.amount} {ours.currency}"
             )
+    if entry.lines != request.lines:
+        found.append("other lines than sent")
     return ", ".join(found)
 
 

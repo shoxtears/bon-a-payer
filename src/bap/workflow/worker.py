@@ -39,6 +39,7 @@ def make_worker(
             reading.match,
             reading.decide,
             reading.record,
+            posting.adopt,
             posting.prepare,
             posting.dispatch,
             posting.close_attempt,

@@ -31,14 +31,30 @@ Option 3.
   Closing books everything the ERP had accepted, so a closed day without our reference is an answer.
   An open day is refused.
 - A dispatch that stalled between the mark and the send does not send any more once its deadline has
-  passed.
+  passed. Directly before the send it reads the row again: still `DISPATCHED`, still this attempt,
+  and younger than the deadline by the clock of the database. The process clock is checked too.
+- **Reserve first, then look.** Before every dispatch, `prepare` writes our `READY` row, then reads
+  our other rows of the supplier (`READY`, `DISPATCHED`, `UNRESOLVED`, `CONFIRMED`), then the ERP,
+  and runs the ten checks again with those rows added as registered invoices. Of two invoices that
+  arrive together at least one sees the other, without a lock and without a rule for who wins. A
+  check that got worse than the one the decision or the person saw stops the send and goes to a
+  person. A row that a person rejected stays `READY` and counts too.
+- The dispatch names the hash of the request that was checked. A row that holds something else is
+  not sent.
+- A search and the ledger are compared with every field the ERP returns: supplier, invoice number,
+  issue date, order numbers, the three totals with their currency, and the billed lines.
+- A new run of the same workflow only follows a posting that an earlier run left in flight. A
+  cancellation waits until a posting in flight is `CONFIRMED`, `REJECTED` or `UNRESOLVED`.
+- Every wait for a person is preceded by an `asked` event with the question number (the attempt for
+  the ledger). The answer event names the same number, and an answer to another question is refused.
 
 ## Consequences
 
 - The price is the number of unresolved invoices. It is reported next to the number of duplicates.
-- What remains: a process that freezes between the deadline check and the write to the socket for
-  longer than the whole window, or an ERP that leaves a received request unread past the end of the
-  day. Only an idempotency key in the ERP removes this. If a customer's ERP offers one, use it and
+- What remains: a process or machine that stops between the last deadline check and the write to the
+  socket for longer than the whole window, or an ERP that leaves a received request unread past the
+  end of the day. The same holds for another system or a person who books the same goods between our
+  look and our send: the look covers our own rows and what the ERP shows. Only an idempotency key in the ERP removes this. If a customer's ERP offers one, use it and
   delete most of this protocol.
 - The documented delay is an input. With a wrong value more invoices end unresolved; it does not lead
   to a second posting, because nothing is sent again by itself.

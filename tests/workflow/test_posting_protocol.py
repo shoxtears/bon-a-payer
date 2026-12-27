@@ -41,7 +41,6 @@ from bap.workflow.models import (
     LedgerEvidence,
     Phase,
     Prepare,
-    Review,
     Values,
 )
 from bap.workflow.posting import business_key, reference_for, values_of
@@ -54,7 +53,7 @@ pytestmark = pytest.mark.services
 
 
 def ledger_of(day: date) -> LedgerEvidence:
-    return LedgerEvidence(name="Claire", day=day, reason="read the end-of-day ledger")
+    return LedgerEvidence(attempt=1, name="Claire", day=day, reason="read the end-of-day ledger")
 
 
 def today_of(system: System) -> date:
@@ -212,7 +211,7 @@ async def test_incomplete_values_need_a_correction(system: System) -> None:
     async with system.worker():
         handle = await system.start(invoice)
         await system.until(handle, Phase.AWAITING_REVIEW)
-        blind = Review(approve=True, name="Claire", reason="fine")
+        blind = await system.answer(handle, reason="fine")
         why = await refusal(handle.execute_update(InvoiceWorkflow.review, blind))
         assert "supplier_id" in why
         fixed = blind.model_copy(update={"corrections": Values(supplier_id="F001")})
@@ -290,9 +289,8 @@ async def test_a_correction_after_a_refusal_makes_a_new_posting(system: System) 
     async with system.worker():
         handle = await system.start(system.invoice())
         await system.until(handle, Phase.AWAITING_REVIEW)
-        fixed = Review(
-            approve=True,
-            name="Claire",
+        fixed = await system.answer(
+            handle,
             reason="the total was misread",
             corrections=Values(total_gross=Decimal("14.41")),
         )
@@ -306,10 +304,10 @@ async def test_a_correction_after_a_refusal_makes_a_new_posting(system: System) 
 
 
 async def test_only_our_own_refused_posting_is_reopened(system: System) -> None:
-    attempt = await prepared(system)
+    send = await prepared(system)
+    attempt = Attempt(business_key=send.business_key, attempt=send.attempt)
     system.erp.fault(REFERENCE, "reject")
     activities = system.posting_activities()
-    send = Dispatch(**attempt.model_dump(), approved_by=None)
     await ActivityEnvironment().run(activities.dispatch, send)
     assert await system.state() is PostingState.REJECTED
 
@@ -343,7 +341,7 @@ async def test_only_our_own_refused_posting_is_reopened(system: System) -> None:
     stale = order.model_copy(
         update={
             "approved_by": "Claire",
-            "refused": attempt.model_copy(update={"attempt": attempt.attempt - 1}),
+            "asked_about": attempt.model_copy(update={"attempt": attempt.attempt - 1}),
         }
     )
     for unchanged in (order, stale):
@@ -632,11 +630,17 @@ def prepare_order(doc: InvoiceDoc, **changes: object) -> Prepare:
     return order.model_copy(update=changes)
 
 
-async def prepared(system: System) -> Attempt:
+async def prepared(system: System) -> Dispatch:
+    """The dispatch that follows one ``prepare``."""
     order = prepare_order(system_invoice(system))
     answer = await ActivityEnvironment().run(system.posting_activities().prepare, order)
     assert answer.posting is not None
-    return Attempt(business_key=answer.posting.business_key, attempt=answer.posting.attempt)
+    return Dispatch(
+        business_key=answer.posting.business_key,
+        attempt=answer.posting.attempt,
+        payload_hash=answer.payload_hash,
+        approved_by=None,
+    )
 
 
 def system_invoice(system: System) -> InvoiceDoc:
@@ -647,8 +651,7 @@ def system_invoice(system: System) -> InvoiceDoc:
 
 
 async def test_repeated_executions_of_dispatch_send_once(system: System) -> None:
-    attempt = await prepared(system)
-    order = Dispatch(**attempt.model_dump(), approved_by=None)
+    order = await prepared(system)
     activities = system.posting_activities()
 
     await asyncio.gather(*(ActivityEnvironment().run(activities.dispatch, order) for _ in range(5)))
@@ -659,13 +662,13 @@ async def test_repeated_executions_of_dispatch_send_once(system: System) -> None
 
 
 async def test_a_delayed_dispatch_of_a_withdrawn_attempt_sends_nothing(system: System) -> None:
-    attempt = await prepared(system)
+    order = await prepared(system)
+    attempt = Attempt(business_key=order.business_key, attempt=order.attempt)
     activities = system.posting_activities()
     closed = await ActivityEnvironment().run(activities.close_attempt, attempt)
     again = await ActivityEnvironment().run(activities.close_attempt, attempt)
 
-    late = Dispatch(**attempt.model_dump(), approved_by=None)
-    await ActivityEnvironment().run(activities.dispatch, late)
+    await ActivityEnvironment().run(activities.dispatch, order)
 
     assert closed.state is PostingState.READY
     assert again.attempt == closed.attempt == attempt.attempt + 1
@@ -677,13 +680,12 @@ async def test_a_dispatch_that_stalled_after_the_mark_does_not_send(system: Syst
         if point == Point.BEFORE_SEND:
             await asyncio.sleep(0.7)
 
-    attempt = await prepared(system)
-    order = Dispatch(**attempt.model_dump(), approved_by=None)
+    order = await prepared(system)
     impatient = Timing(margin=2.0, http_timeout=1.0, send_deadline=0.5)
     activities = system.posting_activities(stall, impatient)
     why = await ActivityEnvironment().run(activities.dispatch, order)
 
-    assert why == "too late to send"
+    assert why.reason == "too late to send"
     assert system.sent() == 0
     assert await system.state() is PostingState.DISPATCHED
 

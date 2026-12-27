@@ -70,6 +70,8 @@ class Decided(Model):
 
 
 class Review(Model):
+    question: int
+    """``Status.question`` of the screen that was answered."""
     approve: bool
     name: Text
     reason: Text
@@ -79,6 +81,8 @@ class Review(Model):
 class LedgerEvidence(Model):
     """A person's statement that the ERP's ledger of ``day`` is closed and can be read."""
 
+    attempt: int
+    """``Status.attempt`` of the screen that was answered."""
     name: Text
     day: date
     reason: Text
@@ -109,6 +113,10 @@ class PostingView(Model):
 class Prepared(Model):
     posting: PostingView | None = None
     refusal: str = ""
+    payload_hash: str = ""
+    """Of the request that was checked. The dispatch sends nothing else."""
+    earlier: PostingView | None = None
+    """A READY or REJECTED row of an earlier run of this workflow: a person is asked first."""
     changed: tuple[CheckResult, ...] = ()
     """The ten checks as they are now, when they are worse than what was seen: nothing is sent."""
 
@@ -128,13 +136,22 @@ class Prepare(Model):
     corrections: Values = Values()
     seen: tuple[CheckResult, ...]
     """The checks the decision was made on, or that the person who approved was shown."""
-    refused: Attempt | None = None
-    """The attempt the ERP refused and a person has now asked to send again."""
+    asked_about: Attempt | None = None
+    """The refused or left over attempt that the person who approved was shown."""
     approved_by: str | None = None
 
 
 class Dispatch(Attempt):
+    payload_hash: str
     approved_by: str | None
+
+
+class Dispatched(Model):
+    """Why nothing was sent, if nothing was. What happened otherwise is in the row."""
+
+    reason: str = ""
+    stale: bool = False
+    """The row no longer held what was checked."""
 
 
 class Reconciled(Model):
@@ -165,6 +182,10 @@ class Phase(StrEnum):
 class Status(Model):
     phase: Phase
     detail: str = ""
+    question: int = 0
+    """Counts the questions asked. An answer names the one it answers."""
+    attempt: int = 0
+    """Of the posting. An answer with the ledger names it."""
     decision: Decision | None = None
     checks: tuple[CheckResult, ...] = ()
     """What a person is asked to judge: the decision's checks, or newer ones."""

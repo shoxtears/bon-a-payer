@@ -5,6 +5,8 @@ from enum import StrEnum
 
 
 class Point(StrEnum):
+    ADOPT_BEFORE = "adopt:before"
+    ADOPT_AFTER = "adopt:after"
     RECEIVE_BEFORE = "receive:before"
     RECEIVE_AFTER = "receive:after"
     PARSE_BEFORE = "parse:before"

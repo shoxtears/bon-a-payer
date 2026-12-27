@@ -78,7 +78,7 @@ async def test_no_sequence_of_calls_sends_twice_from_one_ready(
     key = request.business_key
     model = Model()
     await fresh(database)
-    await database.prepare(request, "hash", "workflow", "run")
+    await database.prepare(request, "hash", "workflow", "run", None)
     for operation in operations:
         match operation:
             case ("dispatch", int(offset), bool(person)):
@@ -89,6 +89,7 @@ async def test_no_sequence_of_calls_sends_twice_from_one_ready(
                     S.DISPATCHED,
                     attempt=model.attempt + offset,
                     person_approved=person,
+                    payload_hash="hash",
                 )
                 assert (got is not None) == expected
                 if expected:
@@ -131,14 +132,17 @@ async def test_no_sequence_of_calls_sends_twice_from_one_ready(
                 await database.set_mode(mode, "test")
                 model.mode = mode
             case ("prepare",):
-                await database.prepare(request, "hash", "another workflow", "run")
-                await database.prepare(request, "hash", "workflow", "run")
+                attempt = model.attempt
+                await database.prepare(request, "other", "another workflow", "run", None)
+                await database.prepare(request, "other", "workflow", "run", attempt - 1)
+                await database.prepare(request, "hash", "workflow", "run", attempt)
             case _:
                 raise AssertionError(operation)
         stored = await database.posting(key)
         assert stored is not None
         assert (stored.state, stored.attempt) == (model.state, model.attempt)
         assert stored.workflow_id == "workflow"
+        assert stored.payload_hash == "hash"  # no late or foreign write got in
         # One send for the first READY, and one for each return to it on the ledger.
         assert model.sends <= 1 + model.resubmissions
 

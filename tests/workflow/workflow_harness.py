@@ -204,11 +204,11 @@ class System:
         async with make_worker(self.client, self.task_queue, reading, posting):
             yield
 
-    async def start(self, invoice: InvoiceInput) -> Handle:
+    async def start(self, invoice: InvoiceInput, workflow_id: str = "") -> Handle:
         handle = await self.client.start_workflow(
             InvoiceWorkflow.run,
             invoice,
-            id=f"invoice-{uuid.uuid4().hex}",
+            id=workflow_id or f"invoice-{uuid.uuid4().hex}",
             task_queue=self.task_queue,
         )
         self.started.append(handle)
@@ -236,8 +236,16 @@ class System:
                     return status
                 await asyncio.sleep(0.05)
 
+    async def answer(self, handle: Handle, approve: bool = True, **changes: object) -> Review:
+        """A review of the question that is open now."""
+        status = await handle.query(InvoiceWorkflow.status)
+        review = Review(
+            question=status.question, approve=approve, name="Claire", reason="looked at it"
+        )
+        return review.model_copy(update=changes)
+
     async def approve(self, handle: Handle, approve: bool = True) -> None:
-        review = Review(approve=approve, name="Claire", reason="looked at it")
+        review = await self.answer(handle, approve)
         await handle.execute_update(InvoiceWorkflow.review, review)
 
     def sent(self) -> int:

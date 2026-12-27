@@ -6,7 +6,7 @@ import httpx
 from pydantic import BaseModel, ValidationError, model_validator
 from temporalio import activity
 
-from bap.contracts import CheckResult, PostingState
+from bap.contracts import PostingState
 from bap.db.store import Database, Event, Posting
 from bap.erp_client import (
     DayNotClosed,
@@ -20,6 +20,7 @@ from bap.workflow.activities import load_records, named_orders
 from bap.workflow.models import (
     Attempt,
     Dispatch,
+    Dispatched,
     PostingView,
     Prepare,
     Prepared,
@@ -48,6 +49,11 @@ class Timing(BaseModel, frozen=True):
         if self.margin < self.send_deadline + self.http_timeout:
             raise ValueError("the margin must cover the send deadline and the HTTP timeout")
         return self
+
+
+def _owner() -> tuple[str, str]:
+    info = activity.info()
+    return str(info.workflow_id), str(info.workflow_run_id)
 
 
 def view(posting: Posting) -> PostingView:
@@ -85,6 +91,22 @@ class PostingActivities:
         return posting
 
     @activity.defn
+    async def adopt(self) -> PostingView | None:
+        """Take over a posting that an earlier run of this workflow left in flight."""
+        await self.probe(Point.ADOPT_BEFORE)
+        workflow_id, run_id = _owner()
+        key = await self.database.in_flight_of_earlier_runs(workflow_id, run_id)
+        if key is None:
+            # A second execution of this activity finds the row already ours.
+            key = await self.database.in_flight_of_run(workflow_id, run_id)
+        if key is None:
+            return None
+        await self.database.take_over(key, workflow_id, run_id)
+        posting = await self._current(key)
+        await self.probe(Point.ADOPT_AFTER)
+        return view(posting)
+
+    @activity.defn
     async def prepare(self, order: Prepare) -> Prepared:
         """Reserve first, then look: the only way to a dispatch.
 
@@ -98,69 +120,75 @@ class PostingActivities:
         rule for who wins: if both see each other, both go to a person.
         """
         await self.probe(Point.PREPARE_BEFORE)
-        info = activity.info()
-        owner = (str(info.workflow_id), str(info.workflow_run_id))
+        owner = _owner()
         key = rules.business_key(order.values)
-        posting = await self.database.posting(key)
-        ours = posting is None or (posting.workflow_id, posting.run_id) == owner
-        reopen = (
-            ours
-            and posting is not None
-            and posting.state is PostingState.REJECTED
-            and order.approved_by is not None
-            and order.refused == Attempt(business_key=key, attempt=posting.attempt)
+        before = await self.database.posting(key)
+        if before is not None and before.workflow_id != owner[0]:
+            return await self._refused(before, owner)
+        asked = before is not None and order.asked_about == Attempt(
+            business_key=key, attempt=before.attempt
         )
-        changed: list[CheckResult] = []
-        checks: tuple[CheckResult, ...] = ()
-        if reopen or (ours and (posting is None or posting.state is PostingState.READY)):
-            reading = rules.with_values(order.reading, order.corrections)
-            doc = reading.xml or reading.page
-            assert doc is not None
-            supplier_id = order.values.supplier_id
-            assert supplier_id is not None
+        approved = order.approved_by is not None and asked
+        if before is not None and before.run_id != owner[1]:
+            if before.state is PostingState.CONFIRMED:
+                return await self._refused(before, owner)
+            left = before.state in (PostingState.READY, PostingState.REJECTED)
+            if left and not approved:
+                return Prepared(earlier=view(before))
+            # In flight, it is only followed. Otherwise a person has said to go on.
+            await self.database.take_over(key, *owner)
+            before = await self._current(key)
+        if before is not None and before.state is PostingState.REJECTED and not approved:
+            return Prepared(posting=view(before))
+        if before is not None and before.state not in (PostingState.READY, PostingState.REJECTED):
+            return Prepared(posting=view(before))
 
-            # The row others will see needs its billed lines, so the books are read for them
-            # first. This read is not part of the look.
-            async with self._erp() as erp:
-                records = await load_records(erp, supplier_id)
-            request = rules.build_request(order.values, doc, order.link, records)
-            if reopen:
-                assert posting is not None
-                assert order.approved_by is not None
-                await self.database.transition(
-                    key,
-                    PostingState.REJECTED,
-                    PostingState.READY,
-                    attempt=posting.attempt,
-                    actor=order.approved_by,
-                    owner=owner,
-                )
-            posting = await self.database.prepare(request, rules.payload_hash(request), *owner)
+        reading = rules.with_values(order.reading, order.corrections)
+        doc = reading.xml or reading.page
+        assert doc is not None
+        supplier_id = order.values.supplier_id
+        assert supplier_id is not None
 
-            if (posting.workflow_id, posting.run_id) == owner:
-                others = await self.database.requests_of_supplier(supplier_id, key)
-                async with self._erp() as erp:
-                    records = await load_records(erp, supplier_id, named_orders(doc))
-                books = rules.with_our_rows(records, others)
-                request = rules.build_request(order.values, doc, order.link, books)
-                posting = await self.database.prepare(request, rules.payload_hash(request), *owner)
-                checks = await self.steps.run_checks(
-                    order.document, reading, books, order.received_on, order.link
-                )
-                changed = rules.worse(order.seen, checks)
-        assert posting is not None
-        if (posting.workflow_id, posting.run_id) != owner:
-            refusal = f"already posted / being posted by {posting.workflow_id} ({posting.state})"
-            await self.database.record(
-                Event(
-                    workflow_id=owner[0],
-                    step=f"{owner[1]}:refused",
-                    actor="system",
-                    action="posting refused",
-                    data={"business_key": key, "reason": refusal},
-                )
+        # The row others will see needs its billed lines, so the books are read for them first.
+        # This read is not part of the look.
+        async with self._erp() as erp:
+            records = await load_records(erp, supplier_id)
+        request = rules.build_request(order.values, doc, order.link, records)
+        if before is not None and before.state is PostingState.REJECTED:
+            assert order.approved_by is not None
+            await self.database.transition(
+                key,
+                PostingState.REJECTED,
+                PostingState.READY,
+                attempt=before.attempt,
+                actor=order.approved_by,
+                owner=owner,
             )
-            return Prepared(refusal=refusal)
+            before = await self._current(key)
+        row, wrote = await self.database.prepare(
+            request,
+            rules.payload_hash(request),
+            *owner,
+            attempt=None if before is None else before.attempt,
+        )
+        if (row.workflow_id, row.run_id) != owner:
+            return await self._refused(row, owner)
+        if row.state is not PostingState.READY:
+            return Prepared(posting=view(row))
+
+        others = await self.database.requests_of_supplier(supplier_id, key)
+        async with self._erp() as erp:
+            records = await load_records(erp, supplier_id, named_orders(doc))
+        books = rules.with_our_rows(records, others)
+        request = rules.build_request(order.values, doc, order.link, books)
+        checked = rules.payload_hash(request)
+        row, _ = await self.database.prepare(
+            request, checked, *owner, attempt=row.attempt if wrote else None
+        )
+        checks = await self.steps.run_checks(
+            order.document, reading, books, order.received_on, order.link
+        )
+        changed = rules.worse(order.seen, checks)
         if changed:
             await self.database.record(
                 Event(
@@ -175,11 +203,24 @@ class PostingActivities:
                 )
             )
         await self.probe(Point.PREPARE_AFTER)
-        return Prepared(posting=view(posting), changed=checks if changed else ())
+        return Prepared(posting=view(row), payload_hash=checked, changed=checks if changed else ())
+
+    async def _refused(self, posting: Posting, owner: tuple[str, str]) -> Prepared:
+        refusal = f"already posted / being posted by {posting.workflow_id} ({posting.state})"
+        await self.database.record(
+            Event(
+                workflow_id=owner[0],
+                step=f"{owner[1]}:refused",
+                actor="system",
+                action="posting refused",
+                data={"business_key": posting.request.business_key, "reason": refusal},
+            )
+        )
+        return Prepared(refusal=refusal)
 
     @activity.defn
-    async def dispatch(self, order: Dispatch) -> str:
-        """Mark, send once, settle. Return why nothing was sent, or an empty string.
+    async def dispatch(self, order: Dispatch) -> Dispatched:
+        """Mark, send once, settle.
 
         Run it as often as you like: only the call that gets the row from READY to DISPATCHED
         sends. It is still given one attempt, and the workflow reads the row afterwards and
@@ -195,6 +236,7 @@ class PostingActivities:
             attempt=order.attempt,
             actor=order.approved_by or "system",
             person_approved=order.approved_by is not None,
+            payload_hash=order.payload_hash,
         )
         if posting is None:
             return await self._why_not(order)
@@ -202,13 +244,22 @@ class PostingActivities:
         async with self._erp() as erp:
             await self.probe(Point.BEFORE_SEND)
             # Reconciliation stops looking a fixed time after the mark. A process that stalled
-            # here must not send after that.
-            if clock.time() - started > self.timing.send_deadline:
-                return "too late to send"
+            # here must not send after that. Its own clock stands still while the machine is
+            # suspended, so the database's clock is asked as well.
+            row = await self._current(order.business_key)
+            late = (
+                row.state is not PostingState.DISPATCHED
+                or row.attempt != order.attempt
+                or row.age is None
+                or row.age >= self.timing.send_deadline
+                or clock.time() - started >= self.timing.send_deadline
+            )
+            if late:
+                return Dispatched(reason="too late to send")
             entry_id, refusal = None, None
             try:
                 async with asyncio.timeout(self.timing.http_timeout):
-                    entry_id = await erp.post(posting.request)
+                    entry_id = await erp.post(row.request)
             except PostingRejected as error:
                 refusal = str(error)
             except (PostingOutcomeUnknown, TimeoutError):
@@ -225,13 +276,17 @@ class PostingActivities:
                 erp_entry_id=entry_id,
             )
         await self.probe(Point.DISPATCH_AFTER)
-        return ""
+        return Dispatched()
 
-    async def _why_not(self, order: Dispatch) -> str:
+    async def _why_not(self, order: Dispatch) -> Dispatched:
+        row = await self._current(order.business_key)
+        ready = row.state is PostingState.READY and row.attempt == order.attempt
+        if ready and row.payload_hash != order.payload_hash:
+            return Dispatched(reason="the posting changed after it was checked", stale=True)
         settings = await self.database.settings()
         if settings.kill_switch:
-            return "the kill switch stopped the posting"
-        return f"the posting was not sent in {settings.mode} mode"
+            return Dispatched(reason="the kill switch stopped the posting")
+        return Dispatched(reason=f"the posting was not sent in {settings.mode} mode")
 
     @activity.defn
     async def close_attempt(self, order: Attempt) -> PostingView:
@@ -309,7 +364,7 @@ class PostingActivities:
         if settle_day is None:
             async with self._erp() as erp:
                 settle_day = await erp.accounting_day()
-            await self.database.set_settle_day(key, settle_day)
+            await self.database.set_settle_day(key, order.attempt, settle_day)
         if day < settle_day:
             return await self._refuse(
                 posting,
