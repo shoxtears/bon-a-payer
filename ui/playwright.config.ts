@@ -29,7 +29,7 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   reporter: "list",
-  testIgnore: running ? ["states.spec.ts", "screenshots.spec.ts"] : [],
+  testIgnore: running ? ["states.spec.ts"] : [],
   timeout: running ? 120_000 : 30_000,
   use: { baseURL: ui, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],

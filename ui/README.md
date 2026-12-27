@@ -20,7 +20,9 @@ control, exceptions.
 
 - `make ui` serves http://127.0.0.1:3200 against the API on port 8200.
 - `make ui-test` runs ESLint, `tsc` and Playwright (Chromium) against the stub API.
-- `pnpm screenshots` writes the screens to `.plan/reports/ui/`.
+- `pnpm screenshots` writes the screens to `.plan/reports/ui/`, or to `SCREENSHOTS_DIR`.
+- `make demo` runs the interface in Docker (`Dockerfile`). Then `BAP_UI_URL=http://127.0.0.1:3200
+  pnpm test` checks the running demo: it resets it, walks the 60-second path and runs axe.
 
 `BAP_API_URL` names the API. `BAP_UI_HOSTS` lists the host names the interface answers to
 (default `127.0.0.1,localhost`). There is no login: a person gives a name, kept in a cookie and

@@ -13,8 +13,12 @@ const SCREENS: Record<string, (page: Page) => Promise<void>> = {
     await expect(page.getByRole("heading", { name: "Checks" })).toBeVisible();
   },
   reconciliation: async (page) => {
-    await page.goto("/?view=unresolved");
+    // The demo has nothing unresolved once it has settled: any posting will do.
+    await page.goto(process.env.BAP_UI_URL ? "/?view=posted" : "/?view=unresolved");
     await queueRows(page).first().click();
+    if (process.env.BAP_UI_URL) {
+      await page.getByRole("link", { name: "Follow the posting" }).click();
+    }
     await expect(page.getByRole("heading", { name: "Audit trail" })).toBeVisible();
   },
   control: async (page) => {
@@ -23,7 +27,8 @@ const SCREENS: Record<string, (page: Page) => Promise<void>> = {
   },
   exceptions: async (page) => {
     await page.goto("/exceptions");
-    await expect(page.locator(".cases > li").first()).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeAttached();
+    if (!process.env.BAP_UI_URL) await expect(page.locator(".cases > li").first()).toBeVisible();
   },
 };
 
