@@ -28,6 +28,7 @@ from bap.eval.arms import cached_words
 from bap.eval.data import Item, dataset
 from bap.extract.arms import Answer, PageReading, reading, request_hash
 from bap.extract.router import Router
+from bap.foundry import generate
 from bap.foundry.oracle import oracle
 from bap.orders import Proposal, agent, to_link
 from bap.orders.delivery import read_delivery
@@ -259,8 +260,8 @@ class Recording:
 # --- The 40 triples -----------------------------------------------------------------------------
 
 
-def _one(item: Item) -> Result | None:
-    history = item.history
+def _one(seed: int) -> Result | None:
+    history = generate(seed)  # a worker gets the seed: a history does not pickle
     recording = Recording(RECORDINGS / "dev" / f"{history.history_id}.json")
     extracts = (
         recording.extract("clean"),
@@ -280,7 +281,7 @@ def triples(count: int = COUNT) -> tuple[list[Result], int]:
     """
     results: list[Result] = []
     skipped = 0
-    candidates = _held_by_policy()
+    candidates = (i.history.seed for i in _held_by_policy())
     with ProcessPoolExecutor(WORKERS) as pool:
         while len(results) < count:
             batch = next(batched(candidates, count - len(results), strict=False))
