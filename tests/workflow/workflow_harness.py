@@ -24,13 +24,18 @@ from bap.contracts import (
     Field,
     InvoiceDoc,
     InvoiceLine,
+    InvoiceReading,
     Mode,
     OrderLink,
+    PartyFields,
     PostingState,
+    Records,
+    VatRow,
 )
 from bap.db import DEFAULT_DSN
 from bap.db.migrate import migrate
 from bap.db.store import Database
+from bap.match import run_checks
 from bap.workflow.activities import ReadingActivities
 from bap.workflow.documents import Documents
 from bap.workflow.models import InvoiceInput, InvoiceResult, Phase, Review, Status
@@ -84,6 +89,58 @@ def invoice_doc(number: str = "FA-2026-101", *, order: str | None = "CDE-1") -> 
     )
 
 
+def full_doc(number: str = "FA-2026-101", quantity: int = 150) -> InvoiceDoc:
+    """An invoice for screws of order CDE-1 that passes the real checks on a fresh ERP.
+
+    The order has 600 accepted and 400 billed.
+    """
+    net = (quantity * Decimal("0.12")).quantize(Decimal("0.01"))
+    vat = (net * Decimal("0.2")).quantize(Decimal("0.01"))
+    return InvoiceDoc(
+        number=Field(value=number),
+        issue_date=Field(value=date(2026, 12, 1)),
+        currency=Field(value="EUR"),
+        supplier=PartyFields(
+            name=Field(value="Visserie Durand"),
+            siren=Field(value="732829320"),
+            vat_id=Field(value="FR44732829320"),
+        ),
+        buyer=PartyFields(name=Field(value="Atelier Martin"), siren=Field(value="552100554")),
+        order_references=(Field[str](value="CDE-1"),),
+        lines=(
+            InvoiceLine(
+                article=Field(value="VIS-8"),
+                description=Field(value="Vis inox 8 mm"),
+                quantity=Field(value=Decimal(quantity)),
+                unit_price=Field(value=Decimal("0.12")),
+                vat_rate=Field(value=Decimal("20")),
+                net=Field(value=net),
+            ),
+        ),
+        vat_table=(
+            VatRow(rate=Field(value=Decimal("20")), base=Field(value=net), tax=Field(value=vat)),
+        ),
+        total_net=Field(value=net),
+        total_vat=Field(value=vat),
+        total_gross=Field(value=net + vat),
+        ibans=(Field[str](value="FR1420041010050500013M02606"),),
+    )
+
+
+class RealChecks(RecordedSteps):
+    """Recorded reading, judged by the matching code."""
+
+    async def run_checks(
+        self,
+        document: str,
+        reading: InvoiceReading,
+        records: Records,
+        received_on: date,
+        link: OrderLink | None,
+    ) -> tuple[CheckResult, ...]:
+        return run_checks(reading, records, received_on, link)
+
+
 KEY = "F001|FA2026101|EUR|14.4"
 REFERENCE = reference_for(KEY)
 
@@ -98,6 +155,7 @@ class System:
         self.recorded.mkdir()
         self.task_queue = f"test-{uuid.uuid4().hex}"
         self.started: list[Handle] = []
+        self.steps = RecordedSteps(self.recorded)
         self.certify(0)
 
     def certify(self, threshold: int | None) -> None:
@@ -128,13 +186,16 @@ class System:
     def posting_activities(
         self, probe: Probe = no_probe, timing: Timing = TIMING
     ) -> PostingActivities:
-        return PostingActivities(self.database, self.erp.url, timing, probe)
+        return PostingActivities(self.database, self.steps, self.erp.url, timing, probe)
+
+    def judge_for_real(self) -> None:
+        self.steps = RealChecks(self.recorded)
 
     @asynccontextmanager
     async def worker(self, probe: Probe = no_probe) -> AsyncIterator[None]:
         reading = ReadingActivities(
             self.database,
-            RecordedSteps(self.recorded),
+            self.steps,
             self.documents,
             self.erp.url,
             probe,
@@ -164,6 +225,14 @@ class System:
             while True:
                 status = await handle.query(InvoiceWorkflow.status)
                 if status.phase is phase:
+                    return status
+                await asyncio.sleep(0.05)
+
+    async def until_detail(self, handle: Handle, part: str) -> Status:
+        async with asyncio.timeout(90):
+            while True:
+                status = await handle.query(InvoiceWorkflow.status)
+                if status.phase is Phase.AWAITING_REVIEW and part in status.detail:
                     return status
                 await asyncio.sleep(0.05)
 

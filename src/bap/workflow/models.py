@@ -11,7 +11,7 @@ from bap.contracts import (
     CurrencyCode,
     Decision,
     FinalState,
-    InvoiceDoc,
+    InvoiceReading,
     Mode,
     Model,
     Number,
@@ -109,6 +109,8 @@ class PostingView(Model):
 class Prepared(Model):
     posting: PostingView | None = None
     refusal: str = ""
+    changed: tuple[CheckResult, ...] = ()
+    """The ten checks as they are now, when they are worse than what was seen: nothing is sent."""
 
 
 class Attempt(Model):
@@ -117,9 +119,15 @@ class Attempt(Model):
 
 
 class Prepare(Model):
-    values: Values
-    doc: InvoiceDoc
+    document: str
+    received_on: date
+    reading: InvoiceReading
     link: OrderLink | None
+    values: Values
+    """What will be posted: the values as read, with the person's corrections."""
+    corrections: Values = Values()
+    seen: tuple[CheckResult, ...]
+    """The checks the decision was made on, or that the person who approved was shown."""
     refused: Attempt | None = None
     """The attempt the ERP refused and a person has now asked to send again."""
     approved_by: str | None = None
@@ -158,5 +166,7 @@ class Status(Model):
     phase: Phase
     detail: str = ""
     decision: Decision | None = None
+    checks: tuple[CheckResult, ...] = ()
+    """What a person is asked to judge: the decision's checks, or newer ones."""
     values: Values = Values()
     reference: str | None = None

@@ -133,6 +133,18 @@ class Database:
         async with self._transaction() as connection:
             return await _posting(connection, business_key)
 
+    async def requests_of_supplier(self, supplier_id: str, except_key: str) -> list[PostingRequest]:
+        """What we have posted or may still post for this supplier."""
+        async with self._transaction() as connection:
+            cursor = await connection.execute(
+                "SELECT request FROM postings WHERE request->>'supplier_id' = %s"
+                " AND business_key <> %s"
+                " AND state IN ('ready', 'dispatched', 'unresolved', 'confirmed')"
+                " ORDER BY created_at, business_key",
+                (supplier_id, except_key),
+            )
+            return [PostingRequest.model_validate(r["request"]) for r in await cursor.fetchall()]
+
     async def prepare(
         self, request: PostingRequest, payload_hash: str, workflow_id: str, run_id: str
     ) -> Posting:

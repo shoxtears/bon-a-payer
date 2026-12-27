@@ -4,7 +4,8 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from erp_harness import posting
+from erp_harness import posting, world
+from erp_harness import posting as example_request
 from workflow_harness import checks, invoice_doc
 
 from bap.contracts import (
@@ -12,6 +13,7 @@ from bap.contracts import (
     Field,
     GoodsReceipt,
     InvoiceLine,
+    Money,
     OrderLine,
     Outcome,
     PurchaseOrder,
@@ -22,7 +24,13 @@ from bap.contracts import (
 )
 from bap.risk.decide import decide
 from bap.workflow.allocate import allocate
-from bap.workflow.posting import business_key, payload_hash, reference_for, values_of
+from bap.workflow.posting import (
+    business_key,
+    payload_hash,
+    reference_for,
+    values_of,
+    with_our_rows,
+)
 
 MISSING, FAILED = CheckStatus.MISSING, CheckStatus.FAILED
 
@@ -111,6 +119,23 @@ def test_a_line_without_a_code_is_identified_by_its_description() -> None:
     lines = allocate([nameless, priced_by_net], [order("CDE-1", 1)], [], [])
 
     assert lines == (billed("CDE-1", 9),)
+
+
+def test_our_own_rows_join_the_books_unless_the_erp_shows_them() -> None:
+    books = world()
+    [shown] = books.invoices
+    in_flight = example_request("R").model_copy(update={"invoice_number": "FA-2026-777"})
+    also_shown = in_flight.model_copy(
+        update={
+            "invoice_number": "fa 2026 090",
+            "total_gross": Money(amount=shown.total_gross),
+        }
+    )
+
+    merged = with_our_rows(books, [in_flight, also_shown])
+
+    assert [i.number for i in merged.invoices] == [shown.number, "FA-2026-777"]
+    assert merged.invoices[1].lines == in_flight.lines
 
 
 def test_business_key_ignores_how_the_number_and_the_total_are_written() -> None:

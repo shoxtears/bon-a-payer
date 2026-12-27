@@ -5,7 +5,18 @@ import hashlib
 import json
 from collections.abc import Sequence
 
-from bap.contracts import InvoiceDoc, Money, OrderLink, PostingRequest, Records
+from bap.contracts import (
+    CheckResult,
+    CheckStatus,
+    Field,
+    InvoiceDoc,
+    InvoiceReading,
+    Money,
+    OrderLink,
+    PostingRequest,
+    Records,
+    RegisteredInvoice,
+)
 from bap.erp_client import LedgerEntry
 from bap.match.normalise import reference
 from bap.workflow.allocate import allocate
@@ -22,6 +33,52 @@ def values_of(doc: InvoiceDoc, supplier_id: str | None) -> Values:
         total_vat=doc.total_vat.value,
         total_gross=doc.total_gross.value,
     )
+
+
+def with_values(reading: InvoiceReading, corrections: Values) -> InvoiceReading:
+    """The reading with a person's corrections in both halves, so that the checks see them."""
+    changes = corrections.model_dump(exclude_none=True, exclude={"supplier_id"})
+
+    def corrected(doc: InvoiceDoc | None) -> InvoiceDoc | None:
+        if doc is None:
+            return None
+        fields = {
+            name: Field[object](value=value, evidence=getattr(doc, name).evidence)
+            for name, value in changes.items()
+        }
+        return doc.model_copy(update=fields)
+
+    return reading.model_copy(
+        update={"page": corrected(reading.page), "xml": corrected(reading.xml)}
+    )
+
+
+def with_our_rows(records: Records, ours: Sequence[PostingRequest]) -> Records:
+    """The books with what we are posting added, except what the ERP already shows."""
+    shown = {(i.supplier_id, reference(i.number), i.total_gross) for i in records.invoices}
+    added = tuple(
+        RegisteredInvoice(
+            number=r.invoice_number,
+            supplier_id=r.supplier_id,
+            issue_date=r.issue_date,
+            total_gross=r.total_gross.amount,
+            lines=r.lines,
+        )
+        for r in ours
+        if (r.supplier_id, reference(r.invoice_number), r.total_gross.amount) not in shown
+    )
+    return records.model_copy(update={"invoices": records.invoices + added})
+
+
+def worse(seen: Sequence[CheckResult], now: Sequence[CheckResult]) -> list[CheckResult]:
+    """The checks that are now failed or missing and were not, or were for another reason."""
+    before = {check.name: (check.status, check.reason) for check in seen}
+    return [
+        check
+        for check in now
+        if check.status in (CheckStatus.FAILED, CheckStatus.MISSING)
+        and before.get(check.name) != (check.status, check.reason)
+    ]
 
 
 def business_key(values: Values) -> str:

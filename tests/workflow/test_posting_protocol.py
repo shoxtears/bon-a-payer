@@ -16,12 +16,24 @@ from workflow_harness import (
     System,
     capture,
     checks,
+    full_doc,
     invoice_doc,
     names,
     raise_at,
 )
 
-from bap.contracts import CheckStatus, FinalState, LinkSource, Mode, OrderLink, PostingState
+from bap.contracts import (
+    CheckName,
+    CheckStatus,
+    FinalState,
+    InvoiceDoc,
+    InvoiceReading,
+    LinkSource,
+    Mode,
+    OrderLink,
+    Outcome,
+    PostingState,
+)
 from bap.db.store import IllegalTransition
 from bap.workflow.models import (
     Attempt,
@@ -32,9 +44,10 @@ from bap.workflow.models import (
     Review,
     Values,
 )
-from bap.workflow.posting import values_of
+from bap.workflow.posting import business_key, reference_for, values_of
 from bap.workflow.posting_activities import Timing
 from bap.workflow.probes import Point
+from bap.workflow.steps import Recorded
 from bap.workflow.workflow import InvoiceWorkflow
 
 pytestmark = pytest.mark.services
@@ -326,8 +339,7 @@ async def test_only_our_own_refused_posting_is_reopened(system: System) -> None:
         is None
     )
 
-    doc = invoice_doc()
-    order = Prepare(values=values_of(doc, "F001"), doc=doc, link=None)
+    order = prepare_order(invoice_doc())
     stale = order.model_copy(
         update={
             "approved_by": "Claire",
@@ -338,6 +350,62 @@ async def test_only_our_own_refused_posting_is_reopened(system: System) -> None:
         answer = await ActivityEnvironment().run(activities.prepare, unchanged)
         assert answer.posting is not None
         assert answer.posting.state is PostingState.REJECTED
+
+
+@pytest.mark.parametrize(
+    "second",
+    [full_doc("FA-2026-999"), full_doc("FA-2026-101", quantity=140)],
+    ids=["reissued under a new number", "same number, other total"],
+)
+async def test_two_invoices_for_the_same_goods_are_not_both_posted(
+    system: System, second: InvoiceDoc
+) -> None:
+    system.judge_for_real()
+    first = full_doc()
+    reference = reference_for(business_key(values_of(first, "F001")))
+    system.erp.fault(reference, "late_commit", delay=600)
+    async with system.worker():
+        ahead = await system.start(system.invoice(doc=first, content=b"first"))
+        await system.until(ahead, Phase.UNRESOLVED)  # sent, and the ERP does not show it
+        behind = await system.start(system.invoice(doc=second, content=b"second"))
+        status = await system.until(behind, Phase.AWAITING_REVIEW)
+        await capture(behind, "changed_before_posting_automatic")
+
+    assert status.detail.startswith("the checks changed before posting")
+    assert status.decision is not None
+    assert status.decision.outcome is Outcome.APPROVE  # on the books alone it looked fine
+    failed = {c.name for c in status.checks if c.status is CheckStatus.FAILED}
+    assert failed & {CheckName.QUANTITY, CheckName.NO_DUPLICATE}
+    assert system.sent() == 1
+    system.erp.close_day()
+    billed = system.erp.http.get("/api/factures", params={"CODE_FRS": "F001"}).json()["LIGNES"]
+    assert len(billed) == 2  # the one from before, and the first
+
+
+async def test_an_approval_covers_only_the_checks_it_was_given_for(system: System) -> None:
+    system.judge_for_real()
+    await system.database.set_mode(Mode.ASSISTED, "Claire")
+    async with system.worker():
+        first = await system.start(system.invoice(doc=full_doc(), content=b"first"))
+        await system.until(first, Phase.AWAITING_REVIEW)
+        second = await system.start(
+            system.invoice(doc=full_doc("FA-2026-999", quantity=100), content=b"second")
+        )
+        # 150 and 100 of the 200 that are left: each fits alone, and both were seen as fine.
+        shown = await system.until(second, Phase.AWAITING_REVIEW)
+        await system.approve(first)
+        assert (await first.result()).state is FinalState.POSTED
+
+        await system.approve(second)
+        status = await system.until_detail(second, "changed before posting")
+        assert system.sent() == 1
+        assert shown.checks != status.checks
+
+        await system.approve(second)  # now the person has seen them
+        assert (await second.result()).state is FinalState.POSTED
+        await capture(second, "changed_before_posting")
+
+    assert system.sent() == 2
 
 
 async def test_changes_of_the_settings_are_audited(system: System) -> None:
@@ -552,12 +620,30 @@ async def test_a_dispatch_that_fails_anywhere_is_not_repeated(
     assert system.sent() == sent
 
 
+def prepare_order(doc: InvoiceDoc, **changes: object) -> Prepare:
+    order = Prepare(
+        document="0" * 64,
+        received_on=date(2026, 12, 2),
+        reading=InvoiceReading(xml=doc),
+        link=None,
+        values=values_of(doc, "F001"),
+        seen=checks(),
+    )
+    return order.model_copy(update=changes)
+
+
 async def prepared(system: System) -> Attempt:
-    doc = invoice_doc()
-    order = Prepare(values=values_of(doc, "F001"), doc=doc, link=None)
+    order = prepare_order(system_invoice(system))
     answer = await ActivityEnvironment().run(system.posting_activities().prepare, order)
     assert answer.posting is not None
     return Attempt(business_key=answer.posting.business_key, attempt=answer.posting.attempt)
+
+
+def system_invoice(system: System) -> InvoiceDoc:
+    """The recorded answers that ``prepare`` will ask the steps for."""
+    recorded = Recorded(checks=checks()).model_dump_json()
+    (system.recorded / f"{'0' * 64}.json").write_text(recorded)
+    return invoice_doc()
 
 
 async def test_repeated_executions_of_dispatch_send_once(system: System) -> None:

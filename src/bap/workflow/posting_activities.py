@@ -6,7 +6,7 @@ import httpx
 from pydantic import BaseModel, ValidationError, model_validator
 from temporalio import activity
 
-from bap.contracts import PostingState
+from bap.contracts import CheckResult, PostingState
 from bap.db.store import Database, Event, Posting
 from bap.erp_client import (
     DayNotClosed,
@@ -16,7 +16,7 @@ from bap.erp_client import (
     PostingRejected,
 )
 from bap.workflow import posting as rules
-from bap.workflow.activities import load_records
+from bap.workflow.activities import load_records, named_orders
 from bap.workflow.models import (
     Attempt,
     Dispatch,
@@ -28,6 +28,7 @@ from bap.workflow.models import (
     Resolved,
 )
 from bap.workflow.probes import Point, Probe, no_probe
+from bap.workflow.steps import Steps
 
 
 class Timing(BaseModel, frozen=True):
@@ -64,11 +65,13 @@ class PostingActivities:
     def __init__(
         self,
         database: Database,
+        steps: Steps,
         erp_url: str,
         timing: Timing,
         probe: Probe = no_probe,
     ) -> None:
         self.database = database
+        self.steps = steps
         self.erp_url = erp_url
         self.timing = timing
         self.probe = probe
@@ -83,7 +86,17 @@ class PostingActivities:
 
     @activity.defn
     async def prepare(self, order: Prepare) -> Prepared:
-        """Reserve the business key for this workflow and fix what will be sent."""
+        """Reserve first, then look: the only way to a dispatch.
+
+        1. Write our READY row and commit it.
+        2. Read our other rows of this supplier that are posted or may still be.
+        3. Read the ERP.
+        4. Run the ten checks again on the books with those rows added.
+
+        This order needs no lock. Of two invoices that arrive together, at least one reads the
+        rows after the other has written its own, so at least one sees the other. There is no
+        rule for who wins: if both see each other, both go to a person.
+        """
         await self.probe(Point.PREPARE_BEFORE)
         info = activity.info()
         owner = (str(info.workflow_id), str(info.workflow_run_id))
@@ -97,10 +110,20 @@ class PostingActivities:
             and order.approved_by is not None
             and order.refused == Attempt(business_key=key, attempt=posting.attempt)
         )
+        changed: list[CheckResult] = []
+        checks: tuple[CheckResult, ...] = ()
         if reopen or (ours and (posting is None or posting.state is PostingState.READY)):
+            reading = rules.with_values(order.reading, order.corrections)
+            doc = reading.xml or reading.page
+            assert doc is not None
+            supplier_id = order.values.supplier_id
+            assert supplier_id is not None
+
+            # The row others will see needs its billed lines, so the books are read for them
+            # first. This read is not part of the look.
             async with self._erp() as erp:
-                records = await load_records(erp, order.values.supplier_id)
-            request = rules.build_request(order.values, order.doc, order.link, records)
+                records = await load_records(erp, supplier_id)
+            request = rules.build_request(order.values, doc, order.link, records)
             if reopen:
                 assert posting is not None
                 assert order.approved_by is not None
@@ -113,6 +136,18 @@ class PostingActivities:
                     owner=owner,
                 )
             posting = await self.database.prepare(request, rules.payload_hash(request), *owner)
+
+            if (posting.workflow_id, posting.run_id) == owner:
+                others = await self.database.requests_of_supplier(supplier_id, key)
+                async with self._erp() as erp:
+                    records = await load_records(erp, supplier_id, named_orders(doc))
+                books = rules.with_our_rows(records, others)
+                request = rules.build_request(order.values, doc, order.link, books)
+                posting = await self.database.prepare(request, rules.payload_hash(request), *owner)
+                checks = await self.steps.run_checks(
+                    order.document, reading, books, order.received_on, order.link
+                )
+                changed = rules.worse(order.seen, checks)
         assert posting is not None
         if (posting.workflow_id, posting.run_id) != owner:
             refusal = f"already posted / being posted by {posting.workflow_id} ({posting.state})"
@@ -126,8 +161,21 @@ class PostingActivities:
                 )
             )
             return Prepared(refusal=refusal)
+        if changed:
+            await self.database.record(
+                Event(
+                    workflow_id=owner[0],
+                    step=None,
+                    actor="system",
+                    action="changed before posting",
+                    data={
+                        "business_key": key,
+                        "checks": [c.model_dump(mode="json") for c in changed],
+                    },
+                )
+            )
         await self.probe(Point.PREPARE_AFTER)
-        return Prepared(posting=view(posting))
+        return Prepared(posting=view(posting), changed=checks if changed else ())
 
     @activity.defn
     async def dispatch(self, order: Dispatch) -> str:

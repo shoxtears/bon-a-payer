@@ -8,7 +8,14 @@ from temporalio.common import RetryPolicy
 from temporalio.exceptions import ActivityError, ApplicationError, is_cancelled_exception
 
 with workflow.unsafe.imports_passed_through():
-    from bap.contracts import FinalState, InvoiceDoc, Mode, Outcome, PostingState
+    from bap.contracts import (
+        CheckStatus,
+        FinalState,
+        InvoiceReading,
+        Mode,
+        Outcome,
+        PostingState,
+    )
     from bap.workflow.activities import ReadingActivities
     from bap.workflow.models import (
         Attempt,
@@ -24,6 +31,7 @@ with workflow.unsafe.imports_passed_through():
         Resolve,
         Review,
         Status,
+        Values,
     )
     from bap.workflow.posting_activities import PostingActivities
 
@@ -34,6 +42,7 @@ READ = RetryPolicy(maximum_attempts=5, non_retryable_error_types=FATAL)
 # Our own bookkeeping is idempotent and must not be lost to an outage of the database.
 KEEP = RetryPolicy(maximum_interval=timedelta(minutes=1), non_retryable_error_types=FATAL)
 ONCE = RetryPolicy(maximum_attempts=1)
+_NOT_CONFIRMED = (CheckStatus.FAILED, CheckStatus.MISSING)
 SHORT = timedelta(seconds=30)
 LONG = timedelta(minutes=5)
 
@@ -46,6 +55,7 @@ class InvoiceWorkflow:
         self._posting: PostingView | None = None
         self._resolving = False
         self._resolved: tuple[PostingView, str] | None = None
+        self._released_by: str | None = None
         self._notes = 0
 
     @workflow.run
@@ -109,7 +119,7 @@ class InvoiceWorkflow:
 
     async def _process(self, invoice: InvoiceInput) -> InvoiceResult:
         try:
-            matched, doc = await self._read(invoice)
+            matched, reading = await self._read(invoice)
             decided = await workflow.execute_activity_method(
                 ReadingActivities.decide,
                 matched,
@@ -124,7 +134,7 @@ class InvoiceWorkflow:
             return _held(f"the invoice could not be read or checked: {error.cause}")
         decision = decided.decision
         values = matched.values
-        self._update(decision=decision, values=values)
+        self._update(decision=decision, checks=decision.checks, values=values)
         await self._note(
             "system",
             "decided",
@@ -140,6 +150,8 @@ class InvoiceWorkflow:
         approved_by: str | None = None
         refused: Attempt | None = None
         why = ""
+        seen = decision.checks
+        corrections = Values()
         if decided.mode is Mode.ASSISTED:
             why = "assisted mode"
         elif not approves:
@@ -153,17 +165,24 @@ class InvoiceWorkflow:
             if why:
                 review = await self._ask(why)
                 values = values.corrected(review.corrections)
+                corrections = corrections.corrected(review.corrections)
+                seen = self._status.checks
                 self._update(values=values)
                 if not review.approve:
                     return _held(f"rejected by {review.name}: {review.reason}")
                 approved_by = review.name
+                why = ""
             try:
                 prepared = await workflow.execute_activity_method(
                     PostingActivities.prepare,
                     Prepare(
-                        values=values,
-                        doc=doc,
+                        document=invoice.document,
+                        received_on=invoice.received_on,
+                        reading=reading,
                         link=matched.link,
+                        values=values,
+                        corrections=corrections,
+                        seen=seen,
                         refused=refused,
                         approved_by=approved_by,
                     ),
@@ -179,6 +198,11 @@ class InvoiceWorkflow:
                 continue
             if prepared.posting is None:
                 return _held(prepared.refusal)
+            if prepared.changed:
+                names = [c.name.value for c in prepared.changed if c.status in _NOT_CONFIRMED]
+                self._update(checks=prepared.changed)
+                why = f"the checks changed before posting: {', '.join(names)}"
+                continue
             posting, why = await self._post(prepared.posting, approved_by)
             if posting.state is PostingState.CONFIRMED:
                 return InvoiceResult(
@@ -191,8 +215,12 @@ class InvoiceWorkflow:
                 # A person may have it sent again, or corrected, or reject it.
                 refused = Attempt(business_key=posting.business_key, attempt=posting.attempt)
                 why = f"the ERP refused the invoice: {posting.detail}"
+            if posting.state is PostingState.READY and not why:
+                # Released on the ledger. It is sent again after another look at the books.
+                assert self._released_by is not None
+                approved_by = self._released_by
 
-    async def _read(self, invoice: InvoiceInput) -> tuple[Matched, InvoiceDoc]:
+    async def _read(self, invoice: InvoiceInput) -> tuple[Matched, InvoiceReading]:
         await workflow.execute_activity_method(
             ReadingActivities.receive,
             invoice,
@@ -229,9 +257,7 @@ class InvoiceWorkflow:
             heartbeat_timeout=HEARTBEAT_TIMEOUT,
             retry_policy=READ,
         )
-        doc = reading.xml or reading.page
-        assert doc is not None
-        return matched, doc
+        return matched, reading
 
     async def _ask(self, why: str) -> Review:
         """Wait, without limit, for a person to approve or reject."""
@@ -257,7 +283,11 @@ class InvoiceWorkflow:
         return review
 
     async def _post(self, posting: PostingView, approved_by: str | None) -> tuple[PostingView, str]:
-        """Drive a posting until it is settled, or return it READY with why nothing was sent."""
+        """Dispatch once and follow the posting until it is settled.
+
+        It comes back READY if nothing was sent, with the reason, or if the ledger released it,
+        with no reason.
+        """
         while True:
             self._posting = posting
             self._update(reference=posting.reference, detail=posting.detail)
@@ -291,8 +321,10 @@ class InvoiceWorkflow:
                     self._update(phase=Phase.UNRESOLVED)
                     await workflow.wait_condition(lambda: self._resolved is not None)
                     assert self._resolved is not None
-                    posting, approved_by = self._resolved
+                    posting, self._released_by = self._resolved
                     self._resolved = None
+                    if posting.state is PostingState.READY:
+                        return posting, ""
                 case PostingState.CONFIRMED | PostingState.REJECTED:
                     return posting, ""
 

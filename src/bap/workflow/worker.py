@@ -54,14 +54,15 @@ async def main() -> None:
     database = Database(env("BAP_DATABASE_URL", DEFAULT_DSN))
     erp_url = env("BAP_ERP_URL", DEFAULT_URL)
     delay = float(env("BAP_ERP_COMMIT_DELAY", "30"))
+    # The real reading and judging steps replace this.
+    steps = RecordedSteps(Path(env("BAP_RECORDED_STEPS", "var/recorded")))
     reading = ReadingActivities(
         database,
-        # The real reading and judging steps replace this.
-        RecordedSteps(Path(env("BAP_RECORDED_STEPS", "var/recorded"))),
+        steps,
         Documents(Path(env("BAP_DOCUMENTS", "var/documents"))),
         erp_url,
     )
-    posting = PostingActivities(database, erp_url, Timing(commit_delay=delay))
+    posting = PostingActivities(database, steps, erp_url, Timing(commit_delay=delay))
     client = await connect(env("BAP_TEMPORAL", "127.0.0.1:7233"))
     await make_worker(client, TASK_QUEUE, reading, posting).run()
 
