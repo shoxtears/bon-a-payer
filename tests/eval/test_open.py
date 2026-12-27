@@ -1,5 +1,6 @@
 """The freeze and the opening of a set, on a small repository of their own."""
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -95,3 +96,20 @@ def test_an_uncommitted_change_cannot_be_frozen(repo: Path) -> None:
 
     with pytest.raises(freeze.Refused, match="commit first"):
         freeze.freeze(repo)
+
+
+def test_an_opened_set_can_be_read_again_after_the_code_changed(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(access.GATE, "")
+    freeze.freeze(repo)
+    with pytest.raises(freeze.Refused, match="closed"):
+        access.require_logged("test", root=repo)
+    open_test(repo)
+    (repo / PROMPT).write_text("Read it again.\n")
+
+    with pytest.raises(freeze.Refused, match="not the frozen one"):
+        access.require_open("test", root=repo)
+    access.require_logged("test", root=repo)
+
+    assert os.environ[access.GATE] == "test"

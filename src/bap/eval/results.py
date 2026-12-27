@@ -13,9 +13,10 @@ from pathlib import Path
 
 from pydantic import JsonValue
 
-from bap.contracts import CheckResult, FileFormat, Model
+from bap.contracts import CheckResult, FileFormat, Model, PostingRequest
 from bap.eval.baselines import Answered
 from bap.eval.judge import Scored
+from bap.workflow.models import Values
 
 
 @dataclass(frozen=True)
@@ -60,6 +61,9 @@ class InvoiceRow(Model):
     differing: tuple[str, ...]
     posted_orders: tuple[str, ...]
     true_orders: tuple[str, ...]
+    header: Values | None = None
+    """The values that would be posted."""
+    request: PostingRequest | None = None
     unbooked: tuple[str, ...] = ()
     """What ``not_booked`` reports; such an invoice is held at every threshold."""
     link: str | None

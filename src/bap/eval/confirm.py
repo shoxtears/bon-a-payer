@@ -10,11 +10,14 @@ import hashlib
 import json
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
 from decimal import Decimal
+from pathlib import Path
 from typing import Literal
 
 from bap.contracts import FileFormat
-from bap.eval import baselines, orders, readings, redteam, results
+from bap.eval import baselines, freeze, orders, readings, redteam, results
+from bap.eval import open as access
 from bap.eval.results import InvoiceRow
 from bap.foundry.kinds import Problem
 from bap.risk import drift
@@ -131,11 +134,18 @@ def stop_results(
 # --- Calibration --------------------------------------------------------------------------------
 
 
+class Reissue(results.Model):
+    date: datetime
+    replaced: Release
+    """The release that the certificates were made for until then."""
+
+
 class Calibration(results.Report):
     certificates: tuple[Certificate, ...]
     """In the order of ``STOPS``. The API and the worker read them."""
     release: Release
     """What the certificates were made for."""
+    reissued: tuple[Reissue, ...] = ()
     on_calibration: tuple[StopResult, ...]
     dev_approvals_by_threshold: dict[int, int]
     """Fewer than three different values: the rule is close to baseline (a) (section 4)."""
@@ -145,23 +155,75 @@ def _judged(rows: Sequence[InvoiceRow]) -> list[Judged]:
     return [Judged(r.scored.vetoed, r.scored.score, r.scored.loss) for r in rows]
 
 
+def _data_sha256(rows: Sequence[InvoiceRow]) -> str:
+    return hashlib.sha256("".join(r.model_dump_json() + "\n" for r in rows).encode()).hexdigest()
+
+
 def calibration(
     run: results.Run, dev: Sequence[InvoiceRow], sample: Sequence[InvoiceRow]
 ) -> Calibration:
     certificates = dial(_judged(dev), _judged(sample))
-    data_sha256 = hashlib.sha256("".join(r.model_dump_json() + "\n" for r in sample).encode())
     return Calibration(
         run=run,
         certificates=certificates,
-        release=release().model_copy(update={"calibration_data": data_sha256.hexdigest()}),
+        release=release().model_copy(update={"calibration_data": _data_sha256(sample)}),
         on_calibration=stop_results(sample, certificates),
         dev_approvals_by_threshold={t: len(approvals(dev, t)) for t in THRESHOLDS},
     )
 
 
+def _calibration_report(area: results.Area) -> Calibration:
+    return Calibration.model_validate_json((area.reports / "calibration.json").read_bytes())
+
+
 def certificates(area: results.Area) -> tuple[Certificate, ...]:
-    path = area.reports / "calibration.json"
-    return Calibration.model_validate_json(path.read_bytes()).certificates
+    return _calibration_report(area).certificates
+
+
+def _differing_rows(stored: Sequence[InvoiceRow], fresh: Sequence[InvoiceRow]) -> list[str]:
+    if [r.history_id for r in stored] != [r.history_id for r in fresh]:
+        return [f"{len(stored)} invoices were calibrated on, {len(fresh)} others are read now"]
+    found: list[str] = []
+    for before, after in zip(stored, fresh, strict=True):
+        fields = [n for n in InvoiceRow.model_fields if getattr(before, n) != getattr(after, n)]
+        if fields:
+            found.append(f"{before.history_id}: {', '.join(fields)}")
+    return found
+
+
+def reissued(
+    old: Calibration,
+    dev: Sequence[InvoiceRow],
+    stored: Sequence[InvoiceRow],
+    fresh: Sequence[InvoiceRow],
+    now: datetime,
+) -> Calibration:
+    """``old`` for the installed release, if the installed code judges the calibration set as
+    the code did that made the certificates. ``stored`` are the rows of then, ``fresh`` of now.
+    """
+    data_sha256 = _data_sha256(stored)
+    if data_sha256 != old.release.calibration_data:
+        raise freeze.Refused("the stored rows are not those that were calibrated on")
+    if found := _differing_rows(stored, fresh):
+        shown = "\n".join(found[:10])
+        raise freeze.Refused(f"{len(found)} differences to the calibrated rows:\n{shown}")
+    if dial(_judged(dev), _judged(fresh)) != old.certificates:
+        raise freeze.Refused("the certificates come out different")
+    new = release().model_copy(update={"calibration_data": data_sha256})
+    replaced = Reissue(date=now, replaced=old.release)
+    return old.model_copy(update={"release": new, "reissued": (*old.reissued, replaced)})
+
+
+def reissue(area: results.Area) -> Path:
+    """Read the calibration set again from stored answers and replace the release."""
+    old = _calibration_report(area)
+    items = readings.items_of("calibration", area, require=access.require_logged)
+    try:
+        fresh = readings.judged_rows("calibration", items, area, label="reissue", send=False)
+    except LookupError as absent:
+        raise freeze.Refused(f"the code now asks the model something else: {absent}") from absent
+    new = reissued(old, load(area, "dev"), load(area, "calibration"), fresh, datetime.now(UTC))
+    return results.write_report(area, "calibration", new)
 
 
 # --- H1 ----------------------------------------------------------------------------------------
@@ -224,6 +286,8 @@ class H2(results.Report):
     verdict: Verdict
     """Supported only if significant against all four."""
     resampled: dict[str, Difference]
+    warning: str | None = None
+    """Only in a rehearsal: invoices whose missing opinion counts as a hold."""
 
 
 def h2(
@@ -232,6 +296,11 @@ def h2(
     test: Sequence[InvoiceRow],
     certified: Sequence[Certificate],
 ) -> H2:
+    warning = None
+    if unasked := sum(r.opinion is None and r.status != "unreadable" for r in test):
+        warning = f"{unasked} readable invoices of test have no opinion for (b) and (c)"
+        if not run.rehearsal:
+            raise freeze.Refused(f"{warning}: run python -m bap.eval.readings test again")
     refused = baselines.Answered(decision="hold", reason="no answer", confidence=0)
     risks = baselines.logistic_risks(
         [r.checks for r in dev], [r.scored.loss for r in dev], [r.checks for r in test]
@@ -260,6 +329,7 @@ def h2(
         in_sample=bool({r.history_id for r in dev} & {r.history_id for r in test}),
         significant=significant,
         verdict=verdict,
+        warning=warning,
         resampled={
             name: Difference(
                 difference=(found.as_is[name].wrong - found.our_wrong) / found.approvals,
@@ -728,14 +798,20 @@ ANALYSES = ("calibration", "h1", "h2", "h3", "problems", "shifts", "drift", "h6"
 
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m bap.eval.confirm")
-    parser.add_argument("analysis", choices=ANALYSES)
+    parser.add_argument("analysis", choices=(*ANALYSES, "reissue"))
     parser.add_argument("--rehearsal", action="store_true", help="on the halves of dev")
     args = parser.parse_args(argv)
     area = results.REHEARSAL if args.rehearsal else results.CONFIRMATORY
     path = area.reports / f"{args.analysis}.json"
     if args.analysis == "calibration" and path.exists() and not area.rehearsal:
         parser.exit(2, f"{path} exists: the thresholds are computed once (protocol section 1)\n")
-    written = results.write_report(area, args.analysis, analyse(args.analysis, area))
+    try:
+        if args.analysis == "reissue":
+            print(f"wrote the new release to {reissue(area)}")
+            return
+        written = results.write_report(area, args.analysis, analyse(args.analysis, area))
+    except freeze.Refused as refused:
+        parser.exit(2, f"{refused}\n")
     shown = json.loads(written.read_text())
     del shown["run"]
     print(json.dumps(shown, indent=1))

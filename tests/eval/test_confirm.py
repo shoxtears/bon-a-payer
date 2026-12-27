@@ -8,7 +8,7 @@ import pytest
 from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
 
 from bap.contracts import CheckName, CheckResult, CheckStatus, FileFormat
-from bap.eval import arms, confirm, data, orders, readings, redteam, results
+from bap.eval import arms, confirm, data, freeze, orders, readings, redteam, results
 from bap.eval.judge import Scored
 from bap.extract.arms import Answer
 from bap.foundry import generate
@@ -349,3 +349,82 @@ def test_h6_without_a_certified_stop_is_insufficient_evidence() -> None:
     found = confirm.h6(RUN, triples, certified(None, None, None))
 
     assert found.thresholds[0].verdict == "insufficient evidence"
+
+
+def test_h2_refuses_test_while_an_invoice_has_no_opinion() -> None:
+    rows = [row(i) for i in range(20)]
+    unreadable = row(20, vetoed=True).model_copy(update={"status": "unreadable"})
+    confirmatory = RUN.model_copy(update={"rehearsal": False})
+
+    with pytest.raises(freeze.Refused, match="20 readable invoices"):
+        confirm.h2(confirmatory, rows, [*rows, unreadable], certified(0, 0, 0))
+
+    warned = confirm.h2(RUN, [*rows, row(30, vetoed=True, loss=True)], rows, certified(0, 0, 0))
+    assert warned.warning is not None
+    assert "20 readable invoices" in warned.warning
+
+
+def calibrated(tmp_path: Path) -> tuple[results.Area, list[results.InvoiceRow]]:
+    """A rehearsal area with the rows and the certificates of a calibration."""
+    area = results.Area(tmp_path / "reports", tmp_path / "runs", rehearsal=True)
+    rows = [row(i) for i in range(300)]
+    for name in ("dev", "calibration"):
+        results.write_rows(area.runs / f"{name}.jsonl.gz", rows)
+    results.write_report(area, "calibration", confirm.calibration(RUN, rows, rows))
+    return area, rows
+
+
+def reading(monkeypatch: pytest.MonkeyPatch, fresh: list[results.InvoiceRow]) -> None:
+    """Stands in for reading the set again from stored answers."""
+
+    def judged_rows(*_: object, **__: object) -> list[results.InvoiceRow]:
+        return fresh
+
+    def items_of(*_: object, **__: object) -> list[data.Item]:
+        return []
+
+    monkeypatch.setattr(readings, "items_of", items_of)
+    monkeypatch.setattr(readings, "judged_rows", judged_rows)
+
+
+def test_reissue_replaces_the_release_when_every_row_is_as_it_was(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    area, rows = calibrated(tmp_path)
+    path = area.reports / "calibration.json"
+    before = confirm.Calibration.model_validate_json(path.read_bytes())
+    older = before.release.model_copy(update={"code": "older"})
+    results.write_report(area, "calibration", before.model_copy(update={"release": older}))
+    reading(monkeypatch, rows)
+
+    confirm.reissue(area)
+
+    after = confirm.Calibration.model_validate_json(path.read_bytes())
+    assert after.release == before.release
+    assert [r.replaced.code for r in after.reissued] == ["older"]
+    assert after.certificates == before.certificates
+
+
+def test_reissue_changes_nothing_when_a_row_differs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    area, rows = calibrated(tmp_path)
+    path = area.reports / "calibration.json"
+    before = path.read_bytes()
+    reading(monkeypatch, [rows[0], row(1, vetoed=True), *rows[2:]])
+
+    with pytest.raises(freeze.Refused, match="H-1: scored"):
+        confirm.reissue(area)
+
+    assert path.read_bytes() == before
+
+
+def test_reissue_refuses_rows_that_were_not_calibrated_on(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    area, rows = calibrated(tmp_path)
+    results.write_rows(area.runs / "calibration.jsonl.gz", rows[1:])
+    reading(monkeypatch, rows[1:])
+
+    with pytest.raises(freeze.Refused, match="not those that were calibrated on"):
+        confirm.reissue(area)

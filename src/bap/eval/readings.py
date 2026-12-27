@@ -9,7 +9,7 @@ set, and on the stand-in for test also asks baselines (b) and (c).
 import argparse
 import time
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -49,13 +49,15 @@ class OverCap(Exception):
     pass
 
 
-def items_of(name: str, area: results.Area) -> list[data.Item]:
+def items_of(
+    name: str, area: results.Area, require: Callable[[str], None] = access.require_open
+) -> list[data.Item]:
     """The invoices of a set. A confirmatory set has to be opened; a rehearsal reads dev."""
     if area.rehearsal:
         half = HALVES.get(name, 1)
         return [i for i in data.dataset("dev") if name == "dev" or i.history.seed % 2 == half]
     if name != "dev":
-        access.require_open(name)
+        require(name)
     return list(data.dataset(name))
 
 
@@ -248,6 +250,8 @@ def invoice_row(
         broken_rules=broken_rules(history),
         differing=tuple(differing_values(history, row.searched.values)) if row else (),
         posted_orders=request.order_numbers if request else (),
+        header=row.searched.values if row else None,
+        request=request,
         unbooked=row.searched.unbooked if row else (),
         true_orders=history.billed_orders,
         link=link.reason if link else None,
@@ -298,11 +302,10 @@ def opinions(
     return found
 
 
-def read_set(
-    name: str, area: results.Area, *, label: str, send: bool = True
+def judged_rows(
+    name: str, items: Sequence[data.Item], area: results.Area, *, label: str, send: bool
 ) -> list[results.InvoiceRow]:
-    """Read, judge and write ``runs/<set>.jsonl.gz``."""
-    items = items_of(name, area)
+    """Read and judge the invoices of a set. Without ``send`` only stored answers count."""
     tag = f"{'rehearsal-' if area.rehearsal else ''}{name}"
     pages = read_pages(items, label=label, pending=arms.ANSWERS / f"pending-{tag}.json", send=send)
     judged = pipeline_rows(items, pages)
@@ -318,6 +321,14 @@ def read_set(
         invoice_row(position, item, row, pages.get(item.history.history_id), *opinion)
         for position, (item, row, opinion) in enumerate(zip(items, judged, said, strict=True))
     ]
+    return rows
+
+
+def read_set(
+    name: str, area: results.Area, *, label: str, send: bool = True
+) -> list[results.InvoiceRow]:
+    """Read, judge and write ``runs/<set>.jsonl.gz``."""
+    rows = judged_rows(name, items_of(name, area), area, label=label, send=send)
     results.write_rows(area.runs / f"{name}.jsonl.gz", rows)
     return rows
 

@@ -88,9 +88,17 @@ def open_set(
     return opening
 
 
-def require_open(name: str, *, root: Path = Path()) -> None:
-    """Let this process read an opened set, if the tree is still the frozen one."""
+def require_logged(name: str, *, root: Path = Path()) -> None:
+    """Let this process read an opened set, whatever the code is now. Only for
+    ``confirm reissue``, which exists to check code that changed after the freeze.
+    """
     if not openings(name, root):
         raise Refused(f"the set {name!r} is closed: python -m bap.eval open {name}")
-    _unchanged(root)
     os.environ[GATE] = name
+
+
+def require_open(name: str, *, root: Path = Path()) -> None:
+    """Let this process read an opened set, if the tree is still the frozen one."""
+    if openings(name, root):
+        _unchanged(root)
+    require_logged(name, root=root)
