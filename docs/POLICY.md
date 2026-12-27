@@ -55,8 +55,8 @@ and a net amount, and a total including VAT.
 - Every billed article is on at least one billed order.
 - A number on the invoice that is on our books names a billed order, even if the supplier meant
   another one.
-- An invoice may name no order, or name a number that is not on our books, for example because of
-  a typing error. It can still be approved if the goods it charges for come from open orders of
+- An invoice may name no order, name only some of its orders, or name a number that is not on our
+  books, for example because of a typing error. It can still be approved if the goods it charges for come from open orders of
   this supplier and only one set of orders fits. A set fits when its orders satisfy R3 and R4 for
   every article and no order in it could be left out. Finding that set is a separate step. If no
   set fits, or if several do, the invoice is held. The set found must also be the orders the goods
@@ -180,6 +180,11 @@ replace it, the known orders may be incomplete. `order_link` then reports `missi
 `receipt`, `quantity`, `price` and `no_duplicate` report `missing` where the known orders alone
 would make them `failed`.
 
+The order search runs only when `order_link` is `missing`. If every stated number is known and the
+goods do not fit these orders, the invoice is held, although it may simply not name all its
+orders. Otherwise a search could explain an excess with the goods of an order that the invoice
+does not bill.
+
 If a unit price was not read but the quantity and the net amount were, the unit price is the net
 amount divided by the quantity.
 
@@ -195,4 +200,5 @@ Disagreements between the generator and the matching code, and how the text was 
 | 2026-12-27 | author of the generator | R6: base of the total VAT when the VAT table is a cent off | the VAT table counts if there is one |
 | 2026-12-27 | author of the generator | R8: whose receipts decide when the two invoices name different orders | the receipts of the orders of both |
 | 2026-12-27 | author of the matching code | R6: without a VAT table, freight was missing from the base of the total VAT | charges and allowances are part of the base |
+| 2026-12-27 | author of the generator | R3 did not mention invoices that name only some of their orders | they satisfy R3; the checks hold them, and part 2 says why |
 | 2026-12-27 | author of the matching code | part 2: an order number that was seen but not read could turn into `failed` | the checks on orders report `missing` in that case |

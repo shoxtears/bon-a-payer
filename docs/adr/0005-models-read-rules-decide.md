@@ -26,6 +26,6 @@ search, threshold.
   tomorrow.
 - A hidden instruction on an invoice can at most change what is read. It then has to survive the
   checks. The red team measures how far that goes.
-- The policy has to be written down exactly. Seven places in it had to be corrected before two
+- The policy has to be written down exactly. Eight places in it had to be corrected before two
   independent programs agreed on it (`docs/POLICY.md`, part 3).
 - "The model decides" is one of the baselines, so whether this choice pays off is measured.
