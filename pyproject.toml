@@ -56,7 +56,7 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "PT", "DTZ", "S"]
 ignore = ["S101"]
 
 [tool.pyright]
-include = ["src"]
+include = ["src", "services"]
 venvPath = "."
 venv = ".venv"
 typeCheckingMode = "strict"
@@ -64,6 +64,7 @@ pythonVersion = "3.13"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-q --strict-markers --strict-config -m 'not services and not chaos'"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"

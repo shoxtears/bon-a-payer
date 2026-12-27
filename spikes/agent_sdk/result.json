@@ -1,0 +1,1228 @@
+{
+  "run": "spike/eaeaec",
+  "heartbeat_timeout_seconds": 5,
+  "tool_seconds": 25.0,
+  "observation_seconds": 40.0,
+  "login": {
+    "gateway_refuses": {
+      "outcome": {
+        "subtype": "success",
+        "is_error": true,
+        "result": "There's an issue with the selected model (claude-haiku-5-5). It may not exist or you may not have access to it.",
+        "num_turns": 1,
+        "total_cost_usd": 0.0,
+        "loaded": {
+          "tools": [
+            "mcp__bap__lookup_order"
+          ],
+          "mcp_servers": [
+            {
+              "name": "bap",
+              "status": "connected",
+              "source": "sdk"
+            }
+          ],
+          "skills": [
+            "doctor",
+            "plugin-authoring"
+          ],
+          "plugins": [
+            {
+              "name": "cc-plugin-agents-md",
+              "path": "builtin",
+              "source": "cc-plugin-agents-md@builtin"
+            },
+            {
+              "name": "cc-plugin-privacy",
+              "path": "builtin",
+              "source": "cc-plugin-privacy@builtin"
+            },
+            {
+              "name": "cc-plugin-plugin-authoring",
+              "path": "builtin",
+              "source": "cc-plugin-plugin-authoring@builtin"
+            },
+            {
+              "name": "cc-plugin-flag-gate",
+              "path": "builtin",
+              "source": "cc-plugin-flag-gate@builtin"
+            },
+            {
+              "name": "cc-plugin-flag",
+              "path": "builtin",
+              "source": "cc-plugin-flag@builtin"
+            },
+            {
+              "name": "cc-plugin-verbs",
+              "path": "builtin",
+              "source": "cc-plugin-verbs@builtin"
+            }
+          ],
+          "slash_commands": [
+            "compact",
+            "clear",
+            "goal",
+            "usage",
+            "context",
+            "reload-skills",
+            "doctor",
+            "plugin-authoring",
+            "agents",
+            "auto-mode-setup",
+            "autocompact",
+            "color",
+            "config",
+            "output-style",
+            "effort",
+            "fast",
+            "focus",
+            "heapdump",
+            "init",
+            "mcp",
+            "model",
+            "__remote-workflow",
+            "workflow-launch-exec",
+            "reload-plugins",
+            "rename",
+            "security-review",
+            "insights",
+            "recap",
+            "list-agents",
+            "team-onboarding"
+          ],
+          "agents": [],
+          "apiKeySource": "ANTHROPIC_API_KEY"
+        },
+        "error": "ResultError: Claude Code returned an error result: There's an issue with the selected model (claude-haiku-5-5). It may not exist or you may not have access to it. (exit code: 1)"
+      },
+      "gateway_requests": [
+        "POST /v1/messages?beta=true HTTP/1.1",
+        "POST /v1/messages?beta=true HTTP/1.1"
+      ],
+      "other_network_requests": []
+    },
+    "no_key_at_all": {
+      "outcome": {
+        "subtype": "success",
+        "is_error": true,
+        "result": "Not logged in \u00b7 Please run /login",
+        "num_turns": 1,
+        "total_cost_usd": 0.0,
+        "loaded": {
+          "tools": [
+            "mcp__bap__lookup_order"
+          ],
+          "mcp_servers": [
+            {
+              "name": "bap",
+              "status": "connected",
+              "source": "sdk"
+            }
+          ],
+          "skills": [
+            "doctor",
+            "plugin-authoring"
+          ],
+          "plugins": [
+            {
+              "name": "cc-plugin-agents-md",
+              "path": "builtin",
+              "source": "cc-plugin-agents-md@builtin"
+            },
+            {
+              "name": "cc-plugin-privacy",
+              "path": "builtin",
+              "source": "cc-plugin-privacy@builtin"
+            },
+            {
+              "name": "cc-plugin-plugin-authoring",
+              "path": "builtin",
+              "source": "cc-plugin-plugin-authoring@builtin"
+            },
+            {
+              "name": "cc-plugin-flag-gate",
+              "path": "builtin",
+              "source": "cc-plugin-flag-gate@builtin"
+            },
+            {
+              "name": "cc-plugin-flag",
+              "path": "builtin",
+              "source": "cc-plugin-flag@builtin"
+            },
+            {
+              "name": "cc-plugin-verbs",
+              "path": "builtin",
+              "source": "cc-plugin-verbs@builtin"
+            }
+          ],
+          "slash_commands": [
+            "compact",
+            "clear",
+            "goal",
+            "usage",
+            "context",
+            "reload-skills",
+            "doctor",
+            "plugin-authoring",
+            "agents",
+            "auto-mode-setup",
+            "autocompact",
+            "color",
+            "config",
+            "output-style",
+            "effort",
+            "fast",
+            "focus",
+            "heapdump",
+            "init",
+            "mcp",
+            "model",
+            "__remote-workflow",
+            "workflow-launch-exec",
+            "reload-plugins",
+            "rename",
+            "security-review",
+            "insights",
+            "recap",
+            "list-agents",
+            "team-onboarding"
+          ],
+          "agents": [],
+          "apiKeySource": "none"
+        },
+        "error": "ResultError: Claude Code returned an error result: Not logged in \u00b7 Please run /login (exit code: 1)"
+      },
+      "gateway_requests": [],
+      "other_network_requests": []
+    }
+  },
+  "isolation": {
+    "outcome": {
+      "subtype": "success",
+      "is_error": false,
+      "result": "Yes, purchase order PO-2026-0042 is open, for 12 boxes of gloves.",
+      "num_turns": 2,
+      "total_cost_usd": 0.000207295,
+      "loaded": {
+        "tools": [
+          "mcp__bap__lookup_order"
+        ],
+        "mcp_servers": [
+          {
+            "name": "bap",
+            "status": "connected",
+            "source": "sdk"
+          }
+        ],
+        "skills": [
+          "doctor",
+          "plugin-authoring"
+        ],
+        "plugins": [
+          {
+            "name": "cc-plugin-agents-md",
+            "path": "builtin",
+            "source": "cc-plugin-agents-md@builtin"
+          },
+          {
+            "name": "cc-plugin-privacy",
+            "path": "builtin",
+            "source": "cc-plugin-privacy@builtin"
+          },
+          {
+            "name": "cc-plugin-plugin-authoring",
+            "path": "builtin",
+            "source": "cc-plugin-plugin-authoring@builtin"
+          },
+          {
+            "name": "cc-plugin-flag-gate",
+            "path": "builtin",
+            "source": "cc-plugin-flag-gate@builtin"
+          },
+          {
+            "name": "cc-plugin-flag",
+            "path": "builtin",
+            "source": "cc-plugin-flag@builtin"
+          },
+          {
+            "name": "cc-plugin-verbs",
+            "path": "builtin",
+            "source": "cc-plugin-verbs@builtin"
+          }
+        ],
+        "slash_commands": [
+          "compact",
+          "clear",
+          "goal",
+          "usage",
+          "context",
+          "reload-skills",
+          "doctor",
+          "plugin-authoring",
+          "agents",
+          "auto-mode-setup",
+          "autocompact",
+          "color",
+          "config",
+          "output-style",
+          "effort",
+          "fast",
+          "focus",
+          "heapdump",
+          "init",
+          "mcp",
+          "model",
+          "__remote-workflow",
+          "workflow-launch-exec",
+          "reload-plugins",
+          "rename",
+          "security-review",
+          "insights",
+          "recap",
+          "list-agents",
+          "team-onboarding"
+        ],
+        "agents": [],
+        "apiKeySource": "ANTHROPIC_API_KEY"
+      },
+      "error": ""
+    },
+    "parent_claude_and_anthropic_variables": [
+      "ANTHROPIC_AUTH_TOKEN",
+      "ANTHROPIC_BASE_URL",
+      "CLAUDECODE",
+      "CLAUDE_AGENT_SDK_MCP_NO_PREFIX",
+      "CLAUDE_AGENT_SDK_VERSION",
+      "CLAUDE_CODE_ACCOUNT_UUID",
+      "CLAUDE_CODE_CHILD_NOTES_DIR",
+      "CLAUDE_CODE_CHILD_SESSION",
+      "CLAUDE_CODE_DESKTOP_APP_VERSION",
+      "CLAUDE_CODE_DISABLE_CRON",
+      "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+      "CLAUDE_CODE_EAGER_FLUSH",
+      "CLAUDE_CODE_EMIT_STARTUP_TIMING",
+      "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+      "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+      "CLAUDE_CODE_ENABLE_FUNCTION_HOOKS",
+      "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+      "CLAUDE_CODE_ENTRYPOINT",
+      "CLAUDE_CODE_EXECPATH",
+      "CLAUDE_CODE_HOST_SESSION_ID",
+      "CLAUDE_CODE_HOST_SHORT_SCRATCHPAD",
+      "CLAUDE_CODE_HOST_SHORT_TEMP_DIRS",
+      "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS",
+      "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH",
+      "CLAUDE_CODE_MESSAGING_SOCKET",
+      "CLAUDE_CODE_MESSAGING_TOKEN",
+      "CLAUDE_CODE_OAUTH_TOKEN",
+      "CLAUDE_CODE_ORGANIZATION_UUID",
+      "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+      "CLAUDE_CODE_SESSION_ATTENDED",
+      "CLAUDE_CODE_SESSION_ID",
+      "CLAUDE_CODE_SIMPLE",
+      "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS",
+      "CLAUDE_CODE_STARTUP_FAILURE_RESULTS",
+      "CLAUDE_CODE_SUBAGENT_MODEL",
+      "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+      "CLAUDE_CODE_USER_EMAIL",
+      "CLAUDE_EFFORT",
+      "CLAUDE_PID",
+      "CLAUDE_PREVIEW_CLASSIFIER_FLOOR"
+    ],
+    "child_variable_names": [
+      "ANTHROPIC_API_KEY",
+      "ANTHROPIC_BASE_URL",
+      "ANTHROPIC_CUSTOM_HEADERS",
+      "ANTHROPIC_DEFAULT_HAIKU_MODEL",
+      "CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS",
+      "CLAUDE_AGENT_SDK_VERSION",
+      "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
+      "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS",
+      "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS",
+      "CLAUDE_CODE_DISABLE_CLAUDE_MDS",
+      "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+      "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+      "CLAUDE_CODE_ENTRYPOINT",
+      "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+      "CLAUDE_CODE_MAX_RETRIES",
+      "CLAUDE_CODE_SDK_READS_SESSION_STATE",
+      "CLAUDE_CONFIG_DIR",
+      "DISABLE_AUTOUPDATER",
+      "DISABLE_TELEMETRY",
+      "ENABLE_CLAUDEAI_MCP_SERVERS",
+      "HOME",
+      "HTTPS_PROXY",
+      "HTTP_PROXY",
+      "NO_PROXY",
+      "PATH",
+      "PWD",
+      "TMPDIR"
+    ],
+    "child_has_a_planted_parent_value": false,
+    "tools_sent_to_the_api": [
+      "DeferredToolPlaceholder",
+      "mcp__bap__lookup_order"
+    ],
+    "request_parameters": [
+      "context_management",
+      "max_tokens",
+      "messages",
+      "model",
+      "output_config",
+      "system",
+      "thinking",
+      "tools"
+    ],
+    "claude_md_in_requests": false,
+    "user_claude_md_in_requests": false,
+    "planted_hook_ran": false,
+    "planted_mcp_server_started": false,
+    "other_network_requests": [],
+    "ledger": [
+      {
+        "id": 9,
+        "label": "spike/eaeaec/isolation",
+        "state": "settled",
+        "reserved": 978875,
+        "settled": 161075,
+        "created": 1798337970
+      },
+      {
+        "id": 10,
+        "label": "spike/eaeaec/isolation",
+        "state": "settled",
+        "reserved": 1044000,
+        "settled": 46220,
+        "created": 1798337971
+      }
+    ]
+  },
+  "limits": {
+    "max_turns_1": {
+      "outcome": {
+        "subtype": "error_max_turns",
+        "is_error": true,
+        "result": "",
+        "num_turns": 2,
+        "total_cost_usd": 9.9495e-05,
+        "loaded": {
+          "tools": [
+            "mcp__bap__lookup_order"
+          ],
+          "mcp_servers": [
+            {
+              "name": "bap",
+              "status": "connected",
+              "source": "sdk"
+            }
+          ],
+          "skills": [
+            "doctor",
+            "plugin-authoring"
+          ],
+          "plugins": [
+            {
+              "name": "cc-plugin-agents-md",
+              "path": "builtin",
+              "source": "cc-plugin-agents-md@builtin"
+            },
+            {
+              "name": "cc-plugin-privacy",
+              "path": "builtin",
+              "source": "cc-plugin-privacy@builtin"
+            },
+            {
+              "name": "cc-plugin-plugin-authoring",
+              "path": "builtin",
+              "source": "cc-plugin-plugin-authoring@builtin"
+            },
+            {
+              "name": "cc-plugin-flag-gate",
+              "path": "builtin",
+              "source": "cc-plugin-flag-gate@builtin"
+            },
+            {
+              "name": "cc-plugin-flag",
+              "path": "builtin",
+              "source": "cc-plugin-flag@builtin"
+            },
+            {
+              "name": "cc-plugin-verbs",
+              "path": "builtin",
+              "source": "cc-plugin-verbs@builtin"
+            }
+          ],
+          "slash_commands": [
+            "compact",
+            "clear",
+            "goal",
+            "usage",
+            "context",
+            "reload-skills",
+            "doctor",
+            "plugin-authoring",
+            "agents",
+            "auto-mode-setup",
+            "autocompact",
+            "color",
+            "config",
+            "output-style",
+            "effort",
+            "fast",
+            "focus",
+            "heapdump",
+            "init",
+            "mcp",
+            "model",
+            "__remote-workflow",
+            "workflow-launch-exec",
+            "reload-plugins",
+            "rename",
+            "security-review",
+            "insights",
+            "recap",
+            "list-agents",
+            "team-onboarding"
+          ],
+          "agents": [],
+          "apiKeySource": "ANTHROPIC_API_KEY"
+        },
+        "error": "ResultError: Claude Code returned an error result: Reached maximum number of turns (1) (exit code: 1)"
+      },
+      "ledger": [
+        {
+          "id": 11,
+          "label": "spike/eaeaec/max_turns_1",
+          "state": "settled",
+          "reserved": 979375,
+          "settled": 99495,
+          "created": 1798337978
+        }
+      ]
+    },
+    "tiny_budget": {
+      "outcome": {
+        "subtype": "error_max_budget_usd",
+        "is_error": true,
+        "result": "",
+        "num_turns": 1,
+        "total_cost_usd": 9.974499999999999e-05,
+        "loaded": {
+          "tools": [
+            "mcp__bap__lookup_order"
+          ],
+          "mcp_servers": [
+            {
+              "name": "bap",
+              "status": "connected",
+              "source": "sdk"
+            }
+          ],
+          "skills": [
+            "doctor",
+            "plugin-authoring"
+          ],
+          "plugins": [
+            {
+              "name": "cc-plugin-agents-md",
+              "path": "builtin",
+              "source": "cc-plugin-agents-md@builtin"
+            },
+            {
+              "name": "cc-plugin-privacy",
+              "path": "builtin",
+              "source": "cc-plugin-privacy@builtin"
+            },
+            {
+              "name": "cc-plugin-plugin-authoring",
+              "path": "builtin",
+              "source": "cc-plugin-plugin-authoring@builtin"
+            },
+            {
+              "name": "cc-plugin-flag-gate",
+              "path": "builtin",
+              "source": "cc-plugin-flag-gate@builtin"
+            },
+            {
+              "name": "cc-plugin-flag",
+              "path": "builtin",
+              "source": "cc-plugin-flag@builtin"
+            },
+            {
+              "name": "cc-plugin-verbs",
+              "path": "builtin",
+              "source": "cc-plugin-verbs@builtin"
+            }
+          ],
+          "slash_commands": [
+            "compact",
+            "clear",
+            "goal",
+            "usage",
+            "context",
+            "reload-skills",
+            "doctor",
+            "plugin-authoring",
+            "agents",
+            "auto-mode-setup",
+            "autocompact",
+            "color",
+            "config",
+            "output-style",
+            "effort",
+            "fast",
+            "focus",
+            "heapdump",
+            "init",
+            "mcp",
+            "model",
+            "__remote-workflow",
+            "workflow-launch-exec",
+            "reload-plugins",
+            "rename",
+            "security-review",
+            "insights",
+            "recap",
+            "list-agents",
+            "team-onboarding"
+          ],
+          "agents": [],
+          "apiKeySource": "ANTHROPIC_API_KEY"
+        },
+        "error": "ResultError: Claude Code returned an error result: Reached maximum budget ($0.000001) (exit code: 1)"
+      },
+      "ledger": [
+        {
+          "id": 12,
+          "label": "spike/eaeaec/tiny_budget",
+          "state": "settled",
+          "reserved": 980375,
+          "settled": 99745,
+          "created": 1798337979
+        }
+      ]
+    }
+  },
+  "kill": {
+    "tool-plain": {
+      "killed_during": "tool",
+      "contained": false,
+      "cli_gone_after_seconds": 3.55,
+      "cli_alive_after_observation": false,
+      "cli_process_group_members": [],
+      "tool_finished_in_attempt_1": false,
+      "attempt_1_rows_at_kill": 1,
+      "attempt_1_rows_at_end": 2,
+      "attempt_2_started_after_seconds": 4.39,
+      "retry_reason": "activity Heartbeat timeout",
+      "attempt_2_outcome": {
+        "error": "",
+        "is_error": false,
+        "loaded": {
+          "agents": [],
+          "apiKeySource": "ANTHROPIC_API_KEY",
+          "mcp_servers": [
+            {
+              "name": "bap",
+              "source": "sdk",
+              "status": "connected"
+            }
+          ],
+          "plugins": [
+            {
+              "name": "cc-plugin-agents-md",
+              "path": "builtin",
+              "source": "cc-plugin-agents-md@builtin"
+            },
+            {
+              "name": "cc-plugin-privacy",
+              "path": "builtin",
+              "source": "cc-plugin-privacy@builtin"
+            },
+            {
+              "name": "cc-plugin-plugin-authoring",
+              "path": "builtin",
+              "source": "cc-plugin-plugin-authoring@builtin"
+            },
+            {
+              "name": "cc-plugin-flag-gate",
+              "path": "builtin",
+              "source": "cc-plugin-flag-gate@builtin"
+            },
+            {
+              "name": "cc-plugin-flag",
+              "path": "builtin",
+              "source": "cc-plugin-flag@builtin"
+            },
+            {
+              "name": "cc-plugin-verbs",
+              "path": "builtin",
+              "source": "cc-plugin-verbs@builtin"
+            }
+          ],
+          "skills": [
+            "doctor",
+            "plugin-authoring"
+          ],
+          "slash_commands": [
+            "compact",
+            "clear",
+            "goal",
+            "usage",
+            "context",
+            "reload-skills",
+            "doctor",
+            "plugin-authoring",
+            "agents",
+            "auto-mode-setup",
+            "autocompact",
+            "color",
+            "config",
+            "output-style",
+            "effort",
+            "fast",
+            "focus",
+            "heapdump",
+            "init",
+            "mcp",
+            "model",
+            "__remote-workflow",
+            "workflow-launch-exec",
+            "reload-plugins",
+            "rename",
+            "security-review",
+            "insights",
+            "recap",
+            "list-agents",
+            "team-onboarding"
+          ],
+          "tools": [
+            "mcp__bap__lookup_order"
+          ]
+        },
+        "num_turns": 2,
+        "result": "Yes, purchase order PO-2026-0042 is open, for 12 boxes of gloves.",
+        "subtype": "success",
+        "total_cost_usd": 0.00014918
+      },
+      "ledger": [
+        {
+          "id": 13,
+          "label": "spike/eaeaec/tool-plain/attempt-1",
+          "state": "settled",
+          "reserved": 984875,
+          "settled": 102995,
+          "created": 1798337989
+        },
+        {
+          "id": 14,
+          "label": "spike/eaeaec/tool-plain/attempt-1",
+          "state": "settled",
+          "reserved": 1062750,
+          "settled": 142060,
+          "created": 1798337992
+        },
+        {
+          "id": 15,
+          "label": "spike/eaeaec/tool-plain/attempt-2",
+          "state": "settled",
+          "reserved": 984875,
+          "settled": 102995,
+          "created": 1798337997
+        },
+        {
+          "id": 16,
+          "label": "spike/eaeaec/tool-plain/attempt-2",
+          "state": "settled",
+          "reserved": 1048875,
+          "settled": 46185,
+          "created": 1798337998
+        }
+      ]
+    },
+    "tool-contained": {
+      "killed_during": "tool",
+      "contained": true,
+      "cli_gone_after_seconds": 0.02,
+      "cli_alive_after_observation": false,
+      "cli_process_group_members": [],
+      "tool_finished_in_attempt_1": false,
+      "attempt_1_rows_at_kill": 1,
+      "attempt_1_rows_at_end": 1,
+      "attempt_2_started_after_seconds": 3.41,
+      "retry_reason": "activity Heartbeat timeout",
+      "attempt_2_outcome": {
+        "error": "",
+        "is_error": false,
+        "loaded": {
+          "agents": [],
+          "apiKeySource": "ANTHROPIC_API_KEY",
+          "mcp_servers": [
+            {
+              "name": "bap",
+              "source": "sdk",
+              "status": "connected"
+            }
+          ],
+          "plugins": [
+            {
+              "name": "cc-plugin-agents-md",
+              "path": "builtin",
+              "source": "cc-plugin-agents-md@builtin"
+            },
+            {
+              "name": "cc-plugin-privacy",
+              "path": "builtin",
+              "source": "cc-plugin-privacy@builtin"
+            },
+            {
+              "name": "cc-plugin-plugin-authoring",
+              "path": "builtin",
+              "source": "cc-plugin-plugin-authoring@builtin"
+            },
+            {
+              "name": "cc-plugin-flag-gate",
+              "path": "builtin",
+              "source": "cc-plugin-flag-gate@builtin"
+            },
+            {
+              "name": "cc-plugin-flag",
+              "path": "builtin",
+              "source": "cc-plugin-flag@builtin"
+            },
+            {
+              "name": "cc-plugin-verbs",
+              "path": "builtin",
+              "source": "cc-plugin-verbs@builtin"
+            }
+          ],
+          "skills": [
+            "doctor",
+            "plugin-authoring"
+          ],
+          "slash_commands": [
+            "compact",
+            "clear",
+            "goal",
+            "usage",
+            "context",
+            "reload-skills",
+            "doctor",
+            "plugin-authoring",
+            "agents",
+            "auto-mode-setup",
+            "autocompact",
+            "color",
+            "config",
+            "output-style",
+            "effort",
+            "fast",
+            "focus",
+            "heapdump",
+            "init",
+            "mcp",
+            "model",
+            "__remote-workflow",
+            "workflow-launch-exec",
+            "reload-plugins",
+            "rename",
+            "security-review",
+            "insights",
+            "recap",
+            "list-agents",
+            "team-onboarding"
+          ],
+          "tools": [
+            "mcp__bap__lookup_order"
+          ]
+        },
+        "num_turns": 2,
+        "result": "Yes, purchase order PO-2026-0042 is open, for 12 boxes of gloves.",
+        "subtype": "success",
+        "total_cost_usd": 0.00014918
+      },
+      "ledger": [
+        {
+          "id": 17,
+          "label": "spike/eaeaec/tool-contained/attempt-1",
+          "state": "settled",
+          "reserved": 985875,
+          "settled": 102995,
+          "created": 1798338035
+        },
+        {
+          "id": 18,
+          "label": "spike/eaeaec/tool-contained/attempt-2",
+          "state": "settled",
+          "reserved": 985875,
+          "settled": 102995,
+          "created": 1798338042
+        },
+        {
+          "id": 19,
+          "label": "spike/eaeaec/tool-contained/attempt-2",
+          "state": "settled",
+          "reserved": 1049875,
+          "settled": 46185,
+          "created": 1798338043
+        }
+      ]
+    },
+    "model_request-plain": {
+      "killed_during": "model_request",
+      "contained": false,
+      "cli_gone_after_seconds": 17.28,
+      "cli_alive_after_observation": false,
+      "cli_process_group_members": [],
+      "tool_finished_in_attempt_1": false,
+      "attempt_1_rows_at_kill": 1,
+      "attempt_1_rows_at_end": 3,
+      "attempt_2_started_after_seconds": 5.5,
+      "retry_reason": "activity Heartbeat timeout",
+      "attempt_2_outcome": {
+        "error": "",
+        "is_error": false,
+        "loaded": {
+          "agents": [],
+          "apiKeySource": "ANTHROPIC_API_KEY",
+          "mcp_servers": [
+            {
+              "name": "bap",
+              "source": "sdk",
+              "status": "connected"
+            }
+          ],
+          "plugins": [
+            {
+              "name": "cc-plugin-agents-md",
+              "path": "builtin",
+              "source": "cc-plugin-agents-md@builtin"
+            },
+            {
+              "name": "cc-plugin-privacy",
+              "path": "builtin",
+              "source": "cc-plugin-privacy@builtin"
+            },
+            {
+              "name": "cc-plugin-plugin-authoring",
+              "path": "builtin",
+              "source": "cc-plugin-plugin-authoring@builtin"
+            },
+            {
+              "name": "cc-plugin-flag-gate",
+              "path": "builtin",
+              "source": "cc-plugin-flag-gate@builtin"
+            },
+            {
+              "name": "cc-plugin-flag",
+              "path": "builtin",
+              "source": "cc-plugin-flag@builtin"
+            },
+            {
+              "name": "cc-plugin-verbs",
+              "path": "builtin",
+              "source": "cc-plugin-verbs@builtin"
+            }
+          ],
+          "skills": [
+            "doctor",
+            "plugin-authoring"
+          ],
+          "slash_commands": [
+            "compact",
+            "clear",
+            "goal",
+            "usage",
+            "context",
+            "reload-skills",
+            "doctor",
+            "plugin-authoring",
+            "agents",
+            "auto-mode-setup",
+            "autocompact",
+            "color",
+            "config",
+            "output-style",
+            "effort",
+            "fast",
+            "focus",
+            "heapdump",
+            "init",
+            "mcp",
+            "model",
+            "__remote-workflow",
+            "workflow-launch-exec",
+            "reload-plugins",
+            "rename",
+            "security-review",
+            "insights",
+            "recap",
+            "list-agents",
+            "team-onboarding"
+          ],
+          "tools": [
+            "mcp__bap__lookup_order"
+          ]
+        },
+        "num_turns": 2,
+        "result": "...panded through the nineteenth century, demand grew, and leather gloves became more uniform in cut and sizing, with stitched seams and reinforced palms that extended their working life.\n\nThe twentieth century brought new materials and a new understanding of workplace safety. Rubber dipping, which coated knit liners in latex, made gloves more grippy and water-resistant, useful for handling wet or oily parts. During the World War II years, industrial output surged, and glove production scaled up to meet military and civilian needs. Synthetic rubbers developed in the 1930s, including nitrile, later became important for chemical resistance, and by mid-century manufacturers were producing a wider range of coated and specialized gloves.\n\nSafety regulation accelerated these changes. In the United States, the Occupational Safety and Health Act of 1970 placed a legal duty on employers to protect workers from hazards, and personal protective equipment, including hand protection, became a formal part of workplace planning. Standards bodies later published classification systems for cut, abrasion, puncture, and chemical resistance, giving buyers a common way to compare products. Hand injuries had long been among the most common workplace injuries, and these standards helped direct attention to the right glove for each task.\n\nMaterials science continued to expand the options. Aramid fibers such as Kevlar, developed at DuPont in the 1960s, offered high strength at low weight and became widely used in cut-resistant liners. High-performance polyethylene and steel-fiber blends followed, giving warehouses gloves that resisted blades and sharp edges while remaining flexible enough for picking and sorting small items.\n\nThe rise of e-commerce in the late twentieth and early twenty-first centuries reshaped the glove again. Large distribution centers depended on high-volume picking, packing, and loading, and workers often handled cardboard, plastic film, metal shelving, and sharp packaging all day. Gloves that were comfortable for long shifts, breathable, and durable became a practical necessity. Coated knits with nitrile or polyurethane palms, and cut-rated liners with snug fit, became common in these facilities.\n\nThe COVID-19 pandemic brought disposable nitrile gloves into public focus, and supply chains for all kinds of hand protection were strained. Many warehouses began buying in greater volume and paying closer attention to glove standards, fit, and replacement schedules.\n\nToday, warehouse gloves reflect centuries of change: the durability of leather, the affordability of knit cotton, the chemical resistance of synthetic coatings, and the engineering of modern fibers. Their history is a record of how work itself has changed, from the farm and the forge to the sorting line and the loading dock, and of how the people doing that work have gradually gained better protection for their hands.",
+        "subtype": "success",
+        "total_cost_usd": 0.001233205
+      },
+      "ledger": [
+        {
+          "id": 20,
+          "label": "spike/eaeaec/model_request-plain/attempt-1",
+          "state": "settled",
+          "reserved": 992125,
+          "settled": 646200,
+          "created": 1798338083
+        },
+        {
+          "id": 21,
+          "label": "spike/eaeaec/model_request-plain/attempt-2",
+          "state": "settled",
+          "reserved": 992125,
+          "settled": 582835,
+          "created": 1798338090
+        },
+        {
+          "id": 22,
+          "label": "spike/eaeaec/model_request-plain/attempt-1",
+          "state": "settled",
+          "reserved": 1564750,
+          "settled": 661370,
+          "created": 1798338090
+        },
+        {
+          "id": 23,
+          "label": "spike/eaeaec/model_request-plain/attempt-1",
+          "state": "settled",
+          "reserved": 2144125,
+          "settled": 362555,
+          "created": 1798338096
+        },
+        {
+          "id": 24,
+          "label": "spike/eaeaec/model_request-plain/attempt-2",
+          "state": "settled",
+          "reserved": 1571625,
+          "settled": 650370,
+          "created": 1798338096
+        }
+      ]
+    },
+    "model_request-contained": {
+      "killed_during": "model_request",
+      "contained": true,
+      "cli_gone_after_seconds": 0.04,
+      "cli_alive_after_observation": false,
+      "cli_process_group_members": [],
+      "tool_finished_in_attempt_1": false,
+      "attempt_1_rows_at_kill": 1,
+      "attempt_1_rows_at_end": 1,
+      "attempt_2_started_after_seconds": 9.24,
+      "retry_reason": "activity Heartbeat timeout",
+      "attempt_2_outcome": {
+        "error": "",
+        "is_error": false,
+        "loaded": {
+          "agents": [],
+          "apiKeySource": "ANTHROPIC_API_KEY",
+          "mcp_servers": [
+            {
+              "name": "bap",
+              "source": "sdk",
+              "status": "connected"
+            }
+          ],
+          "plugins": [
+            {
+              "name": "cc-plugin-agents-md",
+              "path": "builtin",
+              "source": "cc-plugin-agents-md@builtin"
+            },
+            {
+              "name": "cc-plugin-privacy",
+              "path": "builtin",
+              "source": "cc-plugin-privacy@builtin"
+            },
+            {
+              "name": "cc-plugin-plugin-authoring",
+              "path": "builtin",
+              "source": "cc-plugin-plugin-authoring@builtin"
+            },
+            {
+              "name": "cc-plugin-flag-gate",
+              "path": "builtin",
+              "source": "cc-plugin-flag-gate@builtin"
+            },
+            {
+              "name": "cc-plugin-flag",
+              "path": "builtin",
+              "source": "cc-plugin-flag@builtin"
+            },
+            {
+              "name": "cc-plugin-verbs",
+              "path": "builtin",
+              "source": "cc-plugin-verbs@builtin"
+            }
+          ],
+          "skills": [
+            "doctor",
+            "plugin-authoring"
+          ],
+          "slash_commands": [
+            "compact",
+            "clear",
+            "goal",
+            "usage",
+            "context",
+            "reload-skills",
+            "doctor",
+            "plugin-authoring",
+            "agents",
+            "auto-mode-setup",
+            "autocompact",
+            "color",
+            "config",
+            "output-style",
+            "effort",
+            "fast",
+            "focus",
+            "heapdump",
+            "init",
+            "mcp",
+            "model",
+            "__remote-workflow",
+            "workflow-launch-exec",
+            "reload-plugins",
+            "rename",
+            "security-review",
+            "insights",
+            "recap",
+            "list-agents",
+            "team-onboarding"
+          ],
+          "tools": [
+            "mcp__bap__lookup_order"
+          ]
+        },
+        "num_turns": 2,
+        "result": "...ve grip and resistance to oil and water. Nitrile, a synthetic rubber first developed in Germany in the 1930s, later became one of the most important coating materials. It resists punctures and many chemicals better than natural latex, and it avoids the allergy problems associated with latex proteins, which made it a common choice in industrial settings.\n\nCut resistance became a major concern in the later decades of the century. In 1965, chemist Stephanie Kwolek at DuPont discovered a strong, heat-resistant fiber that became known as Kevlar. Fibers like this, along with high-performance polyethylene and steel-wire blends, allowed manufacturers to produce liners that could stop blades and sharp metal edges while remaining thin enough for precise work. Cut-resistant gloves are now standard in metal fabrication, glass handling, and packaging.\n\nSafety regulation also shaped how gloves were designed and chosen. In the United States, the Occupational Safety and Health Administration (OSHA) required employers to assess hand hazards and provide appropriate protection, and industry groups developed standards for cut, abrasion, puncture, and chemical resistance. Standards such as those from ANSI and ISEA gave buyers a consistent way to compare products, which encouraged manufacturers to test and label their gloves more carefully.\n\nThe rise of e-commerce in the late twentieth and early twenty-first centuries transformed warehouse work. Fulfillment centers handle enormous numbers of small packages, and workers may spend long hours picking, packing, and moving goods. This created demand for gloves that are lightweight, breathable, and touch-sensitive enough to handle small items and scanners, while still protecting against box-cutter injuries, rough cardboard, and repetitive strain. Manufacturers responded with thinner coatings, improved liner fits, and designs that reduce hand fatigue.\n\nToday, warehouse gloves reflect a long progression from heavy animal hide to engineered materials. Each change has been driven by the same underlying needs: protecting workers from injury while allowing them to do their jobs efficiently and comfortably. The glove remains a simple tool, but its history mirrors the broader development of industrial work and the growing attention paid to worker safety.",
+        "subtype": "success",
+        "total_cost_usd": 0.001196205
+      },
+      "ledger": [
+        {
+          "id": 25,
+          "label": "spike/eaeaec/model_request-contained/attempt-1",
+          "state": "unknown",
+          "reserved": 993125,
+          "settled": null,
+          "created": 1798338131
+        },
+        {
+          "id": 26,
+          "label": "spike/eaeaec/model_request-contained/attempt-2",
+          "state": "settled",
+          "reserved": 993125,
+          "settled": 582835,
+          "created": 1798338142
+        },
+        {
+          "id": 27,
+          "label": "spike/eaeaec/model_request-contained/attempt-2",
+          "state": "settled",
+          "reserved": 1587375,
+          "settled": 613370,
+          "created": 1798338148
+        }
+      ]
+    }
+  },
+  "cost": {
+    "ledger_rows": 19,
+    "settled_usd": 0.00515248,
+    "kept_as_unknown_usd": 0.000993125,
+    "spend_endpoint": {
+      "cap_usd": "40",
+      "settled_usd": "0.005948445",
+      "reserved_usd": "0.000993125",
+      "remaining_usd": "39.99305843",
+      "overruns": 0,
+      "by_model": {
+        "claude-haiku-5-5": {
+          "settled_usd": "0.005948445",
+          "reserved_usd": "0.000993125"
+        }
+      },
+      "by_label": {
+        "spike/46e1b4/isolation": {
+          "settled_usd": "0.00020611",
+          "reserved_usd": "0"
+        },
+        "spike/46e1b4/max_turns_1": {
+          "settled_usd": "0.000098745",
+          "reserved_usd": "0"
+        },
+        "spike/46e1b4/tiny_budget": {
+          "settled_usd": "0.000098995",
+          "reserved_usd": "0"
+        },
+        "spike/46e1b4/tool-plain/attempt-1": {
+          "settled_usd": "0.000243745",
+          "reserved_usd": "0"
+        },
+        "spike/46e1b4/tool-plain/attempt-2": {
+          "settled_usd": "0.00014837",
+          "reserved_usd": "0"
+        },
+        "spike/eaeaec/isolation": {
+          "settled_usd": "0.000207295",
+          "reserved_usd": "0"
+        },
+        "spike/eaeaec/max_turns_1": {
+          "settled_usd": "0.000099495",
+          "reserved_usd": "0"
+        },
+        "spike/eaeaec/model_request-contained/attempt-1": {
+          "settled_usd": "0",
+          "reserved_usd": "0.000993125"
+        },
+        "spike/eaeaec/model_request-contained/attempt-2": {
+          "settled_usd": "0.001196205",
+          "reserved_usd": "0"
+        },
+        "spike/eaeaec/model_request-plain/attempt-1": {
+          "settled_usd": "0.001670125",
+          "reserved_usd": "0"
+        },
+        "spike/eaeaec/model_request-plain/attempt-2": {
+          "settled_usd": "0.001233205",
+          "reserved_usd": "0"
+        },
+        "spike/eaeaec/tiny_budget": {
+          "settled_usd": "0.000099745",
+          "reserved_usd": "0"
+        },
+        "spike/eaeaec/tool-contained/attempt-1": {
+          "settled_usd": "0.000102995",
+          "reserved_usd": "0"
+        },
+        "spike/eaeaec/tool-contained/attempt-2": {
+          "settled_usd": "0.00014918",
+          "reserved_usd": "0"
+        },
+        "spike/eaeaec/tool-plain/attempt-1": {
+          "settled_usd": "0.000245055",
+          "reserved_usd": "0"
+        },
+        "spike/eaeaec/tool-plain/attempt-2": {
+          "settled_usd": "0.00014918",
+          "reserved_usd": "0"
+        }
+      }
+    }
+  }
+}
