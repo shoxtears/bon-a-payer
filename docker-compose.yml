@@ -152,6 +152,8 @@ services:
     # The worker as a child that the demo can kill.
     command: ["python", "-m", "bap.demo.supervisor"]
     init: true
+    # A stopped worker lets what runs end, for up to 20 seconds.
+    stop_grace_period: 30s
     environment:
       BAP_DEMO: "1"
       BAP_DATABASE_URL: *demo-db

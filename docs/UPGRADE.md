@@ -43,9 +43,6 @@ the ERP.
 A worker that is killed is the case of the fault matrix. Temporal notices after the heartbeat
 timeout of 10 seconds, and the posting is found the same way.
 
-The containers of the compose file have Docker's default grace period of 10 seconds, which is
-shorter than the limit.
-
 ## Deploying a new build
 
 1. Keep the old image and its workers running. Keep its calibration report with it
