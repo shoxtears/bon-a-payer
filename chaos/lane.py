@@ -1,0 +1,619 @@
+"""One lane: its own ERP process, database schema, task queue and worker process.
+
+A lane runs one invoice at a time, so every line of the ERP's ledger belongs to that run.
+"""
+
+import asyncio
+import contextlib
+import json
+import os
+import signal
+import socket
+import sqlite3
+import sys
+import time
+import uuid
+from collections.abc import AsyncGenerator
+from dataclasses import asdict, dataclass, field
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+from urllib.parse import quote
+
+import httpx
+from psycopg import AsyncConnection, sql
+from pydantic import BaseModel, TypeAdapter
+from temporalio.client import Client, WorkflowExecutionStatus, WorkflowHandle
+from temporalio.common import WorkflowIDReusePolicy
+from temporalio.exceptions import WorkflowAlreadyStartedError
+from temporalio.service import RPCError
+
+from bap.contracts import Mode
+from bap.db.migrate import migrate
+from bap.db.store import Database
+from bap.erp_client import world_to_erp
+from bap.workflow.documents import Documents
+from bap.workflow.models import InvoiceInput, InvoiceResult, Phase, Review
+from bap.workflow.posting import business_key, reference_for, values_of
+from bap.workflow.steps import Threshold
+from bap.workflow.workflow import InvoiceWorkflow
+from chaos import invoices, probe
+from chaos.judge import (
+    Books,
+    Breach,
+    Entry,
+    Event,
+    Outcome,
+    approved_breaches,
+    books_of_job,
+    books_of_workflow,
+    breaches,
+    judge,
+)
+from chaos.matrix import COMMIT_DELAY, RIVALS, Cell, Plan, plan
+from chaos.naive import SCHEMA
+from chaos.proxy import ReadFaults
+from chaos.settings import DSN
+from chaos.steps import check_for_real
+
+ROOT = Path(__file__).parents[1]
+RECEIVED_ON = date(2026, 12, 2)
+STUCK_AFTER = 90.0
+
+_OBJECT = TypeAdapter(dict[str, object])
+
+
+class _Booked(BaseModel):
+    NO_CDE: str
+    CODE_ART: str
+    QTE: Decimal
+
+
+class _Line(BaseModel):
+    """A line of the ERP's journal, as far as the judge reads it."""
+
+    NO_FACT: str
+    CODE_FRS: str
+    MT_TTC: Decimal
+    LIGNES: list[_Booked]
+
+
+_LINE = TypeAdapter(_Line)
+
+Handle = WorkflowHandle[InvoiceWorkflow, InvoiceResult]
+
+
+@dataclass(frozen=True)
+class Job:
+    system: str
+    cell: Cell
+    rep: int
+    index: int
+    """Position in the whole matrix. It names the invoice."""
+
+    @property
+    def key(self) -> str:
+        return f"{self.system}|{self.cell.id}|{self.rep}"
+
+
+@dataclass
+class Record:
+    system: str
+    cell: str
+    rep: int
+    outcome: Outcome
+    kills: int
+    struck: bool
+    """The planned fault really happened."""
+    sends: int
+    """Booking requests that reached the ERP."""
+    entries: int
+    """Ledger entries of the invoice itself, without a rival's."""
+    rival: Outcome | None
+    breaches: list[Breach]
+    """What the ledger as a whole breaks and no person approved."""
+    settle_s: float
+    stuck: bool
+
+
+@dataclass(frozen=True)
+class _Invoice:
+    input: InvoiceInput
+    number: str
+    total: Decimal
+    key: str
+    """The business key."""
+
+
+@dataclass
+class _Run:
+    job: Job
+    plan: Plan
+    invoice: _Invoice
+    rival: _Invoice | None
+    deliveries: list[tuple[_Invoice, Handle]] = field(
+        default_factory=list[tuple["_Invoice", "Handle"]]
+    )
+    """Every workflow started for this run, the first delivery first."""
+    delivered: bool = False
+    """The copy or the rival that the plan asks for has been delivered."""
+    kills: int = 0
+    struck_by_harness: bool = False
+    stuck: bool = False
+
+
+def free_port() -> int:
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        return listener.getsockname()[1]
+
+
+@contextlib.asynccontextmanager
+async def database_schema(name: str) -> AsyncGenerator[str]:
+    create = sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(name))
+    drop = sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(name))
+    async with await AsyncConnection.connect(DSN, autocommit=True) as admin:
+        await admin.execute(create)
+    try:
+        dsn = f"{DSN}?options={quote(f'-csearch_path={name}')}"
+        await migrate(dsn)
+        await Database(dsn).set_mode(Mode.AUTOMATIC, "chaos")
+        async with await AsyncConnection.connect(dsn, autocommit=True) as connection:
+            await connection.execute(SCHEMA.encode())
+        yield dsn
+    finally:
+        async with await AsyncConnection.connect(DSN, autocommit=True) as admin:
+            await admin.execute(drop)
+
+
+class Lane:
+    def __init__(self, directory: Path, client: Client, evidence: Path) -> None:
+        self.directory = directory
+        self.client = client
+        self.evidence = evidence
+        self.name = f"chaos_{uuid.uuid4().hex[:12]}"
+        self.documents = Documents(directory / "documents")
+        self.dsn = ""
+        self.erp_port = free_port()
+        self.erp_url = f"http://127.0.0.1:{self.erp_port}"
+        self.http = httpx.AsyncClient(base_url=self.erp_url, timeout=10, trust_env=False)
+        self.proxy = ReadFaults(directory, self.erp_port)
+        self.erp: asyncio.subprocess.Process | None = None
+        self.worker: asyncio.subprocess.Process | None = None
+        self.worker_of = ""
+
+    @contextlib.asynccontextmanager
+    async def running(self) -> AsyncGenerator["Lane"]:
+        (self.directory / "recorded").mkdir(parents=True, exist_ok=True)
+        threshold = Threshold(threshold=10, alpha=Decimal("0.01")).model_dump_json()
+        (self.directory / "recorded" / "threshold.json").write_text(threshold)
+        async with database_schema(self.name) as dsn:
+            self.dsn = dsn
+            try:
+                await self._start_erp()
+                await self.proxy.start()
+                yield self
+            finally:
+                await self._stop_worker()
+                await self.proxy.stop()
+                await _kill(self.erp)
+                await self.http.aclose()
+
+    # --- processes ----------------------------------------------------------------------------
+
+    async def _spawn(self, log: str, env: dict[str, str], *args: str) -> asyncio.subprocess.Process:
+        with (self.directory / log).open("ab") as out:
+            return await asyncio.create_subprocess_exec(
+                sys.executable, "-m", *args, cwd=ROOT, env=env, stdout=out, stderr=out
+            )
+
+    async def _start_erp(self) -> None:
+        env = _environment() | {
+            "BAP_ERP_DB": str(self.directory / "erp.sqlite3"),
+            "BAP_ERP_PORT": str(self.erp_port),
+            "BAP_ERP_ADMIN": "1",
+            "BAP_ERP_COMMIT_DELAY": str(COMMIT_DELAY),
+        }
+        self.erp = await self._spawn("erp.log", env, "services.erp")
+        async with asyncio.timeout(60):
+            while True:
+                try:
+                    (await self.http.get("/healthz")).raise_for_status()
+                    return
+                except httpx.TransportError:
+                    if self.erp.returncode is not None:
+                        raise RuntimeError((self.directory / "erp.log").read_text()) from None
+                    await asyncio.sleep(0.05)
+
+    async def _start_worker(self, system: str) -> None:
+        args = (str(self.directory), self.dsn, self.proxy.url)
+        if system == "workflow":
+            module = ("chaos.worker", *args, self.name)
+        else:
+            module = ("chaos.naive", *args, "search" if system == "search then retry" else "retry")
+        self.worker = await self._spawn("worker.log", _environment(), *module)
+        self.worker_of = system
+
+    async def _stop_worker(self) -> None:
+        await _kill(self.worker)
+        self.worker, self.worker_of = None, ""
+
+    async def _supervise(self, run: _Run) -> None:
+        """Start a new worker when the old one was killed by the run's strike."""
+        assert self.worker is not None
+        if self.worker.returncode is None:
+            return
+        if self.worker.returncode != -signal.SIGKILL:
+            raise RuntimeError(f"the worker stopped with {self.worker.returncode}")
+        run.kills += 1
+        await self._start_worker(run.job.system)
+
+    async def _harness_kill(self, run: _Run) -> None:
+        assert self.worker is not None
+        self.worker.kill()
+        await self.worker.wait()
+        await self._supervise(run)
+
+    async def reset(self) -> None:
+        """After a failure of the harness: a new worker for the next run."""
+        await self._stop_worker()
+
+    # --- one run ------------------------------------------------------------------------------
+
+    async def run(self, job: Job) -> Record:
+        if self.worker_of != job.system or self.worker is None:
+            await self._stop_worker()
+            await self._start_worker(job.system)
+        run = await self._prepare(job)
+        started = time.monotonic()
+        try:
+            if job.system == "workflow":
+                await self._drive_workflow(run)
+            else:
+                await self._drive_loop(run)
+            settled = time.monotonic() - started
+            return await self._judge(run, settled)
+        finally:
+            for _, handle in run.deliveries:
+                with contextlib.suppress(RPCError):  # it has finished
+                    await handle.terminate("the run is over")
+            # Nothing of this run may still be working when the next one empties the ERP: a
+            # loop holds its job in memory, and a stuck workflow may have an activity running.
+            if job.system != "workflow":
+                await self._stop_worker()
+                await self._sql("DELETE FROM naive_jobs")
+            elif run.stuck:
+                await self._stop_worker()
+
+    def _invoice(self, number: str, quantity: int, plan: Plan, rival: bool) -> _Invoice:
+        """Write what the steps will answer for a new document of this invoice."""
+        answer = invoices.recorded(number, quantity, review_first=plan.review_first and not rival)
+        content = f"invoice {number} of {quantity} for {self.name}"
+        document = self.documents.put(content.encode())
+        recorded = self.directory / "recorded"
+        (recorded / f"{document}.json").write_text(answer.model_dump_json())
+        if plan.action in RIVALS:
+            # The person of the waiting cells is asked about something that concerns neither rule.
+            asked = "bank_account" if plan.review_first and not rival else ""
+            check_for_real(recorded, document, asked)
+        assert answer.xml is not None
+        values = values_of(answer.xml, answer.supplier_id)
+        assert values.total_gross is not None
+        return _Invoice(
+            InvoiceInput(document=document, received_on=RECEIVED_ON),
+            number,
+            values.total_gross,
+            business_key(values),
+        )
+
+    async def _prepare(self, job: Job) -> _Run:
+        chosen = plan(job.system, job.cell, job.rep)
+        number = f"FA-{job.index:06d}"
+        rival = None
+        if chosen.action in RIVALS:
+            invoice = self._invoice(number, invoices.CONTESTED, chosen, rival=False)
+            if chosen.action == "rival_number":
+                rival = self._invoice(f"{number}-B", invoices.CONTESTED, chosen, rival=True)
+            else:
+                rival = self._invoice(number, invoices.SAME_NUMBER, chosen, rival=True)
+        else:
+            quantity = invoices.QUANTITIES[job.index % len(invoices.QUANTITIES)]
+            invoice = self._invoice(number, quantity, chosen, rival=False)
+        (await self.http.post("/admin/reset")).raise_for_status()
+        world = world_to_erp(invoices.books())
+        (await self.http.post("/admin/load", json=world)).raise_for_status()
+        if chosen.behaviour != "none":
+            fault = {
+                "reference": reference_for(invoice.key),
+                "kind": chosen.behaviour,
+                "delay": chosen.delay,
+            }
+            for _ in range(chosen.repeats):
+                (await self.http.post("/admin/faults", json=fault)).raise_for_status()
+        strike = {} if chosen.strike is None else asdict(chosen.strike)
+        probe.arm(
+            self.directory,
+            {"run": job.key, "reads": chosen.reads, "reads_for": chosen.reads_for} | strike,
+        )
+        self.proxy.failed = 0
+        return _Run(job, chosen, invoice, rival)
+
+    # --- driving the workflow -----------------------------------------------------------------
+
+    async def _start(self, run: _Run, invoice: _Invoice, workflow_id: str) -> None:
+        handle = await self.client.start_workflow(
+            InvoiceWorkflow.run,
+            invoice.input,
+            id=workflow_id,
+            task_queue=self.name,
+            id_reuse_policy=WorkflowIDReusePolicy.ALLOW_DUPLICATE,
+        )
+        assert handle.result_run_id is not None
+        pinned = self.client.get_workflow_handle_for(
+            InvoiceWorkflow.run, workflow_id, run_id=handle.result_run_id
+        )
+        run.deliveries.append((invoice, pinned))
+
+    async def _interfere(self, run: _Run) -> None:
+        """What the plan has the harness do to the first delivery: now is the moment."""
+        run.delivered = True
+        first = run.deliveries[0][1]
+        if run.plan.action == "cancel":
+            await first.cancel()
+        elif run.rival:
+            await self._start(run, run.rival, f"{first.id}-rival")
+        else:
+            copy = first.id if run.plan.action == "same" else f"{first.id}-again"
+            # Temporal refuses a second run under the same id while the first one runs.
+            with contextlib.suppress(WorkflowAlreadyStartedError):
+                await self._start(run, run.invoice, copy)
+
+    async def _state(self, handle: Handle) -> str:
+        """``closed``, ``waiting``, ``unresolved`` or ``busy``. Only says when to act."""
+        try:
+            async with asyncio.timeout(3):
+                if (await handle.describe()).status is not WorkflowExecutionStatus.RUNNING:
+                    return "closed"
+                phase = (await handle.query(InvoiceWorkflow.status)).phase
+        except (TimeoutError, RPCError):
+            return "busy"
+        if phase is Phase.AWAITING_REVIEW:
+            return "waiting"
+        return "unresolved" if phase is Phase.UNRESOLVED else "busy"
+
+    async def _answer(self, handle: Handle, approve: bool) -> None:
+        review = Review(approve=approve, name="Claire", reason="looked at it")
+        # Refused or lost when the worker dies meanwhile; the next round asks again.
+        with contextlib.suppress(Exception):
+            async with asyncio.timeout(20):
+                await handle.execute_update(  # pyright: ignore[reportUnknownMemberType]
+                    InvoiceWorkflow.review,
+                    review,
+                )
+
+    async def _drive_workflow(self, run: _Run) -> None:
+        """Until every delivery is finished or unresolved, with a person who answers reviews.
+
+        The person rejects, so that "waiting for a person" becomes a row in our database. In
+        the cells about waiting the person first approves the first delivery.
+        """
+        await self._start(run, run.invoice, f"{self.name}-{run.invoice.number}")
+        approved = False
+        deadline = time.monotonic() + STUCK_AFTER
+        while time.monotonic() < deadline:
+            await asyncio.sleep(0.15)
+            await self._supervise(run)
+            strike = run.plan.strike
+            struck = (self.directory / probe.STRUCK).exists()
+            if strike and strike.action == "deliver" and struck and not run.delivered:
+                await self._interfere(run)
+                continue
+            states = [await self._state(handle) for _, handle in run.deliveries]
+            # The probe holds the first delivery until the copy has started, or until the
+            # rival has gone as far as it goes on its own: the worst moment for the two.
+            rival_busy = run.rival is not None and run.delivered and states[-1] == "busy"
+            if run.delivered and not rival_busy:
+                (self.directory / probe.DELIVERED).touch()
+            if run.plan.action == "cancel" and run.delivered and len(run.deliveries) == 1:
+                if states == ["closed"]:
+                    again = f"{run.deliveries[0][1].id}-again"
+                    await self._start(run, run.invoice, again)
+                continue
+            if all(state in ("closed", "unresolved") for state in states):
+                if run.plan.harness == "finished" and not run.delivered:
+                    await self._interfere(run)
+                    continue
+                return
+            for position, ((_, handle), state) in enumerate(
+                zip(run.deliveries, states, strict=True)
+            ):
+                if state != "waiting":
+                    continue
+                if run.plan.harness == "waiting" and not run.struck_by_harness:
+                    run.struck_by_harness = True
+                    if run.plan.action == "kill":
+                        await self._harness_kill(run)
+                    else:
+                        await self._interfere(run)
+                    break
+                if position == 0 and rival_busy:
+                    continue
+                approve = position == 0 and run.plan.review_first and not approved
+                approved = approved or approve
+                await self._answer(handle, approve)
+        run.stuck = True
+
+    # --- driving the plain loops --------------------------------------------------------------
+
+    async def _sql(self, statement: str, *values: object) -> list[tuple[object, ...]]:
+        async with await AsyncConnection.connect(self.dsn) as connection:
+            cursor = await connection.execute(statement.encode(), values)
+            return await cursor.fetchall() if cursor.description else []
+
+    async def _deliver_job(self, invoice: _Invoice) -> None:
+        await self._sql(
+            "INSERT INTO naive_jobs (document, received_on) VALUES (%s, %s) ON CONFLICT DO NOTHING",
+            invoice.input.document,
+            invoice.input.received_on,
+        )
+
+    async def _drive_loop(self, run: _Run) -> None:
+        await self._deliver_job(run.invoice)
+        deadline = time.monotonic() + STUCK_AFTER
+        while time.monotonic() < deadline:
+            await asyncio.sleep(0.05)
+            await self._supervise(run)
+            strike = run.plan.strike
+            struck = (self.directory / probe.STRUCK).exists()
+            if strike and strike.action == "deliver" and struck and not run.delivered:
+                run.delivered = True
+                await self._deliver_job(run.rival or run.invoice)
+                # The loop does one job at a time: it cannot start this one before it goes on.
+                (self.directory / probe.DELIVERED).touch()
+            open_jobs = await self._sql(
+                "SELECT 1 FROM naive_jobs WHERE status NOT IN ('done', 'failed')"
+            )
+            if open_jobs:
+                continue
+            if run.plan.harness == "finished" and not run.delivered:
+                run.delivered = True
+                await self._deliver_job(run.rival or run.invoice)
+                await asyncio.sleep(0.3)  # a loop that would take it up again has begun to
+                continue
+            # A strike on the last point comes just after the job is marked.
+            await asyncio.sleep(0.3)
+            await self._supervise(run)
+            struck = (self.directory / probe.STRUCK).exists()
+            if strike and strike.action == "deliver" and struck and not run.delivered:
+                continue
+            return
+        run.stuck = True
+
+    # --- judging ------------------------------------------------------------------------------
+
+    async def _late_commits_land(self) -> None:
+        uri = f"file:{self.directory / 'erp.sqlite3'}?mode=ro"
+        async with asyncio.timeout(30):
+            while True:
+                connection = sqlite3.connect(uri, uri=True)
+                try:
+                    (pending,) = connection.execute("SELECT count(*) FROM pending").fetchone()
+                finally:
+                    connection.close()
+                if not pending:
+                    return
+                await asyncio.sleep(0.1)
+
+    async def _books(
+        self, run: _Run, invoice: _Invoice
+    ) -> tuple[Books, list[Event], dict[str, object]]:
+        """What our database says about one invoice of the run."""
+        if run.job.system != "workflow":
+            [(status, sends)] = await self._sql(
+                "SELECT status, sends FROM naive_jobs WHERE document = %s", invoice.input.document
+            )
+            return books_of_job(str(status)), [], {"job": {"status": status, "sends": sends}}
+        postings = await self._sql(
+            "SELECT state, attempt, detail FROM postings WHERE business_key = %s", invoice.key
+        )
+        rows = await self._sql(
+            "SELECT actor, action, data FROM events WHERE workflow_id = ANY(%s) ORDER BY id",
+            [handle.id for of, handle in run.deliveries if of == invoice],
+        )
+        events = [(str(actor), str(action), _object(data)) for actor, action, data in rows]
+        books = books_of_workflow([str(state) for state, _, _ in postings], events)
+        return books, events, {"postings": postings, "events": events}
+
+    async def _ledger(self) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
+        """Close the day, then the journal of that day and the ERP's audit trail."""
+        closed = await self.http.post("/admin/close-day")
+        closed.raise_for_status()
+        day = date.fromisoformat(closed.json()["JOUR"])
+        journal = await self.http.get(f"/api/journal/{day.isoformat()}")
+        journal.raise_for_status()
+        audit = (await self.http.get("/admin/audit")).json()["EVENTS"]
+        return journal.json()["LIGNES"], audit
+
+    async def _judge(self, run: _Run, settled: float) -> Record:
+        await self._late_commits_land()
+        # A copy or a rival that was never delivered has no records.
+        expected = [run.invoice] + ([run.rival] if run.rival and run.delivered else [])
+        books = [await self._books(run, invoice) for invoice in expected]
+        journal, audit = await self._ledger()
+        ledger = [_entry(line) for line in journal]
+        of_invoice = [[e for e in ledger if _is(e, invoice)] for invoice in expected]
+        commits = sum(event["event"] == "commit" for event in audit)
+        if commits != len(ledger) or sum(map(len, of_invoice)) != len(ledger):
+            raise RuntimeError(f"the ledger is not the run's alone: {commits} {journal}")
+        outcomes = [judge(e, b) for e, (b, _, _) in zip(of_invoice, books, strict=True)]
+        allowed = {breach for _, events, _ in books for breach in approved_breaches(events)}
+        accepted = {("CDE-1", "VIS-8"): Decimal(invoices.ACCEPTED)}
+        broken = [b for b in breaches(ledger, accepted) if b not in allowed]
+        sends = sum(
+            e["event"] == "request" and e["method"] == "POST" and e["path"] == "/api/ecritures"
+            for e in audit
+        )
+        record = Record(
+            system=run.job.system,
+            cell=run.job.cell.id,
+            rep=run.job.rep,
+            outcome=outcomes[0],
+            kills=run.kills,
+            struck=self._struck(run, any(e["event"] == "fault" for e in audit)),
+            sends=sends,
+            entries=len(of_invoice[0]),
+            rival=outcomes[1] if len(outcomes) > 1 else None,
+            breaches=broken,
+            settle_s=round(settled, 2),
+            stuck=run.stuck,
+        )
+        bad = (Outcome.DUPLICATE, Outcome.LOST, Outcome.INCONSISTENT)
+        if any(o in bad for o in outcomes) or broken or run.stuck:
+            self.evidence.mkdir(parents=True, exist_ok=True)
+            name = f"{run.job.system}-{run.job.cell.id}-{run.job.rep}".replace("/", "_")
+            rows = {"books": [r for _, _, r in books], "journal": journal, "audit": audit}
+            body = asdict(record) | rows
+            (self.evidence / f"{name}.json").write_text(json.dumps(body, indent=1, default=str))
+        return record
+
+    def _struck(self, run: _Run, fault_taken: bool) -> bool:
+        chosen = run.plan
+        if chosen.reads:
+            return self.proxy.failed > 0
+        if chosen.harness:
+            return run.struck_by_harness or run.delivered
+        if chosen.strike and chosen.strike.action == "kill":
+            return (self.directory / probe.STRUCK).exists() and run.kills > 0
+        if chosen.strike:
+            return run.delivered
+        return fault_taken
+
+
+def _entry(line: dict[str, object]) -> Entry:
+    row = _LINE.validate_python(line)
+    booked = tuple((x.NO_CDE, x.CODE_ART, x.QTE) for x in row.LIGNES)
+    return Entry(row.NO_FACT, row.CODE_FRS, row.MT_TTC, booked)
+
+
+def _is(entry: Entry, invoice: _Invoice) -> bool:
+    return entry.number == invoice.number and entry.total == invoice.total
+
+
+def _object(data: object) -> dict[str, object]:
+    return _OBJECT.validate_python(data)
+
+
+def _environment() -> dict[str, str]:
+    """Without the settings of the developer's shell, and without any model key."""
+    kept = ("BAP_DATABASE_URL", "BAP_TEMPORAL")
+    return {
+        name: value
+        for name, value in os.environ.items()
+        if name in kept or not name.startswith(("BAP_", "ANTHROPIC"))
+    }
+
+
+async def _kill(process: asyncio.subprocess.Process | None) -> None:
+    if process is not None and process.returncode is None:
+        process.kill()
+        await process.wait()

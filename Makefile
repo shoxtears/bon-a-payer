@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down migrate worker lint types test test-services test-chaos ci demo report
+.PHONY: help setup up down migrate worker lint types test test-services test-chaos chaos ci demo report
 
 help: ## List the targets
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -34,6 +34,9 @@ test-services: ## Run the tests that need the compose services (make up first)
 
 test-chaos: ## Run the tests that kill processes
 	.venv/bin/pytest -m chaos
+
+chaos: ## Run the whole fault matrix and write reports/fault_matrix.json (make up first)
+	.venv/bin/python -m chaos run --out reports/fault_matrix.json
 
 ci: lint types test ## Lint, types and tests; needs no key and no Docker
 
