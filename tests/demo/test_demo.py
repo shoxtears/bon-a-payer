@@ -152,6 +152,7 @@ async def demo(tmp_path: Path, erp: Erp, replay: str) -> AsyncIterator[tuple[Con
             demo=True,
         )
         await seed._set_up(context, FIXTURES)  # pyright: ignore[reportPrivateUsage]
+        env = environment(
             tmp_path / "unused",
             BAP_DEMO="1",
             BAP_DATABASE_URL=database.dsn,
