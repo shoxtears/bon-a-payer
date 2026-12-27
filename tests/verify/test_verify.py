@@ -4,6 +4,8 @@ import re
 from datetime import date
 from decimal import Decimal
 
+import pytest
+
 from bap.contracts import (
     Adjustment,
     AdjustmentKind,
@@ -16,6 +18,7 @@ from bap.contracts import (
     PartyFields,
     Records,
     SupplierRecord,
+    VatRow,
 )
 from bap.read.page import Page, Word
 from bap.verify import verify
@@ -299,3 +302,16 @@ def test_a_house_number_beside_the_word_order_is_no_order_number() -> None:
     page = INVOICE.replace("CMD-4411", "129 impasse des Tanneurs")
 
     assert "order_references.0" not in judge(reading(order_references=()), page)
+
+
+@pytest.mark.parametrize("digits", [20, 30, 40])
+def test_very_long_numbers_on_the_page_are_judged(digits: int) -> None:
+    long = "9" * digits
+    page = INVOICE + f"TVA 20 % / {long} 5,00\n"
+    huge = InvoiceLine(quantity=number(long), unit_price=number(long), net=number("5.00"))
+    row = VatRow(rate=number("20"), base=number(long), tax=number("5.00"))
+
+    found = judge(reading(lines=(huge,), vat_table=(row,)), page)
+
+    # Above 30 digits a printed number is not read, so the row cannot confirm it.
+    assert found["vat_table.0.base"] is (OK if digits <= 30 else MISSING)
