@@ -1,7 +1,7 @@
 {
  "note": "For the demo only: made by bap.risk.calibrate.dial from the dev set, which also picked the starting thresholds. It certifies nothing about other invoices.",
  "release": {
-  "code": "fe737e748029e62cd27c38e1b45cd8d92d77aa7300242717dbca6ad263f41edd",
+  "code": "ec8c7a7217f35331cd3d37524dfd99bed6644e3ffc90c452737c582cfcc90db1",
   "files": {
    "contracts.py": "4ae924ec838de4da171b39faa166604e1111638692cc6c0ac6b57077e38bd8b3",
    "db/__init__.py": "300024021c075f6fcd50c6ed88bacf39c9480b00fb9828b051f661c2add73b94",
@@ -9,7 +9,7 @@
    "db/migrations/001_workflow.sql": "ad57ab7adbc66b7ee53c748d2dcc03712f6887ce58bc81403a4ebaf3ec82f913",
    "db/migrations/002_interface.sql": "7a62a5cf73308724a714748fed5a4b0cf972409583275c2c9890a849236c6ba0",
    "db/migrations/003_reservations.sql": "7b66ea92c021a2c959a5777c333ec1b8b0197119e4ce4b1aeb7a0bd27d0fb570",
-   "db/store.py": "a6992760625eb9e236f958dcef27a3824be68ac04faee30937b4cb36966232b7",
+   "db/store.py": "25400760f617f1e11e80ad1db591d52048198da062854d455a9ce57408034c8d",
    "erp_client.py": "708545794e3ad388658ddcbc0833546dc67f6186ad35d4013647719d1fa88a6a",
    "extract/__init__.py": "f84a334eadccf007a8787e7f5d5d0d562afe28a3857dd2af38fcab4d826f5ef9",
    "extract/arms.py": "4965beee1338bce2979286278266718c4c61a4c32d250ebdc0b1437a1cb26131",
@@ -69,13 +69,13 @@
    "workflow/__init__.py": "3648a238ab5342e0c666ac83d02ce50797dcc5003d7110fdcb0575891ee0fc45",
    "workflow/activities.py": "01d0c64ff157839bcdcd5658fbf8f65431fdcae7128260d3e8b0b6ac8522df88",
    "workflow/allocate.py": "973e98e38408e8dd279bf7d409f674a5636df0b7011b566d37898c95311b04b6",
-   "workflow/documents.py": "98270368002b0ce7302b1cc443524336ee4e9f6b5968db27626105d53f1a92fb",
+   "workflow/documents.py": "55e584470384c4b2a45ab4a02e02e760cd0f71e2667cac68e28812898060091d",
    "workflow/models.py": "1910d9dbb65beb71f29c6a5e2808129b4829916088158e6f7342622dcd0c9499",
    "workflow/posting.py": "90e2cbde24666585fc3d763a2b2e0d780a5f9bcb381760919312c62a39c7406c",
    "workflow/posting_activities.py": "0a270084001bdd8f65ea7ac4ed77f89bdc0564ab69d27db502624a6c3a08c980",
    "workflow/probes.py": "0fc634f718def1df4f8caa20842be68ca14d6823c26a8cdfa3c57e49cde78c5a",
    "workflow/steps.py": "7f14fb4b15a11da34c71079a92e816e96cf17599a77aa6696d23f16004793ed7",
-   "workflow/worker.py": "7f9074bf966d9cdd5a0c7fde0ff4e9083453a45bda9dabc5048f4998aad28cc6",
+   "workflow/worker.py": "a03490a6f7417b4d169e778b15467ef676757ddfdaf63cb53a6611d8f92e40c3",
    "workflow/workflow.py": "94b4f9862738307fc2c8f467a23e05cb4b67358feb59dd075c0fa7ae5896c703"
   },
   "prompts": {
