@@ -33,6 +33,8 @@ from bap.contracts import (
 )
 
 DEFAULT_URL = "http://127.0.0.1:8201"
+REFUSALS = frozenset({"FRS_BLOQUE"})
+"""The codes under which the ERP books nothing (``services/erp/README.md``)."""
 UNITS: dict[Unit, Literal["PCE", "KG", "L", "M"]] = {
     Unit.PIECE: "PCE",
     Unit.KILOGRAM: "KG",
@@ -406,6 +408,7 @@ class _Booked(BaseModel):
 
 
 class _Refusal(BaseModel):
+    CODE_ERR: str
     MOTIF: str
 
 
@@ -493,11 +496,10 @@ class ErpClient:
         try:
             response = await self._http.post("/api/ecritures", json=body)
             if response.status_code == 422:
-                try:
-                    reason = _Refusal.model_validate_json(response.content).MOTIF
-                except ValidationError:
-                    reason = response.text
-                raise PostingRejected(reason)
+                # Only a documented code says that nothing was booked.
+                refusal = _Refusal.model_validate_json(response.content)
+                if refusal.CODE_ERR in REFUSALS:
+                    raise PostingRejected(refusal.MOTIF)
             response.raise_for_status()
             return _Booked.model_validate_json(response.content).NO_ECR
         except (httpx.HTTPError, ValidationError) as error:

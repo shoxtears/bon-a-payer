@@ -35,6 +35,18 @@ amounts are decimal strings. Lists come in pages of 50 (`PAGE`, `NB_PAGES`).
 - Lines (`LIGNES`) are optional in a booking. An invoice booked without them adds nothing to the
   billed quantities of an order.
 
+### Refusals
+
+`POST /api/ecritures` answers 422 with `CODE_ERR` and `MOTIF` when it refuses an invoice. The
+codes are:
+
+| `CODE_ERR` | Meaning |
+| --- | --- |
+| `FRS_BLOQUE` | The supplier account is blocked. |
+
+The ERP books nothing when it answers 422 with one of these codes. Any other answer says nothing
+about whether the invoice was booked.
+
 ### Lost responses
 
 A booking whose response was lost can still appear up to `BAP_ERP_COMMIT_DELAY` seconds later
@@ -52,7 +64,7 @@ journal of a closed day is therefore authoritative.
 
 - `POST /admin/faults` `{"reference", "kind", "delay"}` queues a fault for the next booking with
   that reference. Kinds: `none`, `drop_response`, `late_commit`, `lost_request`,
-  `error_500_before`, `error_500_after`, `timeout`, `timeout_no_commit`, `reject`. `delay` is in
+  `error_500_before`, `error_500_after`, `timeout`, `timeout_no_commit`, `reject`, `error_422_after`. `delay` is in
   seconds: for `late_commit` it defaults to the commit delay, for the timeouts to 60.
 - `POST /admin/load` adds a world to the books. `POST /admin/reset` empties everything.
 - `POST /admin/close-day` returns the day it closed.

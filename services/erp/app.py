@@ -46,6 +46,7 @@ class Fault(BaseModel):
         "timeout",
         "timeout_no_commit",
         "reject",
+        "error_422_after",
     ]
     delay: float | None = Field(default=None, ge=0)
 
@@ -161,6 +162,9 @@ class Erp:
                 return _HangUp()
             case "error_500_after":
                 return _server_error()
+            case "error_422_after":
+                reason = {"CODE_ERR": "ERR_INTERNE", "MOTIF": "internal error"}
+                return JSONResponse(reason, status_code=422)
             case "timeout":
                 await asyncio.sleep(FAR_TOO_LATE if delay is None else delay)
             case _:
