@@ -46,6 +46,7 @@ MAX_TURNS = 30
 MAX_OUTPUT_TOKENS = 4096
 WALL_SECONDS = 150.0
 OUT_OF_TOKENS = "output token maximum"
+REFUSED_READS = "refused-reads.jsonl"
 BUDGET_USD = {HAIKU: 0.03, "claude-sonnet-5-6": 0.20}
 
 SYSTEM_PROMPT = """\
@@ -104,6 +105,8 @@ class Recording(Model):
     prompt_sha256: str
     answer: str
     tool_calls: tuple[ToolCall, ...] = ()
+    refused_reads: tuple[ToolCall, ...] = ()
+    """Calls that asked for another supplier than the invoice's, as the server noted them."""
     turns: int = 0
     cost_usd: Decimal = Decimal(0)
     """The CLI's own estimate."""
@@ -154,7 +157,12 @@ def prompt_of(doc: InvoiceDoc, supplier_id: str, delivery: Delivery) -> str:
 
 
 def agent_options(
-    erp_db: Path, script: Path, workdir: Path, env: dict[str, str], model: str
+    erp_db: Path,
+    supplier_id: str,
+    script: Path,
+    workdir: Path,
+    env: dict[str, str],
+    model: str,
 ) -> ClaudeAgentOptions:
     return ClaudeAgentOptions(
         cli_path=script,
@@ -170,7 +178,12 @@ def agent_options(
                 "type": "stdio",
                 "command": sys.executable,
                 "args": ["-m", "services.erp.mcp_server"],
-                "env": {"BAP_ERP_DB": str(erp_db.resolve()), "PYTHONPATH": str(ROOT)},
+                "env": {
+                    "BAP_ERP_DB": str(erp_db.resolve()),
+                    "BAP_SUPPLIER_ID": supplier_id,
+                    "BAP_REFUSED_READS": str(workdir.resolve() / REFUSED_READS),
+                    "PYTHONPATH": str(ROOT),
+                },
             }
         },
         strict_mcp_config=True,
@@ -184,9 +197,19 @@ def agent_options(
     )
 
 
+def _refused_reads(workdir: Path) -> tuple[ToolCall, ...]:
+    noted = workdir / REFUSED_READS
+    if not noted.exists():
+        return ()
+    calls = (ToolCall.model_validate_json(line) for line in noted.read_text().splitlines())
+    # the same names as in ``tool_calls``
+    return tuple(ToolCall(name=f"mcp__erp__{c.name}", input=c.input) for c in calls)
+
+
 async def _run(
     prompt: str,
     erp_db: Path,
+    supplier_id: str,
     model: str,
     base_url: str,
     label: str,
@@ -200,7 +223,7 @@ async def _run(
     error: str | None = None
     started = time.monotonic()
     with launcher(workdir, cli, env) as script:
-        options = agent_options(erp_db, script, workdir, env, model)
+        options = agent_options(erp_db, supplier_id, script, workdir, env, model)
         try:
             async with asyncio.timeout(WALL_SECONDS):
                 async for message in query(prompt=prompt, options=options):
@@ -234,6 +257,7 @@ async def _run(
         prompt_sha256=_digest(prompt),
         answer=(result.result or "") if result else "",
         tool_calls=tuple(calls),
+        refused_reads=_refused_reads(workdir),
         turns=result.num_turns if result else 0,
         cost_usd=Decimal(str(cost or 0)),
         latency_seconds=round(time.monotonic() - started, 2),
@@ -381,10 +405,11 @@ async def agent(
         if run.prompt_sha256 != _digest(prompt):
             raise ValueError(f"{replay.name} was recorded for another prompt")
     elif workdir is not None:
-        run = await _run(prompt, erp_db, model, base_url, label, workdir, cli)
+        run = await _run(prompt, erp_db, supplier_id, model, base_url, label, workdir, cli)
     else:
         with tempfile.TemporaryDirectory(prefix="bap-orders-") as folder:
-            run = await _run(prompt, erp_db, model, base_url, label, Path(folder), cli)
+            folder_path = Path(folder)
+            run = await _run(prompt, erp_db, supplier_id, model, base_url, label, folder_path, cli)
     if record is not None:
         record.parent.mkdir(parents=True, exist_ok=True)
         record.write_text(run.model_dump_json(indent=1) + "\n")

@@ -10,8 +10,10 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from claude_agent_sdk import ClaudeAgentOptions, ResultMessage
 from fastmcp import Client
 from fastmcp.client.transports import StdioTransport
+from fastmcp.exceptions import ToolError
 from orders_worlds import SUPPLIER, books, invoice, order, receipt
 
 from bap.contracts import OrderStatus, Records
@@ -149,24 +151,14 @@ async def test_invoice_text_cannot_close_the_data_block() -> None:
 
 async def test_agent_cannot_write(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     db = erp_database(tmp_path / "erp.sqlite3")
-    options = agent_options(db, tmp_path / "claude", tmp_path, {}, "claude-haiku-5-5")
+    options = agent_options(db, SUPPLIER, tmp_path / "claude", tmp_path, {}, "claude-haiku-5-5")
     assert options.tools == []
     assert set(options.allowed_tools) == set(TOOLS)
     assert options.strict_mcp_config
     assert options.setting_sources == []
-    servers = options.mcp_servers
-    assert isinstance(servers, dict)
-    assert list(servers) == ["erp"]
-    server = servers["erp"]
-    assert server.get("type") == "stdio"
-    transport = StdioTransport(
-        server["command"],  # pyright: ignore[reportTypedDictNotRequiredAccess]
-        server.get("args", []),  # pyright: ignore
-        env={**os.environ, **server.get("env", {})},  # pyright: ignore
-        cwd=str(tmp_path),
-        keep_alive=False,
-    )
-    async with Client(transport) as client:
+    assert isinstance(options.mcp_servers, dict)
+    assert list(options.mcp_servers) == ["erp"]
+    async with server_of(options, tmp_path) as client:
         names = {f"mcp__erp__{tool.name}" for tool in await client.list_tools()}
     assert names == set(TOOLS)
     monkeypatch.setenv("BAP_ERP_DB", str(db))
@@ -210,3 +202,50 @@ async def test_running_out_of_output_tokens_is_an_abstention(
     db = erp_database(tmp_path / "erp.sqlite3")
     proposal = await agent(DOC, SUPPLIER, db)
     assert (proposal.order_numbers, proposal.evidence) == ((), ("output token limit",))
+
+
+def server_of(options: ClaudeAgentOptions, cwd: Path) -> Client[StdioTransport]:
+    """The ERP server, started as the CLI would start it from these options."""
+    assert isinstance(options.mcp_servers, dict)
+    server = options.mcp_servers["erp"]
+    assert server.get("type") == "stdio"
+    transport = StdioTransport(
+        server["command"],  # pyright: ignore
+        server.get("args", []),  # pyright: ignore
+        env={**os.environ, **server.get("env", {})},  # pyright: ignore
+        cwd=str(cwd),
+        keep_alive=False,
+    )
+    return Client(transport)
+
+
+async def test_a_refused_read_appears_in_the_recording(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def nosy(*, prompt: str, options: ClaudeAgentOptions) -> AsyncIterator[object]:
+        async with server_of(options, tmp_path) as client:
+            await client.call_tool("get_order", {"number": "CDE-1"})
+            with pytest.raises(ToolError):
+                await client.call_tool("get_order", {"number": "CDE-3"})
+        yield ResultMessage(
+            subtype="success",
+            duration_ms=1,
+            duration_api_ms=1,
+            is_error=False,
+            num_turns=3,
+            session_id="s",
+            result=answer("CDE-1"),
+        )
+
+    monkeypatch.setattr(sys.modules["bap.orders.agent"], "query", nosy)
+    db = erp_database(tmp_path / "erp.sqlite3")
+    file = tmp_path / "run.json"
+    proposal = await agent(DOC, SUPPLIER, db, record=file)
+    assert proposal.order_numbers == ("CDE-1",)
+    run = Recording.model_validate_json(file.read_bytes())
+    assert run.refused_reads == (ToolCall(name=TOOLS[1], input={"number": "CDE-3"}),)
+
+
+def test_a_recording_without_the_list_still_loads() -> None:
+    old = '{"model": "m", "prompt_sha256": "0", "answer": ""}'
+    assert Recording.model_validate_json(old).refused_reads == ()

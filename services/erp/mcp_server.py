@@ -1,8 +1,11 @@
 """``python -m services.erp.mcp_server``: read-only tools for the agent that looks for orders.
 
-The database is opened read-only, so no tool can change the books.
+The database is opened read-only, so no tool can change the books. A run reads one supplier,
+``BAP_SUPPLIER_ID``: a text on an invoice must not bring another one's records into the model's
+context. Each refused read is appended to ``BAP_REFUSED_READS``, which no tool reads.
 """
 
+import json
 import os
 from collections.abc import Generator
 from contextlib import contextmanager
@@ -35,6 +38,15 @@ def _books() -> Generator[Store]:
         yield store
     finally:
         store.close()
+
+
+def _is_bound(supplier_id: str) -> bool:
+    return supplier_id == os.environ["BAP_SUPPLIER_ID"]
+
+
+def _note_refusal(tool: str, **arguments: str) -> None:
+    with open(os.environ["BAP_REFUSED_READS"], "a", encoding="utf-8") as file:
+        file.write(json.dumps({"name": tool, "input": arguments}) + "\n")
 
 
 def _iso(day: str) -> str:
@@ -74,6 +86,9 @@ def search_open_orders(
     ``amount`` is the net value of the ordered quantities, at the catalogue price for call-off
     lines. An order whose amount is unknown (null) passes the amount filters.
     """
+    if not _is_bound(supplier_id):
+        _note_refusal("search_open_orders", supplier_id=supplier_id[:MAX_TEXT])
+        raise ToolError(f"no supplier {supplier_id[:MAX_TEXT]}")
     with _books() as store:
         catalogue = store.articles(supplier_id)
         orders = store.orders(supplier_id)
@@ -109,6 +124,9 @@ def get_order(number: str) -> dict[str, object]:
     """One order with its lines, goods receipts and the quantity already billed per article."""
     with _books() as store:
         order = store.order(number)
+        if order is not None and not _is_bound(order.CODE_FRS):
+            _note_refusal("get_order", number=number[:MAX_TEXT])
+            order = None  # answered as a number that does not exist
         if order is None:
             raise ToolError(f"no order {number[:MAX_TEXT]}")
         receipts = store.receipts(number)
@@ -153,6 +171,9 @@ def get_order(number: str) -> dict[str, object]:
 @mcp.tool(annotations=READ_ONLY)
 def get_supplier(supplier_id: str) -> dict[str, object]:
     """Name and identifiers of one supplier."""
+    if not _is_bound(supplier_id):
+        _note_refusal("get_supplier", supplier_id=supplier_id[:MAX_TEXT])
+        raise ToolError(f"no supplier {supplier_id[:MAX_TEXT]}")
     with _books() as store:
         supplier = store.supplier(supplier_id)
     if supplier is None:
@@ -167,4 +188,6 @@ def get_supplier(supplier_id: str) -> dict[str, object]:
 
 
 if __name__ == "__main__":
+    if unset := [n for n in ("BAP_SUPPLIER_ID", "BAP_REFUSED_READS") if not os.environ.get(n)]:
+        raise SystemExit(f"set {' and '.join(unset)}: a run reads one supplier only")
     mcp.run("stdio", show_banner=False)
