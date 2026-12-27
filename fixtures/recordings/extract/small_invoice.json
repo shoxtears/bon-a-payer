@@ -1,0 +1,29 @@
+{
+ "id": "msg_011CiRjPwhDVKth1U5kdwqgk",
+ "content": [
+  {
+   "text": "{\"no\":\"FA-0042\",\"date\":\"3 mars 2026\",\"cur\":\"€\",\"s\":{\"n\":\"Atelier Exemple SARL\",\"siren\":\"123456782\",\"siret\":\"\",\"vat\":\"FR32123456782\"},\"b\":{\"n\":\"Maison Vasseur\",\"siren\":\"\",\"siret\":\"\",\"vat\":\"\"},\"po\":[\"BC-7788\"],\"l\":[{\"a\":\"AB-12\",\"d\":\"Farine de seigle\",\"q\":\"12,5\",\"u\":\"kg\",\"p\":\"2,40 €\",\"v\":\"5,5 %\",\"t\":\"30,00 €\",\"o\":\"\"}],\"adj\":[],\"vt\":[{\"r\":\"5,5 %\",\"b\":\"30,00 €\",\"t\":\"1,65 €\"}],\"net\":\"30,00 €\",\"tax\":\"1,65 €\",\"gross\":\"31,65 €\",\"iban\":[\"FR76 3000 6000 0112 3456 7890 189\"]}",
+   "type": "text"
+  }
+ ],
+ "model": "claude-haiku-5-5",
+ "role": "assistant",
+ "stop_reason": "end_turn",
+ "type": "message",
+ "usage": {
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 0,
+  "inference_geo": "global",
+  "input_tokens": 2545,
+  "output_tokens": 285,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "service_tier": "standard",
+  "speed": "standard"
+ }
+}
