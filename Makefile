@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down migrate worker lint types test test-services test-chaos upgrade-demo chaos ci gate demo demo-down report ui ui-test
+.PHONY: help setup up down migrate worker lint types test test-services test-chaos upgrade-demo chaos ci gate demo demo-down report ui ui-test deploy-check deploy-local deploy-local-down
 
 help: ## List the targets
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -68,3 +68,34 @@ ui: ## Run the interface on port 3200 against the API on port 8200
 
 ui-test: ## Lint, types and browser tests of the interface against its stub API
 	cd ui && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test
+
+KIND_DIR := $(CURDIR)/var/kind
+TERRAFORM := terraform -chdir=deploy/terraform/local
+CHART := deploy/helm/bon-a-payer
+KUBECONFORM := kubeconform -strict -summary -kubernetes-version 1.37.0
+# Name of a Secret with the API key in the namespace bap (docs/DEPLOY.md). Empty: replay only.
+KEY_SECRET ?=
+
+# Whatever a tool would read or write by default is inside var/, not in ~/.kube.
+deploy-local deploy-local-down: export KUBECONFIG := $(KIND_DIR)/kubeconfig
+deploy-local deploy-local-down: export KUBECACHEDIR := $(KIND_DIR)/cache
+
+deploy-check: ## Check the chart and the Terraform without a cluster
+	helm lint --strict $(CHART)
+	helm template bap $(CHART) --namespace bap | $(KUBECONFORM)
+	helm template bap $(CHART) --namespace bap --set ui.enabled=true --set gateway.keySecret=k | $(KUBECONFORM)
+	$(TERRAFORM) fmt -check -diff
+	$(TERRAFORM) init -backend=false -input=false -lockfile=readonly
+	$(TERRAFORM) validate
+
+deploy-local: ## Build the image, make the kind cluster bap, install the chart, run the smoke test
+	docker build --provenance=false --tag bap-demo .
+	tag=$$(docker image inspect --format '{{.Id}}' bap-demo | cut -c8-19) && \
+		docker tag bap-demo "bap-demo:$$tag" && \
+		$(TERRAFORM) init -input=false -lockfile=readonly && \
+		$(TERRAFORM) apply -input=false -auto-approve -var image_tag="$$tag" -var gateway_key_secret="$(KEY_SECRET)"
+	.venv/bin/python -m deploy.smoke --kubeconfig $(KIND_DIR)/kubeconfig
+
+deploy-local-down: ## Delete the chart and the cluster bap
+	$(TERRAFORM) init -input=false -lockfile=readonly
+	$(TERRAFORM) destroy -input=false -auto-approve -var image_tag=none

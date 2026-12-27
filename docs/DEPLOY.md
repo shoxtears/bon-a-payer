@@ -1,0 +1,103 @@
+# Deployment
+
+This runs the demo on a Kubernetes cluster on your own machine. It is for showing and testing the
+system. It is not a production setup.
+
+## Run
+
+You need Docker with 8 GB, `terraform` 1.9 or later, `kind` 0.33, `kubectl`, and the environment
+of `make setup`. `make deploy-check` also needs `helm` and `kubeconform`. Stop the compose services
+of this project first, so that the cluster has the memory.
+
+```
+make deploy-local        # build the image, make the cluster bap, install the chart, smoke test
+make deploy-local-down   # delete the chart and the cluster
+make deploy-check        # check the chart and the Terraform without a cluster
+```
+
+The cluster has its own kubeconfig, `var/kind/kubeconfig`. Your `~/.kube/config` is not used.
+
+```
+export KUBECONFIG=$PWD/var/kind/kubeconfig
+kubectl -n bap get pods
+kubectl -n bap port-forward deployment/api 8200:8200    # http://127.0.0.1:8200/api/docs
+```
+
+The smoke test (`deploy/smoke.py`) checks four things:
+
+1. A connection that no rule allows (API to gateway) is refused.
+2. The demo's books load and its invoices are sent.
+3. An invoice uploaded through the API is posted, and the ledger holds one entry for it.
+4. The worker pod is deleted while it posts a second invoice. The ledger holds one entry.
+
+Each run uses two of the six spare invoices. After three runs, start over with
+`make deploy-local-down`.
+
+## The API key
+
+Without a key the gateway replays recorded model answers, and no pod may leave the cluster. To let
+the gateway call the model, make a Secret yourself after the first `make deploy-local`. Its file has
+one line, `ANTHROPIC_API_KEY=...`, and nothing else.
+
+```
+kubectl --kubeconfig var/kind/kubeconfig -n bap create secret generic bap-api-key \
+  --from-file=env=/path/to/that/file
+make deploy-local KEY_SECRET=bap-api-key
+```
+
+Every model call then costs money, those of the smoke test included. Give `KEY_SECRET` on every
+later `make deploy-local`; without it the gateway goes back to replay. `deploy-local-down` deletes
+the Secret with the cluster.
+
+## What is in the cluster
+
+| Pod | What it does | May call |
+| --- | --- | --- |
+| api | API, and the interface when `ui.enabled` | Postgres, Temporal, ERP |
+| worker | the invoice workflow | Postgres, Temporal, ERP, gateway |
+| erp | stand-in ERP | nothing |
+| gateway | holds the key, caps the spend | port 443 on public addresses, only with a key |
+| migrate | applies the database migrations once per release | Postgres |
+| postgres | database | nothing |
+| temporal | development server | nothing |
+
+The interface is off (`ui.enabled: false`) until its image `bap-ui` exists.
+
+## Security, and where it stops
+
+- The ERP and the gateway have **no login**. In their own pods they listen on all addresses
+  (`BAP_ERP_LISTEN`, `BAP_GATEWAY_LISTEN`), and the NetworkPolicy is what protects them. kind's
+  network plugin enforces it. A cluster whose plugin ignores NetworkPolicy leaves both open.
+- A NetworkPolicy sees ports, not paths. The API may reach the ERP to read the ledger, and so it
+  could reach the write route and, in the demo, the admin routes. Only the worker books.
+- The ERP and the gateway answer only to the Host `127.0.0.1` or `localhost`. The API and worker
+  pods therefore call them on their own loopback address, where a small forwarder
+  (`files/forward.py`) passes the connection to the other pod.
+- The API has no login either. It listens on the loopback address of its pod and has no Service.
+  Reach it with `kubectl port-forward`.
+- "Out of the cluster" is written as port 443 on any public address. A NetworkPolicy cannot name
+  `api.anthropic.com`.
+- The database password is a fixed local default in `values.yaml`.
+- Pods run without root, with a read-only root file system, no capabilities and no service account
+  token.
+
+## What a real deployment replaces
+
+| Here | There |
+| --- | --- |
+| Postgres in one pod | managed Postgres with backups |
+| Temporal development server | Temporal Cloud or an operated cluster |
+| documents on a volume that api and worker share (one node only) | object storage |
+| stand-in ERP | the company's ERP, behind its own login |
+| gateway's spend ledger in SQLite | a shared store, so that more than one gateway can run |
+| images loaded into kind | a registry, images named by digest |
+| Secrets made by hand, a default password | a secret manager |
+| port-forward, no login | ingress with TLS and an authenticating proxy that sets `X-User` |
+| egress to any public address | an egress proxy or a policy by host name |
+| demo mode and its certificate | `BAP_DEMO` off and a calibration made for the software that runs |
+
+The demo certificate certifies nothing about real invoices.
+
+The worker does not handle `SIGTERM`. Kubernetes stops it after the grace period of 30 seconds, and
+until then it may take new work. A posting that is cut off is found again in the ERP, and the smoke
+test proves that path. A production worker should still drain before it exits.
