@@ -20,7 +20,7 @@ from pydantic import JsonValue, TypeAdapter
 
 from bap.contracts import BindingStatus, Field, FieldBinding, FileFormat, History, InvoiceDoc, Model
 from bap.eval import data, fields
-from bap.eval.arms import cached_words
+from bap.eval.arms import ARMS, cached_words
 from bap.read.page import Page
 from bap.verify import verify
 
@@ -31,6 +31,10 @@ REPORT = Path("reports/binding.json")
 RANGES = {"0..499": range(500), "500..799": range(500, 800), "800..999": range(800, 1000)}
 MODEL = "claude-haiku-5-5"
 BARS = {"errors_caught": 0.8, "clean_flagged": 0.05}
+# The extraction runs of dev. Other files in ``runs/`` hold other things than readings.
+_RUN = re.compile(
+    rf"(?:dev-final|dev500|best500|dev-0-32)-(?:{'|'.join(map(re.escape, ARMS))})\b.*"
+)
 _WRONG = (fields.Outcome.WRONG, fields.Outcome.MISSED, fields.Outcome.INVENTED)
 
 
@@ -81,8 +85,8 @@ def runs(folder: Path = RUNS) -> tuple[dict[str, dict[int, InvoiceDoc]], list[st
             for stem in ("dev500", "best500")
             for arm in ("llm-text", "llm-vision")
         ]
-    paths = sorted(p for p in folder.glob("*.jsonl.gz") if p.name.startswith(("dev", "best")))
-    found = {p.name.removesuffix(".jsonl.gz"): dict(readings(p)) for p in paths}
+    paths = {p.name.removesuffix(".jsonl.gz"): p for p in sorted(folder.glob("*.jsonl.gz"))}
+    found = {name: dict(readings(p)) for name, p in paths.items() if _RUN.fullmatch(name)}
     return found, [name for name in names if name in found]
 
 
