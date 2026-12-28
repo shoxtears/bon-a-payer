@@ -321,7 +321,10 @@ def main(argv: Sequence[str] | None = None) -> None:
     failed = False
     if not args.rehearsal:
         print("version 1, computed by its frozen source:", flush=True)
-        failed = v1.gate(Path()) != 0
+        try:
+            failed = v1.gate(Path()) != 0
+        except freeze.Refused as refused:
+            parser.exit(1, f"{refused}\n")
     print("version 2:")
     checked = check(results.area_of(2, args.rehearsal))
     print(f"computed again from the rows and equal: {', '.join(checked.same) or 'none'}")

@@ -461,3 +461,44 @@ def test_reissue_refuses_rows_that_were_not_calibrated_on(
 
     with pytest.raises(freeze.Refused, match="not those that were calibrated on"):
         confirm.reissue(area, "read the diff")
+
+
+# --- version 2 -----------------------------------------------------------------------------------
+
+
+def kind_row(number: int, kind: str, *, approved: bool = False) -> results.InvoiceRow:
+    return row(number, vetoed=not approved).model_copy(update={"tags": (f"problem:{kind}",)})
+
+
+@pytest.mark.parametrize(
+    ("approved", "threshold", "verdict"),
+    [(0, 0, "supported"), (30, 0, "not supported"), (0, None, "insufficient evidence")],
+)
+def test_h8_bounds_the_approved_share_of_the_unseen_kinds(
+    approved: int, threshold: int | None, verdict: str
+) -> None:
+    rows = [kind_row(i, f"kind_{i % 5}", approved=i < approved) for i in range(500)]
+
+    found = confirm.h8(RUN, rows, certified(threshold, 0, 0))
+
+    assert found.verdict == verdict
+    assert found.evidence == "new"
+    assert found.all.upper == pytest.approx(upper(found.all.approvals, 500))
+    assert [k.invoices for k in found.by_kind.values()] == [100] * 5
+
+
+def test_the_versions_differ_by_what_is_newly_held_and_newly_approved() -> None:
+    title = CheckResult(name=CheckName.DOCUMENT_TYPE, status=CheckStatus.MISSING, reason="x")
+    old = [row(1), row(2, vetoed=True), row(3)]
+    new = [
+        row(1, vetoed=True).model_copy(update={"checks": (title,)}),
+        row(2),
+        row(3),
+    ]
+
+    found = confirm.changed(old, new, 0, 0)
+
+    assert found.newly_held == 1
+    assert found.newly_held_by_check == {"document_type missing": 1}
+    assert found.newly_held_by_format == {"pdf": 1}
+    assert [n.history_id for n in found.newly_approved] == ["H-2"]

@@ -35,7 +35,10 @@ def frozen_source(root: Path) -> Generator[Path]:
         check=False,
     )
     if done.returncode:
-        raise freeze.Refused(f"the frozen commit {commit[:12]} is not in this repository")
+        raise freeze.Refused(
+            f"the frozen commit {commit[:12]} of version 1 is not in this repository: "
+            "fetch the whole history (fetch-depth: 0 in CI)"
+        )
     with tempfile.TemporaryDirectory() as folder:
         with tarfile.open(fileobj=io.BytesIO(done.stdout)) as archive:
             archive.extractall(folder, filter="data")
