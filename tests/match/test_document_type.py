@@ -29,6 +29,7 @@ def page(headings: str | None, *, scanned: bool = False, **fields: object) -> In
     stated = Field[str]()
     if headings is not None:
         stated = Field[str](value=headings, evidence=(Evidence(source=source, text=headings),))
+    fields.setdefault("number", Field[str](value="F2026/5712"))
     return InvoiceDoc.model_validate({"document_type": stated, **fields})
 
 
@@ -47,8 +48,9 @@ def status(*, of_page: InvoiceDoc | None = None, of_xml: InvoiceDoc | None = Non
         "Facture",
         "FACTURE COMMERCIALE",
         "Facture N° F2026/5712",
-        "Facture n° FAC 26 6121 - Date 9 mars 2026",
-        "Invoice #4411",
+        "Facture n° F 2026 5712 - Date 9 mars 2026",
+        "Facture du 03/03/2026",
+        "Invoice #F2026/5712",
         "VAT Invoice",
         "Facture / Invoice",
     ],
@@ -121,7 +123,11 @@ def test_page_and_xml_both_have_to_say_that_it_is_an_invoice(
 
 
 def charge(label: str | None, *, xpath: str | None = None) -> Adjustment:
-    evidence = () if xpath is None else (Evidence(source=EvidenceSource.XML, text="", xpath=xpath),)
+    evidence = (
+        ()
+        if xpath is None
+        else (Evidence(source=EvidenceSource.XML, text=label or "", xpath=xpath),)
+    )
     return Adjustment(kind=AdjustmentKind.CHARGE, label=Field[str](value=label, evidence=evidence))
 
 
@@ -174,3 +180,50 @@ def test_only_a_confirmed_document_type_can_be_approved(
 def test_a_decision_recorded_before_version_2_still_loads() -> None:
     old = Decision(outcome=Outcome.APPROVE, checks=tuple(results(None)), score=0, threshold=0)
     assert Decision.model_validate_json(old.model_dump_json()) == old
+
+
+@pytest.mark.parametrize(
+    "heading",
+    [
+        "Facture 30 %",
+        "Facture 2/3",
+        "Facture n° PRO F2026/5712",
+        "Facture n° ACPT 30 %",
+        "Facture n° F2026/5713",
+        "Facture F2026/5712 - 30 %",
+        "Facture du 03/03/2026 du 04/04/2026",
+        "Facture 2 avoir 2026",
+    ],
+)
+def test_only_the_number_and_a_date_may_follow_a_title(heading: str) -> None:
+    assert status(of_page=page(heading)) is MISSING
+
+
+def test_a_title_with_a_number_needs_a_number_that_was_read() -> None:
+    assert status(of_page=page("Facture n° F2026/5712", number=Field[str]())) is MISSING
+    assert status(of_page=page("Facture", number=Field[str]())) is CONFIRMED
+
+
+@pytest.mark.parametrize("code", ["FI", "ZZZ"])
+def test_a_reason_code_that_contradicts_the_text_is_missing(code: str) -> None:
+    text = Evidence(
+        source=EvidenceSource.XML, text="Transport", xpath="/a/cbc:AllowanceChargeReason"
+    )
+    stated = Evidence(
+        source=EvidenceSource.XML, text=code, xpath="/a/cbc:AllowanceChargeReasonCode"
+    )
+    adjustment = Adjustment(
+        kind=AdjustmentKind.CHARGE, label=Field(value="Transport", evidence=(text, stated))
+    )
+    assert status(of_xml=xml("380", adjustments=(adjustment,))) is MISSING
+    delivery = stated.model_copy(update={"text": "FC"})
+    adjustment = Adjustment(
+        kind=AdjustmentKind.CHARGE, label=Field(value="Transport", evidence=(text, delivery))
+    )
+    assert status(of_xml=xml("380", adjustments=(adjustment,))) is CONFIRMED
+
+
+def test_an_xml_that_refers_to_an_earlier_invoice_is_missing() -> None:
+    earlier = Field[str](value="F2026/17")
+    assert status(of_xml=xml("380", preceding_invoice=earlier)) is MISSING
+    assert status(of_xml=xml("380", preceding_invoice=Field[str](value=""))) is MISSING
