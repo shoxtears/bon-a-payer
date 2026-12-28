@@ -781,6 +781,38 @@
           }
         }
       }
+    },
+    "/api/demo/walkthrough": {
+      "get": {
+        "tags": [
+          "demo"
+        ],
+        "summary": "Shown Walkthrough",
+        "description": "The recorded run of one lost answer, with the counts of the fault matrix.",
+        "operationId": "walkthrough",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalkthroughView"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1195,6 +1227,16 @@
           "sample_size"
         ],
         "title": "DialStop"
+      },
+      "Ending": {
+        "type": "string",
+        "enum": [
+          "once",
+          "twice",
+          "asked",
+          "missing"
+        ],
+        "title": "Ending"
       },
       "Evidence": {
         "properties": {
@@ -2677,6 +2719,161 @@
           "all"
         ],
         "title": "View"
+      },
+      "WalkColumn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ending": {
+            "$ref": "#/components/schemas/Ending"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/WalkStep"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "ledger": {
+            "items": {
+              "$ref": "#/components/schemas/WalkEntry"
+            },
+            "type": "array",
+            "title": "Ledger"
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict"
+          },
+          "matrix": {
+            "type": "string",
+            "title": "Matrix"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "ending",
+          "steps",
+          "ledger",
+          "verdict",
+          "matrix"
+        ],
+        "title": "WalkColumn"
+      },
+      "WalkEntry": {
+        "properties": {
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "invoice": {
+            "type": "string",
+            "title": "Invoice"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "number",
+          "invoice",
+          "total",
+          "currency"
+        ],
+        "title": "WalkEntry"
+      },
+      "WalkStep": {
+        "properties": {
+          "at": {
+            "type": "number",
+            "title": "At"
+          },
+          "by_erp": {
+            "type": "boolean",
+            "title": "By Erp"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "times": {
+            "type": "integer",
+            "title": "Times",
+            "default": 1
+          },
+          "until": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "at",
+          "by_erp",
+          "text"
+        ],
+        "title": "WalkStep"
+      },
+      "WalkthroughView": {
+        "properties": {
+          "intro": {
+            "type": "string",
+            "title": "Intro"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/WalkColumn"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "search": {
+            "type": "string",
+            "title": "Search"
+          },
+          "ours": {
+            "type": "string",
+            "title": "Ours"
+          },
+          "recorded": {
+            "type": "string",
+            "title": "Recorded"
+          },
+          "counted": {
+            "type": "string",
+            "title": "Counted"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "intro",
+          "columns",
+          "search",
+          "ours",
+          "recorded",
+          "counted"
+        ],
+        "title": "WalkthroughView"
       }
     }
   }
