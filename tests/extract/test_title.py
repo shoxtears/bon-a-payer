@@ -129,3 +129,16 @@ def test_a_scan_may_change_a_character_of_a_whole_name() -> None:
     assert scanned == "Facture"
     assert read(TITLE, misread[1]) == "Facture\nFournitures Vexorwin"
     assert read(TITLE, misread[0]) == "Facture"
+
+
+def test_a_name_that_wraps_over_two_lines_is_no_heading() -> None:
+    name = line(100, ("Fournitures", 40, 15)), line(117, ("Vexorvin SARL", 40, 15))
+    address = line(134, ("30 allée des Frênes", 40, 10))
+    assert read(TITLE, *name, address) == "Facture"
+    avoir = line(100, ("AVOIR", 40, 15)), name[1]
+    assert read(TITLE, *avoir) == "Facture\nAVOIR\nVexorvin SARL"
+
+
+def test_an_identifier_beside_its_label_is_a_value_in_large_text_too() -> None:
+    footer = line(760, ("SIREN:080687692-SIRET:08068769200097-TVA:FR73080687692", 40, 15))
+    assert read(TITLE, footer) == "Facture"
