@@ -185,7 +185,7 @@ with orders found by the order search, if it ran.
 
 | Check | Rules | `failed` when | `missing` when |
 |---|---|---|---|
-| `document_type` | R10 | the document says that it is something else than an ordinary invoice, by the type code in the XML or by the title of the page | it is not certain that it is one: no type code or no title, a title we do not know, an XML and a page that disagree about it, or an extra charge whose label does not name a service that comes with delivered goods |
+| `document_type` | R10 | the document says that it is something else than an ordinary invoice, by the type code in the XML or by the title of the page | it is not certain that it is one: no type code or no title, a title we do not know, an XML and a page of which only one is clear, an XML that refers to an earlier invoice, or an extra charge whose label or reason code does not name a service that comes with delivered goods |
 | `order_link` | R3 | a known order is closed, cancelled or belongs to another supplier; or every stated number is known and an article that was read is on none of these orders | no order is known; or the invoice also states a number that is not on our books and the order search did not replace it; or a line has neither a code nor a description |
 | `receipt` | R4 | an article has no accepted quantity at all | no order is known, or an article cannot be identified on the known orders |
 | `quantity` | R4 | billed now plus billed earlier exceeds the limit | as for `receipt`, or a quantity was not read |
@@ -200,6 +200,10 @@ with orders found by the order search, if it ran.
 `document_type` knows only what an ordinary invoice looks like. It has no list of other kinds of
 document, so a kind that nobody thought of ends with a person as well. It covers a part of R10 and
 no more: an invoice in the usual form can still charge for something that is not owed.
+
+It reads the large text of a page with what stands beside it, and the codes of the XML. A sentence
+in ordinary print, a free note in the XML, and a stamp that is a picture on a page with text are not
+read. If a document says only there that it is no ordinary invoice, it is not noticed.
 
 `xml_matches_page` is `not_applicable` when the file has only a page or only XML. `binding` is
 `not_applicable` when the file has only XML. No other check uses `not_applicable`.

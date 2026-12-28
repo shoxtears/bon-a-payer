@@ -203,6 +203,11 @@ leads the work have not read it. A third agent read the labels against part 1 of
 told only how many it agreed with. First reading, 21 kinds and variations: 13 right, 7 doubtful,
 1 wrong. After a repair: 20 right, 1 not. That one was repaired too and not read again.
 
+**What the check does not read**, known before any figure: a sentence in ordinary print, a free note
+in the XML, and a stamp that is a picture on a page with text. A variant that holds every invoice
+with a sentence it cannot explain was measured on dev and left out: read literally it approves 78 of
+1,000 invoices instead of 755.
+
 **Limits of this evidence.** After the first repair was written, an automatic note of the
 development tool put a summary of the project into the context of the author of the kinds, which
 reports not to have used it. Both authors come from one model family, and a kind that they both
