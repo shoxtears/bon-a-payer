@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "bbfdb127549caa58a817465dad26bcf6f33bd084d01021f5e4dd22623d4ff7d1",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set of orders satisfies the rules. The stated 450O002294 does not exist; the closest is 4500002294, which bills 59.150 (papier cuisson) at 0.68, and its receipts already cover all 25 metres billed on it. Every other candidate order that carries article 59.150 (4500002297, 4500002314, 4500002326) is either fully billed or has too few accepted metres, so the invoice's 25 metres cannot be covered by any set.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° VF26.01267 datée du 23/08/2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27405963"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "450O002294"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002294"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002297"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002318"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002314"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002313"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002326"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002294"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002294"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.00300526",
+ "latency_seconds": 16.87,
+ "error": null
+}

@@ -1,0 +1,42 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "3b2a71f3793a2a82a4f212ad30dc33f87c681b3bef0d93e07c3a9282e302ecf2",
+ "answer": "{\"orders\": [\"CMD/2026/7113\"], \"evidence\": [\"CMD/2026/7113 (stated CMD/2026/8113 does not exist; one-character mistype). Open order of this supplier with the two invoiced articles: DX74611 Coton enduit at 15.13 (6 accepted on BL110464 of 2026-10-22, 6 invoiced, fits); DX27861 Vinaigre de cidre at 3.13 (8 billed + 31.552 invoiced = 39.552, equal to the accepted 8 + 31.552, fits). Unit prices match the order and the receipt date is two days before the invoice date.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24555728"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/8113"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7113"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7110"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7113"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 6,
+ "cost_usd": "0.0016054900000000002",
+ "latency_seconds": 12.12,
+ "error": null
+}

@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "33b6aa3144a9a4724ec9248400c910ad552fc69a7ff0b093685e8627437ac70f",
+ "answer": "{\"orders\": [\"4500003401\"], \"evidence\": [\"Order 4500003401 (open, supplier SUP-29242903) has goods receipt BL224599, which is the delivery note on the invoice. That receipt accepted 20 of NA15995 and 4 of NA88667, matching the invoiced 20 and 4. NA15995 unit price 12.73 matches the order. Accepted 40 of NA15995 minus 20 already billed leaves exactly 20 for this invoice.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29242903"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003425"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003406"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003401"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003395"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003391"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003390"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003386"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0016312649999999998",
+ "latency_seconds": 10.67,
+ "error": null
+}

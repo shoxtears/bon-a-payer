@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1c5aee3d98628afa1e6d599b24b10a192a9fd0ef7f5ca059d0f343964489bd9c",
+ "answer": "```json\n{\"orders\": [\"MV-002099\", \"MV-002111\", \"MV-002118\"], \"evidence\": [\"MV-002099: receipt BL892832 dated 2026-11-11 accepted GD-67951 24 and GD-93392 35; invoice bills 24 and 35, and GD-93392 total 35+15 billed = 50 accepted; prices match.\", \"MV-002111: receipt BL451717 dated 2026-11-11 accepted GD-27977 100, GD-67259 24, GD-86195 3; invoice bills 100, 24 and 3, and GD-86195 total 3+9 billed = 12 accepted; prices match. Stated MV-020111 does not exist; this is the closest order holding the invoice's articles.\", \"MV-002118: receipt BL931092 dated 2026-11-11 accepted GD-30663 50 and GD-27977 40; invoice bills 50 and 40, and GD-27977 total 40+50 billed on BL905049 = 90 accepted, with 50 already billed (50+40 is within the 140 accepted across the set).\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24134956"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002099"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-020111"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002118"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002111"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002106"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002110"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0027642200000000004",
+ "latency_seconds": 17.3,
+ "error": null
+}

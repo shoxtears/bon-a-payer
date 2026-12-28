@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "eb8551ee0f99def3bfc28b9397fc504e43d966dd842ee504549d3c8c1f4447e2",
+ "answer": "{\"orders\": [\"MV-003168\"], \"evidence\": [\"MV-003168 is open for this supplier. Its receipt GR-0012 is dated 2026-08-14, the invoice delivery date. All 8 invoice lines match its accepted quantities exactly (TF95992 20, TF14986 36, TF40741 35, TF68225 8, TF89223 120, TF50001 50, TF86418 24, TF79572 10), and each unit price equals the order price. Remaining capacity covers every line, and no other order is needed to cover TF89223 (120 units), which only this order can supply in full.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27048029"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003178"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003174"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003173"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003168"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003164"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003150"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003149"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003146"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003145"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0032735150000000003",
+ "latency_seconds": 22.32,
+ "error": null
+}

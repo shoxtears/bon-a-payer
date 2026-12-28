@@ -1,0 +1,102 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d136067fc4883c0305bb349b750481c94322167b7c416346ceb388ccba67a164",
+ "answer": "{\"orders\": [\"CMD/2026/2664\", \"CMD/2026/2638\"], \"evidence\": [\"CMD/2026/2664 (stated as CMD/2029/2664, one digit off): supplies BC/47/690 (29 invoiced; 19 billed, 48 accepted), BC/77/905 (16; 4 billed, 20 accepted) and part of BC/11/669 at 0.56. Prices match. Only this order carries BC/47/690 capacity.\", \"CMD/2026/2638: only open order with spare accepted quantity for BC/21/906 (3 accepted, none billed) and holds 24.625 accepted metres of BC/11/669 (none billed). Together with 2664, the BC/11/669 total of 32.057 fits the 49.557 accepted. Receipt GR-0018 matches the invoice quantities and prices.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25136255"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2029/2664"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2664"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2674"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2679"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2671"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2660"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2654"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2649"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2645"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2641"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2638"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2637"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2630"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2626"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 16,
+ "cost_usd": "0.00355815",
+ "latency_seconds": 20.54,
+ "error": null
+}

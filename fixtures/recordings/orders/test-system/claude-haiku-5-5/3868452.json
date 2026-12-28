@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "3c6b397c6be6c2a3745daea15b0462101fee2d62ef2edd4fbf86dbf32c3fe5d6",
+ "answer": "```json\n{\"orders\": [\"CMD/2026/4401\", \"CMD/2026/4395\"], \"evidence\": [\"CMD/2026/4401: receipt BL019773 dated 2026-10-11 accepts 7 of HB/35/490 (21 already billed, so 7 remain for the invoice's 7) and 36 of HB/27/028, which is fully billed already, at the invoice unit price 4.4878.\", \"CMD/2026/4395: receipt BL914583 dated 2026-10-11 accepts 36 of HB/27/028, none billed yet, so the invoice's 36 fit at the same unit price 4.4878.\"], \"confidence\": 0.6, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23868452"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4419"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4416"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4411"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4401"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4399"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4395"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4391"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4379"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4377"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4372"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4365"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4401"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.0040532499999999996",
+ "latency_seconds": 20.55,
+ "error": null
+}

@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "5332d822f1ecea44b5054a2f27dd1a955da08d2e25859a2467c62d6ddba4579c",
+ "answer": "Both orders in this set are open orders of the supplier, and the invoice lines fit within their accepted receipts.\n\n```json\n{\"orders\": [\"4500005179\", \"4500005213\"], \"evidence\": [\"4500005179 (open, 2026-05-24): REF53470 9.74 kg, REF75414 49.8 m and REF14152 36 pcs at the order prices 3.13, 11.50 and 10.77; receipt GR-0019 dated 2026-08-12, the invoice delivery date; nothing billed yet.\", \"4500005213 (open, 2026-07-10): REF73262 15 kg at 39.65, REF27310 48 pcs at 30.81 and REF14152 29 pcs at 12.56, all matching the invoice prices; receipt GR-0016 dated 2026-08-12; REF14152 headroom is 36 accepted minus 7 billed = 29, which covers the invoice quantity exactly.\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20453658"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005179"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005201"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005195"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005180"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005172"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005169"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005163"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005222"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005213"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.004078839999999999",
+ "latency_seconds": 21.47,
+ "error": null
+}

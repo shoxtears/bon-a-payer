@@ -1,0 +1,108 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "5c6c31534c809c5546b0a37f7071f3a0cbe874d9bb5a45846bfe68f476ef1752",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set fits. The invoice bills 34 cornichons (DV/26/454), but the open orders have only 10 units left to bill across all receipts (only BC-2026-4651 has room, via receipt BL923478). The 24-unit line cannot be covered, so no order set satisfies the rules.\"], \"confidence\": 0.9, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 00007669 datée du 11/11/2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nMerci d'avance et cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22818895"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4671"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4667"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4663"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4655"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4651"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4644"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4636"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4630"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4627"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4622"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4618"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4617"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4606"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4600"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4651"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 17,
+ "cost_usd": "0.00490935",
+ "latency_seconds": 24.04,
+ "error": null
+}

@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "18c134a10c5017c4d04cf2588bdf3a3f77fac7333695f5b85470d7c46cd4fffc",
+ "answer": "{\"orders\": [\"BC26-2226\"], \"evidence\": [\"BC26-2026 does not exist; BC26-2226 is the one-digit variant. Its receipt BL681578 is dated 2026-07-15, the invoice delivery date, and accepts exactly 29 x 91210-VE and 20 x 33572-VE. With 67 and 5 already billed, the totals are 96 and 25, equal to accepted. Unit prices 16.44 and 5.94 match the order.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22463345"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2026"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2255"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2238"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2230"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2226"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2220"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2217"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2216"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2212"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.001680585",
+ "latency_seconds": 9.74,
+ "error": null
+}

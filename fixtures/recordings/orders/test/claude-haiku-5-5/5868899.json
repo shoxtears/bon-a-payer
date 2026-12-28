@@ -1,0 +1,102 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "93dc0cf39f2be6b0eee554496202058a99f3c0ab2616e6cc9b31492ef6ba2af3",
+ "answer": "{\"orders\": [\"4500005231\"], \"evidence\": [\"4500005231 (open, 2026-08-09) lists all three invoice articles at the invoiced prices: 65931-BN at 3.48, 29993-BN at 1.63, 30212-BN at 29.44. Its receipt BL465599 is dated 2026-11-22, the invoice date, and accepts 8 mugs, 48 cups and 50 kg of cheese, which matches the invoice quantities. Billed-to-date plus invoice stays within accepted for each article (65931-BN: 28+8=36 of 36).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25868899"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005269"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005266"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005261"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005258"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005253"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005251"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005248"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005245"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005242"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005240"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005234"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005231"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005228"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005224"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 16,
+ "cost_usd": "0.0025640099999999994",
+ "latency_seconds": 14.32,
+ "error": null
+}

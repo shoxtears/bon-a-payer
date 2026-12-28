@@ -1,0 +1,102 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6614adbe3472a6ee882d7a9de30c87422f6a7b212d98d87b45297885ba16e1a5",
+ "answer": "{\"orders\": [\"CMD/2026/5242\"], \"evidence\": [\"CMD/2026/5242: GR-0012 (2026-09-03) accepts exactly the invoiced quantities (NR46060 2.800, NR72479 8.000, NR53035 36, NR09882 135) at the same unit prices as the invoice (1.05, 3.37, 5.10, 3.30). Billed-plus-invoiced stays within accepted for every article (NR46060 16+2.8=18.8, NR09882 57+135=192). NR53035 can only be covered by this order, so no other order is needed.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21170126"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5288"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5283"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5280"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5279"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5274"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5271"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5268"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5266"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5259"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5252"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5242"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5236"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5225"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5242"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 16,
+ "cost_usd": "0.00384712",
+ "latency_seconds": 16.26,
+ "error": null
+}

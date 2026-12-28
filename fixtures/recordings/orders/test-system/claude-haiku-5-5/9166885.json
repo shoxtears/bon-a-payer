@@ -1,0 +1,116 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "c5263b16c88ee06c2b82c58dc5d57274b1196ce9dabf3ce7dfa0370bde24589f",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set of open orders fits: the invoice bills 318 units of GD-62261, but the only orders with unbilled accepted GD-62261 are MV-003303 (168 accepted, 72 billed, so 168 free) and MV-003287 (120 accepted, 0 billed), which give at most 288. Every other order with GD-62261 has its accepted quantity already fully billed or has no receipt for it.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° F2026/4935 datée du 8 septembre 2026. Pouvez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nMerci d'avance et cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29166885"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29166885",
+    "article": "GD-62261"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29166885",
+    "article": "GD-55838"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003363"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003356"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003350"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003345"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003343"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003335"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003310"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003303"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003300"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003287"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003282"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003280"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003332"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003303"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 18,
+ "cost_usd": "0.00318963",
+ "latency_seconds": 14.94,
+ "error": null
+}

@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7ab58eecab8bc1cd17a706b0c591a0a966cff150f25abea2992a641df0873e4c",
+ "answer": "{\"orders\": [\"BC26-5522\"], \"evidence\": [\"BC26-5522 (open, same supplier) is the closest existing number to the stated BC26-55222, which does not exist. Its goods receipt GR-0013 of 2026-08-26 accepts exactly the invoiced quantities: 056841 x240, 080216 x15, 092859 x25, 054624 x3. Unit prices match the order (2.88, 4.15, 17.87, 14.42). With prior billing, accepted quantities are not exceeded for any line (080216: 33+15=48 of 48; 054624: 48+3=51 of 51). All four invoiced articles are on this order.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23342105"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-55222"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5522"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5545"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5533"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5521"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5504"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5516"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5487"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5492"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5527"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5524"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5522"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.002789125",
+ "latency_seconds": 12.9,
+ "error": null
+}

@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "96035d68a3777f2f96c970a6ffcd2c7558cb2b7b0cd505ee27fa5f18be67f9e2",
+ "answer": "{\"orders\": [\"MV-006230\"], \"evidence\": [\"MV-006230 is open for SUP-26424333 and is the only order that fits. The stated MV-0062330 does not exist; it is one character away from MV-006230. Its receipt BL101205 is dated 2026-05-29, the invoice delivery date. Accepted quantities cover the invoice: TG98899 14 + 6 already billed = 20 ≤ 20 accepted, and TG50558 10 ≤ 10 accepted. Unit prices match (3.88 and 14.4051), and the invoice total 198.37 checks. The other orders sharing these articles fail the quantity rules, e.g. TG50558 has no receipt on MV-006242 or MV-006256, and MV-006238 has 8 accepted with 6.4 already billed plus 10 on this invoice.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26424333"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-0062330"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006256"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006242"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006238"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006234"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006230"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006226"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006225"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0018467099999999999",
+ "latency_seconds": 10.37,
+ "error": null
+}

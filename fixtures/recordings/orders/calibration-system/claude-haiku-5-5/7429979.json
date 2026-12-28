@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "2513e592c0186a32891111ec7dce280e5c27fcbc6c3e312bb3461dfd985c19bc",
+ "answer": "{\"orders\": [\"PO-2026-02432\"], \"evidence\": [\"PO-2026-02432 (open, same supplier) has goods receipt GR-0019 dated 2026-10-05 accepting exactly 24 of A-37532 and 19.640 of A-05296, with nothing billed yet. Both invoice lines match those quantities, and A-37532 at 18.88 matches the order price. A-37532 cannot be covered without this order, since the other orders leave at most 8 accepted-but-unbilled units.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27429979"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02506"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02501"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02494"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02482"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02474"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02465"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02439"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02432"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02429"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0025171049999999995",
+ "latency_seconds": 10.91,
+ "error": null
+}

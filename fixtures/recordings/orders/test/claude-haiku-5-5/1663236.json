@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7b1b760e6129594623419be143e054d0235dc0b29f2041c800c547ecd5cdbd85",
+ "answer": "```json\n{\"orders\": [\"BC-2026-2416\"], \"evidence\": [\"BC-2026-2416 covers all four invoice articles. Its receipt BL373539 is dated 2026-05-23, the invoice delivery date, and its accepted quantities match the invoice exactly (LC/10/565 24.650, LC/99/676 24, LC/83/367 48, LC/26/285 58). Unit prices 13.70, 1.57, 36.49 and 27.03 match the order. Billed-to-date plus invoice stays within accepted quantity for every article (LC/26/285: 38 billed + 58 invoiced = 96 accepted).\"], \"confidence\": 0.9, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21663236"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2416"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2411"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2405"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2401"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2396"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2389"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2382"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2375"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2371"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2366"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.002455905",
+ "latency_seconds": 11.23,
+ "error": null
+}

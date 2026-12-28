@@ -1,0 +1,96 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "f980a2bc6b38ba669b04946c7dc1be5d84128f89d4de9572854d50960b488b21",
+ "answer": "```json\n{\"orders\": [\"BC-2026-6797\"], \"evidence\": [\"BC-2026-6797 (open, same supplier) is the only order that fits. The stated BC-20226-6797 does not exist and differs by one digit. REF17307: 15 invoiced, accepted 36 minus billed 21 leaves 15 available. REF59074: 48 invoiced, accepted 48 with nothing billed. Both unit prices (11.94 and 1.60) match the order, and receipt GR-0017 (2026-07-28) matches the billed quantities. BC-2026-6788 also has price 1.60 but no accepted quantity left for either article.\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-20226-6797"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26901023"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6803"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6797"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6788"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6783"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6779"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6778"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6759"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6747"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6745"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6744"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6739"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6797"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.00252342",
+ "latency_seconds": 14.31,
+ "error": null
+}

@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "22ad0db33406112b1c4f3483cb0b0d9b3228004528381873bfb84f1a31b6d0eb",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set of open orders fits the invoice. Farine de châtaigne 37100-GF (20 kg) has accepted receipts only on ACH26-03791 (4 kg accepted, 1.6 kg already billed, so 2.4 kg left), and the other orders that carry it show no accepted quantity for it. No receipt matches delivery note BL257774, and the invoice states no order number.\"], \"confidence\": 0.0, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 00006163 datée du 27 mai 2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nMerci d'avance et bien cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29015914"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03825"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03822"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03812"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03809"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03808"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03797"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03791"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03790"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03786"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03791"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.00195286",
+ "latency_seconds": 11.17,
+ "error": null
+}

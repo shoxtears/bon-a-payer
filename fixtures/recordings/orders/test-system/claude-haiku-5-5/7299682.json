@@ -1,0 +1,102 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "4d53c2a31fb0b5d1d1effaedef90395f4e0aadeed2668995527c21f57072affa",
+ "answer": "{\"orders\": [\"ACH26-04434\"], \"evidence\": [\"ACH26-04434 (open, same supplier, dated 2026-09-07) has all three invoiced articles at the invoice unit prices (REF42627 18.43, REF10512 1.18, REF3275 5.82). Accepted quantities on GR-0020, dated 2026-09-15 (the invoice delivery date), are 12, 12 and 96, with nothing billed yet, so the invoiced 12, 12 and 96 fit exactly. Stated ACH26-04443 does not exist; 04434 is a two-character transposition of it.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27299682"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04443"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04441"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04434"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04418"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04405"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04398"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04394"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04391"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04387"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04383"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04374"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04370"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04360"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04358"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 16,
+ "cost_usd": "0.00342721",
+ "latency_seconds": 15.66,
+ "error": null
+}

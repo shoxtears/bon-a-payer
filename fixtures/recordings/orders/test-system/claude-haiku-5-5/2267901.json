@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "29797dc4ffe9c4b820181cb655147946f2b21a17b466b8f441d4c9433d17b793",
+ "answer": "{\"orders\": [\"BC26-4683\"], \"evidence\": [\"Stated BC2-4683 does not exist; BC26-4683 is the one-character match. Open order of this supplier with REF88638 240 at 12.84 and REF73126 5 at 1.62, both matching the invoice prices. Receipt BL418946 on 2026-09-11 accepted 240 and 5, equal to the invoiced quantities and matching the invoice delivery date. Nothing billed yet on this order.\", \"Other orders sharing these articles fail the quantity test: BC26-4679 has only 58 REF88638 left after billing, BC26-4668 has 0 left, and BC26-4661, BC26-4655 and BC26-4654 have no REF88638 left to bill.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22267901"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC2-4683"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4683"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4679"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4668"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4661"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4655"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4654"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.001572995",
+ "latency_seconds": 8.72,
+ "error": null
+}

@@ -1,0 +1,108 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ac45e4d9d2a8c447234e8de39db375137a6622e9f383b51b5a500a2764859757",
+ "answer": "{\"orders\": [], \"evidence\": [\"PO-2027-02716 does not exist; the closest open order PO-2026-02716 fits GA82915, GA19345 and GA91611 with receipt BL246222, but the invoice's 618 units of GA03038 (Plateau de service) exceed the unbilled accepted quantity on all open orders of this supplier (120 on PO-2026-02716, 120 on PO-2026-02765, 120 on PO-2026-02758, 60 on PO-2026-02754, 120 on PO-2026-02709, 60 on PO-2026-02697 = 600 maximum), so no set satisfies the rules.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture FAC 26 1385 datée du 18/11/2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29254749"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2027-02716"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02716"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02765"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02758"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02754"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02750"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02745"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02731"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02728"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02724"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02722"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02709"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02704"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02697"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02716"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 17,
+ "cost_usd": "0.0031966349999999998",
+ "latency_seconds": 16.87,
+ "error": null
+}

@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "f9c9ca9d3dbb3b9597230994a7553f3984ec2599bc96a9d6f0908340b0f5e3f1",
+ "answer": "```json\n{\"orders\": [\"CMD/2026/7817\", \"CMD/2026/7807\", \"CMD/2026/7794\", \"CMD/2026/7787\"], \"evidence\": [\"CMD/2026/7817: GE-35526 is needed here (12 accepted on BL181026 dated 2026-10-14, unbilled). That receipt is the only source of 12 units at 2.69, the invoice's third GE-35526 line price. It also covers GE-80996 (57 units still available).\", \"CMD/2026/7807: GE-01275 needs 58 units and only this order has them (BL990150 dated 2026-10-14, 58 accepted, 14 already billed on the other 72 accepted so 58 are free). Also covers GE-46801 and GE-74760.\", \"CMD/2026/7794: GE-11133 needs 79.8 m. This order gives 39.8 m (BL202819 dated 2026-10-14, nothing billed). Also gives 12 units of GE-35526 and 36 of GE-80996.\", \"CMD/2026/7787: Gives the remaining 40 m of GE-11133 (BL409512 dated 2026-10-14) so the 79.8 m total is covered exactly, plus the 12 units of GE-93580 (only source) and 8 units of GE-35526.\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29821868"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7817"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7807"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7802"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7799"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7794"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7787"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0029021999999999997",
+ "latency_seconds": 18.97,
+ "error": null
+}

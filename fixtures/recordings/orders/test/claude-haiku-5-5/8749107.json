@@ -1,0 +1,108 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "0f5f8a2663566108e269a7a0c687587b518f4f38bd874a517c1dc52e6fcaa766",
+ "answer": "{\"orders\": [\"CMD/2026/0994\", \"CMD/2026/1032\", \"CMD/2026/1001\"], \"evidence\": [\"CMD/2026/0994 (stated as CMD/8026/0994, one character off): lines A-59174 120, A-91729 30 and A-50150 36 match the invoice at the order prices; GR-0016 of 2026-10-18 accepted 120, 30 and 36; the A-59174 120 line is the only one on this order.\", \"CMD/2026/1032 (stated as CMD/2O26/1032, one character off): lines A-91729 100, A-88850 32 and A-64841 12 match at order prices; GR-0015 of 2026-10-18 accepted 100, 32 and 12; nothing billed yet on those articles.\", \"CMD/2026/1001: the unreferenced lines A-59174 240 and A-62784 20 match at order price 13.62 and 4.94; GR-0017 of 2026-10-18 accepted 240 and 20, with 20 kg of A-62784 still unbilled. It is the only open order with 240 unbilled passoires, so it is needed.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28749107"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/8026/0994"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2O26/1032"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0994"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1032"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1023"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1019"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1018"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1013"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1011"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1001"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0988"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0981"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0975"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0969"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0994"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 17,
+ "cost_usd": "0.005411325",
+ "latency_seconds": 24.05,
+ "error": null
+}

@@ -1,0 +1,61 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "bf93d381d92e55f02fbcc40deb05cb1198083ca1079626a6e16291961d0184e0",
+ "answer": "{\"orders\": [], \"evidence\": [\"The stated order BC26-42277 does not exist. The closest open order, BC26-4227, covers four of the five invoiced articles and matches on receipt BL958432, but it has no line for REF37192 (Jambon cru affiné, 20 units), and no open order of this supplier carries that article. No set of orders can cover the whole invoice, so no order is proposed.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 2026-001911 du 30/06/2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21046807"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-42277"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21046807",
+    "article": "REF37192"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4227"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4225"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4217"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4211"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4227"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0014434349999999999",
+ "latency_seconds": 8.12,
+ "error": null
+}

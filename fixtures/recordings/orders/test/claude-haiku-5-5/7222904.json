@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d7cb05eb2c7d1c0bf4218192ca22f44f72aae327b5175a7217155ee207ae9e77",
+ "answer": "{\"orders\": [\"MV-002488\"], \"evidence\": [\"MV-002488 has 54.122 x12 at 1.81 and 41.707 x120 at 4.94, matching the invoice lines and prices. Receipt BL896310 on 2026-10-25 holds exactly 12 and 120 accepted, matching the invoice delivery date and quantities, and nothing is billed yet on these articles.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27222904"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002508"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002503"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002499"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002488"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002486"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002484"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002478"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002473"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002466"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002460"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.002200525",
+ "latency_seconds": 14.96,
+ "error": null
+}

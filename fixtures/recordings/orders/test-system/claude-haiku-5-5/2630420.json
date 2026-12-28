@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b97c1791d39822a2afb8f62631df2c6d9b1f694bc984133dcd1cfd07b83c6121",
+ "answer": "{\"orders\": [\"ACH26-07931\", \"ACH26-07939\", \"ACH26-07959\"], \"evidence\": [\"ACH26-07931: flocons d'avoine 12.5 kg at 1.82 (receipt BL487394 of 2026-11-04 accepted 12.5) and semoule 40 kg at 2.31 (same receipt, 40 accepted, none billed yet).\", \"ACH26-07939: pesto 48 at 3.80 (120 accepted, 72 already billed, 48 left), pince inox 24 at 4.40 (24 accepted, none billed), jus de pomme 20 L at 4.10 (receipt BL385056 of 2026-11-04). Only this order has jus at 4.10 with accepted quantity.\", \"ACH26-07959: jus de pomme 14 L at 4.35 (receipt BL900582 of 2026-11-04 accepted 14, none billed) and semoule 20 kg at 2.31 (40 accepted, 20 already billed, 20 left, which covers the 60 kg total with 07931).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22630420"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07959"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07958"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07954"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07944"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07939"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07931"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0024852249999999998",
+ "latency_seconds": 18.99,
+ "error": null
+}

@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "89432116bb8c740a3cf2cefb5560350c0fad5dd01b6f606e12822a74c4837d4c",
+ "answer": "{\"orders\": [\"MV-000143\"], \"evidence\": [\"MV-000143 (open, same supplier) has the same three articles at the invoice prices (A-71727 14.67, A-54349 4.95, A-52753 2.99). Its receipt BL568452 is dated 2026-11-13 and accepts exactly 24.625 / 24 / 20, with nothing billed yet, so the invoice quantities fit. A-71727 is received only on this order, so it must be part of the set.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25438972"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000173"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000172"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000166"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000160"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000153"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000150"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000143"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000141"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000131"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.00188344",
+ "latency_seconds": 11.68,
+ "error": null
+}

@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7f833201839621e2090e5859084bc6aa278164a09564d4a168727c094ef67d38",
+ "answer": "{\"orders\": [\"4500000761\"], \"evidence\": [\"4500000761 is open for this supplier. Its goods receipt BL990835 is dated 2026-07-10, the invoice date, and matches all 8 invoice lines exactly in quantity and unit price (58209 96 @5.64, 36020 36 @28.70, 6092 15 @1.65, 98531 51 @4.7658, 75286 24 @13.54, 67439 19.94 @15.69, 37607 4 @3.00, 52905 16 @16.91). With the already billed quantities, no article exceeds its accepted quantity (for example 6092: 15+21=36 accepted; 52905: 16+4=20 accepted).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28212696"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000833"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000821"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000815"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000804"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000803"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000795"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000784"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000781"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000774"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000769"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000761"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000756"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.0030915299999999995",
+ "latency_seconds": 14.95,
+ "error": null
+}

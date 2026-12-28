@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e3b07d411fb9d194a56f7228c695410e09fcebec645e6018489c30767006fab5",
+ "answer": "{\"orders\": [], \"evidence\": [\"Stated order 4500006808 exists and fully covers its invoice lines (receipts GR-0017 for 008700 120, 047793 120, 009692 40; nothing billed yet on those articles), but the lines on 4500006872 (008700 120, 047793 72, 009692 32) cannot go on it: 4500006872 does not exist. No other open order gives a consistent set. 4500006838 has the matching prices but no receipt for 009692 and none for 008700, so its accepted quantity is zero. 4500006841 has 008700 fully billed (144 of 144 accepted). Adding 4500006838 to 4500006808 pushes 008700 to 240 against 120 accepted and 009692 to 72 against 40 accepted. 4500006832 has none of the invoice's 008700 or 009692 articles.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° INV-006654 datée du 11/12/2026. Pourriez-vous nous indiquer le numéro de commande exact auquel elle se rapporte ? Le numéro mentionné sur la facture ne correspond à aucune commande ouverte à notre nom.\\n\\nMerci d'avance pour votre retour.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20535553"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006808"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006872"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006832"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006838"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006841"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006872"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.00236796",
+ "latency_seconds": 15.26,
+ "error": null
+}

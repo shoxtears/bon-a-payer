@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1846b6881ec184ed074bae4f85609c85f21d54a667ae63bd9db71acaa62cd22c",
+ "answer": "{\"orders\": [\"ACH26-03972\", \"ACH26-03996\", \"ACH26-03999\", \"ACH26-03992\"], \"evidence\": [\"ACH26-03972: receipt GR-0014 on 2026-08-28 accepted 40 Riz, 19.460 Farine and 12 Cocotte at 129.68, the invoice unit price; 19.460 Farine is still unbilled.\", \"ACH26-03996: receipt GR-0017 on 2026-08-28 accepted 6 Cocotte at 136.16, the invoice price; 9 accepted and 3 billed, so 6 remain. Also 60 Salière at 4.85 with 0 billed.\", \"ACH26-03999: receipt GR-0016 on 2026-08-28 accepted 19 Salière and 60 Tapenade at 4.74; 31 Salière accepted and 12 billed, so 19 remain, and 60 Tapenade are unbilled.\", \"ACH26-03992: receipt GR-0015 on 2026-08-28 accepted 42 Tapenade and 96 Couteau at 16.86; 60 Tapenade accepted with 18 billed, so 42 remain, and 96 Couteau are unbilled.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26182020"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03999"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03996"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03995"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03992"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03986"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03981"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03975"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03972"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03971"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03964"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03952"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.006149264999999999",
+ "latency_seconds": 37.93,
+ "error": null
+}

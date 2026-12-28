@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "efb7f5d07681cd8a70d0e9ad8bcef02c12730d9f1c148dc82ccb89e751329c35",
+ "answer": "{\"orders\": [\"BC26-7900\"], \"evidence\": [\"BC26-7900 (open, same supplier, 2026-01-24): lines TT/70/681 x24 @8.44, TT/42/025 x60 @13.15, TT/25/728 x120 @9.79 match the invoice exactly; GR-0010 accepted 24/60/120 on 2026-05-20, the invoice delivery date; nothing billed yet; order total 2166.36 equals the invoice total. Stated BC26-7000 does not exist; BC26-7900 is one character away.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23404036"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7000"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7900"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7919"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7912"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7911"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7905"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7894"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7887"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7884"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7881"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7900"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.0019231600000000001",
+ "latency_seconds": 10.11,
+ "error": null
+}

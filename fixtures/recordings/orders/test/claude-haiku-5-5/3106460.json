@@ -1,0 +1,102 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b7585a54e3ea6b9c8e40135ac8d45f892e91c7cd7bbaf31b5fdeb94a70def6b8",
+ "answer": "Both stated numbers are one or two characters away from open orders, and the two that fit are CMD/2026/4624 and CMD/2026/4638. I checked every open order that shares an article with the invoice.\n\n{\"orders\": [\"CMD/2026/4624\", \"CMD/2026/4638\"], \"evidence\": [\"CMD/2026/4624 (stated as CMD/2206/4624): sucre glace 35 kg and huile 40 l fit the remaining accepted quantities (50 kg with 15 billed; 40 l with 0 billed). Prices 1.87 and 2.84 match. Receipt BL402332 is dated 2026-09-13, the invoice delivery date.\", \"CMD/2026/4638 (stated as CMD/202/4638): bols 36 (36 accepted, 0 billed), soupe de poisson 84 (120 accepted, 36 billed) and galettes 17 (36 accepted, 19 billed) all fit. Prices 4.48, 5.47 and 2.54 match. Receipt BL579991 is the invoice's delivery note number and is dated 2026-09-13.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23106460"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2206/4624"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/202/4638"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4624"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4638"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4672"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4668"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4667"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4662"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4660"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4653"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4649"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4645"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4631"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4617"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 16,
+ "cost_usd": "0.003125155",
+ "latency_seconds": 12.96,
+ "error": null
+}

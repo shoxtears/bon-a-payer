@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1587a456909da20e5715150fda986ed1e21d1805c0b4dadcc2e3841c335aa7fe",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set of open orders satisfies the rules. Article 97648-HR is billed 99 pieces (27 + 72), but the open orders can still take at most 87: 72 left on 2026/BC/3366 and 15 left on 2026/BC/3363. The other orders carrying 97648-HR have no accepted quantity left.\"], \"confidence\": 0.9, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 2026-000322 datée du 2026-09-29. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24620208"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3386"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3381"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3375"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3373"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3367"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3366"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3363"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3359"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3363"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.003510735",
+ "latency_seconds": 18.31,
+ "error": null
+}

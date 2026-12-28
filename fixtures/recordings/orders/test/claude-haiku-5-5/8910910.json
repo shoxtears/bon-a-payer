@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "77c5cd723619563b00fc58d15211d196453b539c4b9339fe3f8aef68898d8b31",
+ "answer": "{\"orders\": [\"2026/BC/0807\"], \"evidence\": [\"Stated number 20226/BC/0807 does not exist; 2026/BC/0807 is one character away, is open and belongs to this supplier. Its receipt BL873454 is dated 2026-08-03 (the invoice delivery date) and its accepted quantities equal the invoiced quantities for all four articles (MC-36192 60, MC-93410 24, MC-73312 12, MC-28037 42). Invoice unit prices match the order (5.89, 3.26, 6.05, 12.65). Billed-plus-invoice stays within accepted for every article (60/60, 60/60, 20/20, 60/60). It is the only single order that carries all four invoiced articles and fits; 2026/BC/0814 also carries them all but has no accepted MC-36192, so it fails.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28910910"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "20226/BC/0807"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0807"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0821"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0814"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0811"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0801"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0792"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00254042",
+ "latency_seconds": 15.9,
+ "error": null
+}

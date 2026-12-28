@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "a28f6a2066d2758ee7f0fec794f51802614201f422c46befac9648bd32dce74f",
+ "answer": "{\"orders\": [\"CMD/2026/0755\"], \"evidence\": [\"CMD/2O26/0755 does not exist; CMD/2026/0755 is the open order of this supplier that matches the stated number (O/0 typo). Its receipt BL902863 is dated 2026-10-22, the invoice delivery date, and its accepted quantities equal the invoiced quantities for all five articles (007263 120, 071527 84, 015929 12, 004156 96, 095386 10). Unit prices match the order (3.90, 5.05, 2.58, 10.62, 12.81). Billed-to-date plus invoice stays within accepted quantities (015929: 28 + 12 = 40 accepted), and the invoice total of 2070.78 is the sum of its lines.\"], \"confidence\": 0.92, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29764768"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2O26/0755"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0755"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0756"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0784"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0777"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0770"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0747"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0742"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0015956949999999998",
+ "latency_seconds": 10.51,
+ "error": null
+}

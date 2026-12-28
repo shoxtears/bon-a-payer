@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "95290598c0d7be372e300cfc70bcad04937b6367d3647155c8163da91ee1c2d8",
+ "answer": "{\"orders\": [], \"evidence\": [\"Stated order 4500001699 does not exist. The closest open order, 4500007699, matches REF69929 and REF5566 within accepted quantities, but no open order of this supplier carries article REF44250 (riz long parfumé, 20 units, 73.20), so no set of orders can cover the whole invoice.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° VF26.07934 datée du 5 septembre 2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24802303"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001699"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24802303",
+    "article": "REF44250"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007699"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007699"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 6,
+ "cost_usd": "0.0010843",
+ "latency_seconds": 7.95,
+ "error": null
+}

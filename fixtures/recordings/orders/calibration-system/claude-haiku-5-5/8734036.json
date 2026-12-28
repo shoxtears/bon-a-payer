@@ -1,0 +1,96 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e4cf5dfa4f883e9cd0b7b831bf4111fa7ed64af79e33c0755e65c856ad4734b5",
+ "answer": "```json\n{\"orders\": [\"ACH26-03405\"], \"evidence\": [\"ACH26-03405 (2026-07-02) covers all five invoice articles at the order prices (NN21144 14.97, NN97816 15.61, NN87462 3.92, NN42317 14.96, NN32769 102.75). Receipt GR-0015 is dated 2026-08-01, the invoice delivery date, and its accepted quantities equal the invoiced quantities (96, 19.740, 12, 24, 18). Remaining headroom after prior billing is respected: NN87462 5+12=17 of 17 accepted, NN32769 42+18=60 of 60 accepted. Invoice lines sum to 4000.84 as stated.\"], \"confidence\": 0.9, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28734036"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03422"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03420"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03414"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03410"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03406"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03405"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03398"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03395"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03391"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03384"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03375"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03368"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03364"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.002376045",
+ "latency_seconds": 9.92,
+ "error": null
+}

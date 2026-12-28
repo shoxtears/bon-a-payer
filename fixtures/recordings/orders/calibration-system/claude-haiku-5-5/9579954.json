@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "158ce23293924f18e5bca1ce9e71049fa945633e03012701454eb7a7c2653a79",
+ "answer": "{\"orders\": [\"BC26-0308\"], \"evidence\": [\"BC26-0308 is the stated BC26-O308 with the letter O typed for zero. It is open, belongs to this supplier, and its unit prices match the invoice (4.24, 33.71, 6.30, 65.42). Goods receipt GR-0012 of 2026-08-24 accepted exactly the invoiced quantities: LM/51/004 10, LM/42/100 25, LM/46/244 48, LM/01/359 24. Prior billing on LM/51/004 is 38, so 38 + 10 = 48 accepted, which is within the rule. The invoice total of 2757.63 equals the sum of its four lines.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29579954"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-O308"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0314"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0310"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0308"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0301"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0294"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0287"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0284"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0283"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0282"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0270"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.0025072849999999997",
+ "latency_seconds": 14.36,
+ "error": null
+}

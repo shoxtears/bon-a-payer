@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "dc5cd4f3e62b803c9f68d19f870d9faca56b095844a7898cd2bb5f054ab265f0",
+ "answer": "{\"orders\": [], \"evidence\": [\"Invoice FA-2026-7342 bills 68.400 of article 38.038 (nectar de poire). Across all open orders of SUP-20117261 that carry this article, the accepted quantity not yet billed is at most 40 (MV-005400) plus 25 (MV-005384), which is 65. That is short of the 68.400 billed, even with the 1% tolerance. No set of orders can cover the invoice, and the invoice states no order number, so no order is proposed.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° FA-2026-7342 datée du 2 septembre 2026. Pourriez-vous nous indiquer le ou les numéros de commande auxquels elle se rapporte ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20117261"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005400"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005396"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005384"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005379"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005374"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005361"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005354"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005352"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005346"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005344"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005400"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.0030068",
+ "latency_seconds": 15.92,
+ "error": null
+}

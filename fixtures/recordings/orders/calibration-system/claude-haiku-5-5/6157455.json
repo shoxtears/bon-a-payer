@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "83c4f68a6e71890d492dc49c4ae6b5e30d3a74c713fbedc556b9d8cfcd192417",
+ "answer": "{\"orders\": [\"ACH26-06927\"], \"evidence\": [\"ACH26-06927 (stated ACH266-06927 does not exist; one-character typo): supplier matches and is open. Receipt GR-0013 dated 2026-08-22 (delivery date) accepts 15.601×15, 62.587×48, 95.789×20, 55.600×5, exactly the invoiced quantities. Remaining accepted-minus-billed: 15.601 15, 62.587 48, 95.789 20, 55.600 5, so no article is over-billed. Unit prices 1.37, 3.34, 0.877, 5.81 match the order. Article 15.601 is only available on this order, so it is required.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26157455"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH266-06927"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06957"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06952"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06951"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06944"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06938"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06933"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06931"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06927"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06926"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06921"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06927"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.00257278",
+ "latency_seconds": 12.96,
+ "error": null
+}

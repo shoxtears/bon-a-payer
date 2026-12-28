@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "dac6ae0e5e49ba6d82991cc3018c88f446cf90cffc70708a8a6db82ea01386ea",
+ "answer": "{\"orders\": [\"4500005135\"], \"evidence\": [\"Order 4500005135 (open, same supplier) has the delivery note BL851039 received 2026-08-19, which is the invoice's delivery note. Its prices match the invoice: 3.11 for REF64219, 20.83 for REF12646, 4.035 for REF68119 and 6.39 for REF6492. Accepted quantities cover the invoice exactly (REF6492 28, REF12646 20, REF64219 48, REF68119 12), and nothing is billed yet on those articles. The invoice total 793.22 matches. The stated 450000515 does not exist; it is 4500005135 with one digit missing.\"], \"confidence\": 0.92, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21657567"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "450000515"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005168"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005160"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005148"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005143"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005138"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005135"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005128"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005127"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.001805025",
+ "latency_seconds": 9.5,
+ "error": null
+}

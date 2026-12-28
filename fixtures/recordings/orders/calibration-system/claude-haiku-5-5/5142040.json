@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "41232bb1a6243b4b58983584f19ae7fa2d2a55d7b2d560e44fa0c81efc0c08aa",
+ "answer": "I'm not proposing an order. The stated number does not exist, and several order sets pass the quantity rules, so no clue settles which one is billed.\n\n```json\n{\"orders\": [], \"evidence\": [\"CMD/2206/6266 does not exist; the close match CMD/2026/6266 alone covers the invoice (57165 x120 and 30781 x20 fit its receipts), but CMD/2026/6266 with CMD/2026/6272, or with CMD/2026/6271, also passes the accepted-quantity limits, and the invoice has no delivery date or delivery note number to choose between them.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° FAC 26 0241 datée du 26 août 2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ? Le numéro de commande mentionné sur la facture ne correspond à aucune commande connue de notre système.\\n\\nMerci d'avance et bien cordialement.\"}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2206/6266"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25142040"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6266"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6272"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6271"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6259"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6244"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6237"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00220634",
+ "latency_seconds": 15.63,
+ "error": null
+}

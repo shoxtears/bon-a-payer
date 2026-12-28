@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6c3eb896fd321d7e7c716564485cbc600c8741fb3b519d6fe3dc6796f41fc324",
+ "answer": "{\"orders\": [\"BC-2026-7748\"], \"evidence\": [\"BC-2026-7748 is open for this supplier and lists all four invoice articles at the invoice unit prices (A-78789 2.771, A-11209 4.62, A-07459 20.11, A-59664 4.09). Its receipt BL844824 (2026-10-30) accepted exactly 24, 50, 10 and 21, which matches the invoiced quantities. Nothing is billed yet on those articles, except 48 of A-59664 which leaves 21 accepted and unbilled. The invoice net amounts check out (24 x 2.771 = 66.50, 50 x 4.62 = 231.00, 10 x 20.11 = 201.10, 21 x 4.09 = 85.89; total 584.49). No other open order has enough unbilled accepted quantity of A-59664 to be part of the set.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28695667"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7748"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7746"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7730"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7724"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7722"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7720"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7712"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7709"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.002320915",
+ "latency_seconds": 14.54,
+ "error": null
+}

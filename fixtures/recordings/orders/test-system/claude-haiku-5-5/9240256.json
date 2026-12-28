@@ -1,0 +1,102 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ae8f5050698b22f45e8d38374ea29221acfaff7c6bef46a91105b03b23e57d77",
+ "answer": "```json\n{\"orders\": [\"4500000282\", \"4500000244\", \"4500000261\"], \"evidence\": [\"4500000282 is the stated order and exists. It covers figues (100 accepted, 0 billed), poêle (48), dessous de plat (60) and cuillère (60). Figues are priced at 14.60 here, not 12.28.\", \"4500000244 is the only order with unbilled accepted almonds (7 kg, 48357-BB), matching the invoice's 7 kg. Its price of 13.48 matches the invoice. Its couteau line has 48 unbilled, so it does not cover the knife alone.\", \"4500000261 is the only order with unbilled accepted coulis (30, 76155-BB), matching the invoice's 30 units at 2.69. It also has 60 unbilled knives (33535-BB) at 20.61, matching the invoice price, which covers the 60 knives together with 244.\"], \"confidence\": 0.8, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29240256"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000282"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000298"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000292"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000289"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000281"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000273"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000268"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000261"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000254"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000250"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000249"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000244"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000235"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000229"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 18,
+ "cost_usd": "0.011543610000000001",
+ "latency_seconds": 57.29,
+ "error": null
+}

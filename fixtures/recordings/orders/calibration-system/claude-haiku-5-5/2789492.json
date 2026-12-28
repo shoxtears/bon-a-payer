@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "593381ba619b5ee8d975895c38e1444f4a40249bd81f46ed8b235b41f81493bd",
+ "answer": "{\"orders\": [\"4500002946\", \"4500002952\"], \"evidence\": [\"4500002946: receipt GR-0012 of 2026-07-09 accepted NT42079 34 and NT59002 16, matching the invoice lines of 34 and 16. Unit prices match (16.69 and 1.38). Headroom is 34 for NT42079 and 16 for NT59002.\", \"4500002952: receipt GR-0013 of 2026-07-09 accepted NT42079 48, NT21002 24 and NT51621 6, matching the invoice lines of 48, 24 and 6. Unit prices match (16.69, 3.94 and 13.66). Headroom covers each billed quantity.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22789492"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002980"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002973"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002970"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002963"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002957"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002953"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002952"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002949"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002946"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002942"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002938"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.00280196",
+ "latency_seconds": 12.88,
+ "error": null
+}

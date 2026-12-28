@@ -1,0 +1,96 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "58c6c87d7713d8addfe348245d211d0c006dd80d2a9703ddb801598832456cc5",
+ "answer": "{\"orders\": [\"PO-2026-01115\"], \"evidence\": [\"PO-2026-01115 alone covers all five invoice lines: receipt BL996617 (2026-07-09) accepts exactly 39 cocottes, 19.560 m molleton, 28 biscuits, 72 assiettes and 96 dessous de plat, and nothing is billed yet on those articles. Unit prices 88.02, 10.847, 3.1583, 9.81 and 4.84 match the invoice. Its other receipt BL717619 covers the earlier billed quantities (153 cocottes, 5 m molleton). Article 10.682 can only be covered by 01115, since the other orders with that article do not leave enough accepted quantity.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27548109"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01177"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01175"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01170"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01166"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01160"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01157"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01153"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01148"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01144"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01135"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01129"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01123"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01115"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.002539105",
+ "latency_seconds": 15.97,
+ "error": null
+}

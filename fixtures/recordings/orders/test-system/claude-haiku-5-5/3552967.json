@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "168bfa6df2616fae5e6a9b79bd531d6f50412540e95b284336e4343f75430940",
+ "answer": "{\"orders\": [\"2026/BC/1653\"], \"evidence\": [\"2026/BC/1653 (open, same supplier): REF80380 ordered 50 kg at 1.82, accepted 50 with nothing billed yet, so 50 kg on invoice fits; REF11978 ordered 80 kg at 16.37, accepted 80 with nothing billed, so 80 kg fits. Receipt BL458484 is dated 2026-08-23, the invoice date, and matches both billed quantities exactly. The other orders with these articles have no spare accepted quantity for them (1675, 1666, 1662, 1649, 1638 are fully billed, 1658 and 1625 have no accepted receipt for REF11978/REF80380).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23552967"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1678"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1675"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1666"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1662"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1658"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1653"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1649"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1638"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1625"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1653"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.00218057",
+ "latency_seconds": 12.57,
+ "error": null
+}

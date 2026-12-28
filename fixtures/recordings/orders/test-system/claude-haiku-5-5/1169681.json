@@ -1,0 +1,91 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "42a9044ea9c1e3d59f33c27329d02686bd240d365122bea0818483766fb363f6",
+ "answer": "{\"orders\": [], \"evidence\": [\"Stated order ACH266-03899 does not exist. The closest match, ACH26-03899, holds XM/88/737 and XM/75/310 with receipts on 2026-06-08, but no open order of this supplier carries the invoice's XM/28/734 (planche à découper, 96 units), so no set of orders can cover the whole invoice.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° VF26.04686 datée du 12 juin 2026. Pourriez-vous nous indiquer le numéro de la commande correspondante ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21169681"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH266-03899"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03899"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03909"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03905"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03901"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03892"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03885"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03879"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03875"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03873"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03868"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21169681",
+    "article": "XM/28/734"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.0025329600000000003",
+ "latency_seconds": 13.65,
+ "error": null
+}

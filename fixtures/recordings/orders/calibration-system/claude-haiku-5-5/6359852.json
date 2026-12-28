@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "f2fc0375c82be6a312e5b88c94de7ecb97a71d33f59a62a655a633d35d38385a",
+ "answer": "{\"orders\": [], \"evidence\": [\"BC26-55311 does not exist. Article A-26123 (96 pieces) is on BC26-5304, BC26-5302, BC26-5279 and BC26-5267, but every goods receipt for it is already fully billed (96 of 96 accepted on BC26-5302 and BC26-5279; no receipt on BC26-5304 or BC26-5267). No set of open orders can accept 96 more pieces, so no set satisfies the rules.\"], \"confidence\": 0.85, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture INV-000972 datée du 3 décembre 2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nMerci d'avance et cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-55311"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26359852"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5304"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5302"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5284"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5279"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5277"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5267"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5304"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.002737",
+ "latency_seconds": 14.32,
+ "error": null
+}

@@ -1,0 +1,114 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6862fbb1d78c26cce4863f18f861a40ff9d62f528c2cea7c7d6df27c398adfc3",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set of open orders can cover the invoice. REF15566 (Miel de fleurs) bills 57.870 kg, but the most accepted-and-unbilled quantity available across all 15 open orders is 56 kg (2 + 20 + 8 + 6 + 10 + 10 kg from ACH26-04931, -04925, -04918, -04915, -04907 and -04856). Even with the 1% kilogram tolerance (56.56 kg) that falls short, so no set satisfies the rules.\"], \"confidence\": 0.9, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° F2026/7939 datée du 4 juin 2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22333554"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04931"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04930"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04925"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04923"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04920"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04918"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04915"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04908"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04907"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04895"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04892"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04867"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04860"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04856"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04851"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04931"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 18,
+ "cost_usd": "0.00427566",
+ "latency_seconds": 19.17,
+ "error": null
+}

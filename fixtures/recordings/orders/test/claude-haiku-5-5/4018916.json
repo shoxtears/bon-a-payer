@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d448f307e12e2282ec128e4183400caba94a508b776485d90058cf4202e4e42c",
+ "answer": "{\"orders\": [\"BC26-1136\", \"BC26-1138\", \"BC26-1155\", \"BC26-1184\"], \"evidence\": [\"BC26-1136: stated BC26-136 (one digit missing). Bills CR95655 and CR88074 and CR13181 is not billed here. Remaining accepted: CR88074 8, CR95655 22. Receipt GR-0014 dated 2026-10-20 matches the delivery date.\", \"BC26-1138: not stated, but needed for CR41797 (156 billed needs 1184+1155+1138 accepted headroom) and CR13181 (48 needed, 1136 alone gives 33). Remaining accepted: CR41797 60, CR13181 48, CR83733 20. Receipt GR-0011 dated 2026-10-20.\", \"BC26-1155: stated BC26-155 (one digit missing). Bills CR88074 51 and CR41797 48. Remaining accepted: CR88074 51, CR41797 48. Receipt GR-0012 dated 2026-10-20, unit price 3.03 and 18.19 match the order.\", \"BC26-1184: stated BC26-1784 (one digit wrong). Bills CR88074 36 and CR41797 48, unit prices 18.19 and 3.03 match. Remaining accepted: CR88074 36, CR41797 48. Receipt GR-0013 dated 2026-10-20.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24018916"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-136"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-155"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1784"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1184"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1161"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1155"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1150"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1141"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1138"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1136"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.0032394950000000002",
+ "latency_seconds": 25.67,
+ "error": null
+}

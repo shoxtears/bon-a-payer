@@ -1,0 +1,61 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "508b3b89d4c35345ab9ee2a1d58b7788661c2ce790cd4d48aa1dd1ca38ccc202",
+ "answer": "No open order of this supplier carries A-76276, so no set of orders can satisfy the rules.\n\n```json\n{\"orders\": [], \"evidence\": [\"The stated order 2026/BC/1380 does not exist. The closest open order, 2026/BC/7380, matches 6 of the 7 invoice articles and its receipt GR-0013 (2026-09-16) matches their quantities, but it has no line for A-76276 (Poivre noir en grains, 25 units). A search of all 15 open orders of SUP-23307437 for A-76276 returns none, so the invoiced pepper cannot be covered by any set of open orders, and no order can be proposed.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° F2026/4424 datée du 20 septembre 2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ? Certaines références indiquées ne correspondent pas à nos commandes ouvertes.\\n\\nMerci d'avance, cordialement.\"}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23307437"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1380"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7380"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7400"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7387"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7365"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7359"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23307437",
+    "article": "A-76276"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.002131385",
+ "latency_seconds": 11.58,
+ "error": null
+}

@@ -1,0 +1,96 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1f06aa4b905446d08e46ab1734dd2eca56621a36465abe6b4a51cf58b6c877df",
+ "answer": "{\"orders\": [\"ACH26-05622\"], \"evidence\": [\"ACH26-05622: receipt BL499810 dated 2026-12-01 (the invoice delivery date) accepts 24 mugs (004139), 72 bowls (030553) and 48 towels (037180). Billed so far is 24 mugs, so 24 more fits exactly. Unit prices 7.62, 4.854 and 11.71 match the order. The invoice total of 1094.45 equals the sum of its lines.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28439976"
+   }
+  },
+  {
+   "name": "mcp__erp__get_supplier",
+   "input": {
+    "supplier_id": "SUP-28439976"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05664"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05659"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05654"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05648"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05641"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05635"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05634"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05632"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05629"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05627"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05622"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05613"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.002341915",
+ "latency_seconds": 14.1,
+ "error": null
+}

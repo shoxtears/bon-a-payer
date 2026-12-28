@@ -1,0 +1,96 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "f6a25da648a58e4d0d0e06a72e489e64d2b9e854a9acdbee5a8762ad356ea02d",
+ "answer": "{\"orders\": [\"BC-2026-2839\"], \"evidence\": [\"BC-2026-28399 does not exist; BC-2026-2839 is the one-character match and is open for this supplier. Its lines match all four invoice articles at the invoice unit prices (2.152, 12.98, 4.78, 4.12). Receipt BL194819 (2026-10-10) accepted 48.950 / 19.720 / 48 / 39, exactly the invoiced quantities. For 75.783, 39 invoiced plus 57 already billed equals the 96 accepted, so no article exceeds its accepted quantity. Invoice lines sum to the stated total 751.43.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28982297"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-28399"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2908"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2895"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2889"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2883"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2877"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2870"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2867"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2856"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2849"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2839"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2834"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2832"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.0023126",
+ "latency_seconds": 11.61,
+ "error": null
+}

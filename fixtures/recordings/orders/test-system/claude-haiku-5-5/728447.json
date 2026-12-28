@@ -1,0 +1,108 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "aa6491c8399b18955f90f12b8fc992a9a3313e5e7fbc3992b828bad29c9339fa",
+ "answer": "Both orders are open, and the re-fetch of BC26-7184 matches the earlier result. The invoice is fully covered by these two orders, and the delivery-date clue supports them.\n\n{\"orders\": [\"BC26-7184\", \"BC26-7225\"], \"evidence\": [\"BC26-7184: receipt GR-0016 of 2026-06-13 accepts 011258 19.480, 007088 20 and 064522 18, matching the invoice lines at the order prices 12.10, 7.12 and 8.53; 064522 accepted 36 vs 18 billed plus 18 invoiced.\", \"BC26-7225: receipt GR-0017 of 2026-06-13 accepts 007088 8, 025718 16 and 030863 2, matching the remaining invoice lines at the order prices 7.12, 2.81 and 12.90; 030863 accepted 10 vs 8 billed plus 2 invoiced.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20728447"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-722"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7247"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7243"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7237"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7232"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7225"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7220"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7214"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7206"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7205"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7196"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7191"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7187"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7184"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7184"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 17,
+ "cost_usd": "0.0036279400000000005",
+ "latency_seconds": 18.27,
+ "error": null
+}

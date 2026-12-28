@@ -1,0 +1,92 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "22ad0db33406112b1c4f3483cb0b0d9b3228004528381873bfb84f1a31b6d0eb",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set fits. Article 37100-GF is billed at 20 kg, but the only accepted quantity for it across the nine candidate orders is 4 kg on ACH26-03791, which already has 1.6 kg billed. The invoice cannot be covered by any set of these orders. The stated delivery note BL257774 matches no receipt.\"], \"confidence\": 0.9, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 00006163 datée du 27/05/2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nMerci d'avance, bien cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29015914"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29015914",
+    "article": "37100-GF"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29015914",
+    "article": "22599-GF"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03825"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03822"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03812"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03809"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03808"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03797"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03791"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03790"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03786"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03791"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.0024615699999999997",
+ "latency_seconds": 11.0,
+ "error": null
+}

@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "bef2424436dbc9cd5b64e6f390a9a5b57a5b27ca0a62d845839b35dc2539dde2",
+ "answer": "{\"orders\": [\"BC26-6199\"], \"evidence\": [\"BC26-6199 (open, same supplier): unit prices match the invoice exactly (EK-28272 8.32, EK-65853 17.63, EK-45017 10.87). Receipt BL821061 (2026-07-16) accepted 40 / 80 / 20.000, exactly the invoiced quantities, and nothing is billed yet on these three articles. Stated BC26-699 does not exist and is one character away from BC26-6199.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21773627"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-699"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6211"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6205"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6199"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6195"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6188"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6180"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6173"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6172"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6161"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6199"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.00275113",
+ "latency_seconds": 14.29,
+ "error": null
+}

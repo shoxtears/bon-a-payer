@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1d7fceca709fddd6d928b61ebd5d7f397175d4421677dae4124b831369b20e7e",
+ "answer": "{\"orders\": [\"BC-2026-2094\"], \"evidence\": [\"BC-2026-2904 does not exist. BC-2026-2094 is the closest open order of this supplier. It covers all five invoice articles alone, and its receipt BL198185 is dated 2026-09-26, the invoice delivery date. The receipt quantities equal the invoiced quantities exactly (100, 99.5, 24, 8, 21), and the unit prices match the order. Headroom holds for every article: 04/141 56 of 56 accepted, 059/578 38 of 38, 64/048 36 of 36, 16/923 100 of 100, 31/798 99.5 of 99.5. The invoice net total of 3165.17 is the sum of its lines.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29391626"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2904"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2114"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2103"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2094"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2087"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2084"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2076"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2073"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2066"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.002444975",
+ "latency_seconds": 14.18,
+ "error": null
+}

@@ -1,0 +1,116 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "11ad85c747422797dd343a0f30a0c33d3177bb9c188cbb9af546fac35758dff1",
+ "answer": "{\"orders\": [\"ACH26-05767\"], \"evidence\": [\"ACH26-05767: goods receipt GR-0018 (2026-07-20) accepts exactly 21 KE95385 and 58 KE27857, matching the invoice. Unit prices 15.99 and 15.54 match the order. Accepted minus billed leaves room for 21 kg (51 accepted, 30 billed) and 58 pcs (96 accepted, 38 billed).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20492382"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20492382",
+    "article": "KE95385"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20492382",
+    "article": "KE27857"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05791"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05790"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05786"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05771"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05767"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05754"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05745"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05742"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05734"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05733"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05732"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05726"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05723"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05767"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 18,
+ "cost_usd": "0.005156805",
+ "latency_seconds": 22.38,
+ "error": null
+}

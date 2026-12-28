@@ -1,0 +1,79 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "49fe07077e55157522a4a75d745e1036ef770e0e99007702888d94daa57807cf",
+ "answer": "{\"orders\": [], \"evidence\": [\"Order 4500004797 matches five invoice lines (REF74846, REF2208, REF62029, REF97138, REF55877) and receipt BL370082 of 2026-07-04, but no open order of this supplier carries REF46740 (Haricots blancs secs, 40 × 5.59 = 223.60), so no set of orders covers the whole invoice.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° VF26.01331 datée du 10 juillet 2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nMerci d'avance et bien cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25810570"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004832"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004827"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004820"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004818"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004797"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004791"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004785"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004780"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25810570",
+    "article": "REF46740"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25810570"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.002461955",
+ "latency_seconds": 11.21,
+ "error": null
+}

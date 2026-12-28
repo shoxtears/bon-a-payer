@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "512caa193553754d9d5e568fae0facc388010f02c408c3168fa7f8f8fd8b175d",
+ "answer": "{\"orders\": [\"PO-2026-02958\", \"PO-2026-02968\"], \"evidence\": [\"PO-2026-02958 (stated as PO-226-02958, one character off): lines REF63839 (20 kg at 26.29) and REF48952 (15 pcs at 6.74) match the invoice prices. Goods receipt BL377330 of 2026-09-19 accepted 20 kg and 15 pcs, the invoice delivery date. Billed REF48952 is 57 + 15 = 72, equal to accepted 72.\", \"PO-2026-02968 (stated as PO-2026-002968, one character off): lines REF24358 (14 at 3.937) and REF63463 (60 at 1.04) match the invoice prices. Goods receipt BL116211 of 2026-09-19 accepted 14 and 60. Billed REF24358 is 7 + 14 = 21, equal to accepted 21. Billed REF63463 is 60 + 60 = 120, equal to accepted 120.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28113314"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-226-02958"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-002968"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02958"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02968"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02987"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02988"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02993"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02998"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0019183100000000001",
+ "latency_seconds": 11.88,
+ "error": null
+}

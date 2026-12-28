@@ -1,0 +1,48 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "28956e982b4530bfec610aac2fc69fe17f1afbcbbc8a965163b466d0b70ff5c4",
+ "answer": "{\"orders\": [\"ACH26-01936\", \"ACH26-01948\", \"ACH26-01943\"], \"evidence\": [\"ACH26-01936: stated on the invoice, open, receipt GR-0008 dated 2026-06-17 (delivery date). Supplies REF35575 (80 accepted, 16 billed), REF48193 (96 accepted, 19 billed) and REF64614 (21.25 accepted, 12.5 billed) at invoice prices.\", \"ACH26-01948: open, receipts GR-0010/GR-0011 dated 2026-06-17. Supplies REF97473 (60 accepted, 0 billed) and REF64614 (25 accepted, 5 billed) at invoice prices.\", \"ACH26-01943: open, receipt GR-0013 dated 2026-06-17 with REF48193 96 accepted and REF35575 20 accepted. Supplies REF97473 (120 accepted, all billed) at invoice prices. Needed to cover REF35575 (84 invoiced + 16 billed = 100 = accepted total).\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29684273"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01936"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01948"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01943"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01929"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01946"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 7,
+ "cost_usd": "0.002500355",
+ "latency_seconds": 16.74,
+ "error": null
+}

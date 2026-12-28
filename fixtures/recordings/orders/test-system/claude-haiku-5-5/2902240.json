@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e4565e06d96c6aba919523f60cb43c4cc578feeb76b18210252cfe563c5c1afe",
+ "answer": "{\"orders\": [\"2026/BC/6141\"], \"evidence\": [\"Stated number 2026/BC/61411 does not exist; 2026/BC/6141 is the one-character-off open order of this supplier.\", \"2026/BC/6141 carries all four invoiced articles (12.453, 74.417, 28.739, 21.124) at the invoice unit prices (11.73, 53.28, 11.93, 7.54).\", \"Goods receipt GR-0009 (2026-06-07) accepted exactly the invoiced quantities 4, 19.88, 16 and 16. Billed plus invoiced stays within accepted for every article (huile 6+4=10, tisane 30+19.88=49.88).\", \"2026/BC/6143 also matches the prices, but it has no receipt for huile, tisane, confiture or passoire, so it cannot cover this invoice.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22902240"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/61411"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6141"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6143"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6135"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6133"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6126"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6119"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6117"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6112"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.002283755",
+ "latency_seconds": 11.79,
+ "error": null
+}

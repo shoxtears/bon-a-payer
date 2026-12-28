@@ -1,0 +1,114 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "99aadcc695ea0b3d3bb26211923c564a985e86df135021fa0c755b93651ba7c2",
+ "answer": "{\"orders\": [\"PO-2026-03192\", \"PO-2026-03157\", \"PO-2026-03170\", \"PO-2026-03211\"], \"evidence\": [\"PO-2026-03192 (stated, exists): invoice bills TR/32/908 48, TR/89/898 39, TR/91/109 12 at order prices; accepted 48/96/12, already billed 57 of TR/89/898, so 57+39=96 is within the accepted quantity. GR-0021 is dated 2026-08-16.\", \"PO-2026-03157 (stated, exists): invoice bills TR/05/428 192, TR/32/908 24, TR/89/898 58 at order prices; accepted 192/24/96, already billed 38 of TR/89/898, so 38+58=96 is within the accepted quantity. GR-0023 is dated 2026-08-16.\", \"Stated PO-2026-03110 does not exist; PO-2026-03170 is the one-character match. Invoice lines TR/89/898 96 @2.92, TR/91/109 10 @10.91, TR/98/818 76 @1.09 match its prices exactly. Accepted 96/12/96 (GR-0019 dated 2026-08-16 gives 96/10/76), with 2 of TR/91/109 already billed, so 2+10=12 is within the accepted quantity.\", \"Stated PO-2026-03111 does not exist; PO-2026-03211 is the one-character match. Invoice lines TR/32/908 24 @7.31, TR/05/428 192 @4.70, TR/91/109 12 @12.37 match its prices exactly. Accepted 24/192/12 by GR-0020 dated 2026-08-16, with nothing billed yet on those articles.\", \"The four orders cover all 12 invoice lines, and the line net amounts sum to the invoice total 3492.58. No other open order fits the stated misspelled numbers at these prices.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20204274"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03192"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03157"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03110"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03111"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03213"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03211"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03205"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03201"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03195"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03189"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03186"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03180"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03170"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03165"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03161"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03150"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 18,
+ "cost_usd": "0.00432543",
+ "latency_seconds": 23.23,
+ "error": null
+}

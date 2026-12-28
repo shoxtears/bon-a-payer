@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "26cbb4d98cd2b02f752b430ba73b2380ea326056b9e1b8b3dfd82e7594397298",
+ "answer": "{\"orders\": [\"BC-2026-1616\", \"BC-2026-1648\"], \"evidence\": [\"BC-2026-1616: open, same supplier. CG97007 29 pcs fits (accepted 36, billed 7). CG87107 19.8 L fits (accepted 19.8, billed 0). Prices 3.04 and 2.39 match. Receipt BL414060 is dated 2026-10-13, the invoice delivery date.\", \"BC-2026-1648 (stated as BC-0226-1648, which does not exist; the two-character difference makes this the likely intended order): open, same supplier. CG26047 40 kg fits (accepted 40, billed 0). CG87107 10 L fits (accepted 10, billed 0). CG97007 4 pcs fits (accepted 32, billed 28). Prices 3.40, 2.56 and 3.19 match. Receipt BL779686 is dated 2026-10-13.\", \"No other open order can cover the remaining quantities: CG26047 40 kg can only come from BC-2026-1648, and CG97007 33 pcs and CG87107 29.8 L are exactly covered by these two orders.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25088777"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1616"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-0226-1648"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1648"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1651"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1632"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1653"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1641"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1639"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.002188005",
+ "latency_seconds": 13.71,
+ "error": null
+}

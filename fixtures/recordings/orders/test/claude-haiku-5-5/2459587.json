@@ -1,0 +1,96 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6e6d2fb3fcd36f40b944ba876971790a4fc46aa9f51b3be4bef95e1b9b05bad3",
+ "answer": "{\"orders\": [\"BC-2026-4606\", \"BC-2026-4589\", \"BC-2026-4648\"], \"evidence\": [\"BC-2026-4606 is the closest match to the stated BC-0226-4606, which does not exist. It holds the riz rond (008234) and pâtes (049407) lines, and its receipt BL061233 is dated 2026-06-09 with matching quantities (sirop 25, riz 39.36, pâtes 10). Unit prices for pâtes 4.89 and sirop 15.37 match.\", \"BC-2026-4589 is the only source of the verre à eau (076226) quantity of 60. Its receipt BL875292 is dated 2026-06-09 with matching quantities (pâtes 10, sirop 8, verre 60). Its price for verre 1.92 matches the invoice.\", \"BC-2026-4648 is the only order with enough unbilled thé noir (022798) accepted: 40 from receipt BL537881 dated 2026-06-09, matching the invoice quantity. Its price 33.92 matches the invoice.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22459587"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-0226-4606"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4606"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4612"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4629"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4589"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4579"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4648"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4641"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4640"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4627"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4618"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4599"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4583"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 16,
+ "cost_usd": "0.008505829999999999",
+ "latency_seconds": 50.26,
+ "error": null
+}

@@ -1,0 +1,86 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7176b67288a19f3ecca8a080a6385bbcd277d153fd61fcac1c8d911109ccfdd8",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set of open orders covers invoice FA-2026-5872. Article 019723 (30.623 kg billed) can only be covered by BC-2026-7604 (24.875 kg accepted in GR-0014, nothing billed yet), BC-2026-7643 and BC-2026-7657 (25 kg accepted each, already fully billed), and BC-2026-7626 and BC-2026-7667 (no accepted quantity for this article). Maximum accepted-but-unbilled is about 24.875 kg, under the 30.623 kg invoiced even with the 1% tolerance. Article 096795 (76 pcs) alone fits BC-2026-7604 (76 accepted, none billed), but that does not cover the 019723 shortfall.\"], \"confidence\": 0.9, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° FA-2026-5872 datée du 28/10/2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27386817"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27386817",
+    "article": "019723"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27386817",
+    "article": "096795"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7604"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7657"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7643"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7626"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7650"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7631"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7599"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7667"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7604"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.003649125",
+ "latency_seconds": 18.68,
+ "error": null
+}

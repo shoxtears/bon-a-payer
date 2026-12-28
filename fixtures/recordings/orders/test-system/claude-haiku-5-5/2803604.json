@@ -1,0 +1,102 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "2ff61eede95eb1d39a1b1c86549cf52f1fa941495e640b400c812039b153d4b6",
+ "answer": "Order PO-2026-03809 covers the whole invoice on its own. Its goods receipt GR-0018 of 2026-09-12 matches every invoiced quantity, and the invoice total of 2334.36 is the sum of those lines.\n\n```json\n{\"orders\": [\"PO-2026-03809\"], \"evidence\": [\"PO-2026-03809: all 7 invoice articles are on this order at the invoice unit prices (17218-MK 2.03, 9041-MK 11.65, 6912-MK 10.32, 3600-MK 0.86, 81692-MK 3.12, 70814-MK 17.07, 77398-MK 2.25). Goods receipt GR-0018 (2026-09-12) accepted exactly the invoiced quantities (40, 100, 10, 72, 12.8, 39.08, 96), and the only prior billing (6912-MK 2, 81692-MK 8 on GR-0009) leaves enough room. Invoice total 2334.36 equals the sum of the invoice lines. Stated PO-2026-0380 does not exist; it is most likely a mistype of PO-2026-03809 (one digit missing).\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22803604"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-0380"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03857"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03856"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03853"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03842"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03840"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03834"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03829"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03822"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03820"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03813"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03810"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03809"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03802"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 16,
+ "cost_usd": "0.002925435",
+ "latency_seconds": 13.51,
+ "error": null
+}

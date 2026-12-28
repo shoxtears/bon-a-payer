@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "c530e9a4e4c3ae5fd1297d29407c03b75103557546181a916a4cf78359d0ce0b",
+ "answer": "{\"orders\": [\"BC-2026-0504\"], \"evidence\": [\"BC-2026-0504 (open, same supplier, dated 2026-03-22) is the only order whose goods receipt BL371621 matches the invoice's delivery note. Its accepted quantities equal the invoiced quantities exactly (HV/29/764 9.970, HV/07/960 39.920, HV/08/226 25, HV/40/227 120), nothing is billed yet on those articles, and its unit prices match the invoice (11.30, 12.30, 28.11, 15.28). The stated BC-2026-05004 does not exist and is one digit off from BC-2026-0504. The other six open orders fail on accepted quantity already billed or on prices.\"], \"confidence\": 0.92, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21779763"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-05004"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0529"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0527"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0520"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0517"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0510"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0504"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0502"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0018898550000000002",
+ "latency_seconds": 10.4,
+ "error": null
+}

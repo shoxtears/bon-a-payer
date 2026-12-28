@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6603ffa93bc36ebfd56e8baf3105573fd8437e327cc37c95a689e1827d036d66",
+ "answer": "{\"orders\": [\"CMD/2026/6136\", \"CMD/2026/6164\"], \"evidence\": [\"CMD/2026/6136: the stated CMD/2026/6536 does not exist; 6136 is the only open order one character away. Invoice RG/04/185 (50) needs its 14 accepted, 0 billed, plus 6164's 36. RG/39/389 (120) and RG/83/926 (50) fit its accepted, unbilled quantities. Its goods receipt GR-0015 is dated 2026-08-06, and prices match at 6.31 and 5.68.\", \"CMD/2026/6164: the only other open order with unbilled accepted RG/04/185 (36, GR-0012). GR-0012 (2026-08-06) matches the invoice quantities exactly: RG/04/185 36, RG/87/562 10, RG/79/788 12.5, with unit prices 6.31, 5.28 and 11.91 equal to the order.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29312169"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6536"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6176"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6172"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6164"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6158"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6157"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6150"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6136"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6134"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6133"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6132"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.00503435",
+ "latency_seconds": 29.32,
+ "error": null
+}

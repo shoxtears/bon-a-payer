@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "c9b50569039d4b7f3fad43b49170a3ac5bc96fd71b9f74bc3dfc0d94675d1d0b",
+ "answer": "```json\n{\"orders\": [\"BC-2026-4092\"], \"evidence\": [\"BC-2026-4092 covers all five invoice lines. Remaining accepted minus billed: REF23700 24 (invoice 24), REF86972 7 (invoice 7), REF12030 40 (invoice 40), REF8758 20 (invoice 20), REF15141 20 (invoice 20). Its receipt BL190557 is dated 2026-10-26, the invoice delivery date, and all five unit prices match the order.\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22799646"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4093"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4092"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4088"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4073"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4064"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4059"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4058"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4055"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4050"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.00238778",
+ "latency_seconds": 14.47,
+ "error": null
+}

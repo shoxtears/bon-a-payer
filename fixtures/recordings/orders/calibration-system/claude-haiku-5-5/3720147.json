@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b5678c232dcf2ee3030c71cbda34b936f0edc64fc437547547572ed4b70a293e",
+ "answer": "{\"orders\": [\"ACH26-00797\"], \"evidence\": [\"ACH26-00797 (open, 2026-08-20) has all three invoice articles. Receipt BL569766 dated 2026-08-31, the invoice delivery date, accepts 14.565 m of 93859-HT, 24 of 44433-HT and 9 of 78517-HT, matching the invoiced quantities exactly. Billed 35 m of 93859-HT plus 14.565 invoiced equals the 49.565 accepted, so nothing is over-billed. Unit prices 6.84, 4.71 and 12.45 match the order.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23720147"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00797"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00792"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00784"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00782"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00779"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00776"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00766"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.001544605",
+ "latency_seconds": 9.48,
+ "error": null
+}

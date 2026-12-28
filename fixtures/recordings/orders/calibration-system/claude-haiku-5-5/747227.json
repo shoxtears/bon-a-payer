@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "07aec760accff1e94bfc6668161e5294fcf8556631631b6b7508505a6389ad58",
+ "answer": "{\"orders\": [\"ACH26-01274\"], \"evidence\": [\"ACH26-001274 does not exist; ACH26-01274 is the open order of this supplier that matches the stated number. Its lines are 055331 at 32.69 and 002588 at 28.95, the same prices as the invoice. Accepted minus billed is 20 for 055331 (34 accepted, 14 billed) and 40 for 002588, so the invoice quantities 20 and 40 fit exactly. Receipt BL617188 is dated 2026-10-10, the invoice delivery date, and records exactly 20 and 40.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20747227"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-001274"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01274"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01289"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01282"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01281"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01273"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01265"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00151268",
+ "latency_seconds": 9.81,
+ "error": null
+}

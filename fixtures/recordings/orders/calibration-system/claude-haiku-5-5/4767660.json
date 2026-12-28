@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6ab30ddde5c0a12e85c5794ac8032e41a875aaceb23fb46ac85e72301c16a960",
+ "answer": "```json\n{\"orders\": [\"BC26-2690\", \"BC26-2677\", \"BC26-2619\", \"BC26-2649\"], \"evidence\": [\"BC26-2690: stated number BC26-269O does not exist, and BC26-2690 is one character away. Lines 004017 at 24.14 and 076012 at 26.90 match the invoice prices. GR-0017 (2026-06-10) receipts 25 of 004017 and 22 of 076012, which matches the invoice.\", \"BC26-2677: receipts GR-0015 (2026-06-10) show 39.840 of 020149 and 49.100 of 065472, matching the invoice quantities. Unit prices 10.70 and 3.01 match.\", \"BC26-2619: GR-0014 (2026-06-10) receipts 50 of 064394 at 46.90, matching the invoice. GR-0021 (2026-06-10) receipts 15.760 of 020149, matching the invoice. 076012 at 26.90 is covered with the remaining receipt quantity.\", \"BC26-2649: GR-0018 (2026-06-10) receipts 9.770 of 091360 at 13.56 and 40 of 004017 at 22.56, matching the invoice. Its extra 004017 receipts are needed to cover the 65 units billed for that article.\"], \"confidence\": 0.6, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24767660"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2690"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2684"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2683"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2677"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2661"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2655"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2654"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2649"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2642"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2639"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2619"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.0064548999999999995",
+ "latency_seconds": 37.59,
+ "error": null
+}

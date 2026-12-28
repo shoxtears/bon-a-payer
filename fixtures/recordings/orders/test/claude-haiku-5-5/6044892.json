@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "068d666a9c4bb29f4eee7811b0b0989ea8a9a0bcb332c7498ea1bcdf13806c84",
+ "answer": "{\"orders\": [\"4500000687\"], \"evidence\": [\"Order 4500000687 (open, same supplier, ordered 2026-09-20) matches the stated 45000000687, which does not exist; it is one extra digit away. It carries 96625-PB at 5.27 (invoice 24, accepted 24 on GR-0009 dated 2026-10-25, nothing billed yet) and 37659-PB at 6.28 (invoice 10, accepted 48, billed 38, so 48 is not exceeded). GR-0009 is dated on the invoice delivery date 2026-10-25.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26044892"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "45000000687"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000693"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000687"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000682"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000675"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000664"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.00207667",
+ "latency_seconds": 14.44,
+ "error": null
+}

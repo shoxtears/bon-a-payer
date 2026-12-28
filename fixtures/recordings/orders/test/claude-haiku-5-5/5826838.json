@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "51ea51d48e11898017515de77a78d51d1f98ebff665bf4fa85000b93cb63ab23",
+ "answer": "{\"orders\": [\"4500004861\", \"4500004882\", \"4500004897\", \"4500004901\"], \"evidence\": [\"4500004861: billed 60 of REF20798 is covered by its 60 accepted; 9 REF11778 (room 9) and 10 REF9190 (room 10) fit; 96 REF71979 room; only order with REF11778 room, so needed.\", \"4500004882: 24 REF20798 (room 24 after the 60 from 4861) and 120 REF71979 fit; only other source of REF20798 room.\", \"4500004897: 50 REF34469 and 50 REF93165 fit its accepted quantities (receipt BL489170, 2026-08-23); only source of REF34469 room.\", \"4500004901: 48 REF69653 fits its accepted 48 (receipt BL422925, 2026-08-23); 8 REF9190 fits its accepted 8; only source of REF69653 room.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25826838"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004923"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004905"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004901"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004897"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004894"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004889"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004882"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004874"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004867"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004861"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004854"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.008199250000000002",
+ "latency_seconds": 42.24,
+ "error": null
+}

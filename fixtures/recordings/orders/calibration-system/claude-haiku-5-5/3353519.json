@@ -1,0 +1,108 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "89ab9cea11685d6b44194545db6a10da5438e8b78a2dd2b65e604c6e1d05bfd7",
+ "answer": "{\"orders\": [\"2026/BC/2413\", \"2026/BC/2359\", \"2026/BC/2387\"], \"evidence\": [\"2026/BC/2413 (stated 202/BC/2413 does not exist; this is the likely intended number): covers 47066 (12 of 12 open room), 81614 (25 of 25) and 57106 (6 of 6) from accepted quantities. Its 1.92 unit price for 30410 differs from the invoice's 1.78, but no line of this order is billed.\", \"2026/BC/2359: the only order with 30410 quantity room (96 accepted, 0 billed, at 1.78 as on the invoice), and it covers 72643 (15 accepted, 0 billed).\", \"2026/BC/2387: the only order with 93023 room (48 accepted, 9 billed, so 39 free), and it covers 77565 (17 accepted, 5 billed, so 12 free at 0.99 as on the invoice).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23353519"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "202/BC/2413"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2413"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2440"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2433"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2431"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2429"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2406"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2401"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2394"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2387"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2385"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2378"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2364"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2360"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2359"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 19,
+ "cost_usd": "0.011132915",
+ "latency_seconds": 55.52,
+ "error": null
+}

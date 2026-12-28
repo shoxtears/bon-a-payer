@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "23894a02c99a01cab8b9300c2ba7522df129b2805ebe1debab92b3630bfe8815",
+ "answer": "```json\n{\"orders\": [], \"evidence\": [\"Stated CMD/20026/7607 does not exist. Its closest match CMD/2026/7607 is closed, not open, so it cannot be in the set. Among the open orders, article 43.293 (40 kg billed) has at most 32 kg of spare accepted quantity (CMD/2026/7626), and no open-order combination covers all three invoice lines within the accepted quantities.\"], \"confidence\": 0.0, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° VF26.05798 datée du 12/09/2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21403508"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/20026/7607"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7615"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7626"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7608"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7617"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7651"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7641"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7637"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7607"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/20026/7607"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.003392595",
+ "latency_seconds": 17.72,
+ "error": null
+}

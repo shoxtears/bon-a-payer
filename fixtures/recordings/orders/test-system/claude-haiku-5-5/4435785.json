@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d0cd24a36f719458db52ba8405ed4b3183435f4c41d2b17bcfe180587c67b188",
+ "answer": "```json\n{\"orders\": [\"ACH26-05360\", \"ACH26-05367\", \"ACH26-05381\", \"ACH26-05388\"], \"evidence\": [\"ACH26-05360: only order with a receipt for the Confiture BB87886 (GR-0011, 50 accepted) needed to cover 120 invoiced plus 10 already billed; also 6 Panier and 24 Câpres accepted; prices match the invoice.\", \"ACH26-05367: receipts GR-0010 (40 Beurre, 40 Confiture) and GR-0002 (10 Confiture, 10 already billed here); needed for Beurre and Confiture; prices match.\", \"ACH26-05381: receipt GR-0009 (79.28 Beurre, 30 Confiture) and GR-0004 (40 Câpres, 32 already billed here); prices match.\", \"ACH26-05388: receipt GR-0008 (39.8 Beurre, 12 Panier) on 2026-09-05, the same date as the other receipts; prices match. Together the four orders cover all invoiced quantities: Beurre 159.08 of 159.08 accepted, Confiture 130 of 130, Panier 18 of 18, Câpres 56 of 64.\"], \"confidence\": 0.7, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24435785"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05398"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05388"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05381"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05367"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05360"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05353"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05347"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0023745349999999997",
+ "latency_seconds": 16.58,
+ "error": null
+}

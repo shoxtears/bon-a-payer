@@ -1,0 +1,114 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b81d24f8579480b059bb375fc06123e2dbe2348082ed3278f9155eae9bb1d965",
+ "answer": "{\"orders\": [\"2026/BC/4205\"], \"evidence\": [\"Stated 226/BC/4205 does not exist; 2026/BC/4205 is the open order of this supplier that matches it. All six invoice articles are on it, and its unit prices equal the invoice prices (33.02, 12.81, 1.99, 1.37, 11.52, 4.78).\", \"Goods receipt GR-0018 (2026-08-21) accepted exactly the invoiced quantities (A-15136 33, A-12669 22, A-74869 8, A-51996 68, A-53127 60, A-52484 24). With billed-to-date included, every article stays within accepted: A-15136 36+33≤69, A-12669 14+22≤36, A-74869 4+8≤12, A-51996 28+68≤96, A-53127 0+60≤60, A-52484 0+24≤24.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28026720"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "226/BC/4205"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4205"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4212"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4222"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4180"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4175"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4168"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4167"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4160"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4155"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4191"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4203"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4157"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4239"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4218"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4211"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 18,
+ "cost_usd": "0.003028765",
+ "latency_seconds": 12.57,
+ "error": null
+}

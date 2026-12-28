@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7a9adaf45e562080a8933b050c0781b2cf5f1511f5c3b9253f255f8abac57967",
+ "answer": "{\"orders\": [], \"evidence\": [\"The stated order 2026/BC/0179 does not exist. The closest open order, 2026/BC/0779, matches five invoice lines and has a receipt dated 2026-10-02, but no open order of this supplier carries article 098122 (Sel fumé au bois, 10 units on the invoice), so no set of orders can cover the whole invoice.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° FA-2026-2844 du 2026-10-02. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27733565"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0179"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27733565",
+    "article": "098122"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0779"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0779"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 6,
+ "cost_usd": "0.00137532",
+ "latency_seconds": 10.02,
+ "error": null
+}

@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "2f6fe111401a7d2b4577a56c91a8ea8245439492d8b5c779276a3e65d3e17448",
+ "answer": "{\"orders\": [\"PO-2026-05072\"], \"evidence\": [\"PO-2026-05072 (open, same supplier) has A-86272 at 5.24 and A-76901 at 7.21, matching the invoice prices. Accepted 120 of A-86272 with 84 billed, so 36 fits exactly. Accepted 48 of A-76901 with 9 billed, so 39 fits exactly. Receipt BL593496 dated 2026-11-01 shows 36 and 39, equal to the invoice quantities.\", \"Other orders with both articles fail: PO-2026-05065, PO-2026-05089 and PO-2026-05099 have no room left for A-86272 (accepted fully billed or short); PO-2026-05085 and PO-2026-05067 have no accepted receipt for A-86272; PO-2026-05078 has no accepted A-86272 and no A-76901; PO-2026-05099 also has a different A-76901 price (7.71).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26130613"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05099"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05089"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05085"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05078"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05072"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05067"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05065"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.001621795",
+ "latency_seconds": 11.17,
+ "error": null
+}

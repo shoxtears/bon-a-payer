@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "0b75ea4428deab78f62fb8a0279a56bc952c7ea4fd1f863bbc6151d1ed6ad7fe",
+ "answer": "{\"orders\": [\"MV-004088\", \"MV-004091\"], \"evidence\": [\"MV-004088: REF2131 (72 @ 4.91) and REF9628 (5 @ 5.18) match the invoice prices. Receipt BL958215 of 2026-11-16 accepted exactly 72 and 5, the invoiced quantities, and 48 of REF2131 are already billed, so 120 accepted leaves room.\", \"MV-004091: REF83037 (36 @ 10.66) and REF2933 (10 @ 6.16) match the invoice prices. Receipt BL412219 of 2026-11-16 accepted exactly 36 and 10, the invoiced quantities, and 84 of REF83037 are already billed, so 120 accepted leaves room.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26960236"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004105"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004098"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004091"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004088"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004081"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004074"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.00208677",
+ "latency_seconds": 14.85,
+ "error": null
+}

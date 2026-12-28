@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "06a52abcf5c02e63e8f8a377fcff10b98e94152c59758d39bf1df67c8be96be4",
+ "answer": "{\"orders\": [\"BC-2026-7825\", \"BC-2026-7863\", \"BC-2026-7855\"], \"evidence\": [\"BC-2026-7825: 192 sablés at 2.52 and 19.680 m of A-92092 at 5.24, both accepted on GR-0015 (2026-06-29), nothing billed yet.\", \"BC-2026-7863: remaining 29 sablés at 2.70 (GR-0013, 29 on 2026-06-29) and 20 kg of thé noir at 41.80 (GR-0013).\", \"BC-2026-7855: 12 corbeilles at 22.84, 48 verres at 1.39 and 20 kg of thé noir at 41.80, all accepted on GR-0016 (2026-06-29), nothing billed yet.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29686612"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7864"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7863"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7857"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7855"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7850"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7843"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7842"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7841"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7837"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7831"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7827"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7825"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 16,
+ "cost_usd": "0.008348215",
+ "latency_seconds": 41.41,
+ "error": null
+}

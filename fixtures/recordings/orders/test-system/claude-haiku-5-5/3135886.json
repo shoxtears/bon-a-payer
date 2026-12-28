@@ -1,0 +1,86 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "2cf38da9cc75257a2a97f39dc5a9c6aaf6328275c8c5edabbb33e241c9127b40",
+ "answer": "{\"orders\": [\"BC26-0273\"], \"evidence\": [\"BC26-0273 (open, same supplier) has BD52988 at 72 pcs @ 4.99 and BD30506 at 20 kg @ 17.334, both matching the invoice prices. Receipt GR-0015 is dated 2026-08-31, the invoice date, and accepts exactly 72 pcs BD52988 and 4.000 kg BD30506, the invoiced quantities. Billed-to-date is 0 for BD52988 and 16 for BD30506, so 72 and 4 fit within accepted quantities.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23135886"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23135886",
+    "article": "BD52988"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23135886",
+    "article": "BD30506"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0299"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0292"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0273"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0266"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0265"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0257"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0305"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0294"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0285"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.0021309750000000002",
+ "latency_seconds": 11.66,
+ "error": null
+}

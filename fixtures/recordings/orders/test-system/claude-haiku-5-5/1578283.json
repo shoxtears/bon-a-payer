@@ -1,0 +1,96 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ad30e2c3cdd28e70b40e7c1cf3d675fc0a1f14d38663bded36ecffe76513ca9d",
+ "answer": "{\"orders\": [\"2026/BC/4534\", \"2026/BC/4543\"], \"evidence\": [\"2026/BC/4534: receipt BL330764 dated 2026-08-03 (the invoice's delivery note) accepts FT-16377 48, FT-91459 24 and FT-95642 35. Unit prices match. It is needed for FT-95642, where only 4534 (room 35) and 4543 (room 50) together cover the invoice's 85.\", \"2026/BC/4543: receipt BL266227 dated 2026-08-03 accepts FT-95642 50 and FT-19998 20, with nothing billed yet on those articles. It is needed for FT-95642. Its FT-16377 is already fully billed, but the set-wide total for FT-16377 is 144 accepted, 96 billed, and 48 on this invoice, which fits exactly.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21578283"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4543"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4553"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4548"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4540"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4536"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4534"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4528"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4525"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4520"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4516"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4511"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4506"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/4502"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.0037766449999999995",
+ "latency_seconds": 21.59,
+ "error": null
+}

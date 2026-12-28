@@ -1,0 +1,109 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "081f019ad19d8f865ec6f63169ff65a1dd50f2ad0bdd3d9835a81f308e7a2b89",
+ "answer": "{\"orders\": [], \"evidence\": [\"Invoice VF26.01581 bills article 070629 (Tapenade noire 180 g), which no open order of SUP-27026400 contains. The article filter search returns 0 matches, so no set of orders can cover every billed article. The other invoice articles appear on many orders, and none of those orders can be singled out either.\"], \"confidence\": 0.9, \"email\": \"Objet : Demande du numéro de commande pour la facture VF26.01581\\n\\nBonjour,\\n\\nNous avons bien reçu votre facture n° VF26.01581 datée du 17 juillet 2026. Pourriez-vous nous indiquer le ou les numéros de commande auxquels elle se rapporte ?\\n\\nNous vous remercions par avance et restons à votre disposition.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27026400"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005324"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005319"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005314"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005310"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005308"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005307"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005305"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005297"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005290"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005288"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005286"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005280"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005274"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005271"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27026400",
+    "article": "070629"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 17,
+ "cost_usd": "0.002909",
+ "latency_seconds": 10.36,
+ "error": null
+}

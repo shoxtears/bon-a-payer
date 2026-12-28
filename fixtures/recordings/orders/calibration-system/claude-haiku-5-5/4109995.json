@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "19ee5924d41761e97c438aa9d92dc0728a1d444e8c73ad533260dae4b42440f0",
+ "answer": "{\"orders\": [\"BC26-6811\"], \"evidence\": [\"BC26-6811 (open, same supplier) has the receipt BL676229 dated 2026-08-24, which matches the invoice's delivery note and delivery date. Its lines carry the invoice's unit prices (SN/89/286 at 3.44, SN/80/869 at 11.38). Accepted quantities cover the invoice: SN/89/286 has 12 accepted, 0 billed, invoice 12; SN/80/869 has 24 accepted (10 + 14), 14 billed, invoice 10. No other order is needed to cover the invoice quantities.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24109995"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6811"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6809"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6798"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6793"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6787"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6772"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6766"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6763"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.001923805",
+ "latency_seconds": 7.17,
+ "error": null
+}

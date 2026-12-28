@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "23894a02c99a01cab8b9300c2ba7522df129b2805ebe1debab92b3630bfe8815",
+ "answer": "I'm proposing no order. The stated number CMD/20026/7607 does not exist, and the closest match, CMD/2026/7607, is closed, so it cannot be in the set. Among the open orders, the invoice's 40 units of article 43.293 cannot be covered: the most headroom is 32 (CMD/2026/7626).\n\n```json\n{\"orders\": [], \"evidence\": [\"Stated CMD/20026/7607 does not exist. Its near match CMD/2026/7607 is closed, not open, so it cannot be in the set. Among the open orders, article 43.293 (40 billed) has at most 32 accepted headroom (CMD/2026/7626: 64 accepted, 32 billed), so no set of open orders covers the invoice.\"], \"confidence\": 0.8, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° VF26.05798 datée du 12/09/2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nCordialement\"}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21403508"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/20026/7607"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7651"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7641"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7637"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7626"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7617"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7615"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7608"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7607"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.002823845",
+ "latency_seconds": 14.25,
+ "error": null
+}

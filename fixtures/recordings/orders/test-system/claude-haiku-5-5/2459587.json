@@ -1,0 +1,114 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6e6d2fb3fcd36f40b944ba876971790a4fc46aa9f51b3be4bef95e1b9b05bad3",
+ "answer": "{\"orders\": [\"BC-2026-4606\", \"BC-2026-4589\", \"BC-2026-4648\"], \"evidence\": [\"BC-2026-4606 (stated as BC-0226-4606, which does not exist; a two-character transposition): supplies 008234 39.36 kg (receipt BL061233 on 2026-06-09, price 3.87), 085152 25 L (same receipt, price 15.37) and 049407 10 kg (price 4.89).\", \"BC-2026-4589: supplies 076226 60 pcs (receipt BL875292 on 2026-06-09, price 1.92), 085152 8 L (same receipt, price 15.37) and 049407 10 kg (price 4.89).\", \"BC-2026-4648: supplies 022798 40 kg (receipt BL537881 on 2026-06-09, price 33.92) and 057616 10 m (same receipt, price 23.47). Its 049407 price differs, so it is not used for that article.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22459587"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-0226-4606"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4606"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4629"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4612"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4589"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4579"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4648"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4641"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4640"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4627"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4618"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4599"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4583"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4650"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4649"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4623"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 18,
+ "cost_usd": "0.0054754999999999995",
+ "latency_seconds": 29.19,
+ "error": null
+}

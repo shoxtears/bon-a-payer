@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "dd63d8f798aa96b8184f5a7dec7f83bc755f1f71cc4ff06c14b9496d500d8979",
+ "answer": "{\"orders\": [\"CMD/2026/1188\"], \"evidence\": [\"CMD/2026/1188 covers both invoice lines: VF/38/370 has 75 accepted (67 already billed, so 8 left for the invoiced 8), and VF/93/174 has 10 accepted with 0 billed (10 left for the invoiced 10). Receipt BL812123 is dated 2026-08-30, the invoice delivery date, and its quantities match the invoiced quantities. Unit prices 3.28 and 4.83 match the order.\"], \"confidence\": 0.87, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28556312"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1202"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1197"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1194"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1188"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1195"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1183"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.001555975",
+ "latency_seconds": 9.98,
+ "error": null
+}

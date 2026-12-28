@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "8864268f7c9830e07402ea31cea48a1d5aae4dd9aba6e24f71c40602b3514600",
+ "answer": "{\"orders\": [\"BC26-5894\"], \"evidence\": [\"BC26-5894 (2026-06-30, open) has all three invoiced articles at the invoiced prices: Molleton REF7125 40 m at 6.06, Chocolat noir REF27263 10 kg at 16.63 (only this order has that price), Toile de lin REF54180 19.720 m at 21.57. Receipt GR-0010 (2026-11-24) accepted 40 / 10 / 19.720, matching the invoice quantities exactly, and nothing is billed yet on those three articles. The invoice net total 834.06 equals the sum of its lines.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27883517"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5932"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5930"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5923"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5922"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5916"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5911"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5906"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5901"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5899"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5894"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.002185035",
+ "latency_seconds": 11.15,
+ "error": null
+}

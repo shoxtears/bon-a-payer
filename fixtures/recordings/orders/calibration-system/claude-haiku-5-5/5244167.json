@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7c47fbfe8d5cdf88bb5b49e87f38a24b1adeb5a2e503d34ee85d4e92472ea0ad",
+ "answer": "{\"orders\": [\"CMD/2026/7164\"], \"evidence\": [\"CMD/2026/7164 (open, supplier SUP-25244167): REF59992 accepted 120 (GR-0012, 2026-10-03), billed 0, invoice 120 fits; REF91299 accepted 39.840 (GR-0012, 2026-10-03), billed 0, invoice 39.840 fits; unit prices 4.27 and 2.10 match the order; the stated CMD/2026/714 does not exist and 7164 is one character away.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25244167"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/714"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7149"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7180"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7183"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7173"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7164"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7157"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7164"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0031683099999999997",
+ "latency_seconds": 17.67,
+ "error": null
+}

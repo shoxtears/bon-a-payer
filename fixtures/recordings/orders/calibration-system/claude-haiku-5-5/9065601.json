@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ebeceb1c7c145cfe440fc815838cd2b777e5b363eda9322646e3faed20da949b",
+ "answer": "```json\n{\"orders\": [\"BC26-1329\"], \"evidence\": [\"BC62-1329 does not exist; BC26-1329 is the closest match (two characters differ) and is an open order of SUP-29065601. It holds both invoiced articles: 054854 at 40 kg accepted on BL109218 (2026-07-11) against 40 invoiced, and 039578 at 36 pieces accepted on the same receipt against 36 invoiced. Nothing is billed yet on these lines, and the unit prices 4.01 and 31.75 match the order.\"], \"confidence\": 0.7, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29065601"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC62-1329"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1329"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1344"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1331"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1313"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1295"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.001824835",
+ "latency_seconds": 11.54,
+ "error": null
+}

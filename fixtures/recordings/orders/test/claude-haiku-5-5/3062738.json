@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "2b3fa091bab5e876941481f7344edd5d25d9b95a6ebfa65daf9c04d80f030956",
+ "answer": "{\"orders\": [\"BC-2026-4600\", \"BC-2026-4625\"], \"evidence\": [\"BC-2026-4600 (stated BC-2026-4400 does not exist; one-digit mistype): NS-50746 invoiced 34 at 13.49, which is the order price; receipt GR-0010 of 2026-12-05 accepted 34 for NS-50746 and 30 for NS-14597, and the invoice bills 30 of NS-14597 at 0.98, the order price. The 34 of NS-50746 fit the 48 accepted, 14 already billed.\", \"BC-2026-4625: NS-49014 invoiced 96 at 10.77, the order price; receipt GR-0012 of 2026-12-05 accepted 96. NS-04728 invoiced 1.8 at 16.11; GR-0012 accepted 1.800 on 2026-12-05, and 4.0 billed against 5.8 accepted in total. Only this order has spare capacity for NS-49014 (4600 accepted 48 of 96 needed).\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23062738"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4400"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4625"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4616"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4609"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4605"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4603"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4600"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4589"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4585"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4578"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.00330119",
+ "latency_seconds": 17.54,
+ "error": null
+}

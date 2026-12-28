@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "93f5d4866d05c28d6138eaf73754f5862c7f4037c1d7283666866a19d6bd936f",
+ "answer": "{\"orders\": [\"PO-2026-06515\", \"PO-2026-06545\"], \"evidence\": [\"PO-2026-06515: receipt BL536842 of 2026-08-18 matches the invoice delivery note and date; accepted 36 x 30.432 and 154 x 53.938 at 7.69 and 16.05, the invoice prices; remaining capacity covers the invoice lines.\", \"PO-2026-06545: receipt BL115287 of 2026-08-18 matches the delivery date; accepted 100 x 76.210 at 22.16, 40 x 45.310 and 96 x 53.938 at 17.33, the invoice prices; nothing billed yet on these articles, so the invoice quantities fit.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06575"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20175058"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06546"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06545"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06536"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06531"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06524"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06515"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06511"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06507"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06545"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.002629385",
+ "latency_seconds": 14.18,
+ "error": null
+}

@@ -1,0 +1,102 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d638189e07cf2d6cd864cb959054a7d8fde0ee55d618692a95be8bcf7ba08e32",
+ "answer": "{\"orders\": [\"BC-2026-6800\", \"BC-2026-6807\", \"BC-2026-6809\", \"BC-2026-6824\", \"BC-2026-6852\"], \"evidence\": [\"BC-2026-6800: GR-0016 (2026-09-19) accepted 60 Louche GC-60771 and 11 Salière GC-25972; billed quantities stay within accepted.\", \"BC-2026-6807: GR-0019 (2026-09-19) accepted 50 Pâtes GC-53234, nothing billed yet; matches the invoice line of 50.\", \"BC-2026-6809: GR-0017 (2026-09-19) accepted 68 Salière GC-25972 and 11.82 Saucisson GC-32420; the 68 and 11.82 lines match.\", \"BC-2026-6824: GR-0014 (2026-09-19) accepted 35 Pâtes GC-53234, 14 Salière GC-25972 and 3.2 Sirop GC-14319; the 35, 14 and 3.2 lines match.\", \"BC-2026-6852: GR-0013 (2026-09-19) accepted 17 Nougat GC-43047 and 40 Pâtes GC-53234; the 17 and 40 lines match, and the 24 accepted Nougat covers the 7 already billed plus the 17 on this invoice.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25886828"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6872"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6868"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6863"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6852"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6845"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6837"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6831"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6826"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6824"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6820"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6813"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6809"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6807"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6800"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 17,
+ "cost_usd": "0.00711373",
+ "latency_seconds": 39.22,
+ "error": null
+}

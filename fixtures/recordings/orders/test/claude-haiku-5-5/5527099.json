@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "410e2984953da7c939b08255885c8cae067466597370a2855a116d7b572c0bab",
+ "answer": "{\"orders\": [\"BC-2026-5083\"], \"evidence\": [\"BC-2026-5083 covers all three invoice articles: 192 gants (52817-AT), 4 spatules (50163-AT) and 48 salières (49836-AT), all at the order prices. Goods receipt GR-0011 (2026-09-23) accepted exactly these quantities, and the rules hold for this order alone: 50163-AT has 12 accepted, 8 already billed and 4 on this invoice.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25527099"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5083"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5078"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5071"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5064"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5053"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5051"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5039"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0019373049999999998",
+ "latency_seconds": 13.14,
+ "error": null
+}

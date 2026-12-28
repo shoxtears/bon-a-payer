@@ -1,0 +1,63 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "af8060ac2e035d56c57fddd312b722d3b27f17f40aa32fb63aeb6b42cd5ecb7a",
+ "answer": "{\"orders\": [], \"evidence\": [\"Article 10.205 (Nappe en coton, 12 x 33.84) is on none of the 9 open orders of SUP-24687066, and an article search returns no match. Every billed article must appear on an order in the set, so no set can satisfy the rules. The invoice states no order number to check.\"], \"confidence\": 0.9, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 00002386 datée du 5 septembre 2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24687066"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24687066",
+    "article": "10.205"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02183"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02180"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02179"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02159"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02146"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24687066",
+    "article": "10.205",
+    "ordered_from": "2000-01-01"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00134242",
+ "latency_seconds": 8.09,
+ "error": null
+}

@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "bea12c521cbb6e951d23fedff4c9645b3cac7180b3c83dcf236c6f890762cc40",
+ "answer": "{\"orders\": [\"MV-007236\"], \"evidence\": [\"MV-007236 (open, supplier SUP-21012672): TA19379 96 ordered at 6.38, receipt GR-0013 of 2026-09-11 accepts 96, nothing billed yet; TA90515 48 ordered at 15.97, accepted 48 (GR-0013 39 + GR-0009 9), 9 already billed, so 9 + 39 = 48 fits. GR-0013 matches the invoice quantities exactly.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21012672"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007268"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007237"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007230"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007228"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007246"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007241"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007236"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.001883605",
+ "latency_seconds": 10.64,
+ "error": null
+}

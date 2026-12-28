@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6c3510330f213238deea9cbd3c86799167b5b2611a1d1b0efaf98283744829c5",
+ "answer": "{\"orders\": [\"2026/BC/3305\"], \"evidence\": [\"2026/BC/3305 is open for SUP-27611094. The stated 2O26/BC/3305 does not exist; it differs only by the O/0 characters. All five invoice articles are on it. Accepted vs. billed: REF71963 12 of 60 accepted (GR-0016, 2026-09-16), REF68829 24, REF43473 12, REF31267 96, REF76660 120, with nothing billed yet, so the invoiced quantities fit. All five invoice unit prices match the order, and GR-0016 is dated on the invoice delivery date 2026-09-16. The invoice net total 9224.76 equals the sum of its lines.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27611094"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2O26/BC/3305"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3305"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3311"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3298"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3291"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3285"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3281"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3278"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3271"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3266"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3262"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.00234565",
+ "latency_seconds": 10.23,
+ "error": null
+}

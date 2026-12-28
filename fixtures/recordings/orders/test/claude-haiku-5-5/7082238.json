@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "fc1c1cc9f04b6f7aa5ca8f638d450299bb07094339a378ba6eafa32987cd43e1",
+ "answer": "{\"orders\": [\"2026/BC/0909\"], \"evidence\": [\"2026/BC/0909: the only open order with headroom for NL-78417 (15 kg; 50 accepted, 35 billed) and NL-59399 (10 kg; 50 accepted, 40 billed). It also covers NL-83153 (192 accepted, 0 billed), NL-81112 (24.975 accepted, 0 billed) and NL-38791 (120 accepted, 0 billed). Receipt GR-0011 (2026-11-17) matches the invoice quantities line for line, and the unit prices match the order.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27082238"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0939"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0918"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0913"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0909"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0907"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0904"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0891"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0885"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0872"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.0040570450000000004",
+ "latency_seconds": 23.44,
+ "error": null
+}

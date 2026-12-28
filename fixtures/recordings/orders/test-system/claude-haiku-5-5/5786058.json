@@ -1,0 +1,97 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e4855abff0ed5af81bf21403c95cfe2d927cb1b21ac12d2e77a725a3a43f1a7e",
+ "answer": "{\"orders\": [], \"evidence\": [\"Stated ACH26-001660 does not exist. The invoice bills 124.5 of NX/44/998, but the open orders with that article have at most 112.5 accepted-and-unbilled (ACH26-00173: 25, ACH26-00160: 50, ACH26-00149: 25, ACH26-00117: 12.5, ACH26-00113: 0), even with the 1% allowance. No set of orders can cover the invoice quantity.\"], \"confidence\": 0.85, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° INV-002466 datée du 11/09/2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nMerci d'avance, cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-001660"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25786058"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00173"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00166"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00160"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00153"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00149"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00141"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00135"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00124"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00122"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00117"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00113"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25786058",
+    "article": "NX/44/998"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.002675645",
+ "latency_seconds": 14.91,
+ "error": null
+}

@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b80dbfae1a8a2b346afd9949ec5a87aa87f39a7fcd990b21ce4edba92a55ce72",
+ "answer": "{\"orders\": [\"BC-2026-5820\"], \"evidence\": [\"BC-2026-5820 has all four invoice articles at the invoice unit prices (29477-BA 18.62, 3181-BA 12.22, 70202-BA 4.75, 25994-BA 4.25). Receipt GR-0014 is dated 2026-07-09, the invoice delivery date, and its accepted quantities match the invoice (24, 3, 36, 50). Remaining quantities after prior billing cover the invoice: 3181-BA has 12 accepted and 9 billed plus 3 invoiced, and the other three articles have nothing billed yet. The invoice total of 867.04 equals the sum of its lines.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26695338"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5862"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5859"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5854"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5848"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5842"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5835"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5828"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5820"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5815"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5813"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5809"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5805"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.0024890850000000003",
+ "latency_seconds": 10.56,
+ "error": null
+}

@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b758597592a91fcbfeacfc03afb2b8748b4f19a9989031d2c2024aa1e40b58db",
+ "answer": "```json\n{\"orders\": [\"4500002877\"], \"evidence\": [\"Order 4500002877 (open, supplier SUP-20476258; the stated 45000002877 does not exist, one extra digit). Receipt BL018631 dated 2026-08-10 is on this order and matches the invoice's delivery note. Accepted vs billed: 54.281 58 new + 38 billed = 96 accepted; 58.385 17 + 7 = 24 accepted; 22.548 96 + 24 = 120 accepted; 20.980 20 + 0 = 20 accepted. Unit prices 11.53, 2.87, 2.51 and 1.92 match the order, and all four invoice articles are on it. Invoice total 996.89 checks out.\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20476258"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "45000002877"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002877"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002918"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002915"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002905"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002895"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002890"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002886"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002884"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002871"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002867"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.002402115",
+ "latency_seconds": 11.5,
+ "error": null
+}

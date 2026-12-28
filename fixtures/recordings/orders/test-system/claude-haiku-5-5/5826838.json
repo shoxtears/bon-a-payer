@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "51ea51d48e11898017515de77a78d51d1f98ebff665bf4fa85000b93cb63ab23",
+ "answer": "{\"orders\": [\"4500004861\", \"4500004882\", \"4500004897\", \"4500004901\"], \"evidence\": [\"4500004861: only open order with 6.7541 REF20798 capacity left beyond 4500004882 (60 remaining, 9 REF11778, 10 REF9190 remaining); the set needs its 60 REF20798 and 9 REF11778.\", \"4500004882: 24 REF20798 remaining at 6.7541 and all 120 REF71979 accepted and unbilled; needed to reach 84 REF20798 with 4500004861.\", \"4500004897: only order with REF34469 accepted and unbilled (50 kg, BL489170 of 2026-08-23) and 50 kg REF93165 remaining.\", \"4500004901: only order with REF69653 accepted and unbilled (48, BL422925 of 2026-08-23); also has 8 kg REF9190 remaining.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25826838"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004923"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004905"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004901"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004897"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004894"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004889"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004882"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004874"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004867"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004861"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004854"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.00400963",
+ "latency_seconds": 21.84,
+ "error": null
+}

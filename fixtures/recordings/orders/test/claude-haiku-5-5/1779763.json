@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "c530e9a4e4c3ae5fd1297d29407c03b75103557546181a916a4cf78359d0ce0b",
+ "answer": "{\"orders\": [\"BC-2026-0504\"], \"evidence\": [\"BC-2026-05004 does not exist; BC-2026-0504 is one character away and is open for this supplier. Its goods receipt BL371621 (2026-07-30) matches the invoice delivery note and accepts exactly the invoiced quantities: HV/29/764 9.97, HV/07/960 39.92, HV/08/226 25, HV/40/227 120. Unit prices 11.30, 12.30, 28.11 and 15.28 match the order, and nothing is billed yet for these four articles on it.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21779763"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-05004"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0529"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0527"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0520"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0517"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0510"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0504"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0502"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.00193823",
+ "latency_seconds": 12.15,
+ "error": null
+}

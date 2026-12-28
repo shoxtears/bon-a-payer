@@ -1,0 +1,96 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "0d464cbbca1dcbc4094cfa99182cf5de4e6dbef9548d1031ac803cc07350e9e6",
+ "answer": "{\"orders\": [\"CMD/2026/0724\", \"CMD/2026/0688\"], \"evidence\": [\"CMD/2026/0724: goods receipt BL287054 of 2026-11-26 matches the invoice lines exactly (020892 x4, 013455 x11.928, 014894 x22). Unit prices 4.49, 16.76 and 39.41 match the order. Billed 014894 is 50 of 72 accepted, so 22 fits.\", \"CMD/2026/0688: goods receipt BL839955 of 2026-11-26 matches the invoice lines for 059921 (x3) and 085040 (x15). Unit price 9.74 matches the order. Billed 085040 is 35 of 50 accepted, so 15 fits exactly.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25635203"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6088"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0741"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0736"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0724"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0721"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0716"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0715"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0710"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0700"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0698"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0693"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0688"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0688"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.0032880500000000003",
+ "latency_seconds": 15.75,
+ "error": null
+}

@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b97741fafdda71b0d8f069d3fa7042d9bb7c64e0b1242bb55d049e3ad654e004",
+ "answer": "{\"orders\": [\"2026/BC/7423\"], \"evidence\": [\"Stated 2026/BC/423 does not exist; 2026/BC/7423 is the closest match (one character missing). Its goods receipt BL280856 is dated 2026-10-01, the invoice delivery date, and its quantities match the invoice exactly (41.883: 25, 96.816: 10, 13.687: 20). Unit prices 9.38, 37.837 and 7.74 match the order. Accepted minus billed covers the invoice for all three articles (41.883: 50 accepted, 25 billed; 96.816: 10 accepted, 0 billed; 13.687: 48 accepted, 28 billed).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22819201"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/423"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7423"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7433"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7400"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7379"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7373"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7394"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7407"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7384"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7412"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.00231674",
+ "latency_seconds": 11.82,
+ "error": null
+}

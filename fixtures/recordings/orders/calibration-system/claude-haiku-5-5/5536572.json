@@ -1,0 +1,108 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e24d3f7a0dbf81f5d6f86881d80c1a688ed267d977ad1c955bb3f7ffaf6184f6",
+ "answer": "{\"orders\": [\"4500004127\", \"4500004135\", \"4500004141\", \"4500004171\"], \"evidence\": [\"4500004127 (invoice's 4500040127 is not a books number; transposed digits): open, receipt BL420226 on 2026-10-22 accepts A-95598 12, A-20463 80, A-57346 9.6; invoice prices match (6.13, 1.00, 2.35); A-57346 has 16 billed plus 9.6 invoiced = 25.6 accepted.\", \"4500004135 (invoice's 450O004135 is the letter O for zero): open, receipt BL709263 on 2026-10-22 accepts A-20463 80 and A-57346 16; prices 1.00 and 2.35 match; nothing billed yet on these articles.\", \"4500004141: the only open order with remaining A-98945 (96 accepted, none billed) and A-76152 (84 left after 36 billed); its receipt BL736334 of 2026-10-22 also accepts A-57346 32, which covers the three invoice lines with no order number.\", \"4500004171 (stated, exists): open, prices 9.13, 2.44 and 6.75 match; receipt BL097498 on 2026-10-22 accepts A-58543 10, A-57346 40, A-63540 40, which equal the invoiced quantities against the remaining balances. Invoice total 2460.42 checks out.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25536572"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500040127"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "450O004135"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004171"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004135"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004127"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004131"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004139"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004141"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004153"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004157"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004178"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004148"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004122"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004116"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004114"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 17,
+ "cost_usd": "0.004217575",
+ "latency_seconds": 23.35,
+ "error": null
+}

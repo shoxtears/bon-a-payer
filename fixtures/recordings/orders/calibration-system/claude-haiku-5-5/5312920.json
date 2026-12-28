@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "dbef2d4aae438c6875241e6232338f8596f50cdfb98338cb77250258de5dcdf2",
+ "answer": "{\"orders\": [\"CMD/2026/7386\", \"CMD/2026/7393\", \"CMD/2026/7407\", \"CMD/2026/7423\"], \"evidence\": [\"CMD/2026/7386 (stated on invoice, open): receipt GR-0016 dated 2026-07-22 accepts 64 fleur de sel and 4 riz, matching the invoice; 56.780 at 13.30 and 87.210 at 60 unbilled. Only order with enough 56.780 headroom.\", \"CMD/2026/7393 (open): receipt GR-0018 dated 2026-07-22 accepts 60 assiettes 18.560 and 60 huilier 87.210, both unbilled; 18.560 at 7.19 matches. Needed for the 60 assiettes.\", \"CMD/2026/7407 (open): receipt GR-0014 dated 2026-07-22 accepts 29 crème de marrons 76.194 (all unbilled-to-date headroom) and 12 spare fleur de sel and 28 assiettes; 76.194 at 6.659 matches. Covers the 28 assiettes and 12 fleur de sel.\", \"CMD/2026/7423 (open): receipt GR-0017 dated 2026-07-22 accepts 18 assiettes, 4 miel and 4 beurre demi-sel with unbilled headroom; prices 7.19, 8.85, 11.89 match. Covers the remaining 18 assiettes, 4 miel and 4 beurre.\"], \"confidence\": 0.75, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25312920"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7386"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7435"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7428"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7423"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7418"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7416"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7407"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7387"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7384"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7391"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7393"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.00516898",
+ "latency_seconds": 27.61,
+ "error": null
+}

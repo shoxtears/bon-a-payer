@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "349af0b57f4062206d7cd879d79fa332cb671f82f124ca00cec237e49e4b3f34",
+ "answer": "{\"orders\": [\"CMD/2026/1918\", \"CMD/2026/1930\", \"CMD/2026/1912\", \"CMD/2026/1909\"], \"evidence\": [\"CMD/2026/1918: stated on the invoice. Its 98806 (60), 36495 (16) and 2005 (24) lines match the order prices and accepted quantities, with room left for the billed amounts.\", \"CMD/2026/1930: stated on the invoice. Its 28244 (6), 80906 (2.946) and 22223 (10) lines match the order prices and accepted quantities.\", \"CMD/2026/1912: the invoice delivery note BL251193 is its receipt, which accepted 98806 (16), 28244 (1) and 22223 (24), matching the unlabelled invoice lines.\", \"CMD/2026/1909: its receipt BL091083 accepted 22223 (12), 2005 (4) and 28244 (12), matching the unlabelled invoice lines. Together the four orders cover every invoice quantity within accepted limits.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21938843"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1918"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1930"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1937"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1919"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1912"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1909"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1908"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1905"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.007394990000000001",
+ "latency_seconds": 43.97,
+ "error": null
+}

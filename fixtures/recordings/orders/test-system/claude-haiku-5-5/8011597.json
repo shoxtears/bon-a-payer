@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "13e6f8570b02d419ee0960fa131accbae300c42e7b41eb81429032cfac2c0c61",
+ "answer": "{\"orders\": [\"BC-2026-5892\", \"BC-2026-5901\", \"BC-2026-5913\"], \"evidence\": [\"BC-2026-5892 (stated): REF16713 96 at 3.35, REF87391 96 at 9.62 and REF41659 19 at 17.34 all match the order prices and receipt BL000136 of 2026-08-24 (accepted 96/96/19). REF41659 total accepted 91, billed 72, so 72+19 is within limits.\", \"BC-2026-5901 (stated): REF74081 19.840 at 4.33, REF44735 25 at 3.78 and REF48747 96 at 12.39 match the order prices and receipt BL548025 of 2026-08-24. REF44735 accepted 50, billed 25, so 25+25 is within limits.\", \"BC-2026-5913 (not stated, found by search): receipt BL390282 of 2026-08-24 accepted exactly 7 REF18221, 96 REF48747 and 20 REF74081. These match the three invoice lines with no order number (7 at 6.22, 96 at 13.13, 20 at 4.42), and the order prices 6.22, 13.13 and 4.42 match too. No other open order has accepted REF48747 stock left for the 13.13 line.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28011597"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5892"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5901"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5932"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5928"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5918"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5913"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5903"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5899"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5887"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5880"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5875"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.00398797",
+ "latency_seconds": 24.13,
+ "error": null
+}

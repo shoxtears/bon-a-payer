@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "c68306e4acc67e5139715d9e71049a780772a911cb8a85d520093bbde2a42854",
+ "answer": "{\"orders\": [\"2026/BC/7226\"], \"evidence\": [\"Stated number 206/BC/7226 does not exist; 2026/BC/7226 is the closest match (open, same supplier). Its prices match the invoice (40.299 at 6.28, 29.704 at 11.56). Receipt BL332622 of 2026-11-13 accepted exactly 10 of 29.704 and 42 of 40.299, the invoice quantities. Accepted minus billed leaves 10 and 42, so the invoice fits. The invoice total 379.36 equals this order's two lines.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20438032"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "206/BC/7226"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7226"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7238"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7236"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7228"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7206"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7207"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7241"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7243"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0022201",
+ "latency_seconds": 11.85,
+ "error": null
+}

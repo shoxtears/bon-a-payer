@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "63124161d2694128f85e849ccae178b457108bbb37267b28d755f5d55e9a0772",
+ "answer": "{\"orders\": [\"4500002421\", \"4500002437\", \"4500002409\"], \"evidence\": [\"4500002421: receipts BL695831 (2026-10-25: NE-73252 24.825, NE-31699 77.6) and BL022845 (2026-10-25: NE-31699 20, NE-46124 16). Invoice bills 24.825 jambon and 77.6 abricots; prices match 25.41 and 11.30.\", \"4500002437: receipt BL673975 (2026-10-25: NE-73252 25, NE-31699 50, NE-46124 19), nothing billed yet. Invoice bills 25 jambon, 50 abricots and 19 plats, all at order prices. It is the only order covering NE-46124 with available quantity.\", \"4500002409: receipt BL962090 (2026-10-25: NE-73252 30, NE-31699 50), 20 jambon already billed. Invoice bills 30 jambon and 50 abricots, at the order price 25.41 / 11.30.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25863550"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002442"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002441"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002440"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002437"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002431"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002429"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002426"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002421"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002418"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002412"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002409"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.0030798099999999997",
+ "latency_seconds": 17.14,
+ "error": null
+}

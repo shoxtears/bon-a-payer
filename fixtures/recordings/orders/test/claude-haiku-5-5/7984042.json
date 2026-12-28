@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "75a1130aa3134553febfb5202172e5a870f9666bdb519f33bbb57046a9bbd3d7",
+ "answer": "{\"orders\": [\"CMD/2026/7685\", \"CMD/2026/7682\", \"CMD/2026/7632\"], \"evidence\": [\"CMD/2026/7685 (stated): carries REF26479 35, REF56828 60 and REF17723 20, matching receipt BL320822 of 2026-11-18 exactly; also the only order with REF72108 that still has 20 unbilled accepted.\", \"CMD/2026/7682: receipt BL504757 of 2026-11-18 accepted 36 REF17723 and 15 REF6315, matching the invoice lines of 36 and 15; REF17723 needs this order (56 invoiced, 20 left on 7685).\", \"CMD/2026/7632: receipt BL968763 of 2026-11-18 accepted 7.5 REF6315 and 40 REF72108, matching the invoice lines of 7.5 and 40; REF72108 can only be covered by this order.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27984042"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7685"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7694"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7692"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7682"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7675"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7670"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7664"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7650"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7635"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7634"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7632"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.0065092299999999995",
+ "latency_seconds": 39.45,
+ "error": null
+}

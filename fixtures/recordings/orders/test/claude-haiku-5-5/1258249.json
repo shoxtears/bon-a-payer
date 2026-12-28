@@ -1,0 +1,96 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "3478bfa52b7df0c5a5a5f4aef68bdf8b607a68b1d6da77dab64e37ac6809c3ae",
+ "answer": "{\"orders\": [\"PO-2026-01746\"], \"evidence\": [\"PO-2026-01746 (the stated PO-2062-01746 does not exist; this is the closest match) is open for this supplier and matches all five invoice articles at the invoice unit prices. Headroom after billing: NM/82/994 36 of 36, NM/53/476 18 of 60 accepted less 42 billed, NM/19/812 24, NM/15/754 12, NM/56/310 240. Invoice quantities 36, 18, 24, 12 and 240 fit, and the invoice net total 1348.34 is the sum of its lines. NM/15/754 can only be covered by this order (the others have 7 or fewer remaining), so no other order is needed.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21258249"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2062-01746"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01746"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01786"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01778"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01774"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01770"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01769"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01762"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01754"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01742"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01739"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01733"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01731"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.002814715",
+ "latency_seconds": 15.23,
+ "error": null
+}

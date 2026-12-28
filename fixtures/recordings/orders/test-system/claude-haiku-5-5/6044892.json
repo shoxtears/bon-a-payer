@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "068d666a9c4bb29f4eee7811b0b0989ea8a9a0bcb332c7498ea1bcdf13806c84",
+ "answer": "{\"orders\": [\"4500000687\"], \"evidence\": [\"Order 4500000687 is open for this supplier and is the closest match to the stated 45000000687, which does not exist (one extra digit). Its goods receipts GR-0009 and GR-0011 are dated 2026-10-25, the invoice delivery date. Invoice 00000773 bills 24 x 96625-PB at 5.27 (accepted 24, none billed yet) and 10 x 37659-PB at 6.28 (accepted 48, 38 already billed, so 48 in total, exactly at the accepted quantity). Both unit prices match the order.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26044892"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "45000000687"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000693"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000682"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000675"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000664"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000687"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.001577275",
+ "latency_seconds": 8.38,
+ "error": null
+}

@@ -1,0 +1,102 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "8f4f7d68191b5463448ec39d27133471467adb1138b483edad0643220844f54a",
+ "answer": "{\"orders\": [\"BC-2026-6644\", \"BC-2026-6667\", \"BC-2026-6710\", \"BC-2026-6673\"], \"evidence\": [\"BC-2026-6644 (stated as BC-2O26-6644): open, same supplier. Invoice bills 50.494 x40 and 25.050 x40, matching accepted quantities in GR-0021 (07-14) and unit prices. 63.667 is already billed in full (72 of 72).\", \"BC-2026-6667: open. Invoice bills 92.606 x5, 25.050 x20 and 63.667 x192 at order prices. Remaining accepted quantities cover them (GR-0016, 07-14).\", \"BC-2026-6710 (stated as BC-20226-6710): open. Invoice bills 63.667 x120 at 12.96 and 92.606 x20 at 33.67, matching the order. GR-0017 (07-14) covers them.\", \"BC-2026-6673 (stated as BC-2026-6693, which does not exist; one-digit mistype): open. Invoice bills 63.667 x192, 50.494 x20 and 92.606 x25 at order prices. Receipts GR-0014 and GR-0022 (07-14) cover them. It is required: the other open orders cannot cover the 63.667 and 92.606 quantities.\", \"Totals: invoice net 9796.76 checks against its lines. All billed articles are covered within accepted quantities of this set, and all four receipts fall on the delivery date 2026-07-14.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23981345"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6644"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6667"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6710"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6693"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6688"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6673"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6668"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6650"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6678"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6675"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6655"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6685"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6700"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6701"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 16,
+ "cost_usd": "0.007782714999999999",
+ "latency_seconds": 46.59,
+ "error": null
+}

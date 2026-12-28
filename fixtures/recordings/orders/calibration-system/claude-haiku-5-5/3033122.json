@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6cde0f4a37ee76a8827493b187de6747cd8fbf0ede5922bc51678b2607d201db",
+ "answer": "{\"orders\": [], \"evidence\": [\"Invoice 00000698 cannot be matched: LD/28/237 is billed 89.6 (80 at 11.74 + 9.6 at 12.68), but the open orders have at most 9.6 accepted and unbilled (only MV-000458). The 80 units at 11.74 have no room on any order: MV-000430, MV-000426 and MV-000414 are fully billed, and MV-000444 is too. Stated MV-000458 exists but alone cannot cover LD/28/237.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 00000698 datée du 22 juillet 2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23033122"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000458"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000453"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000444"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000430"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000426"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000414"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000442"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.002987915",
+ "latency_seconds": 15.2,
+ "error": null
+}

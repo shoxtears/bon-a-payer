@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "a28f6a2066d2758ee7f0fec794f51802614201f422c46befac9648bd32dce74f",
+ "answer": "{\"orders\": [\"CMD/2026/0755\"], \"evidence\": [\"CMD/2026/0755 is the stated order CMD/2O26/0755 with one character corrected (the stated number does not exist). It is open for this supplier. All five invoice articles are on it, and the billed quantities fit the accepted quantities: 071527 84 of 84, 015929 12 + 28 billed = 40 of 40 kg, 004156 96 of 96, 095386 10 of 10 m, 007263 120 of 120. Unit prices match the order (5.05, 2.58, 10.62, 12.81, 3.90). Receipt BL902863 is dated 2026-10-22, the invoice delivery date.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29764768"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2O26/0755"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0755"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0784"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0777"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0770"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0756"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0747"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0742"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.00164232",
+ "latency_seconds": 11.85,
+ "error": null
+}

@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "afc653dc1d4d3f8517d4707823b390b7abab4d55e06613e47e5bbe392a90b17f",
+ "answer": "{\"orders\": [\"2026/BC/7329\"], \"evidence\": [\"2026/BC/7329 (open, same supplier) has lines for all four invoiced articles at the invoice prices (001398 at 2.38, 064078 at 16.04, 048043 at 3.15, 030194 at 4.83). Its receipt BL337369 is dated 2026-11-28, the invoice delivery date, and it accepted 20 / 24 / 60 / 16 units, which match the billed quantities with nothing already billed against them. 030194 (16 units) can only be covered by this order, since it is the only one with spare accepted quantity for that article.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24432965"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7362"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7358"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7354"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7353"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7351"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7342"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7338"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7333"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7329"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7327"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7325"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.0023715000000000003",
+ "latency_seconds": 18.29,
+ "error": null
+}

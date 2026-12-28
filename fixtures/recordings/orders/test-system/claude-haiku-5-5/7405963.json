@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "bbfdb127549caa58a817465dad26bcf6f33bd084d01021f5e4dd22623d4ff7d1",
+ "answer": "{\"orders\": [\"4500002294\"], \"evidence\": [\"4500002294 (stated 450O002294, one character off; the stated number does not exist): GR-0009 dated 2026-08-20 (the invoice delivery date) accepted 120 pichets, 16 tasses, 19 nougats and 25 m of paper, exactly the invoiced quantities. Unit prices 10.49, 3.05, 6.40 and 0.68 match the order. Paper 59.150: 25 billed + 25 invoiced is within the 50 accepted across GR-0008 and GR-0009.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27405963"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "450O002294"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002294"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002297"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002318"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002314"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002326"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002313"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002294"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.002235535",
+ "latency_seconds": 14.49,
+ "error": null
+}

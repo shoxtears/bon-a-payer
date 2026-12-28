@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "306437c9d27cd760ab3863b804519a2ddca60982e50bcd2e34902608ee328a57",
+ "answer": "{\"orders\": [\"BC-2026-3241\"], \"evidence\": [\"BC-2026-3241 is open for this supplier and has goods receipt BL203873 dated 2026-11-08, matching the invoice delivery note and date. Unit prices match the order (21.58, 4.60, 9.47, 2.67, 5.92, 4.25). Remaining accepted quantities cover the invoice: 004919 has 20.5 accepted and 20.5 used (10 billed + 10.5); 069146 has 13.6 and 13.6 used; 077217 has 40 and 40 used; 039549, 021896 and 080474 have 40, 48 and 40 accepted with nothing billed yet. The stated BC-026-3241 does not exist and is most likely this order with a missing digit.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29875430"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-026-3241"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3241"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3264"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3262"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3256"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3248"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3238"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3227"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3222"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0018082900000000002",
+ "latency_seconds": 10.28,
+ "error": null
+}

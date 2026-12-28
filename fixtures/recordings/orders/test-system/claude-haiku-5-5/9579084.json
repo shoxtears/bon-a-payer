@@ -1,0 +1,42 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "bd7374a4fce3a5304bf8fc83d0d2c617d17188a797c071670639da157b56a92a",
+ "answer": "```json\n{\"orders\": [\"PO-2026-07715\"], \"evidence\": [\"Stated PO-2026-07615 does not exist; PO-2026-07715 is the one-character match. Its receipt BL144792 is dated 2026-06-07, the invoice delivery date, with accepted quantities 6 (A-61162) and 9.920 (A-65749) equal to the invoiced quantities. Unit prices 10.54 and 1.80 match the order. Billed quantities stay within accepted: A-61162 6+16=22 of 22 accepted; A-65749 9.92+10=19.92 of 19.92 accepted. PO-2026-07737 and PO-2026-07734 also carry these articles but at prices 11.28 and 1.89, and they have no matching receipt on the delivery date.\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29579084"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-07615"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-07737"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-07734"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-07715"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 6,
+ "cost_usd": "0.00151662",
+ "latency_seconds": 10.56,
+ "error": null
+}

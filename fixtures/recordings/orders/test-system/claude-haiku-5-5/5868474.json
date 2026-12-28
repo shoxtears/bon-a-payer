@@ -1,0 +1,48 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "5c18202cfa5d18e439e54a9f5e16ab02c19fef86b6ad7ea5b3625e4630fca6b3",
+ "answer": "{\"orders\": [\"BC26-7490\"], \"evidence\": [\"BC26-7490 is the open order of this supplier closest to the stated BC26-77490 (which does not exist). It holds all four invoiced articles at the invoice's unit prices (37.09, 0.98, 20.99, 3.06). Receipt BL994017 is dated 2026-11-29, the invoice delivery date, and accepts 48 / 24.675 / 19.720 / 30, matching the billed quantities. LD46045 has 60 accepted, 30 already billed, 30 on this invoice, so it fits.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25868474"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-77490"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7490"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7543"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7528"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7509"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 7,
+ "cost_usd": "0.001597225",
+ "latency_seconds": 11.38,
+ "error": null
+}

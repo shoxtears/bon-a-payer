@@ -1,0 +1,92 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d233e6f126ecc725c761556b7bd0b947531849c459b602fbe12293d46a8e433a",
+ "answer": "{\"orders\": [], \"evidence\": [\"Aucune combinaison ne convient : la ligne FV-13444 (2 pièces) ne peut être couverte, car toutes les commandes contenant cet article sont soit déjà entièrement facturées (BC26-6607, BC26-6601, BC26-6585 : reçu 12, facturé 12), soit sans réception acceptée (BC26-6595, BC26-6591, BC26-6578, BC26-6615, BC26-6637). Aucune marge disponible, donc aucun ensemble ne respecte la règle des quantités.\"], \"confidence\": 0.85, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 2026-007484 datée du 16 juin 2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26157297"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26157297",
+    "article": "FV-13444"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26157297",
+    "article": "FV-58396"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6637"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6615"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6607"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6601"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6595"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6591"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6585"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6620"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6578"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6585"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.0032626599999999997",
+ "latency_seconds": 12.88,
+ "error": null
+}

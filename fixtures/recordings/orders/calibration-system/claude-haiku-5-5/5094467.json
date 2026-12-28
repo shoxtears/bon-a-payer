@@ -1,0 +1,48 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b733b13da6e606235aaa7264fa0c31b44e27d72172429c07d7a49cc51d0eca1e",
+ "answer": "{\"orders\": [\"4500005608\"], \"evidence\": [\"Stated number 45000056088 does not exist; 4500005608 is the one-character match (extra trailing '8'). Open, same supplier. All 8 invoice articles are on it, and each invoiced quantity equals the quantity accepted in GR-0016 (2026-06-27) less what was already billed. Unit prices match the order. Total 2611.12 matches the invoice lines.\", \"Other orders carrying RA-74963 (4500005586, 4500005587, 4500005594) have no remaining accepted quantity for the invoiced articles, so they cannot be needed for this invoice.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25094467"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "45000056088"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005594"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005587"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005586"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005608"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 7,
+ "cost_usd": "0.002058115",
+ "latency_seconds": 12.55,
+ "error": null
+}

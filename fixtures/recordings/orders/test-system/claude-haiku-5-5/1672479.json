@@ -1,0 +1,97 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "bf15b12aa95c4680019607024975769e6bd79d7901495883c0a6fc6b6ed6fc9d",
+ "answer": "{\"orders\": [], \"evidence\": [\"Article DP/94/516 (Crème de marrons 500 g, 24 units) on invoice INV-003100 is on no open order of this supplier (article search returned 0 matches), so no set of orders can cover every billed article. BC-2026-4901 alone would fit DP/86/078 and DP/19/800 well (36 and 24 accepted under GR-0015 on 2026-10-02, unbilled, same prices), but it cannot be proposed while DP/94/516 stays unexplained. No stated order number on the invoice.\"], \"confidence\": 0.3, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° INV-003100 datée du 03/10/2026. Pourriez-vous nous indiquer le numéro de la commande correspondante ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21672479"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4938"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4936"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4928"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4922"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4920"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4916"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4913"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4910"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4904"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4901"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4899"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21672479",
+    "article": "DP/94/516"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4901"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.0023150949999999997",
+ "latency_seconds": 11.6,
+ "error": null
+}

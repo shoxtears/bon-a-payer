@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "263322ca797bcfcb384d4b245ab9796ec46256b91ff05fb59e5f32d345060279",
+ "answer": "{\"orders\": [\"CMD/2026/2966\", \"CMD/2026/2965\"], \"evidence\": [\"CMD/2026/2966: only open order with 8633-GG still unbilled (60 accepted, 0 billed); holds 12103-GG at 6.98 (12 accepted, GR-0011 on 2026-07-14), and 8633-GG at 35.08 matches the invoice price.\", \"CMD/2026/2965: holds 10843-GG at 18.19 (25 accepted, 10 billed, leaves 15) and 12103-GG at 6.98 (12 accepted, GR-0012 on 2026-07-14, same date as GR-0011). Together with 2966 the 24 units of 12103-GG are covered exactly. GR-0012 lists 10843-GG 15.000, matching the invoice quantity.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23246024"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2966"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2965"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2964"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2958"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2955"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2952"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2936"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00231141",
+ "latency_seconds": 15.64,
+ "error": null
+}

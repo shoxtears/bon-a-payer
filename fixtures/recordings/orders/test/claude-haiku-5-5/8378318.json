@@ -1,0 +1,30 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "12e654688fb7da2f2856b1daad6de9d9b422b5cf6befc0d7a3f54699380e365b",
+ "answer": "{\"orders\": [\"4500006742\"], \"evidence\": [\"Stated order 4500006142 does not exist; 4500006742 is one digit away and is an open order of SUP-28378318. Its lines match the invoice: KS78632 24 pcs at 6.64 and KS40106 8 L at 13.4735, totalling 267.15. Receipt GR-0013 is dated 2026-08-06, the invoice delivery date, with accepted quantities 24 and 8, and nothing is billed yet.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28378318"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006142"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006742"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 4,
+ "cost_usd": "0.0010640699999999999",
+ "latency_seconds": 10.59,
+ "error": null
+}

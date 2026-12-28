@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "717a13fe5da38e64f0695c55c9dabd13d39d84c87e8d4aa0159760398cf33715",
+ "answer": "{\"orders\": [\"PO-2026-04747\", \"PO-2026-04738\", \"PO-2026-04731\", \"PO-2026-04742\"], \"evidence\": [\"PO-2026-04747: stated on the invoice. Covers A-84593 80 kg (receipt BL603769 of 2026-10-27, 80 unbilled) and A-94004 50 L (same receipt, unbilled).\", \"PO-2026-04738: stated on the invoice. Covers A-40391 9.88 m (receipt BL296573 of 2026-10-27, 9.88 unbilled), A-07960 10 L (unbilled balance of 10 accepted) and A-94004 10 L (receipt BL296573).\", \"PO-2026-04731: only open order with 50 m of A-40391 unbilled, from receipt BL270094 of 2026-10-27, which also holds the 9.760 L of A-07960 unbilled. Needed for the 50 m and 9.76 L lines that name no order.\", \"PO-2026-04742: only open order with 48 pieces of A-47942 unbilled (receipt BL656622 of 2026-10-27). Also 6 L of A-07960 and 15 L of A-94004 from the same receipt, matching the remaining invoice lines.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20495275"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04747"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04738"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04763"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04758"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04755"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04745"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04742"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04731"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04729"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04722"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.0058527399999999995",
+ "latency_seconds": 35.26,
+ "error": null
+}

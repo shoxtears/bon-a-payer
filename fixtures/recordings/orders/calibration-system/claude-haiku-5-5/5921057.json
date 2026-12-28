@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "32becc72aab2df5d7ab9eb269f3b10706bdacff5d8e94f1985736e2cecfe8c5b",
+ "answer": "{\"orders\": [\"4500006684\", \"4500006677\"], \"evidence\": [\"4500006684: receipt GR-0006 dated 2026-07-31 (invoice delivery date) accepts REF9025 96, REF17456 29, REF97390 12, matching the invoice; REF17456 and REF9025 quantities fit within accepted minus billed; REF57964 invoice 8 + billed 10 = accepted 10 here plus 8 on 4500006677; unit prices 12.82, 8.44, 5.96, 1.04 match.\", \"4500006677: receipt GR-0008 dated 2026-07-31 accepts REF57964 8, REF38465 24, REF17456 36, matching the invoice exactly; REF38465 24 invoiced is within the 24 accepted; unit prices 12.82 and 9.17 match. Stated number 45000066777 does not exist and is most likely this order with an extra digit.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25921057"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "45000066777"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006684"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006677"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006670"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006669"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006664"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006661"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006677"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.002412885",
+ "latency_seconds": 12.25,
+ "error": null
+}

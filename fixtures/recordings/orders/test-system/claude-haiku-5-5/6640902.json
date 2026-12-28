@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "950424a1fa564269162f535264a4834ff715fcbff22b7c2decae090c4aeb0658",
+ "answer": "{\"orders\": [\"CMD/2026/5348\"], \"evidence\": [\"CMD/2026/5348 (open, supplier SUP-26640902) covers all five invoice lines at the order price: Fleur de sel 12 kg (accepted 12.000, nothing billed), Gant de cuisine 60 (accepted 60), Polenta 50 kg (accepted 50), Seau à glace inox 42 (accepted 42), Bol en faïence 50 cl 48 (accepted 48). Net total of the lines is 2290.53, matching the invoice. Receipt GR-0008 is dated 2026-08-14, before the invoice date 2026-08-19. The other open orders cannot cover the remaining quantities: Gant de cuisine would have only 24 left on CMD/2026/5362.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26640902"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5366"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5362"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5355"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5348"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5333"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5320"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5314"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00209269",
+ "latency_seconds": 13.14,
+ "error": null
+}

@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "86137bc5260647de6e5826938737e48260e0f79806cb20db57210bc8566b6367",
+ "answer": "```json\n{\"orders\": [\"MV-007588\"], \"evidence\": [\"MV-007588: receipt BL534457 (2026-09-03) accepted exactly the invoiced quantities for all six articles (13835-BK 36, 58651-BK 57, 75357-BK 40, 2855-BK 84, 5185-BK 39.920, 47159-BK 72), and every unit price matches the order (4.32, 33.09, 10.04, 5.56, 5.29, 3.20). 58651-BK is only available on this order (57 accepted and unbilled), so it is required.\"], \"confidence\": 0.8, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27943139"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007609"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007599"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007596"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007588"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007586"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007581"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007577"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007574"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0026157150000000002",
+ "latency_seconds": 15.95,
+ "error": null
+}

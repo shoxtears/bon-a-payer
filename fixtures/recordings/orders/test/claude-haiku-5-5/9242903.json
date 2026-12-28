@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "33b6aa3144a9a4724ec9248400c910ad552fc69a7ff0b093685e8627437ac70f",
+ "answer": "{\"orders\": [\"4500003401\"], \"evidence\": [\"Order 4500003401 (open, same supplier) lists NA15995 at 12.73 and NA88667 at 4.35, matching the invoice prices. Its receipt BL224599 matches the invoice delivery note and shows accepted 20 metres of NA15995 and 4 kg of NA88667. Billed so far is 20 metres of NA15995 and nothing of NA88667, so the invoice quantities (20 and 4) fit within the accepted quantities.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29242903"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003425"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003406"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003401"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003395"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003391"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003390"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003386"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00154506",
+ "latency_seconds": 11.09,
+ "error": null
+}

@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "04fdcbef573afe23aba570084a1ade5acfe70db0b707da9a5be9bdc6d42975b8",
+ "answer": "{\"orders\": [\"BC26-5147\"], \"evidence\": [\"BC26-5147 lists 40340-XT (50 kg at 4.69) and 22137-XT (60 pcs at 7.764), both matching the invoice price. Its goods receipt GR-0009 is dated 2026-10-27 and accepted 50 kg and 60 pcs, with nothing billed yet, so the invoice fits exactly.\", \"BC26-5135 also has 22137-XT at 7.764 and a receipt dated 2026-10-27, but its 30 accepted pieces are already fully billed, so it adds no capacity. It is not needed in the set.\"], \"confidence\": 0.7, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25786935"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5169"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5163"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5160"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5158"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5156"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5147"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5143"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5141"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5135"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0025854000000000003",
+ "latency_seconds": 18.08,
+ "error": null
+}

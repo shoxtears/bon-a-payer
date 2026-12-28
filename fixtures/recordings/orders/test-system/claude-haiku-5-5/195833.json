@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "9dc5414cac110c25367057714fe94c8643f52e0f07ca6a0a1ade51c95530a57c",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set of open orders fits: the invoice bills 72 units of REF32079 but only 36 accepted units remain unbilled (BC26-7302), and it bills 63 units of REF48375 but only 56 remain (BC26-7302 and BC26-7312). No order number is stated on the invoice, and no clue settles a choice.\"], \"confidence\": 0.85, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture FAC 26 8054 datée du 22/05/2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nMerci d'avance, cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20195833"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7331"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7328"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7327"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7321"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7314"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7312"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7307"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7302"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20195833"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0029136",
+ "latency_seconds": 15.75,
+ "error": null
+}

@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "db9df8a6aa3ca3691a999048f42fac9947b9f55bc7aca7259b381f9a0073cc7c",
+ "answer": "{\"orders\": [\"BC26-6338\", \"BC26-6331\", \"BC26-6354\"], \"evidence\": [\"BC26-6338 (stated on the invoice, open): XE-18345 17.5 kg at 11.84 and XE-40179 19.46 kg at 6.45, both matching receipt GR-0014 of 2026-08-29 (the delivery date), with nothing billed yet.\", \"BC26-6331 (open): XE-40179 14 kg at 6.45 and XE-03941 14 pieces at 3.92; receipt GR-0012 of 2026-08-29 accepted 14 of each, and only 6 kg of XE-40179 was billed before, so 14 kg remain.\", \"BC26-6354 (open): XE-03941 12 pieces at 4.00, XE-75296 48 pieces at 11.57 and XE-58369 10 kg at 16.95; receipt GR-0011 of 2026-08-29 accepted 12, 48 and 10, and these quantities are not yet billed. Only this order has the 4.00 remainder and the 48 gratin dishes left.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28094785"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6338"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6356"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6354"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6348"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6346"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6343"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6331"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6326"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6318"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6304"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6300"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.0032270249999999997",
+ "latency_seconds": 18.14,
+ "error": null
+}

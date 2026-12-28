@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b1dccf2d71beb21353c37051b7916efe19d65ca5ff5b63197dd6ddb84f29d353",
+ "answer": "{\"orders\": [\"CMD/2026/6637\", \"CMD/2026/6643\", \"CMD/2026/6669\", \"CMD/2026/6674\"], \"evidence\": [\"CMD/2026/6637: receipt BL824889 dated 2026-06-20 accepts 24.500 sel and 24 tapenade. Invoice bills 24.5 sel at 1.46 and 24 tapenade at 3.38, both matching this order's prices and nothing is billed yet.\", \"CMD/2026/6643: receipt BL564351 dated 2026-06-20 accepts 120 tire-bouchon and 9.6 pistaches. Invoice bills 120 at 11.82 and 9.6 at 26.78, matching this order's prices; 8 pistaches already billed, 17.6 accepted, so 17.6 is not exceeded.\", \"CMD/2026/6669: receipt BL762094 dated 2026-06-20 accepts 120 corbeilles and 17 tapenade. Invoice bills 120 corbeilles at 31.10 and 17 tapenade at 3.62, matching this order's prices; 7 tapenade already billed, 24 accepted.\", \"CMD/2026/6674: receipt BL220396 dated 2026-06-20 accepts 25 huile, 24 tapenade and 10 sel. Invoice bills 25 huile at 13.82, 24 tapenade at 3.73 and 10 sel at 1.60, matching this order's prices; nothing billed yet.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25621044"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6682"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6679"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6674"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6672"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6669"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6663"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6657"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6655"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6651"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6649"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6643"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6637"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.004632570000000001",
+ "latency_seconds": 23.9,
+ "error": null
+}

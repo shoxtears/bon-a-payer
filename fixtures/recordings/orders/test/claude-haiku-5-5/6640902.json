@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "9a5cc17c9abf12894b7fe896d5d3feafea89db79bd78df56a6f7268ac94663f5",
+ "answer": "{\"orders\": [\"CMD/2026/5348\"], \"evidence\": [\"CMD/2026/5348 (open, 2026-07-09): receipt GR-0008 of 2026-08-14 accepts exactly the invoiced quantities (Fleur de sel 12.000, Gant 60, Polenta 50, Seau 42, Bol 48), nothing billed yet, and the unit prices match the order. It is the only order that covers the Bol 50 cl line, and it covers all five invoice lines, so no other order is needed.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26640902"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5366"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5362"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5355"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5348"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5333"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5320"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5314"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/5348"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.00234177",
+ "latency_seconds": 11.91,
+ "error": null
+}

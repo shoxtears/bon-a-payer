@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e3b5118692983a87eccba6da5296fe4c9d833b039364150a0f1b9005e878ed5d",
+ "answer": "{\"orders\": [\"ACH26-02507\"], \"evidence\": [\"ACH26-02507 (2026-07-11, open) covers all 7 invoice articles. Its receipt GR-0011 is dated 2026-09-06, matching the invoice delivery date, and its accepted quantities equal the invoiced quantities (A-97224 19.920, A-98246 12, A-78336 24, A-39485 10, A-99270 48, A-85288 16, A-76717 60). Unit prices match the order, and the line nets add up to the invoice total of 3197.36. Billed-plus-invoiced stays within accepted for every article, including A-97224 (5 billed + 19.920 = 24.92 accepted across GR-0010 and GR-0011). A-99270 (48 units) can only be covered by this order, so no other order is needed.\"], \"confidence\": 0.95, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23336480"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02524"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02522"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02507"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02503"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02500"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02497"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.001955085",
+ "latency_seconds": 9.74,
+ "error": null
+}

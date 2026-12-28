@@ -1,0 +1,85 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "c1b6982f338bfb1ad22d17118d281ce637404cc2bd03fe955eeaa5df568b29d0",
+ "answer": "{\"orders\": [], \"evidence\": [\"Aucune commande ouverte de SUP-22247034 ne contient l'article HT-99390 (farine de sarrasin, 40 unités) : la recherche par article renvoie 0 résultat. Une facture ne peut donc pas être entièrement rattachée à un ensemble de commandes valide. BC26-6464 correspond aux trois autres lignes (BL556315 du 2026-09-23, mêmes quantités et prix), mais elle ne couvre pas HT-99390 et ne peut pas être proposée seule.\"], \"confidence\": 0.0, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 26FA03779 datée du 23/09/2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22247034"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6464"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6452"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6448"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6447"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6445"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6443"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6440"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6430"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6423"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6419"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22247034",
+    "article": "HT-99390"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.001868465",
+ "latency_seconds": 10.49,
+ "error": null
+}

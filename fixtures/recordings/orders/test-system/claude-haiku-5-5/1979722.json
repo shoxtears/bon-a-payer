@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ac9e357d125988fecf8f5f1c3f76575b1468f06ce7726eecd519c93d3ce01e27",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set fits: article 033298 (36 mugs billed) has at most 46 accepted across the open orders, with 36 already billed on BC-2026-0126, so it cannot be covered. Article 043691 (19.980 kg billed) has about 9.8 kg accepted and unbilled across all open orders, which is also insufficient. The invoice states no order number.\"], \"confidence\": 0.9, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° INV-002266 datée du 04/07/2026. Pourriez-vous nous indiquer le numéro de la commande correspondante ? Cela nous permettra de traiter cette facture.\\n\\nMerci d'avance et cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21979722"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0137"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0131"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0126"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0125"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0117"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0110"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0117"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0125"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.00307009",
+ "latency_seconds": 17.08,
+ "error": null
+}

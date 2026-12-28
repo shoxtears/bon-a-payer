@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "93f5d4866d05c28d6138eaf73754f5862c7f4037c1d7283666866a19d6bd936f",
+ "answer": "{\"orders\": [\"PO-2026-06515\", \"PO-2026-06545\"], \"evidence\": [\"PO-2026-06515: receipt BL536842 (2026-08-18, the invoice's delivery note and date) accepts 36 of article 30.432 and 154 of 53.938, both at the order price (7.69 and 16.05). Billed 24 + 36 = 60 accepted for 30.432 and 38 + 154 = 192 accepted for 53.938, so no over-billing.\", \"PO-2026-06545: receipt BL115287 (2026-08-18) accepts 100 of 76.210, 40.000 of 45.310 and 96 of 53.938, matching the invoice lines at 22.16, 2.26 and 17.33, with nothing billed yet. The two orders together total 6718.62, the invoice total.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06575"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20175058"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06546"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06545"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06536"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06531"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06524"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06515"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06511"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06507"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06515"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.00225893",
+ "latency_seconds": 11.36,
+ "error": null
+}

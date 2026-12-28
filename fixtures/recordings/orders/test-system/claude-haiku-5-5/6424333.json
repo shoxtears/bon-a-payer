@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "96035d68a3777f2f96c970a6ffcd2c7558cb2b7b0cd505ee27fa5f18be67f9e2",
+ "answer": "{\"orders\": [\"MV-006230\"], \"evidence\": [\"MV-006230 (the stated MV-0062330 does not exist; one character removed): TG98899 14 l at 3.88 matches the invoice price and receipt BL101205 of 2026-05-29 accepted 14 (6 already billed, 20 accepted, so 14 more fits); TG50558 10 m at 14.4051 matches the price, receipt BL101205 accepted 10, nothing billed yet. The order alone covers both invoice lines.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26424333"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-0062330"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006256"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006242"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006238"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006234"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006230"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006226"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006225"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.00182816",
+ "latency_seconds": 12.18,
+ "error": null
+}

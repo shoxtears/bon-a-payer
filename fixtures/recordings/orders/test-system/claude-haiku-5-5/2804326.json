@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "fcb0eb97d0f5e26a36e5fdec30703c889b929313a3fe41e3cf1f8c48a41512c6",
+ "answer": "{\"orders\": [\"BC-2026-3672\"], \"evidence\": [\"BC-2026-3672 (2026-10-06): goods receipt BL316232 dated 2026-10-30, the invoice delivery date, accepts exactly the invoiced quantities (XH19659 33, XH58570 7.5, XH62138 7). Unit prices 12.77, 4.28 and 25.39 match the order. Billed-plus-invoice stays within accepted for all three articles (XH58570: 17.5 billed + 7.5 = 25 accepted). The other orders either lack an accepted receipt for XH19659 (BC-2026-3674, BC-2026-3662) or carry different prices (BC-2026-3651 at 11.72 and 3.96).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22804326"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3674"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3672"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3662"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3659"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3653"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3651"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.001474745",
+ "latency_seconds": 9.59,
+ "error": null
+}

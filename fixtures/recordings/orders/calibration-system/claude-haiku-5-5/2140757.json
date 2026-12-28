@@ -1,0 +1,48 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "3188a2a81676caea59b0b4e96a0b39afef5f2855820e0678cf43d234339976c7",
+ "answer": "{\"orders\": [\"PO-2026-04922\", \"PO-2026-04954\"], \"evidence\": [\"PO-2026-04922 (stated as PO-20226-04922, not found): lines 24807 x192 and 71374 x20 at invoice prices; receipt BL713446 dated 2026-06-29 accepted 192 and 20, nothing billed yet on these lines.\", \"PO-2026-04954 (stated as PO-2026-0954, not found): lines 45496 x12 and 57823 x50 at invoice prices; receipt BL443349 (the invoice's delivery note) dated 2026-06-29 accepted 12 and 50, nothing billed on these lines. Its 24807 line (96 billed, 96 accepted) leaves room for the invoice's 192 on PO-2026-04922 (total 288 = accepted 288).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22140757"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-20226-04922"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-0954"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04922"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04954"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04983"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 7,
+ "cost_usd": "0.001670075",
+ "latency_seconds": 11.06,
+ "error": null
+}

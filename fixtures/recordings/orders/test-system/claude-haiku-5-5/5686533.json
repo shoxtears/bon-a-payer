@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b8e2080d4a2b298826ab5f21d438dc30eb899a3ccf02c3b6524243ae2e6e1859",
+ "answer": "{\"orders\": [\"CMD/2026/3310\"], \"evidence\": [\"CMD/2026/3310 is open for this supplier and is the stated order. Invoice quantities fit exactly: article 90.958 has 10 accepted (BL741240 2 + BL625439 8) with 2 billed, so 8 fit; 45.318 has 21 accepted (BL625439) with none billed, so 21 fit; 57.052 has 120 accepted (BL741240 60 + BL625439 60) with 60 billed, so 60 fit. Unit prices 14.5548 and 34.67 and 52.85 match the order, and receipt BL625439 (2026-06-07) matches the invoice quantities. No other order is needed: 45.318 can only be covered by 3310 because the other orders with that article have no spare accepted quantity, and 3310 alone covers every billed article. Invoice net total 4015.51 checks out.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3310"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25686533"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3351"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3350"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3341"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3330"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3325"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3319"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3312"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3307"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3303"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.0025607",
+ "latency_seconds": 15.66,
+ "error": null
+}

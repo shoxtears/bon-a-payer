@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7937efb7101442f7fa86c0a6c9dd28b77b20457b302700bc6c8c90efaf0bf637",
+ "answer": "{\"orders\": [\"MV-004165\"], \"evidence\": [\"MV-004165 (open, supplier SUP-24178948) has receipt BL153236 dated 2026-10-13, matching the invoice delivery note and date. Invoice lines fit its remaining accepted quantities: MB01331 10 (accepted 50, billed 40), MB55355 10 (accepted 20, billed 10), MB07724 192 (accepted 192, billed 0), MB84359 60 (accepted 60, billed 0). Unit prices 2.67, 3.47, 10.05 and 11.19 match the order. Invoice total 2662.40 equals the sum of its lines.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24178948"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004211"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004204"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004200"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004197"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004191"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004184"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004182"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004180"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004175"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004165"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.0016559600000000002",
+ "latency_seconds": 40.04,
+ "error": null
+}

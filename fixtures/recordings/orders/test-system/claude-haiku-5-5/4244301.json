@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "76ec27a8b2543569f0d2e76786ba0f7eb829a80a4554130ebb72cac762a9dee6",
+ "answer": "{\"orders\": [\"4500000607\"], \"evidence\": [\"4500000607 is the only order that matches the stated 45000006O7 by one character (O instead of 0). Its goods receipt BL089580 is dated 2026-05-24, the invoice delivery date, and accepted 72 REF97732, 120 REF84704 and 10 REF14786, which equal the invoiced quantities. Nothing was billed on it yet. Unit prices 5.70, 1.09 and 19.72 match the order. Other orders with 2026-05-24 receipts for these articles (4500000611, 4500000614) have those quantities already fully billed.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24244301"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "45000006O7"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000634"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000632"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000628"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000622"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000614"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000611"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000607"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000594"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.00229361",
+ "latency_seconds": 12.19,
+ "error": null
+}

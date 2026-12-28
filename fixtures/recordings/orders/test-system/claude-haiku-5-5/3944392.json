@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "15a45f0ac14dfe9c3243ead41bdc03a1e99546d35949b4ccd309f18f1c5d1170",
+ "answer": "{\"orders\": [\"CMD/2026/7423\"], \"evidence\": [\"CMD/2026/7423 is open for this supplier and is the only order that matches the mistyped stated number CMD/2026/7923 (one character off). Its receipt GR-0010 dated 2026-09-13 accepts 13.762 of 086630 and 5 of 039067, exactly the invoiced quantities. Unit prices 3.29 and 2.33 match the order. Remaining quantities are 13.762 for 086630 (accepted 19.762, billed 6) and 5 for 039067 (accepted 24, billed 19), so the invoice fits. Other orders with these articles have no remaining accepted quantity, or do not match the receipt quantities or delivery date.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7923"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23944392"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7423"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7422"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7420"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7415"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7414"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7403"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7401"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7387"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7380"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.00237644",
+ "latency_seconds": 15.43,
+ "error": null
+}

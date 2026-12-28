@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1070266f372d00a70a081d3b0e9bb82cb8c13547dbd46f746022f177e74df5ed",
+ "answer": "{\"orders\": [\"MV-001707\"], \"evidence\": [\"MV-001707 (open, same supplier) has all 8 invoice articles at the invoice's unit prices. Its goods receipt BL157859 is dated 2026-11-06, the invoice delivery date, and its accepted quantities equal the invoiced quantities for all 8 lines. Billed plus invoiced stays within accepted for every article (e.g. A-59973: 32 + 5.6 = 37.6 accepted; A-97866: 36 + 84 = 120 accepted).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27309298"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001745"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001744"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001743"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001741"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001736"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001725"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001713"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001709"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001707"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001704"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.002537885",
+ "latency_seconds": 11.22,
+ "error": null
+}

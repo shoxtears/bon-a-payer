@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ae4fe3c1bf0ef7a6694807cea0e77b3661d6cc15f73288e2e12e245773b07ed2",
+ "answer": "I can't identify a set of orders for this invoice. For article DP-26203 (51 pieces billed), the open orders have at most 49 pieces left to bill against accepted receipts (24 on MV-000455, 8 on MV-000416, 17 on MV-000411). Those orders are the only ones with DP-26203 receipts that still have room, so no set of orders satisfies the quantity rule.\n\n```json\n{\"orders\": [], \"evidence\": [\"No order set fits: DP-26203 bills 51 pieces, but unbilled accepted quantities across open orders total only 49 (MV-000455: 24, MV-000416: 8, MV-000411: 17). DP-68596 is only coverable by MV-000416, and the other articles are not decisive. The invoice states no order number.\"], \"confidence\": 0.8, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture FAC 26 1888 datée du 11/11/2026, qui ne mentionne aucun numéro de commande. Pourriez-vous nous indiquer le ou les numéros de commande correspondants ?\\n\\nMerci d'avance et bien cordialement.\"}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22512335"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000455"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000448"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000445"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000438"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000432"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000425"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000416"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000411"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000405"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000399"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000395"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.002787085",
+ "latency_seconds": 13.22,
+ "error": null
+}

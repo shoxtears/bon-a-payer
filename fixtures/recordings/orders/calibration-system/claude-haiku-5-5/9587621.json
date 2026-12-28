@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "bb4c64662a9b71a5d7354b086a1f39f6e6f22b6c66d808fc31a6f2164589305f",
+ "answer": "{\"orders\": [\"PO-2026-03530\", \"PO-2026-03538\", \"PO-2026-03536\", \"PO-2026-03518\"], \"evidence\": [\"PO-2026-03530: only order with accepted DS-23486 (20 m, unbilled) and 36 accepted DS-58356; receipt BL035883 dated 2026-10-02 carries 48 DS-67331.\", \"PO-2026-03538: 3.94 L DS-25989 accepted on BL802401 (2026-10-02) and 24 DS-67331 accepted, unbilled.\", \"PO-2026-03536: 20 L DS-25989 and 48 DS-67331 accepted on BL743104, the invoice's delivery note, dated 2026-10-02.\", \"PO-2026-03518: only order with unbilled accepted DS-47274 (8 on BL206495, 2026-10-02) and 10 L DS-25989 (same receipt date).\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29587621"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03538"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03536"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03530"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03525"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03520"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03518"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03508"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00312899",
+ "latency_seconds": 19.87,
+ "error": null
+}

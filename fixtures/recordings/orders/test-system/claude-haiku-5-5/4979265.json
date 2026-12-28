@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "2febf7619e410d0829cfc3b243aed5ab160062319920371f46337c76c386db13",
+ "answer": "{\"orders\": [\"ACH26-07618\", \"ACH26-07616\", \"ACH26-07634\"], \"evidence\": [\"ACH26-07618 (stated on the invoice): receipt BL354766 of 2026-07-19 matches the invoice's 35 SN/36/207, 20 SN/37/930 and 8 SN/63/720; SN/05/168 at 2.024 and SN/94/498 at 5.979 match the order prices.\", \"ACH26-07616: receipt BL212689 of 2026-07-19 matches the invoice exactly (8 SN/05/168, 48 SN/54/747, 10 SN/94/498); the unit price 7.99 for SN/54/747 and 5.01 for SN/36/207 match the order.\", \"ACH26-07634: receipt BL326496 of 2026-07-19 matches 12.8 SN/97/631 and 36 SN/94/498; SN/97/631 at 1.38 matches this order. It is also the only set-member with enough accepted SN/97/631 (12.8 is more than the 10 accepted on ACH26-07646).\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24979265"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07618"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07651"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07646"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07634"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07630"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07627"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07623"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07616"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.003526595",
+ "latency_seconds": 20.81,
+ "error": null
+}

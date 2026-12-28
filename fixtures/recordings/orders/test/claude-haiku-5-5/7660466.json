@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "96445a563449783149352a226dead85d20c0ecd8582e3c31971f182f325cf9df",
+ "answer": "{\"orders\": [\"MV-003661\"], \"evidence\": [\"MV-003661: receipt BL618476 dated 2026-10-11 matches all five invoice lines exactly (A-70493 24.375, A-03064 50, A-04401 15, A-09569 192, A-84928 16.8); invoice unit prices equal the order prices (3.40, 19.16, 13.26, 3.700, 16.30); the billed quantities leave room within accepted quantities (A-04401 33+15=48 of 48 accepted; A-84928 56+16.8=72.8 of 72.8 accepted). The stated MV-00366 does not exist; MV-003661 is the closest match. MV-003657 also has a receipt on 2026-10-11 but its lines (A-70493 15, A-84928 20) are not on this invoice and its 15 units of A-70493 are already billed.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27660466"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-00366"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003678"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003672"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003669"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003661"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003659"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003657"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003661"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0025009000000000003",
+ "latency_seconds": 12.72,
+ "error": null
+}

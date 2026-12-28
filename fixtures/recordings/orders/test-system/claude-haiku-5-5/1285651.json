@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e6f82717c89bca8100e4a02216ef669c7ff6f32a4d107983c9f9b783ebe7500a",
+ "answer": "{\"orders\": [\"ACH26-02443\"], \"evidence\": [\"ACH26-0243 does not exist; it is one character short of ACH26-02443. ACH26-02443 is the only order whose lines match all four invoice lines at the invoiced unit prices (Torchon 8.000, Huilier 9.56, Huile 11.77, Poêle 29.73). Its goods receipt BL099123 is dated 2026-09-23, the invoice delivery date. Accepted quantities cover the invoice: Torchon 48/48, Huilier 24/24, Huile 20+20 billed = 40 accepted, Poêle 48/48.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21285651"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-0243"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02491"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02480"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02477"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02453"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02448"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02445"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02443"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02439"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02438"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.00224655",
+ "latency_seconds": 15.07,
+ "error": null
+}

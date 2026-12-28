@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "79ea3b4d0be8d45067ecfc5ff5c65578a310d87e01dd418446fa06ac98340db4",
+ "answer": "I'm proposing no order. The invoice's REF56296 quantity can't be covered by any set of open orders.\n\n```json\n{\"orders\": [], \"evidence\": [\"Stated order 4500007214 is part of any valid set, but its REF56296 line is fully billed (16 accepted, 16 billed). Order 4500007188 is the only other open order with REF56296 at 2.88 and open receipt quantity (28 accepted, 0 billed), and the invoice bills 34.84 kg. Even with 4500007188 and 4500007214 together, the available quantity is 44 minus 16 billed = 28 kg, short of 34.84 kg (1% tolerance does not close the gap). Orders 4500007209 and 4500007201 add no accepted quantity for this article, so no set satisfies the rules.\"], \"confidence\": 0.2, \"email\": \"Objet : Demande de numéro de commande pour la facture 26FA00622\\n\\nBonjour,\\n\\nNous avons bien reçu votre facture n° 26FA00622 datée du 15/08/2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29349177"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007214"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007213"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007209"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007204"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007201"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007188"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0024827",
+ "latency_seconds": 18.38,
+ "error": null
+}

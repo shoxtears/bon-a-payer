@@ -1,0 +1,114 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "743a12a5ab0fe4a3786c0d0dc2617b8542f8a04594db25f022bb206b87bfaa35",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set satisfies the rules. MV-006469 (the stated order) alone cannot cover the invoice: 46314-CL needs 17 units but only 1 accepted-unbilled unit remains on it, and 75098-CL needs 24 but only 9 remain. Across all 15 open orders of SUP-23450535, accepted-but-unbilled quantity for 46314-CL totals at most 13 (MV-006469: 1, MV-006511: 12), short of 17, and for 81213-CL at most 2.4 (MV-006511), short of 22.4. Since no set can cover the invoice, no order is proposed.\"], \"confidence\": 0.9, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° FAC 26 4137 datée du 2 octobre 2026. Pourriez-vous nous indiquer le numéro de la commande correspondante ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23450535"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006469"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006528"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006525"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006512"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006511"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006504"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006498"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006497"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006495"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006492"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006486"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006482"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006475"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006463"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006457"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23450535"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 19,
+ "cost_usd": "0.008411695",
+ "latency_seconds": 34.25,
+ "error": null
+}

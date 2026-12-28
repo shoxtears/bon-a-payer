@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "2470026e2562951b7a2682bb4f4d19a9c5c5f60637146f5bf4f26c66ce498d53",
+ "answer": "{\"orders\": [\"MV-001154\", \"MV-001162\", \"MV-001169\"], \"evidence\": [\"MV-001154: stated on the invoice and open. Receipt BL779774 of 2026-12-03 accepts A-74797 10, A-83073 60, A-05960 10. Nothing billed yet. Covers the remaining 10 A-74797, 60 of the two A-83073 lines and 10 of the 14 A-05960.\", \"MV-001162: receipt BL989668 of 2026-12-03 accepts A-83073 60 and A-54990 58. Billed A-54990 38 so far, leaving 58 for this invoice. Covers the other 60 A-83073 and 58 of the 154 A-54990.\", \"MV-001169: receipts BL049242 and BL958242 of 2026-12-03 accept A-05960 10, A-36336 23, A-54990 96. Billed A-05960 6 and A-36336 20, leaving 4 and 3. Covers 96 A-54990, the last 4 A-05960 and the 3 A-36336. Together the three orders cover all invoice quantities exactly, and the invoice net total of 1171.29 matches.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28653886"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001154"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001171"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001169"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001166"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001162"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001161"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001160"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001156"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0026795249999999994",
+ "latency_seconds": 16.15,
+ "error": null
+}

@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1b125c83b46a196c57583d17d62cbbbdb2c5c0f7f80b44256d48b1a7290a2068",
+ "answer": "{\"orders\": [\"MV-003901\", \"MV-003934\"], \"evidence\": [\"MV-003901: PT/62/962 96 at 6.06 and PT/70/294 14 at 14.45, both matching the invoice prices. Receipt BL308094 of 2026-12-05 is the invoice's delivery note, with 96 and 14 accepted and nothing billed yet.\", \"MV-003934: PT/21/058 39.6 and PT/93/209 2 at 31.95 match the invoice. Receipt BL666282 of 2026-12-05 has exactly 39.600 and 2.000 accepted. Billed 8 of 10 accepted kg of PT/93/209, so 2 remain; PT/21/058 has nothing billed.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26719215"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003937"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003934"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003931"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003929"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003918"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003913"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003906"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003905"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003901"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003895"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003888"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003881"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.00305697",
+ "latency_seconds": 16.07,
+ "error": null
+}

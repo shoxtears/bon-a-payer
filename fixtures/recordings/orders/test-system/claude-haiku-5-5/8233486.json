@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "c5d68a309737fb9c6833038d33f4dc0d37518d9a4fc1c17af208822450f25af2",
+ "answer": "{\"orders\": [\"2026/BC/0158\", \"2026/BC/0181\", \"2026/BC/0186\", \"2026/BC/0190\"], \"evidence\": [\"2026/BC/0158 (stands in for the non-existent stated 2026/BC/0758, one digit off): lines 2.511 and 30.355 are priced at 9.49 and 3.44 as on the invoice; receipt BL539082 of 2026-07-28 accepted exactly 48 and 68, the invoice quantities; 2.511 and 30.355 remain within accepted quantities.\", \"2026/BC/0181: the two invoice lines with no order number (30.355 x96, 72.415 x96) fit only here: 30.355 has 96 accepted and 0 billed remaining, 72.415 has 96 accepted and 0 billed. Prices match (3.44, 12.06).\", \"2026/BC/0186: stated on invoice; lines 35.622 x12, 72.415 x48, 50.547 x12 fit remaining accepted quantities (20-8, 96-48, 22-10); prices match 4.30, 12.06, 3.18.\", \"2026/BC/0190: stated on invoice; lines 72.415 x96, 50.547 x50, 30.067 x120 equal the accepted receipt BL143933 of 2026-07-28 exactly, nothing billed yet; prices match.\"], \"confidence\": 0.7, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28233486"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0758"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0186"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0190"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0158"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0188"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0181"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0176"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0162"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.004521305",
+ "latency_seconds": 30.53,
+ "error": null
+}

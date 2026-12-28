@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "2470026e2562951b7a2682bb4f4d19a9c5c5f60637146f5bf4f26c66ce498d53",
+ "answer": "{\"orders\": [\"MV-001154\", \"MV-001162\", \"MV-001169\"], \"evidence\": [\"MV-001154: receipt BL779774 dated 2026-12-03 accepts A-74797 10, A-83073 60 and A-05960 10, all unbilled, covering the invoice's 10 coffee, 60 flutes and 10 of 14 cream; the stated order number exists.\", \"MV-001162: receipt BL989668 dated 2026-12-03 accepts A-83073 60 and A-54990 58; 38 of the accepted A-54990 are already billed, leaving 58 for this invoice, and the second flute line is covered by its unbilled 60.\", \"MV-001169: receipt BL958242 dated 2026-12-03 accepts A-54990 96, A-05960 4 and A-36336 3, all unbilled beyond the 96 knives and 4 cream and 3 chocolate the invoice bills; the remaining 96 knives and 4 cream lines are covered by its 2026-12-03 receipt. Invoice total 1171.29 is consistent with the lines.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28653886"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001154"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001171"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001169"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001166"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001162"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001156"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001161"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001160"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001154"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0031151700000000004",
+ "latency_seconds": 17.5,
+ "error": null
+}

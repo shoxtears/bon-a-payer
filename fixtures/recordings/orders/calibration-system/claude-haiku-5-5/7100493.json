@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "a0d95a0cbfc4aa3957b5baf2ecbdb6e51895c9cff8c530fe5ae11d5127a5016d",
+ "answer": "{\"orders\": [\"BC26-4825\"], \"evidence\": [\"BC26-4825 (open, same supplier): lines 40.547 (96 ordered at 16.66), 53.537 (25 kg at 13.14) and 75.743 (96 at 6.66), all at the invoice prices. Receipt BL990399 dated 2026-08-14 accepts exactly 58 / 6 / 96, equal to the invoiced quantities. Capacity holds: 40.547 has 38 billed + 58 = 96 accepted; 53.537 has 17.5 billed + 6 = 23.5 accepted; 75.743 has 0 billed + 96 accepted. Stated BC26-425 does not exist; BC26-4825 is the one-character match.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27100493"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-425"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4833"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4832"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4828"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4825"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4816"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4811"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4825"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0026957400000000003",
+ "latency_seconds": 16.93,
+ "error": null
+}

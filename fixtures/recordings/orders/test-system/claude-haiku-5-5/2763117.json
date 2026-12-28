@@ -1,0 +1,102 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "89c32c48b7e91a7aa73ddf4021fca6bf4df408e6070c9ac43d60ef9b5fea1a34",
+ "answer": "{\"orders\": [\"BC26-1522\", \"BC26-1509\", \"BC26-1520\", \"BC26-1485\"], \"evidence\": [\"Stated on invoice. Lines DF/29/466 48, DF/43/969 96 and DF/38/270 20 fit GR-0016 (2026-07-09, accepted 48/96/20); prices match (5.304, 3.53, 3.08).\", \"Stated on invoice. Lines DF/84/412 60 and DF/82/990 3 match GR-0017 (2026-07-09, accepted 60 and 3); DF/82/990 total accepted 12 with 9 billed, so 3 more fits; price 8.86 and 17.176 match.\", \"Stated on invoice. Lines DF/82/990 4 and DF/15/012 20 match GR-0021 (2026-07-09, accepted 4 and 20); prices 17.176 and 4.81 match.\", \"Not stated, but the only order that covers the three unassigned lines: GR-0018 (2026-07-09) accepted DF/82/990 12, DF/84/412 120 and DF/55/708 96, none billed yet; prices 17.176, 8.86 and 3.46 match the order. No other open order can cover 120 units of DF/84/412.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22763117"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1522"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1509"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1520"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1534"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1530"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1528"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1525"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1514"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1511"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1506"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1501"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1495"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1488"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1485"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 16,
+ "cost_usd": "0.0053576249999999995",
+ "latency_seconds": 27.74,
+ "error": null
+}

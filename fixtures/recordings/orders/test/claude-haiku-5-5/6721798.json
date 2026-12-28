@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "45c4cab6d3ba02b8e764c693dd29cb9cfe458def5d684cc97871c190a682c1dc",
+ "answer": "{\"orders\": [\"MV-005026\"], \"evidence\": [\"MV-005026 is the only order with open accepted quantity for REF4840 (24 accepted, 0 billed) and REF56698 (9 accepted, 0 billed). It also covers REF23175 (40 accepted, 0 billed), and its unit prices match the invoice (3.54, 11.01, 14.96). Lines total 540.48, the invoice total.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26721798"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005066"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005060"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005057"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005045"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005040"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005035"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005031"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005026"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0017765149999999998",
+ "latency_seconds": 12.37,
+ "error": null
+}

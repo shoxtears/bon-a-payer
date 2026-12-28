@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "5e5aad39daa0890b1b589da0f5f9a523f9e63b438a2ed8506f68040b1582686e",
+ "answer": "{\"orders\": [\"2026/BC/7465\"], \"evidence\": [\"Stated number 22026/BC/7465 does not exist; 2026/BC/7465 is the likely typo. It is open for SUP-29627540 and has the invoice's delivery note BL834688 (received 2026-07-03). Its lines match the invoice exactly: REF35361 25 at 1.47, REF64808 18 at 11.09, REF9990 25 at 4.61. Accepted quantities cover the billing: REF64808 has 36 accepted, 18 billed earlier, plus 18 now; REF35361 and REF9990 have nothing billed yet.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "22026/BC/7465"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29627540"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7465"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7478"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7477"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7468"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7452"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7450"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00182701",
+ "latency_seconds": 12.15,
+ "error": null
+}

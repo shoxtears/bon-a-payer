@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "566856d5818be51fad456a736cfa96e24f280cf6b91048e113d28473c45fb204",
+ "answer": "{\"orders\": [\"PO-2026-02756\"], \"evidence\": [\"Stated PO-2026-027566 does not exist; PO-2026-02756 is the closest existing number (one extra digit). Its lines match all 8 invoice articles at the same unit prices (e.g. HM-23936 101.29, HM-91153 0.68, HM-69572 3.05). Goods receipt GR-0012 is dated 2026-07-15, the invoice delivery date, and its accepted quantities cover every billed line (14, 50, 3, 19.52, 50, 2.4, 4, 25). Already-billed quantities plus this invoice stay within accepted quantities (HM-08058: 9+3=12 accepted; HM-04111: 32+2.4=34.4 accepted). The invoice net of 1982.77 equals the sum of its lines.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22345003"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-027566"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02800"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02796"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02794"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02792"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02787"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02779"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02774"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02768"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02756"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02749"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.003040955",
+ "latency_seconds": 15.34,
+ "error": null
+}

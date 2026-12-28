@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "0a483bfee417e659288488738eff7ef10c06aea880a02d3239616c0d669fe660",
+ "answer": "{\"orders\": [\"MV-005297\"], \"evidence\": [\"MV-705297 does not exist; MV-005297 is the one-character match. Its 7 lines cover every invoice article, each unit price equals the invoice price, and GR-0010 was received 2026-09-02, the invoice delivery date. Accepted quantities cover the billing (A-89521: 5.6 + 12 billed = 17.6 accepted; A-58151: 48 + 48 billed = 96 accepted), and the invoice total of 8287.69 matches the lines.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23052959"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-705297"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005298"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005297"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005294"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005282"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005280"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005279"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0018362449999999998",
+ "latency_seconds": 11.03,
+ "error": null
+}

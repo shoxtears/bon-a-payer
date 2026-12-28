@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "a9081a51ce4f0afde7195ae6af165661482df32cbfff84b782d73175d6489cf8",
+ "answer": "{\"orders\": [\"4500005292\", \"4500005286\"], \"evidence\": [\"4500005292 (2026-06-17, open): accepted on BL462265 dated 2026-08-21 covers 48748 x192 at 6.79 (none billed yet), 30581 x48 at 5.14 (none billed), and 74487 x20 at 13.09 (25 accepted, 5 billed). Only this order holds the 30581 stock, so it is required.\", \"4500005286 (2026-06-16, open): 15744 at 12.0633 has 120 accepted, 60 billed, so 60 remain; BL956680 dated 2026-08-21 matches the delivery date. 89363 at 5.22 has 12 accepted, 9 billed, so 3 remain. It is the only order with 15744 stock left, so it is required.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25142680"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005304"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005292"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005286"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005280"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005278"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005271"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005264"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00282946",
+ "latency_seconds": 16.02,
+ "error": null
+}

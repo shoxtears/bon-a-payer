@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "fc55aa0bf2ec823c98823b5e75091e88094ed199ffa9b861cd2b6217be73e2aa",
+ "answer": "{\"orders\": [\"PO-2026-05806\"], \"evidence\": [\"Stated PO-226-05806 does not exist; PO-2026-05806 is the open order of this supplier that matches it. Receipt BL090208 (2026-06-25) on this order matches the invoice delivery note and all four lines exactly (REF9680 26, REF3357 12, REF28790 25, REF57148 48). Quantities fit within accepted: REF9680 10 billed + 26 = 36 of 36 accepted; REF57148 72 billed + 48 = 120 of 120; REF3357 0 + 12 of 12; REF28790 0 + 25 of 25. Unit prices match the order (7.94, 6.93, 13.08, 3.64).\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29167898"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-226-05806"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05806"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05816"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05805"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05799"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05793"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05786"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05782"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.001671905",
+ "latency_seconds": 9.62,
+ "error": null
+}

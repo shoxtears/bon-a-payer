@@ -1,0 +1,96 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "c30ad512188a8278547cd952dff5a2ac01b3d098a8309f46637e82f1d0502910",
+ "answer": "{\"orders\": [\"2026/BC/3181\", \"2026/BC/3139\"], \"evidence\": [\"2026/BC/3181: nappe 72161-PC (48 accepted on GR-0015 of 2026-06-05, 0 billed) and caramels 11616-PC (28 accepted on the same receipt, 0 billed) cover the invoice's 48 and 28; unit prices 36.48 and 5.67 match.\", \"2026/BC/3139: pistaches 62854-PC (2 accepted on GR-0016 of 2026-06-05, 8 billed earlier, so 10 accepted in total) and tisane 51878-PC (14 accepted on GR-0016, 0 billed) cover the invoice's 2 and 14; unit prices 18.08 and 40.14 match, and the receipt date matches the invoice's delivery date.\", \"Stated order 2026/BC/319 does not exist; it is most likely a mistyped 2026/BC/3139, which carries the pistachios and tisane. Only 3139 has enough accepted pistachio quantity left for the invoice's 2 kg.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21704910"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/319"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3181"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3187"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3182"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3178"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3175"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3158"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3153"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3149"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3139"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3132"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3140"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3139"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.004314324999999999",
+ "latency_seconds": 20.63,
+ "error": null
+}

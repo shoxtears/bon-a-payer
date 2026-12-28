@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7656ec3ce5c2e309375f7d7e740e4a4333e97d349123af5afe795b74e2a4106e",
+ "answer": "{\"orders\": [\"BC-2026-6841\", \"BC-2026-6848\"], \"evidence\": [\"BC-2026-6841 (open, same supplier) is the stated order. Its goods receipt GR-0010 of 2026-11-17 accepts 12 DS-47836 (42 already billed, 12 headroom) and 120 DS-74400 (none billed), which covers the invoice's 12 and 120. Unit prices match (11.25, 88.79).\", \"BC-2026-6848 (open, same supplier) is the only other order that can cover DS-92919, DS-45628 and the rest of DS-89760. Receipt GR-0009 of 2026-11-17 accepts 60 DS-92919 (40 billed), 32 DS-45628 (40 billed) and 48 DS-89760 (none billed). The invoice's 60, 32 and 48 fit exactly. Unit prices match (10.76, 10.28, 4.17).\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23456595"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6841"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6848"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6834"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6851"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6866"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6840"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.002284005",
+ "latency_seconds": 14.33,
+ "error": null
+}

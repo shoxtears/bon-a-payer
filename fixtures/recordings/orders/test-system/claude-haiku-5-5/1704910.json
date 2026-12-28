@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "c30ad512188a8278547cd952dff5a2ac01b3d098a8309f46637e82f1d0502910",
+ "answer": "{\"orders\": [\"2026/BC/3181\", \"2026/BC/3139\"], \"evidence\": [\"2026/BC/3181: stated on the invoice and exists. Lines 72161-PC (48 at 36.48) and 11616-PC (28 at 5.67) match the invoice prices. Goods receipt GR-0015 of 2026-06-05 accepted 48 and 28, with nothing billed yet, so the invoice quantities fit.\", \"2026/BC/3139: the number 2026/BC/319 does not exist; this one is one character away and is the only open order that carries pistachios at 18.08 and verveine at 40.14 with spare receipt capacity. Goods receipt GR-0016 of 2026-06-05 accepted 2 pistachios and 14 verveine, matching the invoice quantities; pistachios already billed 8 of 10 accepted, so 2 more fit.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21704910"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/319"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3181"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3187"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3158"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3153"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3139"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.00271508",
+ "latency_seconds": 17.51,
+ "error": null
+}

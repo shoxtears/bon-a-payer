@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "79ea3b4d0be8d45067ecfc5ff5c65578a310d87e01dd418446fa06ac98340db4",
+ "answer": "{\"orders\": [], \"evidence\": [\"4500007214 (stated, exists) has REF56296 accepted 16 and billed 16, so no headroom. Only 4500007188 adds headroom for REF56296 (28 kg accepted, none billed). That caps REF56296 at about 28.28 kg, but the invoice bills 34.84 kg. 4500007201 and 4500007209 have no spare accepted REF56296, so no set satisfies the rules.\"], \"confidence\": 0.8, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 26FA00622 datée du 15 août 2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nMerci d'avance et cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29349177"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007214"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007201"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007188"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007213"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007209"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007204"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007202"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00283219",
+ "latency_seconds": 15.44,
+ "error": null
+}

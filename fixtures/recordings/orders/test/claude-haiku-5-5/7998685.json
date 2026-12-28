@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "694498d93f5d45ea8569b984a96cde2afb93dc058212456d15531ea66b33d1f8",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set satisfies the rules: article 28988-NV is invoiced at 5, but the only receipts for it are 4 accepted on BC-2026-3349 (BL250124) and 12 accepted on BC-2026-3326, of which 12 are already billed, so at most 4 can be billed. BC-2026-3349 otherwise fits the invoice (same prices, delivery 2026-08-29, receipt BL250124 matches 17806-NV, 92350-NV and 2837-NV quantities), but it cannot cover the 5 pieces of 28988-NV on its own.\"], \"confidence\": 0.3, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture FA-2026-6125 datée du 04/09/2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27998685"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3351"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3349"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3344"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3342"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3329"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3326"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3325"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3349"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0022601",
+ "latency_seconds": 13.81,
+ "error": null
+}

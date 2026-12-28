@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "77c5cd723619563b00fc58d15211d196453b539c4b9339fe3f8aef68898d8b31",
+ "answer": "{\"orders\": [\"2026/BC/0807\"], \"evidence\": [\"Stated 20226/BC/0807 does not exist; 2026/BC/0807 is the close match and is open for this supplier. It is the only order holding enough MC-28037 (42 needed, 42 remaining) to cover the invoice. Its receipt BL873454 is dated 2026-08-03, the invoice delivery date, and its accepted quantities equal the invoiced quantities (MC-36192 60, MC-93410 24, MC-73312 12, MC-28037 42). Unit prices match the order.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28910910"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "20226/BC/0807"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0821"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0814"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0811"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0807"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0801"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0792"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00207767",
+ "latency_seconds": 11.6,
+ "error": null
+}

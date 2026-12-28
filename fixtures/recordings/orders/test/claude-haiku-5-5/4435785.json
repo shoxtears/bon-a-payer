@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d0cd24a36f719458db52ba8405ed4b3183435f4c41d2b17bcfe180587c67b188",
+ "answer": "```json\n{\"orders\": [\"ACH26-05360\", \"ACH26-05367\", \"ACH26-05381\", \"ACH26-05388\"], \"evidence\": [\"ACH26-05360: GR-0011 (2026-09-05) accepted BB87886 50, BB74683 6, BB05714 24, matching three invoice lines; unit prices 9.83, 11.2454, 16.45 match.\", \"ACH26-05367: GR-0010 (2026-09-05) accepted BB73877 40 and BB87886 40, matching invoice lines; BB87886 10 already billed, and GR-0002 adds 10 accepted, so 120 + 10 <= 130 holds.\", \"ACH26-05381: GR-0009 (2026-09-05) accepted BB87886 30 and BB73877 79.28, matching invoice lines exactly; BB05714 32 already billed, 24 + 32 <= 64 accepted.\", \"ACH26-05388: GR-0008 (2026-09-05) accepted BB73877 39.8 and BB74683 12, matching invoice lines; prices 12.08 and 11.2454 match.\", \"Set check: BB73877 159.08 = accepted 159.08; BB74683 18 = accepted 18; BB87886 120 + 10 billed = 130 accepted; BB05714 24 + 32 billed = 56 <= 64 accepted. ACH26-05398 excluded: its prices (10.52, 11.70, 12.80) differ from the invoice and its receipt is from 2026-08-22, not matching the invoice.\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24435785"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05398"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05388"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05381"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05367"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05360"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05353"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05347"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00227874",
+ "latency_seconds": 17.78,
+ "error": null
+}

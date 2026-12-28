@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e646b88027e1fb720a79b4a3b97bc8d2203c61c36fd017c18bf75fb8290b1d63",
+ "answer": "{\"orders\": [\"4500002754\", \"4500002748\", \"4500002737\", \"4500002742\"], \"evidence\": [\"4500002754: delivery note BL784203 dated 2026-07-23 covers 43/051 (96), 88/209 (20) and 96/666 (25), and 88/209 is needed to reach 68.65 kg with 4500002737. Unit prices match.\", \"4500002748: BL578442 dated 2026-07-23 covers 33/127 (192, the full remaining quantity), 80/892 (14) and 43/051 (96). 80/892 needs its remaining 14 from here.\", \"4500002737: BL651309 dated 2026-07-23 covers 73/872 (39.48), 88/209 (48.65) and 80/892 (72). Unit prices match.\", \"4500002742: BL389155 dated 2026-07-23 covers 71/326 (7.8) and 80/892 (58). Its remaining 7.8 kg of 71/326 and 58 units of 80/892 complete the invoice quantities.\"], \"confidence\": 0.7, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23559393"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002759"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002754"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002748"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002742"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002737"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002735"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002728"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.005873105",
+ "latency_seconds": 37.55,
+ "error": null
+}

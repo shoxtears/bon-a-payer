@@ -1,0 +1,96 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b785864c323fb64bc5ea24ef2ee32bf24a059bd0a138e401d087a00d1b08085d",
+ "answer": "```json\n{\"orders\": [\"4500007948\", \"4500007930\"], \"evidence\": [\"4500007948 (stated as 4050007948, a 2-character mistype; the invoice's lentil line is on it at 3.57): GR-0014 received 2026-10-24, the invoice delivery date, and it accepted 50 lentils (REF63284, 0 billed, 50 invoiced). It also holds sucrier REF62721 at 8.78, matching the invoice price: 29 invoiced + 7 billed <= 36 accepted (GR-0008 7 + GR-0014 29). Its gelée REF42789 has 48 billed and 48 accepted, so this invoice's 48 is covered only with 4500007930.\", \"4500007930 (stated as 4500007390, a 2-character mistype): GR-0015 received 2026-10-24 with 9 moutarde REF80446 and 48 gelée REF42789 accepted, matching the invoice quantities and delivery date. Unit prices 3.08 and 3.90 match this order. Nothing is billed yet for these two articles, so 9 and 48 fit. Its REF62721 has 8 billed against 28 accepted, which leaves room for the invoice's 29 together with the other order. The alternative 4500007900 has no accepted moutarde, so it fails.\"],\n\"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20285697"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4050007948"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007390"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007948"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007937"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007934"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007930"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007928"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007924"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007921"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007914"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007910"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007907"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007900"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.0036514449999999997",
+ "latency_seconds": 19.03,
+ "error": null
+}

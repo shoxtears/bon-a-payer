@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "47e7e1075a179e72933d457eb035e7d6c7d859d51b990d06cd5d61cf9a19867e",
+ "answer": "{\"orders\": [\"4500004484\"], \"evidence\": [\"4500004484 (open, same supplier): FP74309 ordered 10, accepted 10 in GR-0013 (2026-11-21, the invoice delivery date), 0 billed, price 15.16 matches. FP02832 accepted 10 (GR-0013 3 kg on 2026-11-21), 7 billed, so 3 remain, matching the invoice's 3 kg at 20.92. No other open order has an accepted, unbilled quantity for FP74309 or FP02832 that could cover the invoice.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29046632"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004484"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004480"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004445"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004434"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004491"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004452"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004440"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00184351",
+ "latency_seconds": 10.17,
+ "error": null
+}

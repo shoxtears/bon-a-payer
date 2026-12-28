@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "75a68f165230c0ceb1d26758076ba4647d23991bcbf63d7180c85678c9be5f71",
+ "answer": "{\"orders\": [\"MV-002225\", \"MV-002221\", \"MV-002236\"], \"evidence\": [\"MV-002225 (stated MV-0O2225, which does not exist; this is the one-character O/0 match): receipt GR-0017 of 2026-06-12 accepts A-53002 48, A-52274 24, A-53745 120, matching the invoice; also holds A-13350 (GR-0002, 72 accepted, 72 billed) and A-26006 (9 accepted).\", \"MV-002221: receipt GR-0016 of 2026-06-12 accepts A-13350 57 and A-26006 48, matching the invoice lines; A-52274 has 24 accepted and 24 already billed, so 24 more fits.\", \"MV-002236: receipt GR-0015 of 2026-06-12 accepts A-13350 43, A-40393 60 and A-68939 20, matching the invoice lines; A-68939 has 40 accepted in total (GR-0003 and GR-0015) with 20 already billed, so 20 more fits.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23455186"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-0O2225"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002225"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002254"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002250"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002246"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002243"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002238"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002236"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002235"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002229"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002221"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.0028201149999999998",
+ "latency_seconds": 14.31,
+ "error": null
+}

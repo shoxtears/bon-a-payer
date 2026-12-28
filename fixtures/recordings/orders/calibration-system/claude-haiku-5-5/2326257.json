@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "56c2ca0296a77882fd8781945c1e65347041036d2e7caa136101edb90936134f",
+ "answer": "{\"orders\": [\"ACH26-01005\"], \"evidence\": [\"ACH26-01005: receipt BL169072 of 2026-08-20 matches the invoice delivery date and bills exactly RG-33168 120, RG-41546 36, RG-29109 28; RG-44203 is covered by receipts 5+5 with 5 billed; all unit prices match the order. It is the only order that can supply RG-41546, and it covers the whole invoice alone.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22326257"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01022"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01011"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01005"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01001"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00989"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00983"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.002202635",
+ "latency_seconds": 16.8,
+ "error": null
+}

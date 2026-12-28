@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "21df993ca863f95d4d7940e058a04b8625ff523c25ad417c92ecec742bc98e11",
+ "answer": "{\"orders\": [\"2026/BC/5534\"], \"evidence\": [\"Stated number 2023/BC/5534 does not exist; 2026/BC/5534 is one character away, open, and this supplier's. Its receipt BL294555 (2026-10-20, the invoice delivery date) accepts exactly the invoiced quantities for all 8 articles. Unit prices match the order. Remaining accepted-minus-billed covers every line (e.g. A-12932 24 of 24 left, A-77727 15 of 15, A-93063 3.6 of 3.6). The invoice total 2696.15 equals the sum of its lines.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28428962"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2023/BC/5534"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5534"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5578"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5568"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5564"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5558"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5552"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5549"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5545"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5533"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.002499195",
+ "latency_seconds": 9.99,
+ "error": null
+}

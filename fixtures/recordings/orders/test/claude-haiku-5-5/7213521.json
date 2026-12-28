@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "f0b440bd118cc43a53267de062b205545befd560e94b7f2a97f9e87ebf2f29c2",
+ "answer": "{\"orders\": [\"BC26-2907\"], \"evidence\": [\"BC26-2907 is open for this supplier, and the stated BC26-29O7 is a one-character mistype of it. Its receipt GR-0011 is dated 2026-12-03 and accepts exactly the invoiced quantities (94121-TL 9.760, 94598-TL 18, 64459-TL 26). Unit prices match the order (6.031, 9.1647, 1.66). Billed 64459-TL is 10, so 10 + 26 = 36 is within the 36 accepted. The other orders sharing articles have no room left or no delivery-date receipt.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27213521"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-29O7"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2911"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2909"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2907"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2896"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2884"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2881"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.001814515",
+ "latency_seconds": 11.39,
+ "error": null
+}

@@ -1,0 +1,96 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6cbf735f7014b8b38e9249ec80ef5711d920db7c0ad82dcf7bfa0365dd7338fa",
+ "answer": "{\"orders\": [\"4500006084\", \"4500006090\"], \"evidence\": [\"4500006084 is the stated 45000O6084 with one character corrected (O→0). It has VC-21134 (20 accepted, 20 invoiced, none billed), VC-86796 (120 accepted, none billed), and the 14.36 and 13.95 unit prices. Its VC-35401 and VC-97235 headroom is used up by earlier bills, so it is needed for the 120 VC-86796 units.\", \"4500006090 has delivery note BL244925, which is printed on the invoice, received 2026-09-04. Its receipt matches the invoice quantities: VC-86796 24, VC-35401 25, VC-97235 20. Its prices match (5.67, 14.36, 13.95, 8.05). Together with 4500006084, every article stays within accepted quantity: VC-86796 144+96 billed ≤ 240 accepted, VC-35401 25+25 ≤ 50, VC-97235 20+4 ≤ 24, VC-21134 20 ≤ 20.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28406959"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "45000O6084"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006084"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006097"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006090"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006104"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006111"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006117"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006118"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006129"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006133"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006134"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006137"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006138"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.0031128049999999997",
+ "latency_seconds": 15.76,
+ "error": null
+}

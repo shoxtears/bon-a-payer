@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "c1b2d7fecc1c9506c9dd345f663f711fe819b6f92585f82decc755739ea1b2b4",
+ "answer": "{\"orders\": [\"2026/BC/1175\"], \"evidence\": [\"2026/BC/1175 has goods receipt GR-0013 dated 2026-05-28 (the invoice delivery date) that accepts 24 x 041019, 20 x 094528, 44 x 013527 and 4 x 078354. These match the invoice quantities exactly, and the unit prices match the order (4.19, 23.37, 4.03, 3.45). Nothing was billed yet on those lines, so no other order is needed. 041019 can only be covered by 1175 (1185 has just 12 free), so 1175 is required.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24392243"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1210"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1207"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1203"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1192"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1185"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1175"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1173"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1159"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.00259464",
+ "latency_seconds": 14.14,
+ "error": null
+}

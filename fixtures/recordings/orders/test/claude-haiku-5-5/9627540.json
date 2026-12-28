@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "5e5aad39daa0890b1b589da0f5f9a523f9e63b438a2ed8506f68040b1582686e",
+ "answer": "{\"orders\": [\"2026/BC/7465\"], \"evidence\": [\"The stated number 22026/BC/7465 does not exist; 2026/BC/7465 is the closest match (one extra digit). Its receipt BL834688 (2026-07-03) is the delivery note on the invoice. Unit prices match: REF35361 1.47, REF64808 11.09, REF9990 4.61. Quantities fit: REF35361 25 of 25 accepted, REF9990 25 of 25, REF64808 18+18 = 36 of 36 accepted. REF64808 can only be covered by this order.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "22026/BC/7465"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29627540"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7478"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7477"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7468"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7465"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7452"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7450"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7465"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.002187725",
+ "latency_seconds": 12.82,
+ "error": null
+}

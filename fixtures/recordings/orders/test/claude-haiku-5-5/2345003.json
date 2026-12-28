@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "566856d5818be51fad456a736cfa96e24f280cf6b91048e113d28473c45fb204",
+ "answer": "Submitting PO-2026-02756 as the proposed order, since the stated number PO-2026-027566 does not exist and this order is one character away from it.\n\n```json\n{\"orders\": [\"PO-2026-02756\"], \"evidence\": [\"Stated PO-2026-027566 does not exist; PO-2026-02756 is the one-character match. It is open and belongs to SUP-22345003. Its goods receipt GR-0012 is dated 2026-07-15, the invoice delivery date, and its accepted quantities equal every invoiced quantity. All 8 invoice unit prices equal the order prices. Remaining accepted quantities cover the invoice: HM-08058 9+3=12 with 9 billed, HM-04111 32+2.4=34.4 with 32 billed, all other articles fully unbilled.\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22345003"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-027566"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02800"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02796"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02794"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02792"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02787"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02779"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02774"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02768"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02756"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02749"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.0029879549999999996",
+ "latency_seconds": 15.01,
+ "error": null
+}

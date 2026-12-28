@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "8d9d1aa3cc12c6fefa9e454cd782859b345da2096c3d14203c48ac909122a056",
+ "answer": "{\"orders\": [\"CMD/2026/3884\"], \"evidence\": [\"CMD/2026/3884 is open for this supplier and has all six invoice articles at the invoice unit prices. Its receipt BL487761 is dated 2026-10-12 with the invoice's delivery note number, and its accepted quantities cover the invoice with billed quantities (REF74478 12 of 20, REF5120 48, REF81638 50, REF1821 40, REF74477 15 of 36, REF26364 30 of 50).\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29323703"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3923"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3918"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3914"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3904"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3893"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3884"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.001803925",
+ "latency_seconds": 9.8,
+ "error": null
+}

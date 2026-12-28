@@ -1,0 +1,108 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "73a91f9b6296e96486bdfbfdb376133c3e1a6bc5e9af20be1c87796b08825cf4",
+ "answer": "{\"orders\": [\"4500002388\"], \"evidence\": [\"4500002388 (open, same supplier, ordered 2026-03-30): lines 61962-LH at 32.90 and 6929-LH at 11.39, both matching the invoice prices. Goods receipt GR-0017 dated 2026-06-20, the invoice delivery date, accepts 10 of 61962-LH and 15.968 of 6929-LH, exactly the invoiced quantities. Billed so far: 4.000 of 6929-LH, so 4.000 + 15.968 = 19.968 is within the accepted total, and 10 of 61962-LH is within the accepted 10. No other open order has accepted but unbilled 6929-LH quantity, so no other order is needed.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22568628"
+   }
+  },
+  {
+   "name": "mcp__erp__get_supplier",
+   "input": {
+    "supplier_id": "SUP-22568628"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002423"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002419"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002412"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002408"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002395"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002390"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002389"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002388"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002381"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002371"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002368"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002361"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002355"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002348"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 17,
+ "cost_usd": "0.00231732",
+ "latency_seconds": 11.55,
+ "error": null
+}

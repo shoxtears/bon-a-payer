@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7f0ef23ae80adf27518ad4e203b108af7c8eba86306c7c84cb9d2bc759695bbe",
+ "answer": "The invoice's three lines match ACH26-00180, and no other order fits as well.\n\n```json\n{\"orders\": [\"ACH26-00180\"], \"evidence\": [\"ACH26-00180 is the closest existing number to the stated ACH26-001180 (one extra digit). Its prices match the invoice (5.48, 12.60, 7.74). Its goods receipt GR-0012 (2026-11-22) accepts exactly the invoiced quantities: 42 of 86.483, 12 of 52.928 and 28 of 88.561. Remaining capacity covers the invoice: 88.561 has 40 accepted, 12 billed, 28 invoiced; 86.483 has 42 accepted, 0 billed; 52.928 has 12 accepted, 0 billed.\"], \"confidence\": 0.8, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-001180"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27213394"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00222"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00221"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00220"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00213"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00201"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00195"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00180"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00174"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0021815",
+ "latency_seconds": 15.22,
+ "error": null
+}

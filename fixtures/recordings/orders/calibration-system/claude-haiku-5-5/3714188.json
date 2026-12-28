@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "37b9d495db8cc22b9ce2ea8d67022ac69d322cfada926080c2af878f0dd4cbd0",
+ "answer": "{\"orders\": [\"2026/BC/3425\", \"2026/BC/3418\", \"2026/BC/3398\"], \"evidence\": [\"2026/BC/3425: stated on invoice lines for 74.015 (2.000 at 13.82), 35.325 (120) and 4.269 (19). Receipt BL999537 dated 2026-09-19 accepted exactly 2, 120 and 19.\", \"2026/BC/3418: stated on invoice lines for 74.015 (6.930 at 13.82) and 69.947 (29.640 at 2.84). Receipt BL090829 dated 2026-09-19 accepted exactly 6.930 and 29.640, and the prices match.\", \"2026/BC/3398: no order number on the lines for 74.015 (7.904 at 13.16) and 69.947 (14.595 at 2.76). Both prices match this order, and receipt BL722459 dated 2026-09-19 accepted exactly 7.904 and 14.595. Without this order, 74.015 and 69.947 exceed the accepted quantities. Totals with it are exact: 74.015 billed 16.834 + 13.000 already = 29.834 = accepted; 69.947 billed 44.235 + 105.000 already = 149.235 = accepted.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23714188"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3425"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3418"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3409"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3403"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3399"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3398"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0032213600000000004",
+ "latency_seconds": 21.09,
+ "error": null
+}

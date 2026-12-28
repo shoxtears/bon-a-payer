@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "0ee4bc65094712c260ba54e4a9562bd6b7a1c610c1420b477d7ab42424980f4a",
+ "answer": "{\"orders\": [\"MV-004129\"], \"evidence\": [\"MV-004129 (open, same supplier, ordered 2026-04-21): lines 82.315 at 28.68 (97.600 accepted on BL986933 received 2026-08-30), 72.401 at 28.71 (10 accepted), 80.402 at 13.45 (12 accepted). Nothing billed yet, so the invoice quantities fit exactly, and the receipt date matches the invoice delivery date 2026-08-30. The stated MV-004219 does not exist and is a close match to MV-004129. The other open orders with these articles have too little accepted quantity left to cover 97.6 kg of 82.315.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26510161"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004219"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004167"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004161"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004155"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004149"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004133"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004129"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004129"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.001663535",
+ "latency_seconds": 9.44,
+ "error": null
+}

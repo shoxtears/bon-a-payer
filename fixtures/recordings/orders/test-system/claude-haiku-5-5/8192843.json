@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "f5fb8257ad908f7b77fb316ba1a5b0a79dc22de90f2e73e3893461d8e4cb5875",
+ "answer": "{\"orders\": [\"MV-005659\"], \"evidence\": [\"MV-005659 is open for this supplier and is the likely intended order (the stated MV-005679 does not exist, one digit off). It lists A-74504 at 2.38 and A-96416 at 8.895, matching the invoice prices. Receipt BL659624 (2026-08-20) accepted A-74504 x26 and A-96416 x49.6, the exact invoiced quantities. A-74504 has 36 accepted and 10 billed, so 26 more fits. A-96416 has 49.6 accepted and nothing billed. No other open order can cover A-74504 with remaining accepted quantity, so the set is unique.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28192843"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005679"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005625"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005626"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005634"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005654"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005643"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005647"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005655"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005659"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.00209365",
+ "latency_seconds": 11.09,
+ "error": null
+}

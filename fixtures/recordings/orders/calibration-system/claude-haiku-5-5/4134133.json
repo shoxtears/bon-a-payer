@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d5e6c2464c5a6e421499fd6bc1d32539e2d3f2fe18e1784b0dd052b089632fc6",
+ "answer": "{\"orders\": [\"2026/BC/1837\"], \"evidence\": [\"2026/BC/1837 is open for this supplier and has both invoice articles at the invoice prices: 47.721 at 3.54 and 81.884 at 4.52 (48 pieces).\", \"Receipt BL144229 was dated 2026-07-16, the invoice delivery date, and accepted 40 of 47.721 and 48 of 81.884. Nothing is billed yet for either article, so the invoiced 40 and 48 fit exactly.\", \"81.884 can only be covered by 2026/BC/1837 (48 free). The other orders lack a receipt for it or have too little left after billing.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24134133"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1859"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1848"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1844"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1840"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1837"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1832"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1828"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1827"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1824"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1812"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.00206114",
+ "latency_seconds": 11.51,
+ "error": null
+}

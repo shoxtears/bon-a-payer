@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b045e1daf759414cbc419c05604732775576f48d79f296ef81e00e43b4ff92f0",
+ "answer": "{\"orders\": [\"BC26-4093\", \"BC26-4121\", \"BC26-4111\"], \"evidence\": [\"BC26-4093: RD/77/903 7.960 kg at 9.77 (headroom 7.96 exactly), RD/94/759 20 at 1.9654, RD/90/907 17.5 m at 0.68; receipt BL609570 of 2026-05-23 matches these quantities exactly.\", \"BC26-4121: RD/76/213 15 pcs at 14.63 (headroom 15), RD/90/907 10 m at 0.73, RD/72/942 40 kg at 2.64 (headroom 40); receipt BL289752 of 2026-05-23 matches.\", \"BC26-4111: RD/76/213 12 pcs at 14.63 (headroom 12), RD/90/907 10 m at 0.73, RD/72/942 40 kg at 2.64 (headroom 40); receipt BL362723 of 2026-05-23 matches.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25496894"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4141"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4134"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4129"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4121"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4111"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4094"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4093"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0025712649999999997",
+ "latency_seconds": 17.79,
+ "error": null
+}

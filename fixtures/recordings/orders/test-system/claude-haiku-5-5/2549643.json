@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d8b781805be1f0b35b3892e924eae185a1fc8cbbc672cee6c1e589e35c64c19c",
+ "answer": "{\"orders\": [\"PO-2026-03413\", \"PO-2026-03429\"], \"evidence\": [\"PO-2026-03413 (open, this supplier): KD01273 invoiced 20; receipt GR-0013 on 2026-10-06 accepted 20 (plus 4 from GR-0008, 4 already billed, so 48 accepted, 8 billed in total across both orders, 40+8=48 OK). KD07883 invoiced 96 at 2.89, matching the order price; accepted 96, nothing billed. GR-0013 is on the delivery date 2026-10-06.\", \"PO-2026-03429 (open; the stated PO-2126-03429 does not exist, one-character typo): KD01273 invoiced 20 at 3.46, matching the order price; KD30269 invoiced 25 at 2.22 and KD80787 invoiced 24.275 at 3.46, both matching order prices; accepted 25 and 24.275 with nothing billed. GR-0014 is on 2026-10-06.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22549643"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03413"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2126-03429"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03429"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03442"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03422"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03421"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03417"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03410"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03406"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.002006155",
+ "latency_seconds": 12.1,
+ "error": null
+}

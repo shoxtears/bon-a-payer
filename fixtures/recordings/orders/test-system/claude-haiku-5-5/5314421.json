@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "591dd4fd5033d2034b18b1e4ae2d5fb524247d2302e0e233b53f3e6eca5e77c4",
+ "answer": "I can't propose an order. The only order that matches the invoice exactly, PO-2026-01814, is closed, and the open orders cannot cover the invoice without it.\n\n```json\n{\"orders\": [], \"evidence\": [\"PO-2026-01814 (stated on the invoice) exists for this supplier and matches the invoice exactly (REF33070 x96 at 10.79, REF12860 x50 at 12.46, receipt BL974741), but its status is closed, so it is outside the rule that every order is open. Without it, the open orders offer only 38 + 48 = 86 accepted REF33070 units (PO-2026-01810 and PO-2026-01850) against 96 invoiced, so no set of open orders satisfies the rules.\"], \"confidence\": 0.3, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° FAC 26 6064 datée du 8 juin 2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-O1814"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25314421"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01871"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01820"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01810"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01873"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01866"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01860"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01859"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01850"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01846"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01823"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01814"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.0034002950000000002",
+ "latency_seconds": 16.74,
+ "error": null
+}

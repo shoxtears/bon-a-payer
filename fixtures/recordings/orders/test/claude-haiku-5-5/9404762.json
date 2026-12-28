@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6a634a36457aab1470e154278ce887c81af2d1601e48de51c725deca6cdbf748",
+ "answer": "{\"orders\": [\"PO-2026-02215\", \"PO-2026-02221\", \"PO-2026-02232\"], \"evidence\": [\"PO-2026-02215 is the stated order and exists. Its goods receipts GR-0010/GR-0013 (14 Nov) cover 10.5 kg of 29985-RE unbilled, 25 m of 13371-RE, and its 97006-RE is fully billed. Prices match at 2.53, 0.67 and 17.64.\", \"PO-2026-02221 is needed for 47555-RE and 29985-RE. Its GR-0012 (14 Nov) has 12 kg of 47555-RE and 12.5 kg of 29985-RE unbilled, and the unit prices match at 14.03 and 2.53.\", \"PO-2026-02232 is needed for 97006-RE and 47555-RE. Its GR-0009 (14 Nov) accepted 50 kg of 97006-RE and 39.6 kg of 47555-RE, none billed yet, and 25 m of 13371-RE. Prices match at 17.64, 14.03 and 0.67.\", \"Totals fit the accepted quantities: 29985-RE 23 of 23 available, 13371-RE 50 of 50, 47555-RE 51.6 of 51.6, 97006-RE 50 of 50. Without 02221 and 02232, 47555-RE cannot be covered, so the set is minimal.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29404762"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02215"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02252"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02244"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02237"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02232"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02221"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0024716449999999997",
+ "latency_seconds": 19.87,
+ "error": null
+}

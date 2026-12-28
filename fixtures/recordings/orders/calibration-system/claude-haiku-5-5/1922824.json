@@ -1,0 +1,114 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "acb7c850bb56d21d0b7677c072e380430fb7f8d2725a65fa9377af9a57ba744e",
+ "answer": "{\"orders\": [\"BC26-5525\", \"BC26-5550\", \"BC26-5557\"], \"evidence\": [\"BC26-5525 (stated as BC26-55525): lines DE-51938 48 @3.74, DE-68262 96 @3.18 and DE-47125 50 @12.92 match the invoice prices. Receipt BL671492 dated 2026-09-26 carries exactly these quantities. Nothing billed yet.\", \"BC26-5550 (stated as BC26-555O): lines DE-47125 50 @12.92, DE-24028 25 @3.73 and DE-68262 120 @3.18 match the invoice. Receipt BL854648 dated 2026-09-26 carries exactly these quantities. Nothing billed yet.\", \"BC26-5557 (stated as BC26-55557): lines DE-56895 60 @3.80, DE-47125 50 @13.44 and DE-91680 60 @4.40 match the invoice. Receipt BL113642 dated 2026-09-26 matches the invoice quantities. Accepted totals cover the billing: DE-56895 accepted 120, billed 60, invoice 60.\", \"Article check: DE-68262 accepted 240, already billed 24, invoice 216 (exactly fits). DE-47125 accepted 150, invoice 150. DE-51938 accepted 48, invoice 48. DE-24028 accepted 50, invoice 25. DE-56895 accepted 120, billed 60, invoice 60. DE-91680 accepted 60, invoice 60. Invoice lines sum to 3415.65, matching the total.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21922824"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-55525"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-555O"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-55557"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5568"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5567"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5557"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5553"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5552"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5550"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5548"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5538"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5535"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5532"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5531"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5525"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5523"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 18,
+ "cost_usd": "0.00318843",
+ "latency_seconds": 15.99,
+ "error": null
+}

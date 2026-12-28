@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "597e45e2070aaf92dafb4d59d56d3697d2e49f025f4da6af9840c9b1e3721d8f",
+ "answer": "{\"orders\": [], \"evidence\": [\"The stated BC-2O26-7941 does not exist; the closest order is BC-2026-7941, which has REF8877 and REF86954 at the invoice prices. For REF86954 (63.536 kg), the open orders with a matching price (7941, 7947, 7955) and the other REF86954 orders (7974, 7980, 7981) leave at most 9.6 + 0 + 40 + 8 = 57.6 kg not yet billed against accepted quantities, short of 63.536 even with the 1% tolerance. No set of orders satisfies the rules, so no order is proposed.\"], \"confidence\": 0.9, \"email\": \"Objet : Facture FA-2026-3632 du 18/09/2026\\n\\nBonjour,\\n\\nNous avons bien reçu votre facture FA-2026-3632 datée du 18/09/2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nMerci d'avance, cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27691966"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2O26-7941"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7941"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7947"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7955"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7974"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7980"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7981"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7941"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.002048585",
+ "latency_seconds": 14.13,
+ "error": null
+}

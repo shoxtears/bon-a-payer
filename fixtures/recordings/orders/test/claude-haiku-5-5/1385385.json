@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "00741d19c51a628502615a2b0c618e729b285e32fc38c2b94f950d3a78150831",
+ "answer": "{\"orders\": [\"4500000183\", \"4500000146\"], \"evidence\": [\"4500000183: open, same supplier. Unbilled accepted quantities cover invoice lines REF83209 (96, GR-0015) and REF66231 (96, GR-0015). Its REF97863 is already fully billed, so it adds nothing for that article.\", \"4500000146: open, same supplier. Unbilled accepted quantities cover REF97863 (48 of 60 accepted, GR-0014) and REF75017 (60, GR-0014). Its REF66231 (96, GR-0014) covers the second REF66231 line. No other order has 60 unbilled accepted units of REF75017, so this order is required.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21385385"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000183"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000181"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000175"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000170"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000167"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000160"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000153"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000146"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000138"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000131"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500000125"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.00297648",
+ "latency_seconds": 17.6,
+ "error": null
+}

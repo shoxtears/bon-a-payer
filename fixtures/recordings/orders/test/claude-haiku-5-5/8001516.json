@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "38dc7216a86dee3e75351df8235d0a0178a8869014c5bc0e4bbe53962e35a8fb",
+ "answer": "{\"orders\": [\"4500002418\", \"4500002415\"], \"evidence\": [\"4500002418: stated order, receipt GR-0010 dated 2026-07-27 (invoice delivery date). Invoice lines XS-75927 24, XS-21322 8 and XS-11047 3.75 fit accepted quantities (24, 8, 21.25 with 17.5 already billed), and unit prices match.\", \"4500002415: receipt GR-0009 dated 2026-07-27 accepts XS-83925 60 and XS-80102 19.56, exactly the invoiced quantities, nothing billed yet, and unit prices 5.48 and 1.92 match the order. The other orders with these articles have no receipts for them or are already fully billed.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28001516"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002418"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002429"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002422"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002415"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002411"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002406"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0019190549999999998",
+ "latency_seconds": 13.45,
+ "error": null
+}

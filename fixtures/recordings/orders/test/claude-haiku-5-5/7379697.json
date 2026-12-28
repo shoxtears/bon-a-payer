@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "5ddcab49e697542c089af6c288364ff70bfbb5f4a08fa9913a55f124343723bc",
+ "answer": "{\"orders\": [\"ACH26-05661\"], \"evidence\": [\"ACH26-05661 (stated ACH26-05611 does not exist; one-character typo): all 8 invoice articles are on this order at the same unit prices, and receipt BL821546 dated 2026-12-02 (the invoice delivery date) accepts exactly the invoiced quantities of every article; billed-plus-invoice stays within accepted quantities (63.720: 60 billed earlier + 40 = 100 accepted via BL241804 and BL821546).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27379697"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05611"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05689"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05682"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05675"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05669"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05662"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05661"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05656"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.001924825",
+ "latency_seconds": 11.51,
+ "error": null
+}

@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "8bd4020a10d6e5f1de3d08b45977513db503557790e87f52acd30ed7fd6cf140",
+ "answer": "{\"orders\": [\"4500002804\"], \"evidence\": [\"4500002804 matches all four invoice lines: REF10974 36, REF67385 34.825, REF39647 24 and REF83700 80 are each accepted in receipt BL977511 dated 2026-11-16, the invoice delivery date. Unit prices 5.65, 2.27, 5.42 and 10.74 equal the order prices. Remaining capacity covers the billed quantities: REF67385 has 49.825 accepted and 15 billed, so 34.825 more fits exactly. Orders 4500002807 and 4500002784 cannot take any of the invoice quantities because their accepted quantities are already billed.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26709839"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002816"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002814"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002808"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002807"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002804"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002799"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002794"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002784"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002780"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.00172274",
+ "latency_seconds": 10.65,
+ "error": null
+}

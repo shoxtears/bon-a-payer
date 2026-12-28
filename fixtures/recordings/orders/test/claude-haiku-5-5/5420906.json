@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "fd06870635d3b88b48ba210833f22a77ad43160e227e21f2d51870dd9f9771be",
+ "answer": "{\"orders\": [\"PO-2026-02558\", \"PO-2026-02568\", \"PO-2026-02584\"], \"evidence\": [\"PO-2026-02558: invoice MB19966 x29 at 9.23 and MB52250 x10 at 20.25. Receipt GR-0013 (2026-07-12) accepted exactly 29 and 10. Open MB19966 balance is 48-19=29, matching the invoice.\", \"PO-2026-02568: invoice MB14818 x24 at 14.94 and MB79547 x48 at 2.52. Receipt GR-0012 (2026-07-12) accepted exactly 24 and 48, and nothing is billed yet on those articles.\", \"PO-2026-02584: invoice MB52250 x10 at 20.66 and MB91729 x25 at 3.48. Receipt GR-0014 (2026-07-12) accepted exactly 10 and 25, and nothing is billed yet. Prices match the order.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25420906"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02586"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02584"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02577"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02572"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02570"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02568"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02558"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02557"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02551"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.00249821",
+ "latency_seconds": 14.81,
+ "error": null
+}

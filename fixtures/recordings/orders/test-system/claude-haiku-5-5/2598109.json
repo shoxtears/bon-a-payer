@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "900ee271d7ceff4ebce4c6b6bfe11cd5173167e4d5e0a1d53c867b24d80e70d1",
+ "answer": "```json\n{\"orders\": [\"PO-2026-01612\", \"PO-2026-01633\", \"PO-2026-01636\"], \"evidence\": [\"PO-2026-01612: Saucisson sec 20 at 24.15 (GR-0014 accepted 20 on 2026-07-21, none billed), Sel gris de mer 24.750 at 1.22 (GR-0014 accepted 24.750 on 2026-07-21, none billed).\", \"PO-2026-01633: Huilier en verre 96 at 6.73 (GR-0011 accepted 96 on 2026-07-21, none billed), Tisane de verveine 15.648 at 40.21 (GR-0011 accepted 15.648 on 2026-07-21; 4 already billed, so 19.648 accepted in total).\", \"PO-2026-01636: Tisane de verveine 3.000 at 40.21 (GR-0013 accepted 3.000 on 2026-07-21; 7 already billed of 10 accepted), Sucre roux de canne 12 at 2.48 (GR-0013 accepted 12 on 2026-07-21; 8 already billed of 20 accepted, so 20 in total).\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22598109"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01664"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01658"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01654"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01649"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01636"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01633"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01631"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01625"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01612"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01607"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01604"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-01601"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.00323086",
+ "latency_seconds": 19.69,
+ "error": null
+}

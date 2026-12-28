@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "8aba93a283e32f3e9cab9d21f759386d0704e56734d1837e53845b38a5526aa5",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set satisfies the rules. Galettes au beurre (REF94174) bill 120 on this invoice, but across all 8 open orders of SUP-28841909 only 36 units remain unbilled against accepted goods receipts (BC26-0511). The 120 cannot be covered by any combination, so the invoice cannot be matched.\"], \"confidence\": 0.85, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 2026-005170 datée du 26/08/2026. Pourriez-vous nous indiquer le numéro de la commande correspondante ? Cela nous permettra de traiter la facture.\\n\\nMerci d'avance et bien cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28841909"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0553"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0547"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0537"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0524"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0521"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0511"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0510"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0504"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0032774299999999996",
+ "latency_seconds": 19.0,
+ "error": null
+}

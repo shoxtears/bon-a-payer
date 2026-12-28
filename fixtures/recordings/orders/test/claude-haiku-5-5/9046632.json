@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "47e7e1075a179e72933d457eb035e7d6c7d859d51b990d06cd5d61cf9a19867e",
+ "answer": "{\"orders\": [\"4500004484\"], \"evidence\": [\"Order 4500004484 (open, same supplier) has FP74309 Cerneaux de noix 10 kg at 15.16 and FP02832 Herbes de Provence at 20.92, both matching the invoice prices. Goods receipt GR-0013 dated 2026-11-21, the invoice delivery date, accepted exactly 10 kg FP74309 and 3 kg FP02832. Billed-to-date plus invoice stays within accepted: FP74309 0+10 ≤ 10, FP02832 7+3 ≤ 10.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29046632"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004491"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004484"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004480"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004452"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004445"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004440"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004434"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.001732385",
+ "latency_seconds": 7.58,
+ "error": null
+}

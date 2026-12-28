@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "056d4f2654d69ba38defe32ec883d87c92c53e55bd3e2f9dbf9148bf285b252d",
+ "answer": "{\"orders\": [\"4500006176\"], \"evidence\": [\"Stated 450006176 does not exist; 4500006176 is the one-digit correction and is open for this supplier. Its receipt BL975120 is the invoice's delivery note and matches both lines exactly: LD/32/516 accepted 8.000 for 8 invoiced, and LD/12/121 (Ramequin 9 cm) accepted 24 for 24 invoiced. Unit prices 1.53 and 1.14 match the order, and nothing is billed yet on it.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26576555"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "450006176"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006176"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006224"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006222"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006184"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006177"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0018692499999999998",
+ "latency_seconds": 11.47,
+ "error": null
+}

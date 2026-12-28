@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "941dab4b0fe93950607715c117d8426c28806f0989a8b67696588803b26a0f05",
+ "answer": "I can't find a set of orders that fits this invoice, so I'm proposing no order.\n\n{\"orders\": [], \"evidence\": [\"Stated BC-2O26-2196 does not exist, and no open order of SUP-28594770 matches it. None of the 8 open orders can cover the 36 units of PF-21330 on the invoice: the remaining accepted quantity is 0 on every order that lists it (BC-2026-2191 and BC-2026-2183 are fully billed, and BC-2026-2194, BC-2026-2181, BC-2026-2165 have no accepted quantity for it), so no set satisfies the rules.\"], \"confidence\": 0.9, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° FA-2026-2635 datée du 8 août 2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ? Le numéro mentionné sur la facture ne correspond à aucune commande ouverte chez nous.\\n\\nMerci d'avance pour votre retour.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2O26-2196"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28594770"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2194"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2191"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2183"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2181"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2174"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2169"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2167"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2165"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.00202594",
+ "latency_seconds": 13.07,
+ "error": null
+}

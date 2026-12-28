@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1cde9d5dd8bf33683bb08723b998b8ed8c11dde706339576a7f424b9b7ade938",
+ "answer": "{\"orders\": [\"BC26-1379\", \"BC26-1349\", \"BC26-1339\"], \"evidence\": [\"BC26-1379: GA/30/166 96 at 2.02 (receipt GR-0012 accepted 96, none billed), GA/20/026 19.520 kg at 26.14 (accepted 19.520), GA/68/248 120 at 5.26 (accepted 120). Only order with spare capacity for GA/30/166.\", \"BC26-1349: the stated BC26-349 does not exist; this is the closest number. GA/68/248 84 at 5.16 (GR-0010 accepted 84), GA/13/732 120 at 0.93 (accepted 120), GA/87/940 84 at 1.86 (accepted 84), GA/66/148 21 already billed of 21 accepted, so the invoice's 0.93 and 1.86 lines match its prices.\", \"BC26-1339: GA/68/248 72 at 4.82 (GR-0013 accepted 72), GA/13/732 120 at 0.90 (accepted 120), GA/66/148 28 at 126.86 (accepted 28, none billed). Together the three orders exactly cover GA/68/248's 276 units at the invoice prices.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28329134"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-349"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1379"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1376"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1368"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1357"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1354"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1349"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1342"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1339"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1338"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1332"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1349"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.003787685",
+ "latency_seconds": 21.67,
+ "error": null
+}

@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "bda31067a2f1737c3e609c142a5f0d1fca04e5cc383321bc0d24ab94e1cead9c",
+ "answer": "{\"orders\": [\"BC-2026-1329\"], \"evidence\": [\"BC-2026-1329 is the only order with both invoice articles at the invoiced unit prices: 94491-XD at 6.67 (invoice 10, accepted 10, nothing billed yet) and 18246-XD at 29.97 (invoice 12, accepted 12, nothing billed yet). Both were received on 2026-11-26 under BL647474, the invoice delivery date.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23136510"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1329"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1326"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1320"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1313"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1304"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1293"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1279"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00181991",
+ "latency_seconds": 8.84,
+ "error": null
+}

@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "29797dc4ffe9c4b820181cb655147946f2b21a17b466b8f441d4c9433d17b793",
+ "answer": "{\"orders\": [\"BC26-4683\"], \"evidence\": [\"BC26-4683 (stated number BC2-4683 does not exist; this is the one-character match): REF88638 240 pcs at 12.84 and REF73126 5 kg at 1.62 match the invoice, goods receipt BL418946 is dated 2026-09-11 (the invoice delivery date) with 240 and 5.000 accepted, and nothing is billed yet on this order, so the invoice fits within accepted quantities.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22267901"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC2-4683"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4683"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4679"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4668"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4661"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4655"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4654"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.001486245",
+ "latency_seconds": 8.31,
+ "error": null
+}

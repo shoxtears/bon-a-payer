@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "4e6fb665c00697474812a4b7361ed2abec200812df0edf5a6c1973d4906b331c",
+ "answer": "{\"orders\": [\"ACH26-02350\"], \"evidence\": [\"ACH26-02350 has all three invoice articles at the invoice unit prices (074733 at 29.78, 008714 at 3.22, 098367 at 28.87). Receipt GR-0010 dated 2026-05-29 matches the invoice delivery date and accepts 50 of 074733, 24 of 008714 and 96 of 098367, which covers the invoiced quantities once the 24 already billed for 008714 are counted. The three invoice lines total 4337.80, the invoice total.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23126016"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02305"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02356"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02353"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02350"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02340"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02326"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02324"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.001828975",
+ "latency_seconds": 12.58,
+ "error": null
+}

@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6234ca37ef1000493da2fedeba0927997151021ff7c99cb4110e70be90955290",
+ "answer": "{\"orders\": [\"BC26-7000\", \"BC26-7027\", \"BC26-7035\"], \"evidence\": [\"BC26-7000: only order with unbilled accepted stock for 19676-XH (96 accepted, 96 billed on invoice at 67.33, same price), 75985-XH (50 accepted, 4.05 price match) and 40 of 19732-XH at 19.96 (price match).\", \"BC26-7027: 56 of 19732-XH remain accepted-but-unbilled (80 accepted, 24 billed) and 51 of 26001-XH remain (72 accepted, 21 billed), both at matching prices; with 7000 this gives 96 of 19732-XH.\", \"BC26-7035: 50 of 63152-XH accepted and unbilled at 29.68 (matches invoice) and 9 of 17546-XH remain (18 accepted, 9 billed) at 1.47, matching the 13.23 line.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24667517"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7038"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7035"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7031"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7027"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7024"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7007"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7000"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0024804549999999995",
+ "latency_seconds": 17.16,
+ "error": null
+}

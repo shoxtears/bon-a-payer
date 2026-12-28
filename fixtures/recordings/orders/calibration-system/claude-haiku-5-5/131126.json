@@ -1,0 +1,96 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "c9a0c7d1251acca59fc7b55e56af0f69fabe00d07172f011b1ec859b70abd052",
+ "answer": "{\"orders\": [\"BC26-4278\", \"BC26-4247\", \"BC26-4244\", \"BC26-4258\"], \"evidence\": [\"BC26-4278: covers all 48 Sucrier at 10.65 (GR-0015, 2026-11-27), all 120 Saladier and all 60 Biscuits at their order prices; no Sucrier billed yet.\", \"BC26-4247: 20 Sucrier at 10.44 remaining (GR-0013, 2026-11-27) and 10 litres Vinaigre at 2.32 remaining (GR-0013, 2026-11-27).\", \"BC26-4244: 20 Sucrier at 10.44 remaining (GR-0014, 2026-11-27), 25 litres Vinaigre at 2.32 (GR-0014, 2026-11-27) and 36 Petite cuillère at 2.10 (GR-0014, 2026-11-27); only order with the 2.10 price left.\", \"BC26-4258: 9 Petite cuillère at 2.14 (GR-0012, 2026-11-27, price matches order) and 15 litres Vinaigre at 2.32 remaining (GR-0012, 2026-11-27).\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20131126"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4285"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4278"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4273"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4267"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4266"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4264"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4262"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4258"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4252"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4247"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4244"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4238"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4237"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 16,
+ "cost_usd": "0.00650593",
+ "latency_seconds": 35.33,
+ "error": null
+}

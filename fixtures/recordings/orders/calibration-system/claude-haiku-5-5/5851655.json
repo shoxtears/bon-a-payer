@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1f7b71acb08bdfedc0f965754e0f999846e74e28098c03a9e83509bdf2416892",
+ "answer": "{\"orders\": [\"PO-2026-04969\", \"PO-2026-04973\"], \"evidence\": [\"PO-2026-04969: receipt GR-0010 dated 2026-09-30 (the invoice delivery date) accepts exactly the invoiced 45912-PV x20, 36737-PV x10 and 70210-PV x36, at the order prices.\", \"PO-2026-04973: receipt GR-0012 dated 2026-09-30 accepts exactly the invoiced 57566-PV x2 and 14377-PV x17, at the order price 46.9552; 57566-PV and 14377-PV have no other unbilled accepted quantity on this set.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25851655"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04991"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04978"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04976"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04973"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04969"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04962"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.00232512",
+ "latency_seconds": 14.79,
+ "error": null
+}

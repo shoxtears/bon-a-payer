@@ -1,0 +1,48 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7edcb1fecbacd032b125b0362de9f2d9fa5d467b21ffe98854774751d828f981",
+ "answer": "```json\n{\"orders\": [\"MV-001547\"], \"evidence\": [\"MV-001547 (open, same supplier) bills all five invoice lines: receipt BL211523 dated 2026-08-21 has exactly the invoiced quantities (41.769 49.5, 2.913 3.956, 32.990 36, 63.696 12, 72.000 39), prices match the order (5.36, 18.03, 34.10, 16.59, 10.59), and accepted minus already billed covers every line. The stated MV-0O1547 does not exist; it is read as MV-001547 (letter O for zero).\"], \"confidence\": 0.9, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27746427"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-0O1547"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001547"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001542"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001550"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001553"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 7,
+ "cost_usd": "0.001557195",
+ "latency_seconds": 10.5,
+ "error": null
+}

@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1f06aa4b905446d08e46ab1734dd2eca56621a36465abe6b4a51cf58b6c877df",
+ "answer": "{\"orders\": [\"ACH26-05622\"], \"evidence\": [\"ACH26-05622 (open, same supplier): lines 004139 x24 @7.62, 030553 x72 @4.854, 037180 x48 @11.71 match the invoice exactly. Accepted minus billed covers the invoice: 004139 has 48 accepted and 24 billed, 030553 has 72 accepted and 0 billed, 037180 has 48 accepted and 0 billed. Receipt BL499810 is dated 2026-12-01, the invoice delivery date. Only this order has enough unbilled accepted mugs (004139) to cover the invoice.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28439976"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05664"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05659"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05654"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05641"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05635"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05634"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05629"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05627"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05622"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05613"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.001931205",
+ "latency_seconds": 11.3,
+ "error": null
+}

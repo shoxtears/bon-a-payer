@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "587ebd0cfb7ac1abcce6e53a92bef62496d57a6f41f3601d804471e7adee7000",
+ "answer": "```json\n{\"orders\": [\"4500005226\"], \"evidence\": [\"4500005226 (open, same supplier, 2026-08-31) is the only existing order within two characters of the stated 4500002526, which does not exist. It lists all five invoice articles at the invoice unit prices (FT/04/664 7.07, FT/21/022 3.59, FT/44/185 3.14, FT/30/572 1.89, FT/88/495 4.28). Accepted receipts BL803326 and BL550695 cover the invoiced quantities: FT/44/185 24 of 24, FT/30/572 17.5 of 17.5, FT/04/664 96 of 96, FT/21/022 10 of 10, and FT/88/495 3.2 + 32 already billed = 35.2 of 35.2 accepted. The FT/04/664 quantity of 96 can only be covered by this order, since the other orders carrying that article have no matching accepted quantity left.\"], \"confidence\": 0.7, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002526"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25938598"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005248"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005243"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005241"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005236"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005232"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005227"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005226"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005220"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.00248324",
+ "latency_seconds": 15.46,
+ "error": null
+}

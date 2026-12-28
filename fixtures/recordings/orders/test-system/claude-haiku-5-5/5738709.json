@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e71bfe95a39014953dcba165ebd479314ab71fc642245ee2f10c62d693afb44f",
+ "answer": "{\"orders\": [\"ACH26-04967\", \"ACH26-04984\", \"ACH26-04994\"], \"evidence\": [\"ACH26-09467 does not exist; ACH26-04967 is the open order one character-pair away. It holds 058303 x192, 045530 x24 and 080519 x20 (all ordered, none billed), accepted in full on receipt BL408408 dated 2026-08-03 at the same unit prices, so the invoice lines match exactly.\", \"ACH6-04984 does not exist; ACH26-04984 is one character away. It holds 007892 x12, 051362 x36 and 001431 x10, all accepted on receipt BL537553 dated 2026-08-03, with no billing yet and the same unit prices.\", \"ACH26-40994 does not exist; ACH26-04994 is two characters away. It holds 036000 x20 (accepted 20 on BL929802, 2026-08-03), 023619 x9 (accepted 30 in total, 21 already billed, so 30 is not exceeded) and 001431 x4.2 (accepted 18.2 in total, 14 already billed, so 18.2 is not exceeded). Receipt BL929802 is dated on the invoice delivery date.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25738709"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-09467"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH6-04984"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-40994"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04984"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04994"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04967"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04958"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04959"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0027484",
+ "latency_seconds": 17.88,
+ "error": null
+}

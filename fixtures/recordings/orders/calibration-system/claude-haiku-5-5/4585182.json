@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "cbacdd7f28d58a1c49716e44fb9f90418efbbf8c812b152395da1e0f6b326224",
+ "answer": "{\"orders\": [\"CMD/2026/0578\"], \"evidence\": [\"CMD/2026/0578 is open for this supplier and is the only order that can carry all of the invoice. Its 32674-BV line (24 ordered at 5.96) has 4 accepted and 0 billed, so the 4 invoiced fit. Its 71157-BV line (36 at 3.69) has 36 accepted and 0 billed, so the 36 invoiced fit. Receipt BL169699 is dated 2026-12-10, the invoice date. The stated CMD/2026/0518 does not exist and is one character away from CMD/2026/0578. Other orders with 32674-BV (0583, 0568, 0561, 0592) have no remaining accepted quantity or different prices.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0518"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24585182"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0592"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0587"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0583"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0578"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0574"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0568"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0561"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0551"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.00214984",
+ "latency_seconds": 12.0,
+ "error": null
+}

@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "56666e8fe3e291e2c59e9d3ecf69802188ca90f9ecc9d72fe22470b7f89b4e0b",
+ "answer": "{\"orders\": [\"4500005495\"], \"evidence\": [\"Order 4500005495 (open, same supplier) has receipt BL786057 dated 2026-10-22, the invoice delivery date, with accepted quantities exactly equal to the invoiced quantities: MK-84785 36, MK-91810 23.616, MK-52338 24.475, MK-50082 20. Unit prices match the order (3.88, 1.25, 1.05, 3.54), and the invoice total of 265.70 equals the sum of its lines. Remaining capacity covers every invoiced article, and MK-84785 36 can only come from this order.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23838441"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005532"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005530"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005525"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005524"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005513"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005506"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005504"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005495"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005489"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.002171265",
+ "latency_seconds": 13.22,
+ "error": null
+}

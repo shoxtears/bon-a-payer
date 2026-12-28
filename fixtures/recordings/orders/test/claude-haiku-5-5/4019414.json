@@ -1,0 +1,48 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "475b1e5582d54089413e33b6bd0d987821f6cca2a34feef5b9e83a726c692d2d",
+ "answer": "```json\n{\"orders\": [\"BC-2026-4593\"], \"evidence\": [\"BC-2026-4593 is the only open order whose unbilled accepted quantities match the invoice exactly: REF30470 x24 (GR-0010), REF57788 x60 (GR-0010), REF94633 x48 (GR-0010). Unit prices 2.42, 76.42 and 1.98 match the order, and the receipt is dated 2026-06-26, before the invoice date of 2026-07-01.\"], \"confidence\": 0.7, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24019414"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4599"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4598"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4593"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4584"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4582"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 7,
+ "cost_usd": "0.002011135",
+ "latency_seconds": 11.99,
+ "error": null
+}

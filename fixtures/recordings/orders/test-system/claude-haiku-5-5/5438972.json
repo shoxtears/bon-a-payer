@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "89432116bb8c740a3cf2cefb5560350c0fad5dd01b6f606e12822a74c4837d4c",
+ "answer": "{\"orders\": [\"MV-000143\"], \"evidence\": [\"MV-000143 (open, ordered 2026-08-01) has goods receipt BL568452 dated 2026-11-13 with accepted quantities A-71727 24.625, A-54349 24.000 and A-52753 20, matching the invoice quantities exactly. Its prices (14.67, 4.95, 2.99) match the invoice, and nothing is billed yet. The invoice total of 539.85 equals the sum of its three lines. A-71727 (cacao) appears on no other order with accepted stock left, so MV-000143 is required.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25438972"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000173"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000172"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000166"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000160"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000153"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000150"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000143"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000141"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000131"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0018030650000000002",
+ "latency_seconds": 10.79,
+ "error": null
+}

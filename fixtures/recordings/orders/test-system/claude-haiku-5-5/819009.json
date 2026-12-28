@@ -1,0 +1,48 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "5908938e063606ee986c1b09f1b0eadf5010ed069854b35f789a9823f9e15526",
+ "answer": "{\"orders\": [\"BC-2026-5345\"], \"evidence\": [\"BC-2026-5345 (2026-03-25, open): lists 78.316 at 2.81 and 26.690 at 4.60, both matching the invoice. Goods receipt GR-0011 (2026-08-12) accepted exactly 77 of 78.316 and 40 of 26.690, matching the invoiced quantities. Billed-to-date plus invoiced stays within accepted: 78.316 is 19 billed + 77 = 96 accepted, and 26.690 is 0 billed + 40 = 40 accepted.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20819009"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5396"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5378"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5373"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5345"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5358"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 7,
+ "cost_usd": "0.0016753150000000001",
+ "latency_seconds": 9.38,
+ "error": null
+}

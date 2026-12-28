@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1bdf65e9a08f3fd1259318addfcbabb10fb7e9e9a187ade54929fa4a5407f2dc",
+ "answer": "The invoice's three articles (REF61596, REF3459, REF59468) match BC-2026-4152 on every check. The alternatives I checked either lack the same exact prices or can't cover all three lines.\n\n```json\n{\"orders\": [\"BC-2026-4152\"], \"evidence\": [\"BC-2026-4152 (open, same supplier; stated BC-202-4152 does not exist, one digit missing): REF61596 accepted 25, billed 5, invoice 20 fits; REF3459 accepted 120, billed 0, invoice 120 fits; REF59468 accepted 78, billed 36, invoice 42 fits. Unit prices 20.03, 24.65, 6.72 match the order. Receipt BL327026 of 2026-10-09 matches the invoice quantities exactly.\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24729815"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-202-4152"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4152"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4149"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4143"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4142"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4134"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4125"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4118"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4104"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4099"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4096"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.002920435",
+ "latency_seconds": 16.98,
+ "error": null
+}

@@ -1,0 +1,42 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b7585a54e3ea6b9c8e40135ac8d45f892e91c7cd7bbaf31b5fdeb94a70def6b8",
+ "answer": "{\"orders\": [\"CMD/2026/4624\", \"CMD/2026/4638\"], \"evidence\": [\"CMD/2026/4624 (stated as CMD/2206/4624, which does not exist): open, same supplier. Invoice lines 76.143 (35 kg) and 82.735 (40 L) fit: accepted 50 vs billed 15 + 35 = 50, and accepted 40 vs 40. Receipt BL402332 is dated 2026-09-13 and prices match.\", \"CMD/2026/4638 (stated as CMD/202/4638, which does not exist): open, same supplier. Invoice lines 89.035 (36), 47.013 (84) and 70.599 (17) fit: accepted 36, 120 vs billed 36 + 84 = 120, and 36 vs 19 + 17 = 36. Receipt BL579991 matches the invoice delivery note and date 2026-09-13; prices match.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23106460"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2206/4624"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/202/4638"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4624"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/4638"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 6,
+ "cost_usd": "0.001535155",
+ "latency_seconds": 9.4,
+ "error": null
+}

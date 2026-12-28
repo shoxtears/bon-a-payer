@@ -1,0 +1,67 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ac9e357d125988fecf8f5f1c3f76575b1468f06ce7726eecd519c93d3ce01e27",
+ "answer": "{\"orders\": [], \"evidence\": [\"Article 076539 (Sel fumé au bois, 40 billed) has no headroom on any open order: the only orders listing it are BC-2026-0126, 0125, 0117 and 0110. Their accepted quantities (24, 20, 0, 14) are fully billed (24, 20, 0, 14), so no set of orders can cover the 40 kg on this invoice. No stated order number exists to anchor a set, so no order is proposed.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture INV-002266 datée du 04/07/2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21979722"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0137"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0131"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0126"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0125"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0117"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0110"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21979722",
+    "article": "076539"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21979722"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.00272511",
+ "latency_seconds": 14.22,
+ "error": null
+}

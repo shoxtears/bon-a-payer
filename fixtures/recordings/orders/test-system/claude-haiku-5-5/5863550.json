@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "63124161d2694128f85e849ccae178b457108bbb37267b28d755f5d55e9a0772",
+ "answer": "{\"orders\": [\"4500002437\", \"4500002421\", \"4500002409\"], \"evidence\": [\"4500002437: receipt BL673975 on 2026-10-25 accepted 25 jambon, 50 abricots and 19 plats, matching the invoice; unit prices match (25.41, 11.30, 15.89); it is the only order with spare plat quantity (19).\", \"4500002421: receipt BL695831 on 2026-10-25 accepted 77.6 abricots and 24.825 jambon, matching the invoice lines; BL022845 on the same date; unit prices match (25.41, 11.30); 20 abricots already billed, so 77.6 remain.\", \"4500002409: receipt BL962090 on 2026-10-25 accepted 30 jambon and 50 abricots, matching the invoice lines; unit prices match (25.41, 11.30); 20 jambon already billed, so 30 remain.\", \"Together the three orders cover the invoice exactly: jambon 25 + 24.825 + 30 = 79.825, abricots 50 + 77.6 + 50 = 177.6, plat 19; no other order is needed and no combination without 4421 reaches 177.6.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25863550"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002442"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002441"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002440"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002437"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002431"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002429"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002426"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002421"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002418"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002412"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002409"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.003215355",
+ "latency_seconds": 18.84,
+ "error": null
+}

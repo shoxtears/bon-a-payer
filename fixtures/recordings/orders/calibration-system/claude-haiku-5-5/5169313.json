@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6f87459b06fe4d17ed15d213fca158db2008c69d93dba8e78da19945177f77cd",
+ "answer": "{\"orders\": [\"4500004779\"], \"evidence\": [\"4500004779 (stated 4500084779 does not exist; one-character correction): open, supplier SUP-25169313. KS15999 12 @2.94 and KS61450 24 @29.18 match the invoice prices. Receipt BL362612 dated 2026-06-07 accepts 12 and 24, equal to the invoiced quantities, and nothing is billed yet on these two articles.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25169313"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500084779"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004788"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004779"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004762"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004759"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500004779"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0024700950000000003",
+ "latency_seconds": 14.8,
+ "error": null
+}

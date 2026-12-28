@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "204c17e85268d540e39aaf159f5a461a4ffc34dad97d1d35e78d577b711ea878",
+ "answer": "{\"orders\": [\"BC-2026-7150\"], \"evidence\": [\"BC-2026-7150 covers all five invoice articles. Unit prices match the order exactly (50.725 at 4.437, 91.281 at 3.15, 85.860 at 4.79, 38.338 at 17.32, 68.847 at 2.94). Invoice quantities fit the accepted quantities after billing: 50.725 has 96 accepted and 0 billed, 91.281 has 48 accepted and 28 billed for 20 more, 38.338 has 3 accepted and 0 billed, 85.860 has 20 accepted and 0 billed, 68.847 has 60 accepted and 0 billed. Its receipt BL075179 is dated 2026-12-07 and covers those quantities. The other orders cannot be part of the set: BC-2026-7140 has no accepted quantity left for 50.725 or the other lines, and the others carry different prices.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27490030"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7191"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7184"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7175"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7169"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7150"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7140"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.00172565",
+ "latency_seconds": 11.52,
+ "error": null
+}

@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "bc6f3681d9962b56d4e08a9e7f4b73706f595ea1a3be5279d7e1bc1225d548a0",
+ "answer": "{\"orders\": [\"BC-2026-0922\", \"BC-2026-0899\", \"BC-2026-0894\", \"BC-2026-0887\"], \"evidence\": [\"BC-2026-0922: GR-0010 received 2026-06-15 covers 48 of 9326-EK, 24 of 26405-EK (2.07 price matches), and GR-0006 covers 32 kg of 50288-EK and 10 m of 50529-EK. Billed only 6 of 46825-EK, so 6 remain.\", \"BC-2026-0899: GR-0008 received 2026-06-15 covers 12 of 46825-EK and 24 of 26405-EK (1.99 price matches). 5 m of 50529-EK remain after GR-0005.\", \"BC-2026-0894: GR-0011 received 2026-06-15 covers 10 of 9326-EK, 10 m of 50529-EK and 20 kg of 50288-EK (5.84 price matches). 10 of 9326-EK remain after earlier billing.\", \"BC-2026-0887: GR-0007 received 2026-06-15 covers 24 of 9326-EK, 12 of 46825-EK and 3.956 kg of 50288-EK, which equals the invoice quantity. The 16 kg already billed on GR-0014 leave no conflict.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25251198"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0922"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0908"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0906"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0899"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0894"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0887"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0883"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.00653367",
+ "latency_seconds": 43.92,
+ "error": null
+}

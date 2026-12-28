@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "5c18202cfa5d18e439e54a9f5e16ab02c19fef86b6ad7ea5b3625e4630fca6b3",
+ "answer": "{\"orders\": [\"BC26-7490\"], \"evidence\": [\"BC26-77490 does not exist; BC26-7490 is the open order of this supplier that matches the invoice. All four articles are on it. Accepted quantities cover the invoice: LD64140 48 of 48, LD63123 24.675 of 24.675, LD15170 19.720 of 19.720, LD46045 30 invoiced with 60 accepted and 30 billed. Receipt BL994017 is dated 2026-11-29, the invoice delivery date. Unit prices match the order (37.09, 0.98, 20.99, 3.06). The invoice total of 2310.22 equals the sum of its lines.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25868474"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-77490"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7490"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7543"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7538"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7509"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7528"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0016741400000000002",
+ "latency_seconds": 11.06,
+ "error": null
+}

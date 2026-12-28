@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e66d0bcd2827b8d6eedc9db78826da1aecaf2147daca58674ae373c58e0a4f3e",
+ "answer": "{\"orders\": [\"MV-005543\", \"MV-005531\", \"MV-005535\", \"MV-005536\"], \"evidence\": [\"MV-005543 (stated on the invoice, open): only order with 10.474 left (accepted 91, billed 84, so 7 fits); its GR-0010 of 2026-06-23 accepts exactly 15 of 43.205 and 7 of 10.474, matching the invoice lines and the delivery date.\", \"MV-005531 (open): the only order that can supply 70.548 (96 accepted, none billed; MV-005547 is fully billed); GR-0011 of 2026-06-23 accepts 39.960 of 46.153, 10 of 24.831 and 96 of 70.548, matching the invoice lines.\", \"MV-005535 (open): GR-0013 of 2026-06-23 accepts 26 of 81.549 and 3 of 24.831, matching the invoice lines; 81.549 needs this order plus MV-005536 to reach 28.\", \"MV-005536 (open): GR-0012 of 2026-06-23 accepts 28 of 46.153 and 2 of 81.549; with 12 of 46.153 already billed, 28 remain, so 39.960 + 28 = 67.960 as invoiced. Remaining 81.549 (2) and 24.831 (2) also match.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28857677"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005543"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005547"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005542"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005536"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005535"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005531"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005529"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005516"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.00319806",
+ "latency_seconds": 21.25,
+ "error": null
+}

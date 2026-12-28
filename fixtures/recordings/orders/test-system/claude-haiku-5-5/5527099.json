@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "410e2984953da7c939b08255885c8cae067466597370a2855a116d7b572c0bab",
+ "answer": "{\"orders\": [\"BC-2026-5083\"], \"evidence\": [\"BC-2026-5083 (open, same supplier) carries 52817-AT x192 at 11.77, 50163-AT x4 at 6.65 and 49836-AT x48 at 4.39, all matching the invoice prices. Receipt GR-0011 accepts 192, 4 and 48, with nothing billed yet on those lines except 8 of 50163-AT (4 headroom left), so the invoiced quantities fit exactly. Receipt GR-0011 is dated 2026-09-23, before the invoice date of 2026-09-27. No other order can cover 52817-AT's 192 pieces: the only other order with headroom is BC-2026-5053 (96 headroom).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25527099"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5083"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5078"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5071"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5064"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5053"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5051"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5039"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0016908449999999998",
+ "latency_seconds": 10.49,
+ "error": null
+}

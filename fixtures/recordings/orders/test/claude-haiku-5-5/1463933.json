@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d1c418ac956b060689b74855af56a5f43815a2804fcbaecc9ff1729732fe04e8",
+ "answer": "{\"orders\": [\"BC26-0916\", \"BC26-0907\"], \"evidence\": [\"BC26-0916: receipt BL807626 (2026-12-11) accepted 48.600 grenadine, 80 cacao and 22 tablier, matching the invoice lines and the 5.60, 12.44 and 11.01 prices. Tablier 14 already billed, so 22 + 14 = 36 accepted.\", \"BC26-0907: receipt BL025725 (2026-12-11) accepted 25 grenadine and 96 soupe de poisson, matching the invoice at 5.60 and 5.51. Nothing billed yet on those lines.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21463933"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0936"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0930"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0927"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0923"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0916"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0907"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.00170093",
+ "latency_seconds": 10.68,
+ "error": null
+}

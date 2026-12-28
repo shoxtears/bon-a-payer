@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "8e1a699a488258ddd4a017125857c8055f651af0ab7d77e868bf7800496202de",
+ "answer": "{\"orders\": [\"BC-2026-4170\", \"BC-2026-4180\", \"BC-2026-4183\", \"BC-2026-4196\"], \"evidence\": [\"BC-2026-4170: the 10 kg Confiture de fraises at 8.09 matches the order price, and GR-0010 (2026-12-13) accepted 10 kg with nothing billed yet. Its Haricots blancs remainder (7.84 kg at 4.86) matches GR-0010 accepted 7.84 kg on the delivery date.\", \"BC-2026-4180 (stated on the invoice): 8 kg Confiture at 9.44 and 40 kg Semoule at 2.304 match the order prices. Accepted quantities cover them (GR-0011, 2026-12-13), and it is the only stated order with 4.899 at 9.44.\", \"BC-2026-4183 (stated on the invoice): 10 kg Confiture at 9.44, 40 kg Semoule at 2.304 and 14 Gants at 10.37 match the order prices. Accepted quantities are unbilled and GR-0012 is dated 2026-12-13.\", \"BC-2026-4196: the 80 L Huile de noix at 19.00 and 24.5 kg Piment doux at 17.79 are the only remaining room for those articles. GR-0009 (2026-12-13) accepted exactly 80 L and 24.5 kg, with nothing billed yet. No other open order has that capacity.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22924120"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4180"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4183"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4196"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4170"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4191"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4197"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4164"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00341931",
+ "latency_seconds": 21.41,
+ "error": null
+}

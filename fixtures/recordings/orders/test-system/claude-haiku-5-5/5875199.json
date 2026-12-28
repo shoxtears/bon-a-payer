@@ -1,0 +1,48 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "74d30e991479e717b4b023089b58930ad4066af4c06de6b81a1780856009dc53",
+ "answer": "{\"orders\": [\"PO-2026-02406\", \"PO-2026-02404\"], \"evidence\": [\"PO-2026-02406 is the stated order, open, and carries GH/92/557, GH/92/121, GH/63/087 and GH/63/119 at the invoice prices. Receipts GR-0006 and GR-0009 (05-31) give 63/087 120 accepted, which matches 48 billed plus 72 invoiced. 63/119 totals 76 against 76 accepted, and 92/557 totals 36 against 36.\", \"PO-2026-02404 is the only open order that can cover GH/66/235 at 5.12 for 192 pieces. Its GR-0011 (05-31) accepts 192 of that article and nothing is billed yet. It also carries GH/92/557 at 7.20 (12 accepted 05-31), GH/92/121 at 3.91 (36 accepted) and GH/63/119 at 15.30, which covers the remaining 63/119 quantity.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25875199"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02406"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02424"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02417"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02404"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02396"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 7,
+ "cost_usd": "0.002550625",
+ "latency_seconds": 18.58,
+ "error": null
+}

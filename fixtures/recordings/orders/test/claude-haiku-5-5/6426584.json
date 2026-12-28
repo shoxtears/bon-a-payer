@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d27d6b7e4c6967636ce97d869d79def0fff1fcbc7aa107dbcf9904ef8564ac07",
+ "answer": "{\"orders\": [\"2026/BC/6687\", \"2026/BC/6680\", \"2026/BC/6663\"], \"evidence\": [\"2026/BC/6687 (stated on invoice): pesto 96 and crème de marrons 12 billed; receipt GR-0013 of 2026-09-28 accepts 96 pesto and 12 crème, matching the invoice delivery date. Crème: 60 accepted, 48 already billed, 12 now.\", \"2026/BC/6680 (stated on invoice): crème de marrons 84 and polenta 25 billed; receipt GR-0012 of 2026-09-28 accepts 84 and 25, nothing billed yet. Unit prices match.\", \"2026/BC/6663 (not stated): the only open order where the unbilled lines fit. Beurrier 96, polenta 40 and crème 18 are billed; receipt GR-0011 of 2026-09-28 accepts exactly 96, 40 and 18. Remaining after earlier billing: polenta 40 of 50, crème 18 of 60. Unit prices match.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26426584"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6687"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6680"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6702"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6701"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6697"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6705"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6677"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6673"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6663"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0023666750000000004",
+ "latency_seconds": 15.53,
+ "error": null
+}

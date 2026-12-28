@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ff3d439c3e2a31a01310e777c5fae6f774f9b7546479c9b138e9cf504c0cb5ab",
+ "answer": "The invoice bills 16 kg of BS/28/544 at 13.08 and 20 pieces of BS/55/115 at 8.99. Only order 4500002062 fits both lines within its accepted quantities, and its unit prices match the invoice.\n\n```json\n{\"orders\": [\"4500002062\"], \"evidence\": [\"4500002062 (open, 2026-02-14, supplier SUP-24427468): BS/28/544 accepted 16 (GR-0010, 2026-05-25) + 4 (GR-0002), billed 4, so 16 more fits exactly; BS/55/115 accepted 20 + 4, billed 4, so 20 more fits exactly; prices 13.08 and 8.99 match the order. The stated 450002062 does not exist and is read as this order. Orders 4500002084, 4500002073 and 4500002081 have no headroom for BS/28/544 (or no receipt), and 4500002054 is priced at 12.58.\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24427468"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "450002062"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002084"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002081"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002073"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002064"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002062"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002054"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00204399",
+ "latency_seconds": 11.68,
+ "error": null
+}

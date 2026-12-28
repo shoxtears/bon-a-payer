@@ -1,0 +1,61 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "975952c882a61e0c600214df2ebc0a1673fa48615b0d8b14225f8e6b91b4fec5",
+ "answer": "{\"orders\": [], \"evidence\": [\"No open order of SUP-20566362 carries article 32.490 (Moule à tarte 28 cm), which is billed on invoice FA-2026-4671; no order number is stated on the invoice, so no set of orders can cover every billed article. The other billed articles appear on BC26-4987, BC26-4982, BC26-4976, BC26-4973, BC26-4970 and BC26-4960, and a set without 32.490 would break the rule that every billed article is on the set.\"], \"confidence\": 0.8, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° FA-2026-4671 datée du 27 juin 2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20566362"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4987"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4982"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4976"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4973"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4970"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4960"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20566362",
+    "article": "32.490"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.001760535",
+ "latency_seconds": 9.58,
+ "error": null
+}

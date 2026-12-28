@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ae4a10239a51dc4fbaa17459dcc4fafc268ba9e8c7a3b275186c4eac4b315dca",
+ "answer": "```json\n{\"orders\": [\"BC26-0890\", \"BC26-0843\", \"BC26-0846\"], \"evidence\": [\"BC26-0890: KF-53508 48 and KF-02150 20 billed now; accepted 48 and 20 on GR-0016 dated 2026-08-08 (delivery date), nothing billed yet, unit prices 1.63 and 1.94 match.\", \"BC26-0843: KF-55766 2 (accepted 10, billed 8), KF-58056 44 (accepted 72, billed 28), KF-17328 10 (accepted 24, billed 14); GR-0017 dated 2026-08-08 has exactly 2, 44 and 10, and unit price 2.78 matches.\", \"BC26-0846: KF-55766 7 (accepted 10, billed 3), KF-58056 36 (accepted 36, nothing billed); GR-0018 dated 2026-08-08 has exactly 7 and 36, and unit price 2.78 matches.\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28841681"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0894"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0890"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0889"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0883"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0877"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0872"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0870"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0862"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0852"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0846"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0843"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0838"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.0033217999999999998",
+ "latency_seconds": 19.84,
+ "error": null
+}

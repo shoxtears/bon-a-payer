@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "2ed02d2deacf1be3058a832f2d8ef39558b8e87ad85b0bca50496f7d53f0b72a",
+ "answer": "{\"orders\": [\"BC-2026-4952\"], \"evidence\": [\"BC-2026-4252 does not exist; BC-2026-4952 is the one-character match. It is open with this supplier and carries both invoiced articles at the invoice unit prices (83996-LV at 11.96, 83113-LV at 3.69). Its goods receipt BL609604 of 2026-12-06 accepted exactly 40 of 83996-LV and 15 of 83113-LV, matching the invoice quantities. Billed-plus-invoice stays within accepted: 83996-LV 60+40=100 of 100, 83113-LV 35+15=50 of 50.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29333515"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4252"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4952"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4974"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4950"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4951"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4991"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4985"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4980"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4969"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4252"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.00252837",
+ "latency_seconds": 12.43,
+ "error": null
+}

@@ -1,0 +1,30 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "20d15fe3375a5f9ebe03ae248fb6ff3be5b577e8cd785e6e5d4fbc133a8080c6",
+ "answer": "{\"orders\": [\"CMD/2026/3309\"], \"evidence\": [\"CMD/2O26/3309 does not exist; the closest match is CMD/2026/3309 (one character off), supplier SUP-29057206, open. Its lines cover all three invoice articles at the invoice unit prices (064822 at 2.95, 063308 at 9.57, 072296 at 24.00). Receipt GR-0016 of 2026-09-14, the day before the invoice, accepts exactly 100, 12 and 9.920, which equals the invoiced quantities. Only 075613 has been billed (60), so nothing already billed conflicts with the invoice.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29057206"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2O26/3309"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3309"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 4,
+ "cost_usd": "0.00130408",
+ "latency_seconds": 9.79,
+ "error": null
+}

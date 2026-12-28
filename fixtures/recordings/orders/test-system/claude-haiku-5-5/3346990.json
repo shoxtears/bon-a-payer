@@ -1,0 +1,36 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b91abc6c1e191da7550ebb97a7936a691267e80e6442d1e66ce8c3fd70ea991e",
+ "answer": "{\"orders\": [\"BC-2026-6087\"], \"evidence\": [\"BC-2026-6087 (open, same supplier): covers all four invoice articles at the order prices. Accepted on receipts BL674958 and BL912967 vs invoiced + billed: REF64539 12/12, REF45897 19.540/19.540 kg, REF39548 34+14 billed=48/48 (48 accepted), REF62994 72/72. Receipt BL674958 quantities equal the invoiced quantities. Stated BC-2026-0687 does not exist; BC-2026-6087 is the one-digit match.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23346990"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0687"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6087"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6087"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 5,
+ "cost_usd": "0.001488105",
+ "latency_seconds": 10.99,
+ "error": null
+}

@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "f59e892a1e96fb6da3cd8ad9a1f71faa30e511c9d355064f7f4e35d99b410212",
+ "answer": "{\"orders\": [\"MV-000163\"], \"evidence\": [\"MV-000163: receipt GR-0011 dated 2026-08-05 (the invoice delivery date) accepts exactly the invoiced quantities (A-80033 39, A-49424 15, A-64276 58, A-95527 60, A-71305 19.720). Unit prices match the order. Remaining capacity after prior billing (A-80033 48 accepted, 9 billed; A-49424 24 accepted, 9 billed; A-64276 96 accepted, 38 billed) covers the invoice exactly. The order alone covers every invoiced article.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24256430"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000163"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000161"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000154"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000141"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000137"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000123"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000116"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000110"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.00156324",
+ "latency_seconds": 9.25,
+ "error": null
+}

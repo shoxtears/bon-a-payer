@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "abea080e8f8714600c6c63b938fa41d7db7c639198e86fc50895075a2c685e2f",
+ "answer": "{\"orders\": [\"2026/BC/7849\", \"2026/BC/7854\", \"2026/BC/7862\", \"2026/BC/7868\"], \"evidence\": [\"2026/BC/7849: open, supplier matches. Pistachios 77.680 accepted on GR-0010 (2026-08-23), matching the invoice quantity. Lentils 50 accepted on GR-0010 (2026-08-23). Prices 20.58 and 4.49 match the order.\", \"2026/BC/7854: open, supplier matches. Cafetière 39 accepted on GR-0011 (2026-08-23) and Amandes 12 on GR-0011 (2026-08-23). Prices 33.17 and 9.61 match the order.\", \"2026/BC/7862: open, supplier matches. Moule à cake 36 accepted on GR-0012 (2026-08-23), and Cafetière 48 accepted on GR-0012 (2026-08-23). Prices 7.36 and 33.17 match the order.\", \"2026/BC/7868: open, supplier matches. Cafetière 29 and Lentils 39.680 accepted on GR-0008 (2026-08-23). Prices 33.17, 4.49 and 7.36 match the order. Remaining quantities after billed amounts cover all invoice lines.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27224076"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7868"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7862"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7854"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7849"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7842"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7835"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7829"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.002377555",
+ "latency_seconds": 15.07,
+ "error": null
+}

@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "c644cc766d8b36f205e6c027a9779547d058313da797840c130c7c97988969d2",
+ "answer": "{\"orders\": [\"2026/BC/6165\"], \"evidence\": [\"2026/BC/6165 (open, same supplier): receipt BL250690 matches the invoice delivery note and accepts exactly 49.700 kg of 23.027 and 5.250 L of 77.710 (the invoice quantities). Unit prices 20.33 and 2.31 match the order. Billed so far: 0 of 23.027, 7.500 of 77.710; 7.500 + 5.250 = 12.750 = accepted total. Invoice total 1022.53 checks out. The stated 2026/BC/6765 does not exist and is one character off from 6165.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6765"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25019540"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6167"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6159"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6131"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6165"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6165"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.002094965",
+ "latency_seconds": 11.3,
+ "error": null
+}

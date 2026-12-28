@@ -1,0 +1,96 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "8aed06235097e12e81e8908a91dbb161064af49c122cf5eb0ca90d2e9ef1f01e",
+ "answer": "I propose 2026/BC/5298 and 2026/BC/5274. Together they cover the invoice's three articles within the accepted quantities, and no other combination does.\n\n- **97846-HA (confiture, 32 + 19.48 = 51.48 kg):** 5298 has 19.48 kg accepted and unbilled; 5274 has 32 kg accepted (BL372265) and 8 kg already billed, so 32 kg of its 40 kg remain. Exactly 51.48 kg.\n- **40426-HA (rillettes, 2 + 12 = 14 pieces):** only 5298 (12 accepted, none billed) and 5274 (2 accepted, none billed) have any unbilled receipt for this article, so both are forced.\n- **56765-HA (riz, 50 kg):** 5274 has 50 kg accepted and none billed. Other orders could add capacity, but they are not needed.\n\nBoth orders carry the same delivery date (2026-07-31) on the receipts that match the invoice's quantities. The invoice gives no order number or delivery date, so this rests on the quantity match rather than a stated reference, hence the moderate confidence.\n\n```json\n{\"orders\": [\"2026/BC/5298\", \"2026/BC/5274\"], \"evidence\": [\"2026/BC/5298: receipt BL937430 (2026-07-31) accepts 19.480 kg of 97846-HA and 12 of 40426-HA, none billed yet; matches invoice lines 97846-HA 19.480 and 40426-HA 12 at 9.50 and 5.67.\", \"2026/BC/5274: receipt BL372265 (2026-07-31) accepts 32 kg of 97846-HA, 2 of 40426-HA and 50 kg of 56765-HA; 8 kg of 97846-HA already billed, so 32 kg remain and matches invoice line 97846-HA 32 at 9.50; 40426-HA 2 at 5.67 and 56765-HA 50 at 3.84 are covered.\"], \"confidence\": 0.8, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24812277"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5311"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5304"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5298"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5296"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5280"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5279"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5278"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5277"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5275"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5274"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5269"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5268"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/5264"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.003670695",
+ "latency_seconds": 18.55,
+ "error": null
+}

@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "8c0d4532918b1d3261015784f3e0fb2175b29265fe5e0e54c2f34b00031e1658",
+ "answer": "```json\n{\"orders\": [\"PO-2026-03860\"], \"evidence\": [\"PO-2026-03860 is open for this supplier and has all four invoice articles at the invoice unit prices (1.74, 13.24, 2.06, 3.71). Its remaining accepted quantities cover the invoice exactly: A-44794 25 of 25, A-80674 120 of 120, A-26065 9 of 9 (12 accepted, 3 billed), A-15084 24 of 24 (48 accepted, 24 billed). Goods receipts BL810005 and BL291162 are dated 2026-11-26, the invoice delivery date. The stated PO-2026-03806 does not exist; PO-2026-03860 is a two-character transposition of it. No other open order can supply A-26065 or A-80674 in the required quantities, and the order's total matches the invoice net of 1739.88.\"], \"confidence\": 0.8, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03806"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27271829"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03860"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03875"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03872"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03882"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03852"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03897"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03865"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03857"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03856"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03890"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03806"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.00301969",
+ "latency_seconds": 18.5,
+ "error": null
+}

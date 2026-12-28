@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "95fef37ee65ec5c405016112542ab739ebc3ec4c7b6b81de8fbb8edce6c0c078",
+ "answer": "{\"orders\": [\"BC-2026-5562\"], \"evidence\": [\"BC-2026-5562 (2026-02-02, price 4.88 for LG38036, 2.01 for LG60095, 29.64 for LG53738): goods receipt GR-0011 (2026-05-24) accepted exactly 48 / 13 / 8, the invoice quantities. Remaining after billed: LG38036 48 of 48, LG60095 13 of 41, LG53738 8 of 20. This one order covers all three invoice lines.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27098229"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5588"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5575"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5573"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5566"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5562"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5556"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5562"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0023791299999999997",
+ "latency_seconds": 15.0,
+ "error": null
+}

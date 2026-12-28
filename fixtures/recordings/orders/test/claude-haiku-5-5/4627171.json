@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "54b778508a9244d493fa820088089825be9846e566e90bc768a221db0a9dd2d0",
+ "answer": "{\"orders\": [\"CMD/2026/2629\", \"CMD/2026/2627\"], \"evidence\": [\"CMD/2026/2629 is the order the invoice meant (stated CMD/2O26/2629 does not exist; the O/0 swap is a one-character typo). It is open for SUP-24627171 and covers all eight invoice articles. Its carafe A-55890 has 12 accepted and 12 already billed, so it needs one more order to carry the 12 carafes; haricots A-01240 (20) can only come from this order.\", \"CMD/2026/2627 is open for this supplier, has 24 carafes (A-55890) accepted with none billed, and supplies the rest of the carafe quantity. Its prices match the invoice (carafe 9.60, riz 2.54, cerneaux 12.67, thon 4.23, rillettes 5.55). With 2629 the set stays within accepted quantities for every article, including A-92267, A-46500, A-79830, A-73812 and A-01240.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24627171"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2O26/2629"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2629"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2698"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2685"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2684"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2667"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2665"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2659"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2637"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2636"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2627"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.00434706",
+ "latency_seconds": 25.17,
+ "error": null
+}

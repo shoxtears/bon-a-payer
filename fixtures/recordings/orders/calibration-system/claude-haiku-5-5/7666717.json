@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "2c5133d5db493bb1965953b2316121372ddf5ab32c268b85e47e7330c230cca7",
+ "answer": "{\"orders\": [\"2026/BC/3032\"], \"evidence\": [\"2026/BC/3032 (stated 2026/BC/3002 does not exist; one-digit mistype): open order of SUP-27666717 with all three invoiced articles at matching prices (A-42773 7.47, A-18843 13.84, A-15049 1.27). Goods receipt GR-0012 is dated 2026-06-30, the invoice delivery date, and accepted quantities cover the invoice: A-42773 72 of 72, A-18843 50 of 50, A-15049 10 + 15 billed = 25 of 25 accepted.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27666717"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3002"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3053"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3046"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3032"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3027"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3025"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3023"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0021182550000000003",
+ "latency_seconds": 11.57,
+ "error": null
+}

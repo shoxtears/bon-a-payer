@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "74d30e991479e717b4b023089b58930ad4066af4c06de6b81a1780856009dc53",
+ "answer": "{\"orders\": [\"PO-2026-02406\", \"PO-2026-02404\"], \"evidence\": [\"PO-2026-02406 is the stated order and exists. Its prices match the invoice for GH/63/087 (5.45), GH/92/121 (3.91), GH/63/119 (15.30) and GH/92/557 (7.20). Accepted stock covers the billed quantities: GH/63/087 120 accepted vs 48 billed + 72 invoiced; GH/63/119 76 accepted across the set vs 56 billed + 20 invoiced.\", \"PO-2026-02404 is needed because only it carries GH/66/235 at the invoice price 5.12 with 192 accepted (GR-0011, dated 2026-05-31, the invoice delivery date). Its receipt also matches the invoiced GH/92/557 (12) and GH/92/121 (36). Together with 02406 every article is covered: GH/92/557 36 accepted vs 24 billed + 12; GH/92/121 43 accepted vs 36 invoiced.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25875199"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02406"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02424"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02417"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02410"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02404"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02400"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02396"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0025399299999999997",
+ "latency_seconds": 16.55,
+ "error": null
+}

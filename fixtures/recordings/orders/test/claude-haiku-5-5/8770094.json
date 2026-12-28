@@ -1,0 +1,37 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "5db50fe219df7c1d4ea460320edb69496b3ed9abb2d997baec1adff7953d4efb",
+ "answer": "{\"orders\": [], \"evidence\": [\"Aucune commande ouverte de SUP-28770094 ne contient l'article 3.713 (Seau à glace inox), qui figure sur la facture 00007921; le numéro BC-2206-1737 n'existe pas (le plus proche, BC-2026-1737, ne couvre pas cet article), donc aucun ensemble de commandes ne satisfait les règles.\"], \"confidence\": 0.0, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 00007921 datée du 2026-07-20. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28770094"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2206-1737"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28770094",
+    "article": "3.713"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-1737"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 5,
+ "cost_usd": "0.0010500700000000002",
+ "latency_seconds": 6.8,
+ "error": null
+}

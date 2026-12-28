@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1d7fceca709fddd6d928b61ebd5d7f397175d4421677dae4124b831369b20e7e",
+ "answer": "{\"orders\": [\"BC-2026-2094\"], \"evidence\": [\"BC-2026-2094 is the only open order of SUP-29391626 that matches the invoice. The stated BC-2026-2904 does not exist, and 2094 is a two-digit transposition of it. Receipt BL198185 is dated 2026-09-26, the invoice delivery date, and its accepted quantities equal the invoiced quantities (HE/16/923 100, HE/31/798 99.5, HE/04/141 24, HE/59/578 8, HE/64/048 21). Unit prices match the order. Cumulative billing stays within accepted quantities for every article, and the invoice total of 3165.17 is the sum of its lines.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29391626"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2904"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2114"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2103"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2094"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2087"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2084"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2076"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2073"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2066"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.001901725",
+ "latency_seconds": 10.87,
+ "error": null
+}

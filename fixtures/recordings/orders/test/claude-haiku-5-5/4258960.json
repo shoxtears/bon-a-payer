@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "08ff64b638f6dd54c985b9151cb3a2b9b6d84a4782834839889cef33045846bc",
+ "answer": "{\"orders\": [\"BC26-6391\"], \"evidence\": [\"BC26-6391 (ordered 2026-06-12) has the same prices as the invoice (Beurrier 9.54, Coton 8.36, Tapenade 3.15, Tire-bouchon 8.38). Its receipt BL880671 of 2026-07-16 accepted 58 Beurrier, 49.950 Coton, 3 Tapenade and 120 Tire-bouchon. Unbilled remainder: 58, 49.950, 3 and 120, which covers the invoice lines exactly. The other orders with these articles do not fit: BC26-6375 has only 39 Beurrier left, and the Beurrier stock on the other orders is already billed or has no receipt.\"], \"confidence\": 0.7, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24258960"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6398"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6391"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6387"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6381"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6375"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6362"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6355"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.002348635",
+ "latency_seconds": 15.86,
+ "error": null
+}

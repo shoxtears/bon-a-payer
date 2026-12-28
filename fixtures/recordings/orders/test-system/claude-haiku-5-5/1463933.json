@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d1c418ac956b060689b74855af56a5f43815a2804fcbaecc9ff1729732fe04e8",
+ "answer": "{\"orders\": [\"BC26-0916\", \"BC26-0907\"], \"evidence\": [\"BC26-0916: invoice bills 48.6 grenadine (55837-AC, receipt BL807626 of 2026-12-11), 80 cacao (77013-AC, same receipt, 80 accepted) and 22 tabliers (7076-AC, same receipt, 22 accepted); prices match the order (5.60, 12.44, 11.01).\", \"BC26-0907: invoice bills 96 soupe de poisson (71798-AC, receipt BL025725 of 2026-12-11, 96 accepted) and 25 grenadine (55837-AC, same receipt, 25 accepted); prices match the order (5.51, 5.60). Together the two orders give the invoice total of 2178.54.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21463933"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0936"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0930"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0927"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0923"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0916"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-0907"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.002294515",
+ "latency_seconds": 15.73,
+ "error": null
+}

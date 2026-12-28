@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d8b781805be1f0b35b3892e924eae185a1fc8cbbc672cee6c1e589e35c64c19c",
+ "answer": "{\"orders\": [\"PO-2026-03413\", \"PO-2026-03429\"], \"evidence\": [\"PO-2026-03413 (stated on invoice lines): KD07883 96 and KD01273 20 billed; the 96 salières and 20 flûtes were accepted on GR-0013 dated 2026-10-06 (delivery date), unit prices 2.89 and 3.23 match the order; KD01273 accepted 24 (20 + GR-0008 4) with 4 billed.\", \"PO-2026-03429 (the stated PO-2126-03429 does not exist; this one-character variant is the only match): KD30269 25, KD80787 24.275 and KD01273 20 billed; receipt GR-0014 of 2026-10-06 accepts 25, 24.275 and 20 (plus GR-0005 4 for KD01273), unit prices 2.22, 3.46 and 3.46 match; KD01273 accepted 24 with 4 billed.\", \"Combined KD01273: invoice 40 + billed 8 = 48, equal to accepted 48 across both orders; the other articles fit their accepted quantities with nothing billed yet.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22549643"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03413"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2126-03429"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03429"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03442"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03422"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03421"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03417"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03410"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03406"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03413"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.002359585",
+ "latency_seconds": 16.58,
+ "error": null
+}

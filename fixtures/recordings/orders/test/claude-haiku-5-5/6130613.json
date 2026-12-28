@@ -1,0 +1,74 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "2f6fe111401a7d2b4577a56c91a8ea8245439492d8b5c779276a3e65d3e17448",
+ "answer": "{\"orders\": [\"PO-2026-05072\"], \"evidence\": [\"PO-2026-05072 (ordered 2026-07-30) has the same unit prices as the invoice (A-86272 at 5.24, A-76901 at 7.21). Receipt BL593496 dated 2026-11-01 accepts exactly 36 of A-86272 and 39 of A-76901, the invoiced quantities. Remaining headroom is 36 and 39 after billed quantities, so the invoice fits.\"], \"confidence\": 0.7, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26130613"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26130613",
+    "article": "A-86272"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26130613",
+    "article": "A-76901"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05099"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05089"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05085"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05078"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05072"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05067"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05065"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0022248299999999997",
+ "latency_seconds": 12.55,
+ "error": null
+}

@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "9217d6df381203223126c5a54999cd4e3155d0ba09ceefe8d451a8571768de7c",
+ "answer": "{\"orders\": [\"ACH26-04901\"], \"evidence\": [\"ACH26-04901 (ordered 2026-07-11) matches all five invoice lines: quantities 192, 26, 120, 24.950 and 10 are within accepted receipts BL949701, which is dated 2026-08-02, the invoice delivery date. The unit prices match the order, and no other open order can cover the invoice quantities.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26142437"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04901"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04894"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04887"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04881"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04880"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04870"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0015204149999999998",
+ "latency_seconds": 7.69,
+ "error": null
+}

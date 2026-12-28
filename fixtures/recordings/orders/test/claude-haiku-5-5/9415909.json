@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6c617594bc521bffd0f2ad2a802b7162b6a7bbf0dfb33d504c403ddf5490a8fb",
+ "answer": "{\"orders\": [\"MV-002079\"], \"evidence\": [\"MV-002079 (2026-04-03) has the same unit price as the invoice on all 7 lines. Remaining accepted-minus-billed covers each invoice quantity: 34355 has 10 left, 96617 has 48, 83595 has 9, 85628 has 120, 56583 has 192, 1549 has 50, 72494 has 10. Its receipts GR-0009 and GR-0011 are dated 2026-08-08, the invoice delivery date. The invoice net total 2772.33 equals the sum of its lines.\"], \"confidence\": 0.95, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29415909"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002124"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002120"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002102"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002095"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002090"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002079"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002076"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0019971950000000002",
+ "latency_seconds": 12.56,
+ "error": null
+}

@@ -1,0 +1,48 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "5e535f64487ab6ac9de89a1a8128a0092ab36f8c4d040d06b81af5148de4febf",
+ "answer": "{\"orders\": [\"BC26-6275\"], \"evidence\": [\"Stated BC26-6775 does not exist; BC26-6275 is the one-digit neighbour. It is open for SUP-26522474 and carries FL08515, FL03560 and FL35233 at the invoice unit prices (20.12, 2.70, 12.68). Receipt GR-0016 of 2026-06-04 (the delivery date) accepts 60, 28 and 80, matching the invoiced quantities. Billed-to-date plus invoice stays within accepted: FL03560 84+28=112 of 112, the others have nothing billed yet.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26522474"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6775"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6275"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6231"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6228"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6243"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 7,
+ "cost_usd": "0.001578305",
+ "latency_seconds": 9.99,
+ "error": null
+}

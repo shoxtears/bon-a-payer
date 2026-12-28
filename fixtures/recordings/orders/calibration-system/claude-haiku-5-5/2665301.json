@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "f98d5292fd4b74c162d044b9be62bbec110179a7bfe6ad3420763e9e7b84b661",
+ "answer": "{\"orders\": [\"2026/BC/1691\"], \"evidence\": [\"2026/BC/1691 has goods receipt BL690477 dated 2026-12-01, the same delivery note and date as the invoice. Its receipt accepts 99.400 of 63924-XX (invoice 99.400, nothing billed yet) and 16.800 of 52139-XX (invoice 16.800; 12.000 already billed, 28.800 accepted in total). Unit prices 13.21 and 11.17 match the order.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22665301"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1701"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1698"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1693"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1691"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1684"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1669"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1665"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1651"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0015251000000000002",
+ "latency_seconds": 8.13,
+ "error": null
+}

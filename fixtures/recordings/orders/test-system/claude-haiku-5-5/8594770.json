@@ -1,0 +1,30 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "0660526a7e8cd2af4223c77850c8f9d056c0993d2bf12f7f552ef56f1f6316c9",
+ "answer": "```json\n{\"orders\": [], \"evidence\": [\"BC-2026-2196 is the stated order and exists, but its status is closed and it is not in the supplier's open orders, so no set of open orders can include it as the rules require. Its lines otherwise fit the invoice (PF-21330 36, PF-74039 34 against 48 accepted less 14 billed, PF-96049 20, PF-76681 120), but that cannot make it a valid member of the set.\"], \"confidence\": 0.3, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture FA-2026-2635 du 2026-08-08. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nMerci d'avance et bien cordialement.\"}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28594770"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2196"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2196"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 4,
+ "cost_usd": "0.0013226050000000001",
+ "latency_seconds": 9.07,
+ "error": null
+}

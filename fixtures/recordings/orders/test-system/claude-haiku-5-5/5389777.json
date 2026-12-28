@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6b09a3817261f4490ddccb1b60705bf058706b1875d87cb20ecbb7064190732a",
+ "answer": "```json\n{\"orders\": [\"BC26-1496\"], \"evidence\": [\"Open order of SUP-25389777, the one-to-two-character fix of the stated BC62-1496 (which does not exist). Receipt BL221417 dated 2026-11-30 matches the invoice delivery date and its accepted quantities equal the invoiced quantities for 40596-BN (24), 2431-BN (120), 45705-BN (22), 93248-BN (76) and 96465-BN (36). Remaining accepted-minus-billed on 45705-BN covers the invoiced 22. No other open order holds 2431-BN with an accepted receipt, so no other order is needed.\"], \"confidence\": 0.9, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC62-1496"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25389777"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1501"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1500"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1496"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1486"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1485"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1480"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.001641395",
+ "latency_seconds": 10.65,
+ "error": null
+}

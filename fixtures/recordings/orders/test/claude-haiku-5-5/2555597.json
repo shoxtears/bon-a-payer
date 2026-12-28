@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "9fadf989596fc0eead2af7439861dcde2da97dba3b22aeec10a799bb97d4c774",
+ "answer": "{\"orders\": [\"ACH26-05799\"], \"evidence\": [\"ACH26-05799 (open, supplier SUP-22555597): REF86548 99.600 L invoiced vs 99.600 accepted (BL444341, 2026-10-06), nothing billed yet; REF33978 28 pcs vs 28 accepted (same receipt), nothing billed; REF32881 12.800 kg vs 20.800 accepted (BL444341 + BL817098), 8.000 already billed, so 20.800 is exactly used. Invoice unit prices 14.03, 4.55 and 9.06 match the order prices. Other open orders with these articles have no spare accepted quantity (05806, 05804) or no receipt for the article (05811, 05792, 05779).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22555597"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05811"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05806"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05804"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05799"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05792"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05779"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.00162585",
+ "latency_seconds": 9.82,
+ "error": null
+}

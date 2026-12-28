@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "da0cff8baeaa52868214e019e57235226eb5c1e5bddebc67ff3677fb37655143",
+ "answer": "```json\n{\"orders\": [\"PO-2026-04636\", \"PO-2026-04656\", \"PO-2026-04675\"], \"evidence\": [\"PO-2026-04636: AL-95170 36, AL-94073 100 and AL-16436 40 match the invoice prices (19.12, 1.06, 17.21). Accepted quantities cover them with nothing billed yet (receipt BL688104, 2026-09-27).\", \"PO-2026-04656: AL-91414 39.48 at 1.85 is covered by 39.48 accepted (BL667217). AL-76059 at 12.66 needs 9 more; 33 accepted in total, 24 already billed, so 33 is within limit.\", \"PO-2026-04675 is the likely intended order for the unknown PO-2026-04676 (one character off). It has AL-27889 96 at 5.99, the same price as the invoice, with 96 accepted (BL311218, 2026-09-27), and AL-76059 24 at 12.66 with 24 accepted. Other orders with AL-27889 carry different prices (5.24 on PO-2026-04623, 5.55 on PO-2026-04633).\"], \"confidence\": 0.8, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26462406"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04636"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04676"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04656"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04675"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04633"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04623"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0027064100000000002",
+ "latency_seconds": 16.22,
+ "error": null
+}

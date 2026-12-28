@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "fcb0eb97d0f5e26a36e5fdec30703c889b929313a3fe41e3cf1f8c48a41512c6",
+ "answer": "{\"orders\": [], \"evidence\": [\"Two order sets fit the quantities, and no clue picks one. BC-2026-3672 + BC-2026-3662 matches the invoice unit prices (4.28 for crème, 25.39 for poivre) and the quantities. BC-2026-3672 + BC-2026-3653 fits the 2026-10-30 delivery date (receipt BL276498), but its crème price is 3.96, not 4.28. BC-2026-3672 alone cannot cover crème: 17.5 of its 17.5 accepted units are already billed. Choosing one set would be a guess.\"], \"confidence\": 0.3, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 2026-004508 datée du 2 novembre 2026. Pourriez-vous nous indiquer le numéro de la commande d'achat correspondante ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22804326"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3674"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3672"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3662"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3659"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3653"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3651"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3674"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0031560299999999998",
+ "latency_seconds": 23.59,
+ "error": null
+}

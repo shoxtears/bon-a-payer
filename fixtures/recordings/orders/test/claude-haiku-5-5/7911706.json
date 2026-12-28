@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d984926a7812d2b0f8f95fa91f552d95f61776a4ed6abb891f170b6fb09e4cdb",
+ "answer": "{\"orders\": [\"PO-2026-02171\", \"PO-2026-02175\", \"PO-2026-02188\", \"PO-2026-02194\"], \"evidence\": [\"PO-2026-02171: stated as PO-026-02171, which does not exist. Open, same supplier. Receipt GR-0011 (2026-10-26) accepts Louche 30, Thermomètre 96 and Sel 25, matching the delivery date.\", \"PO-2026-02175: open, same supplier. Receipt GR-0013 (2026-10-26) accepts Louche 42 and Caramels 48. Needed for the 42 Louche, which no other order can supply.\", \"PO-2026-02188: open, same supplier. Receipt GR-0010 (2026-10-26) accepts Thermomètre 96, Saladier 96 and Sel 24.925. Needed for the 96 Thermomètre lines and the Sel quantity.\", \"PO-2026-02194: stated as PO-2026-O2194, which does not exist (letter O instead of zero). Open, same supplier. Receipt GR-0012 (2026-10-26) accepts Sel 2.5 and Miel 6, matching the invoice lines that cite this order.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27911706"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-O2194"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-026-02171"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02211"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02210"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02209"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02201"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02194"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02188"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02175"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02171"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02162"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.00459414",
+ "latency_seconds": 28.25,
+ "error": null
+}

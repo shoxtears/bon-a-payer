@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b045e1daf759414cbc419c05604732775576f48d79f296ef81e00e43b4ff92f0",
+ "answer": "{\"orders\": [\"BC26-4093\", \"BC26-4121\", \"BC26-4111\"], \"evidence\": [\"BC26-4093: open, same supplier. Receipt BL609570 of 2026-05-23 accepted exactly the invoiced 7.960 RD/77/903, 17.500 RD/90/907 and 20 RD/94/759. Prices 9.77, 0.68 and 1.9654 match the order. Only order with 0.68 on RD/90/907.\", \"BC26-4121: open, same supplier. Receipt BL289752 of 2026-05-23 accepted 15 RD/76/213, 10 RD/90/907 and 40 RD/72/942, matching invoiced quantities. Unit price 14.63 matches the order.\", \"BC26-4111: open, same supplier. Receipt BL362723 of 2026-05-23 accepted 12 RD/76/213, 10 RD/90/907 and 40 RD/72/942, matching invoiced quantities. Unit price 14.63 matches the order. Together with BC26-4093 and BC26-4121 the invoiced quantities fit the remaining accepted quantities exactly.\"], \"confidence\": 0.7, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25496894"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4141"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4134"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4129"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4121"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4111"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4094"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4093"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.003984365",
+ "latency_seconds": 25.22,
+ "error": null
+}

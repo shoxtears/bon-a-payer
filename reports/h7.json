@@ -1,0 +1,152 @@
+{
+ "run": {
+  "written": "2026-12-27T23:58:06.338564Z",
+  "git_commit": "76b34b5085fa40e3b1d25dda078a3538cbb9e576",
+  "dirty": false,
+  "frozen_commit": "f3705128b8fde43cdbc4894bc5d2dd464229d662",
+  "models": {
+   "extraction": "claude-haiku-5-5",
+   "order_agent": "claude-haiku-5-5",
+   "baselines": "claude-haiku-5-5"
+  },
+  "prompt_sha256": {
+   "src/bap/eval/prompts/baseline.txt": "705005e12f285f1164d095ca8175ff36f8bf3e6e194a28056a385d00e2c58f5c",
+   "src/bap/extract/prompts/docling+llm.txt": "a1c43fccb667d23956c4505b5652f27b153417664df58bd54c8ef7b0b3cbb7ea",
+   "src/bap/extract/prompts/llm-text.txt": "7789d3fe82ef1e2f9d5ab96236260c3ba514a5012f689d202ade43c5f98183a8",
+   "src/bap/extract/prompts/llm-vision.txt": "26da5f0e13142d39d2b7b0a5c7d4badfbd37fd3cd1a9117c12858ede69be49c3",
+   "orders/agent.py:SYSTEM_PROMPT": "3316a77269e3aaa8d59bc2cc0122ff69554df14d199e6c5bb65de7f5896982a7"
+  },
+  "seed": 20261227,
+  "cost_usd": "2.9814000199999999821",
+  "latency_s": 14.15,
+  "sets": [
+   {
+    "name": "orders-calibration",
+    "sha256": "60ef618fc757cbe28527d46a4366dd5357592095a1d1b764a866580407ccdcb7",
+    "history_sha256": "3d09d70a7dd0143950a5fcc9bfb74b30645835abb6b646fc88e2521d8b65e91a",
+    "invoices": 200,
+    "openings": 1,
+    "again": [],
+    "statuses": {
+     "set_search": 200
+    }
+   },
+   {
+    "name": "orders-test",
+    "sha256": "694dd3d168df97040b927e069403648a29c655f5b03fe130cb9b6cfe7ac11440",
+    "history_sha256": "7d4ef8eb6a1b939911e24b137808ca9fac2e6f8c9a47b8a7c120d6263789d492",
+    "invoices": 400,
+    "openings": 1,
+    "again": [],
+    "statuses": {
+     "set_search": 400
+    }
+   }
+  ],
+  "rehearsal": false
+ },
+ "opponent": "set_search",
+ "calibration_exact": {
+  "set_search": 199,
+  "fuzzy": 187
+ },
+ "test": {
+  "agent_exact": 385,
+  "opponent_exact": 399,
+  "only_agent": 1,
+  "only_opponent": 15,
+  "p": 0.000518798828125,
+  "methods": {
+   "agent": {
+    "cases": 400,
+    "exact": 385,
+    "proposed": 322,
+    "wrong": 2,
+    "wrong_upper_95": 0.0194,
+    "abstained": 78,
+    "mean_cost": "0.002923",
+    "mean_latency": 16.088,
+    "mean_turns": 12.37
+   },
+   "fuzzy": {
+    "cases": 400,
+    "exact": 381,
+    "proposed": 316,
+    "wrong": 0,
+    "wrong_upper_95": 0.0094,
+    "abstained": 84,
+    "mean_cost": "0.000000",
+    "mean_latency": 0.014,
+    "mean_turns": 0.0
+   },
+   "set_search": {
+    "cases": 400,
+    "exact": 399,
+    "proposed": 334,
+    "wrong": 0,
+    "wrong_upper_95": 0.0089,
+    "abstained": 66,
+    "mean_cost": "0.000000",
+    "mean_latency": 0.307,
+    "mean_turns": 0.0
+   }
+  }
+ },
+ "true_reading": {
+  "agent_exact": 384,
+  "opponent_exact": 400,
+  "only_agent": 0,
+  "only_opponent": 16,
+  "p": 0.000030517578125,
+  "methods": {
+   "agent": {
+    "cases": 400,
+    "exact": 384,
+    "proposed": 321,
+    "wrong": 2,
+    "wrong_upper_95": 0.0195,
+    "abstained": 79,
+    "mean_cost": "0.002984",
+    "mean_latency": 16.489,
+    "mean_turns": 12.44
+   },
+   "fuzzy": {
+    "cases": 400,
+    "exact": 381,
+    "proposed": 316,
+    "wrong": 0,
+    "wrong_upper_95": 0.0094,
+    "abstained": 84,
+    "mean_cost": "0.000000",
+    "mean_latency": 0.02,
+    "mean_turns": 0.0
+   },
+   "set_search": {
+    "cases": 400,
+    "exact": 400,
+    "proposed": 335,
+    "wrong": 0,
+    "wrong_upper_95": 0.0089,
+    "abstained": 65,
+    "mean_cost": "0.000000",
+    "mean_latency": 0.573,
+    "mean_turns": 0.0
+   }
+  }
+ },
+ "failures": {
+  "agent": {
+   "reading": 7,
+   "search": 8
+  },
+  "fuzzy": {
+   "reading": 0,
+   "search": 19
+  },
+  "set_search": {
+   "reading": 1,
+   "search": 0
+  }
+ },
+ "verdict": "not supported"
+}

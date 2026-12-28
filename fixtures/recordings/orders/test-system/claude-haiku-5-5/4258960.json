@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "08ff64b638f6dd54c985b9151cb3a2b9b6d84a4782834839889cef33045846bc",
+ "answer": "{\"orders\": [\"BC26-6391\"], \"evidence\": [\"BC26-6391 (open, 2026-06-12): all four invoice articles are on it at the invoice prices (BD69657 9.54, BD54176 8.36, BD80619 3.15, BD08244 8.38). Remaining accepted quantities cover the invoice exactly: BD69657 58 (96 accepted, 38 billed), BD54176 49.950 (49.950 accepted, 0 billed), BD80619 3 (12 accepted, 9 billed), BD08244 120 (120 accepted, 0 billed). Receipt BL880671 of 2026-07-16 matches these quantities exactly. Tire-bouchon 120 can only be covered by this order, so no other order is needed.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24258960"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6398"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6391"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6387"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6381"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6375"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6362"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6355"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6391"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.002267365",
+ "latency_seconds": 12.07,
+ "error": null
+}

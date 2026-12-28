@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "0bed3d78508741e10ac976b78bc18ccbf589c4bc297d4dbc138472a65efe54aa",
+ "answer": "{\"orders\": [\"2026/BC/2176\", \"2026/BC/2181\"], \"evidence\": [\"2026/BC/2176 (open, this supplier): invoice bills SS79701 60, SS61756 48, SS34246 24. Accepted quantities are 60, 48 and 60 (24 new + 36 already billed), so none is exceeded. Receipt BL407640 is dated 2026-07-26, the invoice delivery date, and the unit prices match.\", \"2026/BC/2181 (open, this supplier): stated 2026/BC/2131 does not exist and this is the closest match (one digit off). Invoice bills SS86416 36, SS53566 12 and SS04883 80. Accepted quantities cover them: SS86416 36 of 36, SS53566 21 (12 new + 9 billed) of 21, SS04883 100 (80 new + 20 billed) of 100. Receipt BL699454 is dated 2026-07-26 and the unit prices match the order (2.79, 30.54, 11.71). The other orders with these articles fail on accepted quantities, SS53566 in particular.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23352886"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2176"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2131"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2181"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2171"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2166"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2165"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2164"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.002313835",
+ "latency_seconds": 14.15,
+ "error": null
+}

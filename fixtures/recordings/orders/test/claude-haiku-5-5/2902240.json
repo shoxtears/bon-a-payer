@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e4565e06d96c6aba919523f60cb43c4cc578feeb76b18210252cfe563c5c1afe",
+ "answer": "{\"orders\": [\"2026/BC/6141\"], \"evidence\": [\"2026/BC/6141 (open, same supplier, 2026-05-30): the stated 2026/BC/61411 does not exist and 6141 is the closest match with one extra digit. All four invoice lines match its prices (Passoire 7.54, Huile de noix 11.73, Confiture 11.93, Tisane 53.28). Receipt GR-0009 of 2026-06-07 accepts exactly 4 huile, 19.880 tisane, 16 confiture and 16 passoire, equal to the invoiced quantities. Remaining accepted-minus-billed covers the invoice: huile 4 of 4, tisane 19.88 of 19.88, confiture 16, passoire 16.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/61411"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22902240"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6143"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6141"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6135"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6133"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6126"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6119"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6117"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6112"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0022292550000000003",
+ "latency_seconds": 11.03,
+ "error": null
+}

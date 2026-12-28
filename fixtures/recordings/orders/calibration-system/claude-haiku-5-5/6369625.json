@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "3cadd6f7c8793f83c8e2cee7ee991fa1a4d848fa417153392a5409d26f82fc88",
+ "answer": "{\"orders\": [\"ACH26-06349\", \"ACH26-06383\", \"ACH26-06367\"], \"evidence\": [\"ACH26-06349 (open, stated on invoice): 86497-EB 44 accepted on GR-0012 (delivered 2026-11-11), 9751-EB 96 accepted, 52931-EB 240 accepted, 72 kg-free line with 28 already billed; covers the 96-piece knife line and the 240 glasses.\", \"ACH26-06383 (open, stated on invoice): 52931-EB 91 accepted (72 already billed), 86497-EB 36 accepted on GR-0013 (2026-11-11), 73991-EB 15 accepted on GR-0013; prices match the invoice lines.\", \"ACH26-06367 (open, not stated): 9751-EB 96 and 73991-EB 25 accepted on GR-0011 (2026-11-11, the invoice delivery date), nothing billed yet; needed for the 25 kg tomato line without order number and the second 96-piece knife line, and its 16.32 price matches.\"], \"confidence\": 0.7, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26369625"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06349"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06383"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06379"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06367"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06372"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06356"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06335"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06334"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-06367"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0034556250000000004",
+ "latency_seconds": 19.59,
+ "error": null
+}

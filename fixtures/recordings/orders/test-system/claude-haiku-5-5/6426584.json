@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d27d6b7e4c6967636ce97d869d79def0fff1fcbc7aa107dbcf9904ef8564ac07",
+ "answer": "{\"orders\": [\"2026/BC/6663\", \"2026/BC/6680\", \"2026/BC/6687\"], \"evidence\": [\"2026/BC/6663: the only order whose goods receipt (GR-0011, 2026-09-28) covers the unassigned invoice lines: 96 HS/49/688 at 10.04, 40 HS/81/105 and 18 HS/65/608. Billed-plus-invoiced stays within accepted (HS/81/105 10+40=50, HS/65/608 42+18=60).\", \"2026/BC/6680: stated on the invoice. Receipt GR-0012 (2026-09-28) accepted 84 HS/65/608 and 25 HS/81/105, nothing billed yet; the invoice bills exactly those quantities at the order price.\", \"2026/BC/6687: stated on the invoice. Receipt GR-0013 (2026-09-28) accepted 96 HS/49/827 and 12 HS/65/608; 48 HS/65/608 already billed, so 48+12=60 is within the 60 accepted. Unit prices match the order.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26426584"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6687"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6680"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6705"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6702"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6701"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6697"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6677"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6673"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6663"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.002336465",
+ "latency_seconds": 12.37,
+ "error": null
+}

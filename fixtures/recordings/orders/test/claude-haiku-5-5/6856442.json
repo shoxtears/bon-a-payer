@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "5773e201386f4e13ab9102f616bef0721a375971ac3d18e292f77df6e13e81b0",
+ "answer": "```json\n{\"orders\": [], \"evidence\": [\"No set of open orders satisfies the rules. Invoice F2026/6850 bills 8 units of A-02641 (nappe), but every order that carries this article has no accepted quantity left to cover them. BC26-4538 has 24 accepted and 24 billed, BC26-4523 has 24 accepted and 24 billed, BC26-4516 has 12 accepted and 12 billed, BC26-4514 has 48 accepted and 48 billed, and BC26-4535, BC26-4499, BC26-4496 and BC26-4470 have no receipt for A-02641. The invoice states no order number, so there is no stated order to check.\"], \"confidence\": 0.8, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° F2026/6850 datée du 06/06/2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nBien cordialement.\"}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26856442"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4538"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4535"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4523"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4516"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4514"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4499"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4496"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4470"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-4538"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.00203915",
+ "latency_seconds": 10.25,
+ "error": null
+}

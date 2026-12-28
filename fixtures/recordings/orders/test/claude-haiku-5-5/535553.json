@@ -1,0 +1,48 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e3b07d411fb9d194a56f7228c695410e09fcebec645e6018489c30767006fab5",
+ "answer": "```json\n{\"orders\": [\"4500006808\", \"4500006827\"], \"evidence\": [\"4500006808 (open, 2026-09-23): invoice lines 008700 x120 @1.95, 047793 x120 @1.70, 009692 x40 @2.59 match the order prices. Receipt GR-0017 (2026-12-10) accepts 120 / 120 / 40, nothing billed yet, so the quantities fit.\", \"4500006827 (open, 2026-10-24) is the likely intended order for the stated 4500006872, which does not exist and is two characters off. Invoice lines 009692 x32 @2.80, 047793 x72, 008700 x120 match its prices and articles. Receipts GR-0016 (2026-12-10) and GR-0014 accept 32 / 120 / 120, with 48 already billed on 047793, so 72 + 48 fits. 4500006838 was rejected: its receipts do not cover 008700 or the 72 bottles.\"], \"confidence\": 0.75, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20535553"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006808"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006872"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006827"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006838"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006832"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 7,
+ "cost_usd": "0.0021985750000000004",
+ "latency_seconds": 14.74,
+ "error": null
+}

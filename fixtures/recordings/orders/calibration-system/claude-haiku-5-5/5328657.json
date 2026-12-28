@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "67272df64d9484b60ed2aec6c3037e6f940d1c2c52a10c3d88001607a251eafb",
+ "answer": "{\"orders\": [\"BC26-2746\"], \"evidence\": [\"BC26-2746 (open, 2026-07-13): goods receipt GR-0013 dated 2026-09-07, the invoice delivery date, with accepted quantities equal to the invoiced quantities for all five articles (A-67618 12.250 m, A-97995 84, A-35059 12, A-24219 9, A-57558 24). Invoice unit prices (12.44, 9.65, 30.54, 28.45, 32.21) equal the order prices. Remaining capacity covers the invoiced quantities: A-67618 has 19.75 accepted against 7.5 already billed plus 12.25 invoiced. Invoice net total 2358.56 equals the sum of its lines.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25328657"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2746"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2744"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2738"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2734"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2731"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2729"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2725"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2717"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2713"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25328657"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.002250395",
+ "latency_seconds": 10.32,
+ "error": null
+}

@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "cc2bc0d25cc563a07144921484a2a598a1524e4e7112343350d416d69bbc13cc",
+ "answer": "{\"orders\": [\"4500006114\"], \"evidence\": [\"Order 4500006114 (open, same supplier) covers all seven invoice articles and nothing else is needed: its goods receipt GR-0014 (2026-06-20) accepted exactly the invoiced quantities (AF-74310 20, AF-98121 24, AF-90640 28, AF-71127 40, AF-59090 36, AF-44131 17, AF-86551 29), and all seven invoice unit prices equal the prices on this order. AF-86551 has headroom only on this order, so it is required.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23870757"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006126"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006120"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006119"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006114"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006112"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006107"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006100"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006099"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006081"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0030646299999999996",
+ "latency_seconds": 14.98,
+ "error": null
+}

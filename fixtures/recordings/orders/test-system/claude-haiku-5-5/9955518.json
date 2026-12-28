@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "41da586008c87243717009f2f2ab6cda6f861b84d1d7030b3befb54e4ac8ed06",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set of orders fits. KF-86931 (Sucrier, 12 pcs at 8.64) has no unbilled accepted quantity on any open order: ACH26-02008 has 24 accepted and 24 billed, and ACH26-01964 has 2 accepted and 2 billed. The other orders listing KF-86931 (ACH26-02010, 01967, 01962, 01990, 01973, 01955) have no accepted receipt for it. KF-21972 alone would fit on ACH26-01955, but that order carries no accepted KF-86931, so the invoice cannot be covered.\"], \"confidence\": 0.85, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 2026-004765 datée du 09/07/2026. Pourriez-vous nous indiquer le numéro de la commande correspondante ?\\n\\nMerci d'avance et bien cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29955518"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02011"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02010"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02008"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01990"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01973"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01967"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01964"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01962"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01955"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-01964"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.00271098",
+ "latency_seconds": 12.33,
+ "error": null
+}

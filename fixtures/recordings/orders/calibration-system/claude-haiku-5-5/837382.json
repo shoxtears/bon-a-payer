@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1433b38f17f9eaf670324198ba21d2916cf27c5f27d4417fb75ec3aedd9aa5fe",
+ "answer": "{\"orders\": [\"CMD/2026/3462\"], \"evidence\": [\"CMD/2026/3462 (open, same supplier) matches all four invoice lines: unit prices 4.84, 16.13, 2.89 and 6.46 equal the order prices, and the invoice quantities 20, 9, 25 and 72 equal the accepted quantities of receipt BL237647 dated 2026-06-24, the invoice delivery date. Remaining quantities after billed amounts still cover the invoice: 68.340 has 29 accepted against 20 billed plus 9 invoiced.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20837382"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3503"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3500"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3485"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3481"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3478"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3470"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3463"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3462"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.001772905",
+ "latency_seconds": 10.02,
+ "error": null
+}

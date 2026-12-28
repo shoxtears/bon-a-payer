@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "f97911e112844120c95f6b266baef4f2f28eb696419828adaeadccaa23fedcdd",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set of open orders satisfies the quantity rules: invoice line DV-06680 bills 139.32 litres, but the only orders with accepted DV-06680 receipts (PO-2026-02005: 80, PO-2026-02008: 32, PO-2026-02017: 20) leave at most 132 litres unbilled, which is under the 133.32 allowed with the 1% tolerance. The other orders carrying DV-06680 (PO-2026-02020, PO-2026-02029, PO-2026-02035) have no accepted receipt for it. No order number is stated on the invoice, and no delivery date or delivery note number is given to decide between sets.\"], \"confidence\": 0.9, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 2026-001174 datée du 13 août 2026, mais elle ne mentionne aucun numéro de commande. Pourriez-vous nous indiquer le ou les numéros de commande auxquels elle se rapporte ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24909767"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02035"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02029"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02020"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02017"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02008"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02005"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24909767"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00299999",
+ "latency_seconds": 15.77,
+ "error": null
+}

@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "a0727d48e82d1e13dbda2225d280e4d9a2b1ed7f7fa332f8dbf5ea58c874276c",
+ "answer": "{\"orders\": [\"CMD/2026/3566\", \"CMD/2026/3580\", \"CMD/2026/3588\"], \"evidence\": [\"CMD/2026/3566: stated on invoice lines A-44584 (48.8), A-80033 (49.1), A-48724 (28). All accepted on GR-0014 dated 2026-06-09, nothing billed yet, unit prices match.\", \"CMD/2026/3580: stated on invoice lines A-88924 (25), A-62730 (10), A-44584 (30). Accepted on GR-0013 dated 2026-06-09. A-62730 has 48 accepted, 38 billed, so 10 remain. Unit prices match.\", \"CMD/2026/3588: the only open order that can cover the unnumbered lines A-76536 (56), A-88924 (8) and A-40487 (6.972). Each fits exactly the remainder after billing and GR-0016 (accepted 2026-06-09) matches the delivery date. Without it, A-76536 cannot reach 56 from the other orders.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22581497"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3566"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3580"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3592"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3593"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3547"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3588"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3572"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3540"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3599"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0037228950000000004",
+ "latency_seconds": 18.48,
+ "error": null
+}

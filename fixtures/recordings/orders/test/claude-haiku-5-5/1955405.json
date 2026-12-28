@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "bc54b5bc0b9d0387e015824802e543e5130d91cd3d280bf6ca377ede6dca6539",
+ "answer": "{\"orders\": [\"BC26-1174\"], \"evidence\": [\"Stated BC26-174 does not exist; BC26-1174 is the one-character match and is open for this supplier. Invoice lines fit it: RR/72/179 x20 at 2.41 (order price 2.41), accepted 70 vs billed 50 + 20 = 70; RR/42/969 x39.280 at 5.80 (order price 5.80), accepted 39.280 vs billed 0. Receipt BL270366 is dated 2026-06-02, the invoice delivery date.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21955405"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-174"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1174"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1166"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1167"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1161"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1155"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0015311",
+ "latency_seconds": 8.29,
+ "error": null
+}

@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7861a8ef04ffa9554a72054f5ec3ff14d82287214e770df8642a6bc866156170",
+ "answer": "{\"orders\": [\"2026/BC/3307\"], \"evidence\": [\"Stated number 2O26/BC/3307 does not exist; it differs by one character (O vs 0) from 2026/BC/3307, which is an open order of SUP-29822058. Its lines are FL92250 (96 ordered) and FL99851 (24 ordered). Goods receipt GR-0009 of 2026-10-18 accepted exactly 20 of FL92250 and 19 of FL99851, matching the invoice quantities. Accepted totals with billed: FL92250 76 billed + 20 invoiced = 96 accepted; FL99851 0 billed + 19 invoiced = 19 accepted. Both within limits. The other open orders sharing these articles (3338, 3332, 3328, 3324, 3312, 3301) are not needed to cover the invoice and have no receipt matching these quantities.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29822058"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2O26/BC/3307"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3307"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3338"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3332"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3328"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3324"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3312"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3301"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0015563",
+ "latency_seconds": 10.75,
+ "error": null
+}

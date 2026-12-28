@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "14563845469761d926b5ef8df353d0d089cfba190e6ac7ffd104fac65503e927",
+ "answer": "{\"orders\": [\"CMD/2026/2247\"], \"evidence\": [\"CMD/2026/2247 has receipt BL772870 dated 2026-10-04 with accepted 12 of 008891, 48 of 087215 and 40 of 042014, matching the invoice quantities exactly. Unit prices match the order (5.07, 8.08, 16.48), and the billed-plus-invoice quantities stay within accepted quantities. Other candidate orders with these articles fail the accepted-quantity limit or lack a matching receipt.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21260598"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2256"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2247"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2245"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2235"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2233"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2228"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.001679425",
+ "latency_seconds": 8.67,
+ "error": null
+}

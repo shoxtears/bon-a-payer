@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "a402686f5d8b5b9233908d5a6bfceb7f68a3a8316cd0b73a5eb6f022d906ef29",
+ "answer": "{\"orders\": [\"PO-2026-04485\"], \"evidence\": [\"PO-2026-04485 covers all five invoice articles at the invoice unit prices. Receipt BL062637 (2026-08-21, the invoice delivery date) accepted exactly 25 TV-47754, 36 TV-52446, 6 TV-53082, 20 TV-65506 and 9.930 TV-62073. Billed quantities on this order leave room for every invoiced quantity (TV-53082: 6 billed + 6 invoiced = 12 accepted across BL095409 and BL062637).\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24233798"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04488"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04485"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04481"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04476"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04474"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04469"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04465"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04462"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04444"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.00213018",
+ "latency_seconds": 9.24,
+ "error": null
+}

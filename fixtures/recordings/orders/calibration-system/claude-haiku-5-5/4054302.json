@@ -1,0 +1,48 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "00d3d4d1fb8667527150ceb895ed4e1bd4149b9b92c2941ea647123579029566",
+ "answer": "{\"orders\": [], \"evidence\": [\"BC226-3753 and BC06-3751 do not exist. The closest existing numbers are BC26-3753 and BC26-3751, but the set BC26-3744, BC26-3751 and BC26-3753 fails: article 36255-KA would total 318 (222 invoiced plus 96 already billed on BC26-3751) against 288 accepted. The invoice lines on BC06-3751 also carry prices that do not match that order (36255-KA at 3.02 vs 37.60; 98971-KA at 1.30 vs 3.02), so no set satisfies the rules.\"], \"confidence\": 0.0, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° INV-001945 datée du 11/08/2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nMerci d'avance, et bien cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24054302"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC226-3753"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC06-3751"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3744"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3753"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3751"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.004055185",
+ "latency_seconds": 25.36,
+ "error": null
+}

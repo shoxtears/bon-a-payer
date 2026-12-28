@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "c1d52aa903e86eaab79a31fba5d07418ede4f94ce5717b8198dbc7423579cfcb",
+ "answer": "{\"orders\": [\"MV-002647\", \"MV-002640\"], \"evidence\": [\"MV-002647: supplies 81640-VS (36), 6764-VS (36) and 34603-VS (40 kg) from its open quantities. Receipt GR-0012 of 2026-07-11 covers them, and prices 3.89, 3.68 and 5.23 match the invoice.\", \"MV-002640: supplies 15047-VS (96) and 4670-VS (36). Receipt GR-0014 of 2026-07-11 covers them, and prices 10.73 and 3.87 match the invoice. 4670-VS is only available on this order, so it must be included.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25239092"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002647"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002640"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002639"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002636"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002631"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002628"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002608"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-002602"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0023986249999999997",
+ "latency_seconds": 15.64,
+ "error": null
+}

@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "138d1815bf378891751a1837c441b048f40bad411910667cba2d402b0d73f75c",
+ "answer": "{\"orders\": [\"4500001087\", \"4500001059\"], \"evidence\": [\"4500001087 (stated order, open): covers 66.193 x50 (50 accepted by GR-0013, none billed), 1.500 x20 (20 accepted, none billed) and 57.821 (18 accepted by GR-0007); unit prices 14.62, 11.81 and 0.93 match the invoice. Needed because only this order can supply the 50 kg of 66.193.\", \"4500001059 (open): covers 46.051 x240 (240 accepted by GR-0012, none billed), 29.076 x60 (60 accepted, none billed) and the remaining 57.821 x18 (36 accepted, none billed); 1.500 has 8 m still open. Needed because only this order can supply 46.051 and 29.076 in full. Unit prices 5.70, 5.53, 0.93 match.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29805729"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001087"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001106"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001099"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001092"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001088"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001084"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001079"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001072"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001059"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001054"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.0027409",
+ "latency_seconds": 16.55,
+ "error": null
+}

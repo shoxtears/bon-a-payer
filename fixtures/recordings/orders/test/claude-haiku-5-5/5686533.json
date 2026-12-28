@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "0addbeaa35a99b0b7429a6424c388981bf4aade1211e58ac225891f548c7f70a",
+ "answer": "{\"orders\": [\"CMD/2026/3310\"], \"evidence\": [\"CMD/2026/3310: the stated CMD/2026/331O does not exist and differs only in the last character (O vs 0). All three invoice unit prices match this order (14.5548, 34.67, 52.85). Receipt BL625439 of 2026-06-07 accepted exactly 8.000 of 90.958, 21 of 45.318 and 60 of 57.052, which equal the invoiced quantities. Quantities stay within accepted amounts: 90.958 has 2 billed + 8 invoiced = 10 accepted; 45.318 has 0 billed + 21 = 21 accepted; 57.052 has 60 billed + 60 = 120 accepted. Only this order has unbilled accepted quantity of 45.318, so it must be in the set.\"], \"confidence\": 0.7, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25686533"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/331O"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3351"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3350"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3341"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3330"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3325"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3319"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3312"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3310"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3307"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3303"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.004403165",
+ "latency_seconds": 28.38,
+ "error": null
+}

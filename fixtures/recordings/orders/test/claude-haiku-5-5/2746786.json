@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "978ac462f42e1c6606bfc799fb50ed6941fc04062400beefabf093590a567fe5",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set can be decided. MV-001202 and MV-001229 are required: XA-30316 (96) can only come from MV-001202, and XA-42602 (9.7), XA-01197 (24) can only come from MV-001229. XA-13397 (36) fits both MV-001202 (36 accepted, 0 billed) and MV-001232 (36 accepted, 0 billed), so both {MV-001202, MV-001229} and {MV-001202, MV-001229, MV-001232} satisfy the rules. The invoice has no delivery date or delivery note number, and unit prices match on all candidates, so no clue decides between them.\"], \"confidence\": 0.3, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° FA-2026-0969 datée du 4 octobre 2026. Pourriez-vous nous indiquer le ou les numéros de commande correspondants ?\\n\\nMerci d'avance, cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22746786"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001232"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001229"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001222"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001208"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001202"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001200"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001232"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0027500399999999996",
+ "latency_seconds": 16.91,
+ "error": null
+}

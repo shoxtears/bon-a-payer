@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ac106a5e02172cddf4e9a21ec3f7f5b599784c790f365758f44af3ee92106e86",
+ "answer": "{\"orders\": [\"CMD/2026/7189\", \"CMD/2026/7196\", \"CMD/2026/7204\", \"CMD/2026/7232\"], \"evidence\": [\"CMD/2026/7189: MF63792 25 at 0.91 and MF83868 15 at 11.46 match GR-0018 (2026-07-17); 15 free after 10 already billed.\", \"CMD/2026/7196: MF83868 12.5 at 11.46 and MF07980 24 at 1.03 match GR-0015 (2026-07-17); 12.5 free after 12.5 already billed.\", \"CMD/2026/7204: MF38939 30 at 17.15 and MF44610 72 at 14.37 match GR-0016 (2026-07-17); 30 free after 20 billed.\", \"CMD/2026/7232: MF81249 24 at 3.68, MF44610 36 at 15.38 and MF83868 24.575 at 12.38 match GR-0017 (2026-07-17); all free, prices equal the order prices.\", \"Invoice total of the nine lines is 2858.00 and each line maps to one receipt of 2026-07-17; per-article totals fit within accepted quantities minus billed quantities.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28558372"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7239"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7232"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7227"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7220"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7215"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7208"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7204"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7203"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7202"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7196"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7189"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7183"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.003122735",
+ "latency_seconds": 15.71,
+ "error": null
+}

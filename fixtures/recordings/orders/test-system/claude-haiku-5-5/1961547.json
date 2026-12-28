@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "68ce255b0d42eaee836ee3ad02a6e395e5589537de75b737db2fd2285a9c057f",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set of open orders satisfies the rules. REF4708 (20 billed) has accepted quantity only on CMD/2026/2324, where all 57 accepted are already billed. REF56407 (50 billed) has at most 40 left to bill on CMD/2026/2354, the only order with remaining accepted quantity, and CMD/2026/2308 has none left. Unit prices and the 2026-09-07 receipt point to CMD/2026/2308, but that order has no accepted REF4708 quantity.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 26FA07665 datée du 13 septembre 2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21961547"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2354"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2338"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2336"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2331"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2324"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2308"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2308"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.002117315",
+ "latency_seconds": 11.85,
+ "error": null
+}

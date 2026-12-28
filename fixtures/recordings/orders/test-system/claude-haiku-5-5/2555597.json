@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "0b601f2a3257b6c7f46fe69b78e633e2951a1a4ff3250f98c4c7433c6892bffd",
+ "answer": "{\"orders\": [\"ACH26-05799\"], \"evidence\": [\"ACH26-05799 (open, 2026-07-13): REF86548 99.6 accepted on BL444341 (2026-10-06), 0 billed, invoice 99.6 at 14.03 = order price; REF33978 28 accepted on BL444341, 0 billed, invoice 28 at 4.55 = order price; REF32881 20.8 accepted (12.8 on BL444341 + 8 on BL817098), 8 billed, invoice 12.8 at 9.06 = order price, so 8 + 12.8 = 20.8 fits. Other orders with REF86548 are full (05806, 05804) or have too little accepted stock (05792 has 20 left, 05811 and 05779 have no accepted REF86548).\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22555597"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05811"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05806"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05804"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05799"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05792"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-05779"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.001598995",
+ "latency_seconds": 11.66,
+ "error": null
+}

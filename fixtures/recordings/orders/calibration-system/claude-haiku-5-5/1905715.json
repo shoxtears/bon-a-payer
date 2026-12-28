@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "a08c96e0b157f333529b395b261a3be1e209ef866eb188ff080231070dda0fb7",
+ "answer": "No set of existing orders satisfies the rules, so I'm proposing no order.\n\n```json\n{\"orders\": [], \"evidence\": [\"Stated order 2026/BC/33442 does not exist. Of the 7 open orders of SUP-21905715, no set covers the invoice: DL-21455 (40 invoiced) has only 20 accepted in total (2026/BC/3336, BL710447), and DL-38437 (29 invoiced) has only 14 accepted remaining across orders 2026/BC/3336, 3346-like candidates are exhausted, so the accepted-quantity rule fails.\"], \"confidence\": 0.0, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 2026-000214 du 20 août 2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nMerci d'avance et bien cordialement.\"}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21905715"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/33442"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3362"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3358"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3356"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3349"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3346"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3336"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3329"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0019616599999999996",
+ "latency_seconds": 10.58,
+ "error": null
+}

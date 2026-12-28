@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "96fb14a6a4054f6b9b85ff8f0108ef05a4d0666597ed4af65e8c5382daf1f316",
+ "answer": "{\"orders\": [\"BC-2026-6519\"], \"evidence\": [\"Stated BC-0226-6519 does not exist; BC-2026-6519 is the one-character match. It is open and belongs to SUP-23839728. Receipt BL123018 of 2026-06-11 matches the invoice delivery date and every invoiced quantity (REF58098 29.730, REF43559 12, REF81848 8, REF14264 120, REF11832 80, REF33098 10, REF34802 40). Unit prices match the order, and billed-plus-invoice stays within accepted quantities for every article. The invoice total 5865.58 equals the sum of its lines.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23839728"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-0226-6519"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6525"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6519"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6512"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6505"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6501"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6495"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6473"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6472"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-6465"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.002432605",
+ "latency_seconds": 11.42,
+ "error": null
+}

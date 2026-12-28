@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "28cc4dcef4a2ed6285d5d092650177bf67a1dd4395435083776c51a5e4856d25",
+ "answer": "{\"orders\": [\"2026/BC/2554\", \"2026/BC/2558\"], \"evidence\": [\"2026/BC/2554: only order with unbilled accepted pesto (REF97353, 12 accepted, 12 needed), also has unbilled pears (REF20794, 20 accepted) and 72 casseroles (REF59946, accepted via GR-0013 on 2026-09-17).\", \"2026/BC/2558: only order with unbilled accepted olives (REF18952, 10 accepted via GR-0012 on 2026-09-17); supplies the remaining 36 casseroles (108 total with 2554) and has 24 moutarde unbilled (REF16130).\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28996854"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2574"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2573"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2558"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2556"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2554"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2550"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2547"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2541"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/2535"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0026900599999999998",
+ "latency_seconds": 15.89,
+ "error": null
+}

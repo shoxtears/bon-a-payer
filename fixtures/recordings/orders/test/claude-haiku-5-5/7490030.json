@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "204c17e85268d540e39aaf159f5a461a4ffc34dad97d1d35e78d577b711ea878",
+ "answer": "{\"orders\": [\"BC-2026-7150\"], \"evidence\": [\"BC-2026-7150: all five invoice articles are on the order at the invoice unit prices (50.725 at 4.437, 91.281 at 3.15, 38.338 at 17.32, 85.860 at 4.79, 68.847 at 2.94). Receipt BL075179 of 2026-12-07 accepted exactly 96, 20, 3, 20 and 60, equal to the invoiced quantities, and the invoice net total of 813.11 matches the line sum. Remaining capacity covers every line with no prior billing against those lines.\"], \"confidence\": 0.75, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27490030"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7191"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7184"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7175"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7169"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7150"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-7140"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.002365565",
+ "latency_seconds": 14.87,
+ "error": null
+}

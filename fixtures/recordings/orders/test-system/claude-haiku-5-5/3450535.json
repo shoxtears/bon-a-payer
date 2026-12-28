@@ -1,0 +1,108 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "743a12a5ab0fe4a3786c0d0dc2617b8542f8a04594db25f022bb206b87bfaa35",
+ "answer": "{\"orders\": [\"MV-006469\", \"MV-006486\", \"MV-006495\", \"MV-006511\"], \"evidence\": [\"MV-006469 (stated, open, same supplier): 46314-CL accepted 9, billed 4, headroom 5; 6561-CL accepted 49.835, billed 35, headroom 14.835 (covers the 14.835 billed); 75098-CL accepted 9, not billed, headroom 9. Its 70725-CL and 7273-CL have no headroom.\", \"MV-006486 (open, same supplier): 81213-CL accepted 40, not billed, headroom 40, which covers the 22.4 kg billed; no other order can cover that line on its own.\", \"MV-006495 (open, same supplier): 7273-CL accepted 120, billed 96, headroom 24, which is the only source for the 24 mugs; 7273-CL has no other receipt with headroom.\", \"MV-006511 (open, same supplier): 46314-CL accepted 12, not billed, headroom 12, needed to reach the 17 cafetières (5+12); 70725-CL accepted 50, not billed, covers 25; 75098-CL accepted 24, not billed, together with MV-006469 covers 24.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23450535"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006469"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006528"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006525"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006512"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006511"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006504"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006498"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006497"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006495"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006492"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006486"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006482"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006463"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006457"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006475"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 18,
+ "cost_usd": "0.008808375",
+ "latency_seconds": 40.62,
+ "error": null
+}

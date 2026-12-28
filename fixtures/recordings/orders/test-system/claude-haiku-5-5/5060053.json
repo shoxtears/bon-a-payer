@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b4f57d74368c2a52e33b1d7eb2ed928a93746efb0b035a51f8357b834ed612d8",
+ "answer": "```json\n{\"orders\": [], \"evidence\": [\"MV-000744, the stated order, does not exist (rechecked, and it is not among the supplier's open orders). No set of open orders satisfies the quantity rule: the invoice bills RN-52318 x24, RN-62135 x25 and RN-63298 x28, but the accepted quantities still unbilled on the open orders are zero for RN-52318 and RN-62135 (MV-000759 and MV-000767 and MV-000728 are fully billed) and only 0 for RN-63298 (MV-000746's 20 accepted are fully billed; no other order has an accepted receipt for RN-63298).\"], \"confidence\": 0.0, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° FA-2026-5374 datée du 10/09/2026. Pourriez-vous nous indiquer le numéro de la commande à laquelle elle se rapporte ?\\n\\nCordialement\"}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25060053"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000744"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000767"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000763"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000759"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000752"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000746"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000731"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000728"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000744"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.00222555",
+ "latency_seconds": 12.94,
+ "error": null
+}

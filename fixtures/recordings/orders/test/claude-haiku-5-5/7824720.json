@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "247077b1324cc97e95065ca6e7d2877672286d2d1b0496b5d97551fc27868f19",
+ "answer": "{\"orders\": [\"4500007090\"], \"evidence\": [\"Order 4500007090 (open, same supplier) lists all five invoice articles at the invoiced prices (BF-52359 10.36, BF-20263 17.64, BF-10706 9.91, BF-84232 6.70, BF-02462 1.33). Its receipt GR-0014 of 2026-07-24 matches the invoice delivery date and accepts exactly the invoiced quantities (19.740, 50, 96, 10, 12), with nothing billed yet on those articles. The invoice net total of 2120.83 equals the sum of its lines.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27824720"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007106"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007101"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007095"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007090"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007089"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007077"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007068"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007053"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.002155095",
+ "latency_seconds": 8.9,
+ "error": null
+}

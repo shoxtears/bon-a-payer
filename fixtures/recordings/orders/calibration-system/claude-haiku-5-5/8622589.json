@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7d89f97245cf612566797a41723bf65214c3ebb1897c1bf5d5863efc28ca72f1",
+ "answer": "{\"orders\": [\"MV-005529\", \"MV-005526\", \"MV-005521\"], \"evidence\": [\"MV-005529: stated on the invoice. Lines A-06598 (14 incl. 10 on this invoice line), A-78722 (8) and A-88763 (14) fit within accepted quantities once the billed amounts are counted.\", \"MV-005526: stated on the invoice. Lines A-78722 (10), A-06598 (4) and A-81117 (50) fit the accepted quantities; A-81117 is only on this order and MV-005521.\", \"MV-005521: the only open order with enough accepted A-66377 (60 accepted, 24 billed, so 36 free) for the 36 invoiced. Its receipt BL595113 holds exactly 36 A-66377 and 24.575 A-31699, matching the invoice quantities.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28622589"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005529"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005526"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005521"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005509"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005522"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005517"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005514"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005513"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-005508"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.002973705",
+ "latency_seconds": 18.31,
+ "error": null
+}

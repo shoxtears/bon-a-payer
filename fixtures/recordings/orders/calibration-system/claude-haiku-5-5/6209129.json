@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "9517b52c88a604176494a6529a4374ce070510dab90570593d259812c6728f8c",
+ "answer": "{\"orders\": [\"PO-2026-06390\"], \"evidence\": [\"Stated PO-2026-0639O does not exist; PO-2026-06390 differs by one character (O vs 0) and is an open order of SUP-26209129. Its lines match the invoice prices (AE-16779 at 2.70, AE-13243 at 12.58). Receipt GR-0018 is dated 2026-07-20, the invoice delivery date, and accepted exactly 50 of AE-16779 and 10 of AE-13243. Billing capacity holds: AE-13243 has 48 accepted, 38 already billed, plus 10 = 48; AE-16779 has 50 accepted, 0 billed, plus 50 = 50. The other open orders sharing these articles have no remaining accepted capacity for the invoice quantities.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26209129"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-0639O"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06390"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06415"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06414"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06401"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06382"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06380"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06368"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06363"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06361"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.002148805",
+ "latency_seconds": 11.21,
+ "error": null
+}

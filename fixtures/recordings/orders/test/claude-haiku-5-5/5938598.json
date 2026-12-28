@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "587ebd0cfb7ac1abcce6e53a92bef62496d57a6f41f3601d804471e7adee7000",
+ "answer": "{\"orders\": [\"4500005226\"], \"evidence\": [\"4500005226 (open, same supplier): covers all 5 invoice articles. Invoice qty + already billed ≤ accepted: FT/44/185 24 ≤ 24; FT/30/572 17.5 ≤ 17.5; FT/04/664 96 ≤ 96; FT/21/022 10 ≤ 10; FT/88/495 3.2 + 32 billed = 35.2 ≤ 35.2 accepted. Unit prices match the order. Receipts BL803326 and BL550695 on 2026-11-22. The stated 4500002526 does not exist and differs by two digits from this number.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25938598"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002526"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005248"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005243"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005241"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005236"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005232"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005227"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005226"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005220"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005226"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.0026092150000000002",
+ "latency_seconds": 12.89,
+ "error": null
+}

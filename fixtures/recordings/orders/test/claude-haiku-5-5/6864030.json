@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e3a0f897f1b183893effd26304fc66e78fee1c2a29accd2544b8a3d81c74a7b1",
+ "answer": "{\"orders\": [\"BC26-1299\", \"BC26-1295\", \"BC26-1248\"], \"evidence\": [\"BC26-1299: stated on the invoice. Only order with 1884-DA at 9.98 (192 accepted on BL763642, 09-14) and 9752-DA at 6.39 (60 accepted, same receipt). Its 49185-DA is already fully billed, so it adds no new 49185 quantity.\", \"BC26-1295: 9752-DA at 6.09 (24 accepted on BL310925, 09-14), 49185-DA at 2.02 (36 accepted, same receipt), 68719-DA at 1.57 (10 accepted, same receipt). Other orders with the same prices lack a 09-14 receipt.\", \"BC26-1248: 87333-DA at 12.84 (11.988 accepted on BL051294, 09-14, matching the invoice quantity), 9752-DA at 5.59 (120 accepted, same receipt), 49185-DA at 2.02 (60 accepted, no billing yet). Only order with 87333-DA at 12.84 and a 09-14 receipt.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26864030"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1299"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1295"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1283"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1276"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1266"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1259"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1258"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1257"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1255"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1253"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1248"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.00679603",
+ "latency_seconds": 38.65,
+ "error": null
+}

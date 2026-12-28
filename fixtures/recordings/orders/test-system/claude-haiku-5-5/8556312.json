@@ -1,0 +1,74 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "dd63d8f798aa96b8184f5a7dec7f83bc755f1f71cc4ff06c14b9496d500d8979",
+ "answer": "{\"orders\": [\"CMD/2026/1188\"], \"evidence\": [\"CMD/2026/1188 is open for this supplier and has both invoiced articles. Receipt BL812123 of 2026-08-30 accepted 8 of VF/38/370 and 10 of VF/93/174, matching the invoice quantities and delivery date. Billed so far is 67 of VF/38/370 against 75 accepted, leaving 8, and nothing billed for VF/93/174. Unit prices 3.28 and 4.83 match the order.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28556312"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28556312",
+    "article": "VF/38/370"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28556312",
+    "article": "VF/93/174"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1202"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1197"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1195"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1194"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1188"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1183"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1188"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0019524950000000003",
+ "latency_seconds": 8.23,
+ "error": null
+}

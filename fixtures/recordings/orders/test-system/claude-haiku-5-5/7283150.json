@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "9b128e319925f03385308fe294b443376205cf685c7c78322384f4d3924abccb",
+ "answer": "```json\n{\"orders\": [\"BC26-6037\", \"BC26-6042\", \"BC26-6051\", \"BC26-6058\"], \"evidence\": [\"BC26-6037: 36 Écumoire at 6.39, 19.4 Jus at 2.91 and 48 Panier at 8.649 are all accepted on BL289179 (9 Dec 2026) and unbilled.\", \"BC26-6042: 12 Moulin at 12.55 and 96 Panier at 8.649 are accepted on BL839846 (9 Dec 2026) and unbilled.\", \"BC26-6051: 24 Cocotte at 68.06 and 36 Écumoire at 6.91 are accepted on BL470860, the delivery note on the invoice; 96 Panier at 8.99 is accepted and unbilled. Its Moulin is already fully billed, so the invoice's 13.57 Moulin line goes to BC26-6058.\", \"BC26-6058: 19.62 Jus at 2.91 and 12 Moulin at 13.57 are accepted on BL085388 (9 Dec 2026) and unbilled.\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27283150"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6072"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6065"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6058"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6051"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6047"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6042"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6037"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6030"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.00657529",
+ "latency_seconds": 41.98,
+ "error": null
+}

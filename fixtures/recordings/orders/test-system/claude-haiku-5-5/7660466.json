@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "96445a563449783149352a226dead85d20c0ecd8582e3c31971f182f325cf9df",
+ "answer": "{\"orders\": [\"MV-003661\"], \"evidence\": [\"MV-003661 (open, same supplier, ordered 2026-06-21): receipt BL618476 dated 2026-10-11 accepts exactly the invoiced quantities for A-70493 (24.375), A-03064 (50), A-04401 (15), A-09569 (192) and A-84928 (16.8), and the order prices match the invoice prices. Billed-plus-invoice quantities stay within accepted quantities for every article. The stated MV-00366 does not exist; MV-003661 is one character away and is the only candidate whose receipt matches the invoice date and quantities.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27660466"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-00366"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003678"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003672"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003669"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003661"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003659"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003657"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003661"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.002504655",
+ "latency_seconds": 13.95,
+ "error": null
+}

@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "96743ad6b23352cf73bf7f4c3a664f4daa8c28edb3de064f06ca6d821beba47b",
+ "answer": "```json\n{\"orders\": [\"BC26-7000\", \"BC26-7035\", \"BC26-7027\"], \"evidence\": [\"BC26-7000: only order with unbilled accepted quantity of 19676-XH (96 accepted, 0 billed), and the 96 units at 67.33 match. It also supplies 75985-XH (50), 19732-XH (40 at 19.96) and 63152-XH (40 accepted, unbilled).\", \"BC26-7035: only order with unbilled accepted 17546-XH (9 free, at 1.47) and supplies the rest of 63152-XH (50 accepted, unbilled, at 29.68).\", \"BC26-7027: only order with unbilled accepted 26001-XH (51 free, at 1.77) and supplies the remaining 56 litres of 19732-XH at 19.96. Other candidates (BC26-7038, BC26-7024, BC26-7007, BC26-7031) are either fully billed or priced differently from the invoice.\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24667517"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7038"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7035"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7031"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7027"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7024"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7007"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7000"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.002567295",
+ "latency_seconds": 17.34,
+ "error": null
+}

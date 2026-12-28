@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "a445c39209b011eeea067c45a4fc87b9375c5b1a807afb21074a77204e2f13c1",
+ "answer": "{\"orders\": [\"BC26-6500\"], \"evidence\": [\"BC26-650 does not exist; BC26-6500 is the one-character match. Its goods receipt GR-0010 is dated 2026-11-09, the invoice date. Accepted quantities equal the invoice quantities for all six articles (REF11873 60, REF2366 5, REF31340 7, REF29898 20, REF27246 14.595, REF66887 36). Unit prices match the order (6.50, 7.07, 3.87, 26.48, 24.13, 0.92). Billed-plus-invoice stays within accepted for every article.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23058598"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-650"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6526"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6525"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6523"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6510"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6506"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6504"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6500"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.002230025",
+ "latency_seconds": 11.02,
+ "error": null
+}

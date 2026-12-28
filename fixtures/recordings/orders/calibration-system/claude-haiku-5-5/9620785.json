@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "06ad0e31694d0552abb7db82b8cbf5ad68d0109750a681c4148539c96c53731f",
+ "answer": "{\"orders\": [\"ACH26-07528\", \"ACH26-07540\", \"ACH26-07530\"], \"evidence\": [\"ACH26-O7528 and ACH26-O7540 do not exist; the closest open orders of this supplier are ACH26-07528 and ACH26-07540. ACH26-07528 has receipts of 48 (61629) and 7 (99898) dated 2026-10-09, and its prices match the invoice (17.43, 5.69).\", \"ACH26-07540 has the 29-unit lines for 80487 (6.36) and 56969 (11.32) and the 24-unit line for 61629 (17.43); its receipt BL935866 is dated 2026-10-09. 56969 is then exactly full: 67 billed + 29 = 96 accepted.\", \"ACH26-07530 is needed for the 48-unit 80487 line at 5.89 and the 9-unit 99898 line at 5.69. Its receipt BL255544 of 2026-10-09 accepts 48 of 80487 and 9 of 99898, which matches the invoice delivery date. It is the only open order where these two lines fit the accepted quantities.\", \"Checked against accepted quantities: 57506 OK (50 + 10 billed <= 72.5), 61629 exactly 216 = 216, 80487 exactly 144 = 144, 82788 OK (39.28 <= 79.28), 99898 exactly 28 = 28, 56969 exactly 96 = 96.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29620785"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-O7528"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-O7540"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07528"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07540"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07544"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07533"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07531"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07530"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07523"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07522"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07506"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07499"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.00354333",
+ "latency_seconds": 18.59,
+ "error": null
+}

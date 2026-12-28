@@ -1,0 +1,68 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d8198d93bb44e4fc195d0ccbac48f665cf94703002152a72c67855f8030aa835",
+ "answer": "{\"orders\": [\"4500001681\"], \"evidence\": [\"Order 4500001681 (open, same supplier) has 20682-SA x12 at 8.23 and 48935-SA x25 at 16.66 (litre). Its receipt BL296083 dated 2026-08-13 accepted exactly 12 and 25, matching the invoice's delivery note, date and quantities. Nothing is billed yet on those two articles, so 12 and 25 fit within accepted quantities.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25544226"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25544226",
+    "article": "20682-SA"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25544226",
+    "article": "48935-SA"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001669"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001661"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001692"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001681"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001674"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001664"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0018790649999999999",
+ "latency_seconds": 10.73,
+ "error": null
+}

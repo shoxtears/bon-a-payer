@@ -1,0 +1,96 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "71aa48c4e217cdc1d45fb84ade1b3c3df33f006214061fb9432cb1f409517db4",
+ "answer": "{\"orders\": [\"PO-2026-03157\", \"PO-2026-03192\", \"PO-2026-03170\", \"PO-2026-03211\"], \"evidence\": [\"PO-2026-03157 (stated as PO-2026-O3157, letter O): open, same supplier; prices 4.48 and 6.89 match the invoice; GR-0023 of 2026-08-16 accepted 192 TR/05/428, 24 TR/32/908 and 58 TR/89/898, the 58 remaining after 38 billed; invoice lines 192, 24 and 58 fit.\", \"PO-2026-03192: open, same supplier; prices 7.03, 3.12 and 11.67 match the invoice; GR-0021 of 2026-08-16 accepted 48 TR/32/908, 39 TR/89/898 and 12 TR/91/109; 39 remaining after 57 billed; invoice lines 48, 39 and 12 fit.\", \"PO-2026-03170 (stands in for the non-existent PO-2026-03110, one character off): open, same supplier; prices 2.92, 10.91 and 1.09 match the invoice; GR-0019 of 2026-08-16 accepted 96 TR/89/898, 10 TR/91/109 and 76 TR/98/818, the 10 remaining after 2 billed; invoice lines 96, 10 and 76 fit.\", \"PO-2026-03211 (stands in for the non-existent PO-2026-03111, one character off): open, same supplier; prices 4.70, 7.31 and 12.37 match the invoice; GR-0020 of 2026-08-16 accepted 192 TR/05/428, 24 TR/32/908 and 12 TR/91/109; invoice lines 192, 24 and 12 fit. Article totals stay within accepted quantities.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20204274"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03157"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03192"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03110"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03111"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03211"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03213"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03189"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03180"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03170"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03201"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03195"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03161"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03150"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.004572679999999999",
+ "latency_seconds": 25.33,
+ "error": null
+}

@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "fa55db78551b34dabdd6102dd84013dd1a744e954098a6e59a1643427685435c",
+ "answer": "I can't pick one order from the evidence, so I'm proposing none.\n\nOnly ACH26-02960 covers the invoice quantities on its own: 60 of BS80334, 40 of BS17328 and 240 of BS82464 all fit its unbilled accepted quantities, and its prices match. But ACH26-02956 and ACH26-02950 also have prices that match and unbilled accepted quantities, and adding either one still satisfies the quantity rules. The invoice has no delivery date or delivery note number to tell these sets apart, so no clue decides. Under the rules, that means no order.\n\n```json\n{\"orders\": [], \"evidence\": [\"Invoice FAC 26 0689 (BS80334 x60, BS17328 x40, BS82464 x240) fits ACH26-02960 alone, but ACH26-02956 and ACH26-02950 also match prices and have unbilled accepted quantities, and the invoice has no delivery date or delivery note number to decide between these sets.\"], \"confidence\": 0.3, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° FAC 26 0689 datée du 25/05/2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nMerci d'avance et bien cordialement.\"}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21204593"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02978"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02975"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02963"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02960"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02956"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02950"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.00251046",
+ "latency_seconds": 16.98,
+ "error": null
+}

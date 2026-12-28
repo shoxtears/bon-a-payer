@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "f14884eb2729cade16a9809fa11ea2969287b14455e63c6c58539004c2b35288",
+ "answer": "{\"orders\": [\"PO-2026-05642\"], \"evidence\": [\"PO-2026-06542 does not exist. PO-2026-05642 is the open order of this supplier that carries both invoiced articles: A-39990 at 96 pcs and A-01648 at 80 L, both at the invoice unit prices (5.05 and 13.81). Its receipt BL748511 is dated 2026-12-05, the invoice delivery date, and accepted 96 and 80, with nothing billed yet, so the invoice fits exactly. The stated number differs from it by two characters. Other orders with these articles have no remaining accepted quantity (05621, 05662) or no receipt for A-39990 (05624, 05648, 05638), and 05638 has only 8 L of A-01648 accepted.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28569758"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06542"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05638"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05648"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05624"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05621"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05662"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05642"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05610"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.002075805",
+ "latency_seconds": 13.52,
+ "error": null
+}

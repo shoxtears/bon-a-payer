@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6b3334a00d97d8e57ae6c6c4a1c166c649fd5279a8ae28000da11e89ba8956e2",
+ "answer": "{\"orders\": [\"MV-001708\", \"MV-001701\"], \"evidence\": [\"MV-001708: the stated MV-0017O8 does not exist and this is the one-character match. It is the only order with accepted PE34438 (25, GR-0012 dated 2026-08-04), and its prices match the invoice for PE69506, PE01258, PE97840 and PE85337. Remaining accepted-minus-billed covers PE97840 (16) and PE34438 (25).\", \"MV-001701: its GR-0009 dated 2026-08-04 has accepted PE85337 7.5, PE69506 10 and PE01258 24, exactly the invoiced quantities. Its prices match the invoice. Remaining accepted-minus-billed is 7.5 for PE85337 (the only order that covers it) and 10 for PE69506, and 24 for PE01258.\"], \"confidence\": 0.75, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-0017O8"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25336881"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001740"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001721"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001719"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001708"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001701"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001698"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001708"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0036967149999999997",
+ "latency_seconds": 20.69,
+ "error": null
+}

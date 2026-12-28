@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1070266f372d00a70a081d3b0e9bb82cb8c13547dbd46f746022f177e74df5ed",
+ "answer": "{\"orders\": [\"MV-001707\"], \"evidence\": [\"MV-001707 (open, same supplier) has receipt BL157859 dated 2026-11-06, the invoice delivery date, and its accepted quantities match all 8 invoice lines exactly (A-59973 5.6, A-06149 25, A-44741 96, A-54595 96, A-58182 12, A-89734 8, A-40082 9, A-97866 84). Unit prices match the order (A-59973 1.15, A-44741 1.02, A-54595 1.67, A-58182 2.58, A-89734 55.0338, A-06149 8.9920, A-40082 21.76, A-97866 41.5763). Billed-plus-invoice stays within accepted for every article. Invoice total 4648.96 equals the sum of the lines.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27309298"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001745"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001744"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001743"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001741"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001736"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001725"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001713"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001709"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001707"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001704"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.002902925",
+ "latency_seconds": 15.17,
+ "error": null
+}

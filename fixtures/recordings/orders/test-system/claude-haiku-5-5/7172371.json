@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b5bf8c78f680ed29fbb87e220083d9939ceeb91672d70b878ad6762f9a88d149",
+ "answer": "{\"orders\": [\"MV-000328\"], \"evidence\": [\"Stated MV-00032 does not exist; MV-000328 is one character away. Invoice lines 078503 (96 pcs at 4.43) and 090418 (12.500 at 3.58) match its order prices. Receipt GR-0012 dated 2026-06-11 (the invoice delivery date) accepts 96 and 12.500. Remaining after billed: 078503 = 120 − 24 = 96, 090418 = 37.5 − 25 = 12.5, so the invoice fits exactly. The other orders with these articles either have no receipt for 078503 or have no remaining accepted quantity.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27172371"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-00032"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000329"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000328"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000326"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000315"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000299"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000289"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0016059450000000001",
+ "latency_seconds": 11.25,
+ "error": null
+}

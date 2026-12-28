@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "86137bc5260647de6e5826938737e48260e0f79806cb20db57210bc8566b6367",
+ "answer": "{\"orders\": [\"MV-007588\"], \"evidence\": [\"MV-007588 is the only open order whose goods receipts match the invoice exactly: receipt BL534457 (2026-09-03) accepts 13835 x36, 58651 x57, 75357 x40, 2855 x84, 5185 x39.920, 47159 x72, the same quantities as the invoice lines. Unit prices match the order, and the arithmetic holds for all six articles (for 2855 and 47159, invoice plus billed equals accepted). Article 5185 has headroom only on this order.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27943139"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007609"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007599"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007596"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007588"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007586"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007581"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007577"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007574"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0021255099999999997",
+ "latency_seconds": 14.09,
+ "error": null
+}

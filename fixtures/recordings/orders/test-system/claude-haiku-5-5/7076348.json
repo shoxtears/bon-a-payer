@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "60f25d30eb779b1846a55b49d97ba0cfb09e1385fe2f1772ebdd3444f5ed930c",
+ "answer": "{\"orders\": [\"ACH26-03230\", \"ACH26-03241\", \"ACH26-03246\"], \"evidence\": [\"ACH26-03230 (invoice says ACH56-03230, one-character typo): BR-78888 9.970 and BR-45231 39.240 match the accepted quantities of receipt BL156557 (2026-10-20), with nothing billed yet; unit prices 21.98 and 13.17 match the order.\", \"ACH26-03241 (invoice says ACH26-03421, which does not exist; transposed digits): BR-78888 9.880 and BR-08702 12 match receipt BL679422 (2026-10-20) exactly; BR-08702 accepted 60, billed 48, so 48+12 fits; BR-45231 billed 16 fits within 40 accepted; price 21.98 and 5.35 match.\", \"ACH26-03246 (invoice says ACH26-O3246, letter O for zero): BR-45231 16 (24 billed of 40 accepted), BR-40932 8 (2 billed of 10 accepted) and BR-01439 19 (none billed of 19 accepted) fit; receipt BL068196 (2026-10-20) matches 16, 8 and 19; prices match.\", \"Invoice total 1390.57 equals the sum of its seven lines. Other open orders with these articles were checked (03238, 03222, 03218, 03217, 03215, 03247) and each fails on accepted quantity or receipt.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27076348"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03246"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03241"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03230"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03247"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03238"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03222"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03218"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03217"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03215"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.003919595",
+ "latency_seconds": 23.12,
+ "error": null
+}

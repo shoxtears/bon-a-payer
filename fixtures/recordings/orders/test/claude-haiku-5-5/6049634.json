@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "dd5a19eb92be2b93fe9f7d17db4bfd0959aa8f0d06ef84e220072d03a0190ecc",
+ "answer": "{\"orders\": [\"4500007568\"], \"evidence\": [\"Stated number 4500001568 does not exist; 4500007568 differs by one digit. Its HL22491 (8 m at 6.58) and HL77611 (20 kg at 14.22) match the invoice lines and prices. Receipt BL320633 is dated 2026-10-26, the invoice delivery date, and its accepted quantities (8 and 20) equal the billed quantities. HL77611 accepted 50 vs billed 30 + 20 = 50, and HL22491 accepted 8 vs 8 billed now.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26049634"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001568"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007602"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007597"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007590"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007577"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007568"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.00143674",
+ "latency_seconds": 10.18,
+ "error": null
+}

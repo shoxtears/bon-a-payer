@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "8538b6f931100c526c91c0c60f71d443d875d4dba4beb4e8aab7545711c35f9e",
+ "answer": "{\"orders\": [\"BC26-3230\", \"BC26-3249\"], \"evidence\": [\"BC26-3230: open order of SUP-23227287. Covers EH81967 19.62 (accepted 19.62, nothing billed), EH24364 2 (accepted 2), and EH39395 77 (accepted 96, 19 already billed, so 77 remain). Receipt GR-0011 of 2026-09-01 matches the delivery date and the 77-piece line.\", \"BC26-3249: open order of SUP-23227287. Covers EH39395 96 (receipt GR-0010 of 2026-09-01, nothing billed), EH24364 6 (accepted 6), and EH94570 14.79 (accepted 24.79, 10 already billed, so exactly 14.79 remain). Receipt GR-0010 matches the delivery date and the 96-piece line. The unit prices match the order prices.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23227287"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3230"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3280"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3273"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3249"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3242"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3235"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.002239365",
+ "latency_seconds": 14.23,
+ "error": null
+}

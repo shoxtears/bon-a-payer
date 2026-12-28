@@ -1,0 +1,42 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "46824292de87b665b026bcfa106bc6a4bfc6ad7b04d1e2460b80125a1f72ea93",
+ "answer": "```json\n{\"orders\": [\"ACH26-07816\"], \"evidence\": [\"ACH26-07186 does not exist. ACH26-07816 is the closest existing number (two characters differ, a transposition) and is open with this supplier. Its lines match the invoice: article 057144 at 3.50 for 36 units and article 082869 at 7.83 for 48 units, with nothing billed yet. Goods receipt BL407722 on 2026-10-31 accepted exactly 36 and 48, and 126.00 + 375.84 = 501.84 equals the invoice total. ACH26-07786 has 057144 at 3.30 and no accepted quantity for it, and its 082869 is already fully billed. ACH26-07836 has no 057144 line.\"], \"confidence\": 0.8, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22882933"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07186"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07786"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07816"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07836"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 6,
+ "cost_usd": "0.0018146750000000002",
+ "latency_seconds": 13.73,
+ "error": null
+}

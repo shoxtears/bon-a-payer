@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "c25fd049c55c9f5befdb77f8791ae6e017815140dbbc961043399141de454679",
+ "answer": "{\"orders\": [\"4500007448\", \"4500007442\"], \"evidence\": [\"4500007448 (stated on the invoice): abricots 086615 at 9.71 and bouteilles 078367 at 2.58 match the order prices; receipt BL476925 of 2026-09-04 (the delivery date) accepted 13.804 abricots and 8 bouteilles. Billed so far 6 abricots and 16 bouteilles, so the invoice's 21.804 abricots (6 + 21.804 = 27.804 = accepted 6 + 13.804 + 8) and 8 bouteilles (16 + 8 = 24 accepted) both fit exactly.\", \"4500007442: salières 002627 at 2.18 match the order price; receipt BL359293 of 2026-09-04 accepted 9 salières and 8 abricots, nothing billed yet. The invoice's 9 salières fit exactly, and the 8 abricots are covered with the 4500007448 receipts. Only this order holds unbilled accepted salières, so it is needed.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28723066"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007448"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007442"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007434"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007424"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007407"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007402"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007396"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007405"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007421"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0020530649999999998",
+ "latency_seconds": 13.12,
+ "error": null
+}

@@ -1,0 +1,67 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e962d9d3cdfbfb4a2da4bb49143b0905114b67afedbfa01395f7f78dff02d825",
+ "answer": "{\"orders\": [], \"evidence\": [\"The stated ACH26-O2288 does not exist; the closest open order is ACH26-02288, which matches the invoice on every article except GH90317 (Semoule de blé dur, 20 units), which is on no open order of this supplier, so no set of orders can cover the invoice.\", \"No open order of SUP-26538037 carries article GH90317 (article search returned 0 matches), so the invoice cannot be fully matched to any set of orders.\"], \"confidence\": 0.3, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 00000373 datée du 11 juillet 2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26538037"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-O2288"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02288"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02300"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02305"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02316"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02323"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02330"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26538037",
+    "article": "GH90317"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0021672450000000004",
+ "latency_seconds": 11.25,
+ "error": null
+}

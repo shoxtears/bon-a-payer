@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e71bfe95a39014953dcba165ebd479314ab71fc642245ee2f10c62d693afb44f",
+ "answer": "{\"orders\": [\"ACH26-04967\", \"ACH26-04984\", \"ACH26-04994\"], \"evidence\": [\"ACH26-04967 (stated as ACH26-09467, digits transposed): receipt BL408408 of 2026-08-03 accepts 192 crackers, 24 nougat and 20 fleur de sel, matching the invoice lines; prices match.\", \"ACH26-04984 (stated as ACH6-04984, one digit missing): receipt BL537553 of 2026-08-03 accepts 12 soupe de poisson, 36 seaux and 10 farine de châtaigne, matching the invoice; prices match.\", \"ACH26-04994 (stated as ACH26-40994, digits transposed): receipt BL929802 of 2026-08-03 accepts 20 vinaigre, 9 dessous de plat and 4.2 farine, matching the invoice; prices match. Quantity checks pass for every article across the three orders, and the set covers all articles on the invoice.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25738709"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-09467"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH6-04984"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-40994"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04967"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04984"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-04994"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0021135900000000003",
+ "latency_seconds": 13.1,
+ "error": null
+}

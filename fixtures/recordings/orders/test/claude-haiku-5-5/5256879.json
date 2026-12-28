@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b4d6ab628f8afafbcbb5a540e7eb765b596e8a11b5fb7a9c9936d867a2573b8c",
+ "answer": "{\"orders\": [\"2026/BC/0832\", \"2026/BC/0819\"], \"evidence\": [\"2026/BC/0832 (stated on the invoice, open): supplies HC-09132 x120 at 1.93 (receipt BL136256 of 2026-08-16, 120 accepted, none billed) and HC-52720 x12 at 5.46 (same receipt, 12 accepted, none billed). Its HC-96388 is fully billed (120 of 120), so it cannot cover the invoice's galettes.\", \"2026/BC/0819 (open): the only order with HC-96388 room, 120 accepted and none billed, at the invoice price 4.25. It also has HC-75508 at 44.65 with 12 accepted and 8 billed, leaving the 4 invoiced. HC-52720 has 12 accepted and none billed. Both receipts are dated 2026-08-16, the invoice delivery date.\", \"Coverage: HC-96388 120 fits (240 accepted across the two orders, 120 billed). HC-75508 4 fits (12 accepted, 8 billed). HC-09132 120 fits (120 accepted, none billed). HC-52720 accepts 24 across the two orders, so the duplicated 12-unit line fits whether or not it is a real second billing.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25256879"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0832"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0844"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0842"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0841"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0839"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0828"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0826"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0821"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0819"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0809"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0804"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0793"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.0033526299999999997",
+ "latency_seconds": 22.85,
+ "error": null
+}

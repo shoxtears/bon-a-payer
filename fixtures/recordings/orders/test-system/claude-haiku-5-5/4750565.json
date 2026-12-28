@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "8ed1bdff76249da51cf684ea1efec7c1825c70c9ad68d71d3c5e508728820438",
+ "answer": "{\"orders\": [\"CMD/2026/1039\"], \"evidence\": [\"CMD/2026/1039 is the only open order that can cover AK-22330: accepted 98.950 kg, billed 30, so 68.950 kg fits exactly. It also covers AK-44085 (10 L accepted, 0 billed) and AK-64354 (48 accepted, 9 billed, 39 fits). Receipt BL894646 dated 2026-06-24 matches the invoice delivery note and date and lists exactly the invoiced quantities. Unit prices match the order (7.04, 4.10, 5.61).\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24750565"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1039"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1034"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1021"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1019"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1014"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1007"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.00183272",
+ "latency_seconds": 13.64,
+ "error": null
+}

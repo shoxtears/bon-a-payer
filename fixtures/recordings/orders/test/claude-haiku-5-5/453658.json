@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "5332d822f1ecea44b5054a2f27dd1a955da08d2e25859a2467c62d6ddba4579c",
+ "answer": "{\"orders\": [\"4500005179\", \"4500005213\"], \"evidence\": [\"4500005179: lines REF53470 9.74 kg at 3.13, REF75414 49.8 m at 11.50 and REF14152 36 at 10.77 match the invoice, all received on 2026-08-12 (GR-0019) and nothing billed yet; it also supplies the 36 carafes at 10.77.\", \"4500005213: REF73262 15 kg at 39.65, REF27310 48 at 30.81 and REF14152 29 at 12.56 match the invoice prices, all received on 2026-08-12 (GR-0016); 29 carafes remain unbilled (36 accepted, 7 billed). Only this order has both the 39.65 and 30.81 prices with a receipt, and the 65 carafes total need both orders.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20453658"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005179"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005222"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005213"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005201"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005195"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005180"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005188"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005174"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005172"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005163"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005169"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005178"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.00418008",
+ "latency_seconds": 23.53,
+ "error": null
+}

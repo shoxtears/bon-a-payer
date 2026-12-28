@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "dba1dc06b0ebd4c3874aa92e81a62661a76ca3106dff2b50b87ee2c02da1cafb",
+ "answer": "{\"orders\": [\"PO-2026-05320\"], \"evidence\": [\"PO-2026-05320 (open, same supplier) covers all five invoiced articles: KD09696 15.68 (accepted 19.68 incl. 4 billed, within the litre tolerance), KD37523 30 of 50 kg accepted 30, KD67031 12 of 40 m accepted 12, KD61025 60 of 60 accepted 60, KD73662 72 of 72 accepted 72. Invoice unit prices (3.62, 15.96, 0.93, 31.32, 3.05) equal the order prices, and receipt BL465909 is dated 2026-09-16, the day before the invoice date. The stated PO-2026-O5320 does not exist; it is read as PO-2026-05320 with a letter O for a zero. Net total 2645.52 matches the lines.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20879681"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-O5320"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05352"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05337"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05334"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05327"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05320"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05314"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05313"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05303"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-05293"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.002007905",
+ "latency_seconds": 10.32,
+ "error": null
+}

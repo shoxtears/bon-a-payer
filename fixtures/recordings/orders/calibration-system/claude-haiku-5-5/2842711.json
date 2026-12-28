@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "135f141679d585a3b7ce9b3f5bd2f38ffb407bc38e14cd2aa074a657cd1080c5",
+ "answer": "{\"orders\": [\"BC-2026-0807\"], \"evidence\": [\"BC-2026-0807 is open for this supplier and lists A-02396 (3.30), A-16050 (12.75) and A-57698 (7.78), the invoice prices. Accepted minus billed covers the invoice: A-02396 24-20=4 for 4, A-16050 50-0=50 for 50, A-57698 50-25=25 for 25. Both receipts GR-0008 and GR-0011 are dated 2026-11-21, the invoice delivery date. The stated BC-2026-08007 does not exist; it is one character away from BC-2026-0807. No other open order has headroom on A-57698, so no other set fits.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22842711"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-08007"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0836"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0831"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0825"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0813"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0807"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0806"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-0807"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.002619205",
+ "latency_seconds": 13.76,
+ "error": null
+}

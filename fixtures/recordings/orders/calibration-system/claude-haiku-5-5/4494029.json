@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "70c258645cd0068c14df7fecb3e6efc301062b297b80a89246927f77ac216903",
+ "answer": "{\"orders\": [\"2026/BC/6272\", \"2026/BC/6247\", \"2026/BC/6276\"], \"evidence\": [\"2026/BC/6272 is the stated order and is open. Its ER-29484 (240 accepted, 0 billed) covers the 240 salières. Its ER-25647 at 4.21 (accepted 96, billed 38) leaves 58 for the 58-unit line, and receipts BL658101 are dated 2026-06-08.\", \"2026/BC/6247 is open. Its ER-76291 at 6.23 has 120 accepted on BL123173 dated 2026-06-08 with 0 billed, covering the 120 rillettes. Its ER-25647 at 4.01 has 48 accepted on the same receipt with 0 billed, covering the 48 tapenades at 4.01.\", \"2026/BC/6276 is open. Its ER-25693 at 14.51 has 4 accepted on BL865093 dated 2026-06-08 (10 accepted in total, 6 billed), covering the 4 câpres. Its ER-81226 at 27.28 has 10 accepted on the same receipt (35 accepted, 25 billed), covering the 10 kg of jambon. Its ER-25647 at 4.21 is fully billed, so it adds nothing to the invoice.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24494029"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6272"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6285"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6281"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6276"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6267"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6256"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6251"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6247"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6236"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6235"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.003228595",
+ "latency_seconds": 19.0,
+ "error": null
+}

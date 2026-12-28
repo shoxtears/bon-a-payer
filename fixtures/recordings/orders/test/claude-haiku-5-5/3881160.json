@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "427386096f975b1f9e51ec205fdfcac471d5b8284c65791858232c1c234cd65c",
+ "answer": "{\"orders\": [\"BC-2026-3092\"], \"evidence\": [\"Stated BC-2126-3092 does not exist; BC-2026-3092 is the one-character match. It is open for SUP-23881160 and has A-28020 (120 at 33.00) and A-27445 (100 at 4.29), matching the invoice prices.\", \"Goods receipt GR-0014 dated 2026-07-08, the invoice delivery date, accepted exactly 96 of A-28020 and 97.200 of A-27445, which are the invoiced quantities. Nothing is billed yet on those two articles, so the capacity rule holds.\", \"No other open order has a receipt on 2026-07-08, and BC-2026-3093 has no remaining A-28020 capacity. This order alone covers the whole invoice.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23881160"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2126-3092"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3092"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3093"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3090"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3085"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3083"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3076"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3061"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3044"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.00212639",
+ "latency_seconds": 11.35,
+ "error": null
+}

@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "497e958c6a65fc0a893a416269d37d168ffcc45f16a1bd625443b34e4b070707",
+ "answer": "{\"orders\": [\"PO-2026-03586\"], \"evidence\": [\"PO-2026-03586: receipt BL036864 dated 2026-06-14 (invoice delivery date) accepts exactly the invoiced quantities: 088110 x10, 081359 x48.7, 080494 x72, 059341 x7 (059341 has 3 already billed; 3+7 ≤ 10 accepted). Unit prices 2.243, 1.22, 13.37, 25.852 match the order. This single order covers all four invoice articles.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27830910"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03619"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03613"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03606"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03603"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03599"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03592"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-03586"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.001403115",
+ "latency_seconds": 8.54,
+ "error": null
+}

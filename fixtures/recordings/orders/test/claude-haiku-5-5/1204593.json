@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "fa55db78551b34dabdd6102dd84013dd1a744e954098a6e59a1643427685435c",
+ "answer": "{\"orders\": [\"ACH26-02960\"], \"evidence\": [\"ACH26-02960 is the only order that can cover BS80334 (60 needed; only it has 60 accepted and unbilled). Its BS82464 (240 accepted, 0 billed) and BS17328 (100 accepted, 60 billed, 40 left) cover the invoice quantities. Unit prices 6.47, 1.14 and 2.64 match the order, and receipt GR-0008 of 2026-05-23 holds exactly 60 / 40 / 240, the invoice quantities.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21204593"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02978"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02975"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02963"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02960"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02956"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02950"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0019275450000000001",
+ "latency_seconds": 14.27,
+ "error": null
+}

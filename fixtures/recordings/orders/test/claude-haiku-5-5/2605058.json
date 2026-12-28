@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e9b01888c174a1193e856405268c121025c2262ad2d3b66d191ac61b268dcda0",
+ "answer": "```json\n{\"orders\": [\"2026/BC/1760\", \"2026/BC/1773\"], \"evidence\": [\"2026/BC/1760: only open order with 10 kg CL-14900 unbilled capacity (10 accepted, 0 billed) at the invoice price 24.23; also 120 CL-65044 accepted and unbilled at the invoice price 5.64.\", \"2026/BC/1773: 120 CL-65044 accepted and unbilled at the invoice price 5.92, and 36 CL-04035 accepted and unbilled at the invoice price 6.07; the 240 CL-65044 units need this order because no other order has enough remaining capacity.\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22605058"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1814"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1811"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1801"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1796"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1789"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1783"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1773"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1764"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1760"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.002775765",
+ "latency_seconds": 18.28,
+ "error": null
+}

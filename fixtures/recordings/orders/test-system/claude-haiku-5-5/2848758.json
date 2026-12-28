@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "3af81de13b0dea7cfab847330cb97f7d45aebf607516aaff72fb96fe06cdc0ca",
+ "answer": "{\"orders\": [\"PO-2026-02195\"], \"evidence\": [\"Stated number PO-2026-O2195 does not exist; PO-2026-02195 differs by one character (O for 0) and is an open order of SUP-22848758. Its receipt BL276659 is dated 2026-07-24, the invoice delivery date, and accepts exactly the invoiced quantities for all six articles (XC78103 40, XC76183 12, XC69896 240, XC87910 36, XC95182 24, XC94701 192). Nothing is billed against those articles on this order, and all six unit prices match the order.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22848758"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-O2195"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02195"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02198"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02188"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02179"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02161"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02148"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02143"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.00212651",
+ "latency_seconds": 11.57,
+ "error": null
+}

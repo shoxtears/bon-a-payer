@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e29cce667f407148cf0f28397a22255886ad458e502bb87b91195e6169259157",
+ "answer": "{\"orders\": [\"MV-004946\"], \"evidence\": [\"MV-040946 does not exist; MV-004946 is the closest match (two characters differ). Its five lines cover all invoice articles at the same unit prices (77.563 at 28.42, 27.224 at 2.16, 57.209 at 10.58, 82.989 at 4.36, 69.175 at 10.71). Accepted quantities cover the invoice: 60/60, 24/24, 50/50, 20/20, and 8 + 28 billed = 36 accepted for 69.175. Receipt GR-0007 of 2026-10-21 matches the quantities.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25911243"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-040946"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004964"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004956"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004951"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004950"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004946"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004941"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.001620505",
+ "latency_seconds": 9.34,
+ "error": null
+}

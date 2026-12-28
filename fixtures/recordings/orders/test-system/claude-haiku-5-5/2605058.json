@@ -1,0 +1,67 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e9b01888c174a1193e856405268c121025c2262ad2d3b66d191ac61b268dcda0",
+ "answer": "```json\n{\"orders\": [\"2026/BC/1760\", \"2026/BC/1773\"], \"evidence\": [\"2026/BC/1760: open order of SUP-22605058 with CL-14900 at 24.23 and CL-65044 at 5.64 (both match the invoice prices). Accepted 10 pistachios (BL466222) and 120 thon, nothing billed yet. Also 36 soupe accepted.\", \"2026/BC/1773: open order with CL-65044 at 5.92 and CL-04035 at 6.07 (both match the invoice prices). Accepted 120 thon and 36 soupe (BL048545), nothing billed yet. Covers the second thon line and the soupe line.\"], \"confidence\": 0.8, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22605058"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22605058",
+    "article": "CL-65044"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1814"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1811"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1801"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1789"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1773"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1764"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1760"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.00233601",
+ "latency_seconds": 14.34,
+ "error": null
+}

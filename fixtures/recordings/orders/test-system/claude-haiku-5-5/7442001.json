@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e25715e27e3695370dc6ef48c4d1c3880caefaa2e83e996d2ae96e3b09907983",
+ "answer": "{\"orders\": [\"CMD/2026/0993\", \"CMD/2026/1009\"], \"evidence\": [\"CMD/2026/0993: receipt BL835971 dated 2026-12-04 accepts exactly the invoiced 38 Assiette (AH47337), 240 Moule à cake (AH07937) and 11.796 Farine (AH52738). Unit prices 3.58, 6.24 and 1.39 match the order.\", \"CMD/2026/1009: receipt BL477527 dated 2026-12-04 accepts exactly the invoiced 7.5 Huile de noix (AH48506), 4 Herbes de Provence (AH10217) and 100 Sucre roux (AH69078). Unit prices 16.2242, 20.66 and 2.73 match the order.\", \"Together the two orders cover all six invoiced articles. Remaining quantities after billing are sufficient, and the line nets sum to the invoice total of 2127.36.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27442001"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1023"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1015"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1009"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1004"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0993"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0987"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0985"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0979"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0975"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.002953405",
+ "latency_seconds": 17.92,
+ "error": null
+}

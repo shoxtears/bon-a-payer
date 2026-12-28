@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "dd2b46c1c1b999dcd78b1cfda319d489172b0f2b9368cec89f6772b678da89ed",
+ "answer": "{\"orders\": [\"4500003671\", \"4500003675\", \"4500003681\"], \"evidence\": [\"4500003671: lines 92.491 x28, 59.737 x60, 78.262 x2 match receipt GR-0012 (2026-08-25, the invoice delivery date) exactly; unit prices match.\", \"4500003675: lines 10.414 x20, 59.737 x34.79, 52.546 x48 match receipt GR-0010 (2026-08-25) exactly; unit prices match.\", \"4500003681: the three unnumbered lines (59.737 x50, 78.262 x3, 52.546 x60) match receipt GR-0014 (2026-08-25) and its unbilled quantities; prices match. No other open order has room for 59.737 x50 at this price and date. Per-article totals stay within accepted quantities across the three orders: 59.737 199.79/199.79, 52.546 180/180, 78.262 20/20.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29122633"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003671"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003675"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003681"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003693"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003659"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003657"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0025837100000000003",
+ "latency_seconds": 15.57,
+ "error": null
+}

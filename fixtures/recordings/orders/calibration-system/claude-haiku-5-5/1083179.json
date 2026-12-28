@@ -1,0 +1,92 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "16198244ef72cf81b83bc1115646390b2da0530273ed4749b4ea34b1fe649779",
+ "answer": "{\"orders\": [\"BC26-2762\", \"BC26-2704\"], \"evidence\": [\"BC26-2762 (stated on the invoice, open): MS46114 78.72 kg, MS99767 40 kg and MS29162 20 kg accepted on GR-0019 (2026-08-24, invoice delivery date), nothing billed yet; prices match.\", \"BC26-2704 (open): MS29162 48.5 kg accepted on GR-0016 (2026-08-24) and MS45458 25 kg accepted on the same receipt, nothing billed; prices match. Together they cover MS29162 68.5 = invoice 48.5+20 and MS45458 25 exactly. No other open order has accepted MS29162 quantity, so this pair is the only fitting set.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21083179"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2762"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21083179",
+    "article": "MS29162"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21083179",
+    "article": "MS45458"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2704"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2748"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2717"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2744"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2715"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2708"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2707"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2731"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2712"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.00325421",
+ "latency_seconds": 13.98,
+ "error": null
+}

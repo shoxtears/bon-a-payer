@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1084977e59e588bca18a9eb40191df1d469d023d47c47b34aa6458af49ef1285",
+ "answer": "{\"orders\": [\"CMD/2026/0741\", \"CMD/2026/0703\"], \"evidence\": [\"CMD/2026/0741: GR-0012 received 2026-06-03 accepts exactly 24 A-28786 and 39 A-35180, matching the invoice quantities and prices (4.37 and 9.48); 0741 is the only order with enough spare accepted A-35180 (39), and it also covers A-28786 (24).\", \"CMD/2026/0703: GR-0011 received 2026-06-03 accepts exactly 16 A-34679 and 9 A-07467, matching the invoice quantities; A-34679 at 5.4462 matches the order price; 0703 is the only order with spare accepted A-34679 (52 accepted, 36 billed).\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23568282"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0741"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0736"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0734"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0729"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0722"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0712"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0706"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0703"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0696"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0694"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0741"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.0038905049999999994",
+ "latency_seconds": 17.78,
+ "error": null
+}

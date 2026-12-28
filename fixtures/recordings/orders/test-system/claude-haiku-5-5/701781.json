@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "62451785125faebf6c8a9f5ca1b09382cc7c3f00c3bf57dbfa7a62f411a6b20e",
+ "answer": "{\"orders\": [\"4500003302\"], \"evidence\": [\"4500003302 (open, same supplier) covers all six invoice lines at the order prices: pesto 192 (receipt GR-0015 accepted 192, none billed), glass 24 (GR-0015: 24), vinegar 48.6 L (GR-0015: 48.6), capers 9.86 kg (GR-0015: 9.86 remaining after GR-0013), plat 36 (GR-0015: 36), mug 48 (GR-0015: 48). GR-0013 and GR-0015 are dated 2026-09-06, the invoice delivery date. Pesto and glass need 192 and 24 units, which only this order has available, so no other order is required.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20701781"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003350"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003344"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003341"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003338"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003337"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003324"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003318"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003316"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003312"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003302"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003301"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003295"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.00380776",
+ "latency_seconds": 20.85,
+ "error": null
+}

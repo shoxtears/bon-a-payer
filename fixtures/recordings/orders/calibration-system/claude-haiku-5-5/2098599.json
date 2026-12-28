@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "252babd5ca4b8f2b117061ba82f5946b072f079cc42d88564b5e1fb96647fe7f",
+ "answer": "{\"orders\": [\"MV-007273\"], \"evidence\": [\"MV-007273: goods receipt GR-0011 dated 2026-10-04 (the invoice delivery date) accepts exactly the invoiced quantities for 19561 (168), 31708 (39.880), 34800 (34), 65677 (22), 73958 (5), 67517 (14) and 10202 (4). All seven unit prices match this order, and the remaining accepted quantity covers every invoiced article.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22098599"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007300"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007295"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007289"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007285"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007279"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007273"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007265"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007263"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0024310350000000002",
+ "latency_seconds": 13.76,
+ "error": null
+}

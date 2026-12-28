@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ac106a5e02172cddf4e9a21ec3f7f5b599784c790f365758f44af3ee92106e86",
+ "answer": "{\"orders\": [\"CMD/2026/7189\", \"CMD/2026/7196\", \"CMD/2026/7204\", \"CMD/2026/7232\"], \"evidence\": [\"CMD/2026/7189: MF83868 15 kg at 11.46 and MF63792 25 m at 0.91 match goods receipt GR-0018 dated 2026-07-17. MF83868 accepted 25, billed 10 before, so 15 more fits.\", \"CMD/2026/7196: MF83868 12.5 kg at 11.46 and MF07980 24 pc at 1.03 match goods receipt GR-0015 dated 2026-07-17. MF83868 accepted 25, billed 12.5 before, so 12.5 more fits.\", \"CMD/2026/7204: MF38939 30 m at 17.15 and MF44610 72 pc at 14.37 match goods receipt GR-0016 dated 2026-07-17. MF38939 accepted 50, billed 20 before, so 30 more fits.\", \"CMD/2026/7232: MF83868 24.575 kg at 12.38, MF81249 24 pc at 3.68 and MF44610 36 pc at 15.38 match goods receipt GR-0017 dated 2026-07-17 with exactly these quantities. Nothing billed before.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28558372"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7239"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7232"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7227"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7220"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7215"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7208"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7204"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7203"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7202"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7196"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7189"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7183"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.00315803",
+ "latency_seconds": 16.65,
+ "error": null
+}

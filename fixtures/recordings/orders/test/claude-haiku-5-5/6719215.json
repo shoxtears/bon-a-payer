@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1b125c83b46a196c57583d17d62cbbbdb2c5c0f7f80b44256d48b1a7290a2068",
+ "answer": "{\"orders\": [\"MV-003901\", \"MV-003934\"], \"evidence\": [\"MV-003901: receipt BL308094 dated 2026-12-05 matches the invoice delivery note and date; lines PT/62/962 (96 at 6.06) and PT/70/294 (14 at 14.45) match the invoice prices; accepted 96 and 14 with nothing billed yet, so the invoice quantities fit.\", \"MV-003934: receipt BL666282 dated 2026-12-05 holds PT/21/058 39.600 and PT/93/209 2.000 accepted, matching the invoice quantities and prices (4.71 and 31.95); pepper accepted 10, billed 8, so 8+2 fits; no rice billed yet.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26719215"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003937"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003934"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003931"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003929"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003918"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003913"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003906"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003905"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003901"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003895"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003888"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-003881"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.00278497",
+ "latency_seconds": 12.65,
+ "error": null
+}

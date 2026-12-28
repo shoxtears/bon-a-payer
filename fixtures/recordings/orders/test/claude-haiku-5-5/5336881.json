@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6b3334a00d97d8e57ae6c6c4a1c166c649fd5279a8ae28000da11e89ba8956e2",
+ "answer": "{\"orders\": [\"MV-001708\", \"MV-001701\"], \"evidence\": [\"MV-001708: the stated MV-0017O8 does not exist and differs by one character. Lines PE97840 (16 at 3.09) and PE34438 (25 at 3.26) match the order prices. Goods receipt GR-0012 of 2026-08-04 has exactly 16 and 25. PE34438 is only accepted on this order, and PE69506 needs its remaining capacity.\", \"MV-001701: lines PE85337 (7.5 at 9.96), PE69506 (10 at 13.67) and PE01258 (24 at 10.22) match the order prices. Goods receipt GR-0009 of 2026-08-04 has exactly 7.5, 10 and 24. Remaining accepted capacity covers the invoiced quantities.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25336881"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-0017O8"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001740"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001721"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001719"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001708"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001701"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001698"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.002853405",
+ "latency_seconds": 16.45,
+ "error": null
+}

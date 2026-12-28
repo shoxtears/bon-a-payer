@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "138d1815bf378891751a1837c441b048f40bad411910667cba2d402b0d73f75c",
+ "answer": "{\"orders\": [\"4500001087\", \"4500001059\"], \"evidence\": [\"4500001087 is the stated order and is open. Its lines cover 1.500 (20 m) and 66.193 (50 kg), both fully accepted and unbilled, and 57.821 (18 accepted, 0 billed). It has no line for 46.051 or 29.076, so it is not sufficient alone.\", \"4500001059 is open, with unit prices matching the invoice (46.051 at 5.70, 29.076 at 5.53, 57.821 at 0.93). Accepted and unbilled quantities cover 46.051 (240 accepted, 0 billed), 29.076 (60 accepted, 0 billed) and 57.821 (36 accepted, 0 billed). It also covers 1.500 (40 accepted, 32 billed), which does not reach the 20 m needed. Together with 4500001087 every invoice line is covered within accepted quantities, and neither order can be removed without breaking a rule.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29805729"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001087"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001106"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001099"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001092"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001088"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001084"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001079"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001072"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001059"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001054"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.003292855",
+ "latency_seconds": 19.43,
+ "error": null
+}

@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "fa5f7288cd5c5f46fde48afdff3ff93c6b241b6e50940af4dc25970ac13316ef",
+ "answer": "```json\n{\"orders\": [\"2026/BC/0294\", \"2026/BC/0281\", \"2026/BC/0305\", \"2026/BC/0271\"], \"evidence\": [\"2026/BC/0294: lines 2044-CM 192, 19278-CM 14 and 27468-CM 58 match the invoice. Receipt BL507579 is dated 2026-06-01 and carries the invoice's delivery note number.\", \"2026/BC/0281: lines 33095-CM 24, 38012-CM 96 and 50469-CM 3.2 match the invoice. Remaining accepted quantities cover them exactly, and the prices match.\", \"2026/BC/0305: lines 29264-CM 24, 61927-CM 10 and 33095-CM 80 match the invoice. Receipts are dated 2026-06-01 and the prices match.\", \"2026/BC/0271: the only open order with accepted 29264-CM left (12, receipt BL506084 of 2026-06-01). It also has 55567-CM 2.400 accepted and unbilled, on the same receipt, at the invoice price 3.85. Needed for the two lines without an order number.\"], \"confidence\": 0.8, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20104591"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0294"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0281"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0305"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0287"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0271"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0276"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0274"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0273"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0251"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.005312025",
+ "latency_seconds": 31.69,
+ "error": null
+}

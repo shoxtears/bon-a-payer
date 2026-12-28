@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1478a1cc1950e6e4bcf88c6c5928a2db51f4b21fbf61562d4fe374cc37477d24",
+ "answer": "{\"orders\": [\"BC-2026-2256\"], \"evidence\": [\"BC-2026-2256 (open, same supplier) covers all six invoice lines at the order prices: A-16141 120 (5.69), A-74881 76 (1.44), A-48028 40 (10.01), A-19879 2 (25.66), A-68340 97 (22.74), A-89129 36 (3.76). Remaining accepted quantities on this order are exactly these amounts, and receipt GR-0012 (2026-06-23) matches the invoice quantities line by line. Invoice total 3585.10 equals the sum of these lines. Other orders sharing articles (e.g. BC-2026-2261, BC-2026-2284) would add quantities or prices that are not needed.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26691656"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2298"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2295"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2290"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2284"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2274"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2261"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2256"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2248"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2245"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-2243"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.0032637249999999994",
+ "latency_seconds": 20.01,
+ "error": null
+}

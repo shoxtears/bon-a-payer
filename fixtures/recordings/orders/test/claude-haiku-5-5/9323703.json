@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "8d9d1aa3cc12c6fefa9e454cd782859b345da2096c3d14203c48ac909122a056",
+ "answer": "{\"orders\": [\"CMD/2026/3884\"], \"evidence\": [\"CMD/2026/3884 has receipt BL487761 dated 2026-10-12, matching the invoice's delivery note and date. All six invoice lines match its quantities and prices, and the remaining quantities fit within accepted amounts (e.g. REF74477: 21 billed + 15 invoiced = 36 accepted).\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29323703"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3923"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3918"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3914"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3904"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3893"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3884"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.00166305",
+ "latency_seconds": 10.59,
+ "error": null
+}

@@ -1,0 +1,91 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1c03324a22d64b0655700896e5792c629d7cfb642cb2bb2890b8047135715eee",
+ "answer": "{\"orders\": [], \"evidence\": [\"Invoice INV-002500 bills article MB78877 (Moutarde à l'ancienne 350 g, 36 units, 158.76). No open order of SUP-26499076 carries that article, so no set of orders can cover every billed article. Order 2026/BC/1646 matches the other six lines and the delivery note BL483294 of 2026-11-26, but it cannot be proposed alone because of MB78877.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° INV-002500 datée du 27/11/2026. Pourriez-vous nous indiquer le numéro de la commande correspondante ? Cette information nous permettra de traiter la facture rapidement.\\n\\nNous vous remercions par avance et restons à votre disposition.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26499076"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1686"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1679"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1672"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1666"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1664"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1661"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1658"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1652"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1650"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1647"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1646"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26499076",
+    "article": "MB78877"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.002291605",
+ "latency_seconds": 12.18,
+ "error": null
+}

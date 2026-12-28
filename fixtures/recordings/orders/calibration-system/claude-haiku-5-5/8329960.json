@@ -1,0 +1,108 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "c5c99cf1a9759e476f581662dc0c80e485f2ac6232867fe6407ffe44def1270a",
+ "answer": "{\"orders\": [\"MV-006404\", \"MV-006362\"], \"evidence\": [\"MV-006404 (the stated MV-0064404 does not exist; one extra digit, so this is the likely intended order): receipts GR-0014/GR-0015 of 2026-05-27 accept 18 couteaux 098797, 7+17 tire-bouchons 053811, 25 pois chiches 079677 unbilled. Invoice bills 18 + 21 + 5 of those; unit prices 1.87, 11.56 match.\", \"MV-006362: receipt GR-0013 of 2026-05-27 accepts 50 cornichons 008945 and 4 tire-bouchons 053811 (none billed yet), which covers the remaining 50 cornichons and the last 4 tire-bouchons; cornichons 3.72 and tire-bouchons 11.56 match. MV-006404 alone cannot cover the invoice (only 36 cornichons accepted, all billed; only 17 tire-bouchons left), so this order is required.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28329960"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-0064404"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006404"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006403"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006399"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006386"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006382"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006377"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006375"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006374"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006368"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006362"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006361"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006356"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006350"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006362"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 17,
+ "cost_usd": "0.00435166",
+ "latency_seconds": 20.01,
+ "error": null
+}

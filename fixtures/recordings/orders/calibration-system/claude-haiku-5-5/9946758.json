@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "140b506d25dc6ccde56287af73ad493736874862c6fc68670b996e3712cc9a1c",
+ "answer": "{\"orders\": [\"BC26-3464\", \"BC26-3473\", \"BC26-3475\", \"BC26-3477\"], \"evidence\": [\"BC26-3464: only open order with spare accepted 90625-BR (3 left, GR-0013 on 2026-10-28) and all 192 units of 77911-BR (GR-0013); prices 2.50 and 8.04 match.\", \"BC26-3473: 72 cocottes (7319-BR, GR-0009 on 2026-10-28) and 36 galettes (20550-BR); prices 116.70 and 2.68 match, and it is needed for the galettes.\", \"BC26-3475: 18 galettes (20550-BR) and 12 serviettes (97891-BR, GR-0012 on 2026-10-28); prices 2.68 and 9.04 match. The galettes can only be covered by this order and BC26-3473.\", \"BC26-3477: 17 verres (4198-BR, GR-0010 on 2026-10-28) and 28 cocottes (7319-BR, GR-0010 on 2026-10-28); prices 2.65 and 116.70 match. It is the only order with spare accepted 4198-BR.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29946758"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3480"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3477"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3476"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3475"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3473"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3464"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3461"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0028775849999999998",
+ "latency_seconds": 17.33,
+ "error": null
+}

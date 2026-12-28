@@ -1,0 +1,36 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "791042f42690f7998c439944e8f9bbdb14673b5c9599b829019177ef607da8bc",
+ "answer": "{\"orders\": [\"CMD/2026/7329\"], \"evidence\": [\"CMD/2026/7329 (open, same supplier) holds all four invoiced articles at the invoice unit prices (1.99, 8.66, 5.49, 5.85). Its receipt BL792695 of 2026-09-23, the invoice delivery date, matches the invoiced quantities exactly (192, 20, 120, 5). Billed quantities stay within accepted quantities on this order alone.\", \"The stated CMD/2024/7329 does not exist; CMD/2026/7329 is the closest match. CMD/2026/7341 also has some of these articles but has no receipts for cornichons or gelée and its receipt is dated 2026-06-03, so it is not part of the set.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20866187"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2024/7329"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7329"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/7341"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 5,
+ "cost_usd": "0.0025786050000000003",
+ "latency_seconds": 20.62,
+ "error": null
+}

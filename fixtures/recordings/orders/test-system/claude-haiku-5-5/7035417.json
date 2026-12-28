@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "bb17b06cc6724f46af3e8b58c5f94704d494160e812482236cb2270e551fdeb7",
+ "answer": "{\"orders\": [\"4500003342\", \"4500003328\"], \"evidence\": [\"4500003342 is the stated order and is open. Its goods receipt GR-0011 is dated 2026-12-09, the invoice delivery date, and its accepted quantities match the invoice for 80.273 (60) and 35.612 (47, with 28 already billed, so 75 accepted in total). Its unit prices 2.45 and 2.37 match the invoice.\", \"4500003328 is open and holds the 33.643, 54.903 and 24.464 lines. Its goods receipt GR-0013 is dated 2026-12-09 and accepts exactly 39.240 kg of 33.643, 36 of 54.903 and 96 of 24.464. Its prices 47.95, 1.99 and 4.32 match the invoice. Together with 4500003342 the quantities fit: 33.643 has 20 billed on 3342 plus 39.240 invoiced against 59.240 accepted; 54.903 has 16 + 36 against 57 accepted.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27035417"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003342"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003369"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003363"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003357"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003328"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003325"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0024964949999999996",
+ "latency_seconds": 17.42,
+ "error": null
+}

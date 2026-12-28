@@ -1,0 +1,96 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d3ded14277ca8a2c7556fad04888e0dba5a6aee6ba7e1d587b6b37fcfb2f74f1",
+ "answer": "{\"orders\": [\"4500007948\", \"4500007930\"], \"evidence\": [\"4500007948 (stated as 4050007948, which does not exist; a two-character typo): lines REF62721 qty 29 at 8.78 and REF63284 qty 50 at 3.57 match the 2026-10-24 receipt GR-0014 (29 and 50). Accepted REF62721 is 36 with 7 already billed, so 29 fits exactly; REF63284 has 50 accepted, none billed.\", \"4500007930 (stated as 4500007390, which does not exist): lines REF80446 qty 9 at 3.08 and REF42789 qty 48 at 3.90 match the 2026-10-24 receipt GR-0015 (9 and 48) and the order prices. Nothing billed yet on these two articles.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20285697"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4050007948"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007390"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007948"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007937"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007934"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007930"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007928"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007924"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007921"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007914"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007910"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007907"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007900"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 15,
+ "cost_usd": "0.003371805",
+ "latency_seconds": 16.68,
+ "error": null
+}

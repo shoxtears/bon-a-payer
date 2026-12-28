@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "9aa168fe30d71df0766d2b305bf954561c120ef21da7f93780faa38f8d3a9ab8",
+ "answer": "The invoice matches MV-007928. The stated number MV-0079228 does not exist, but it is one inserted digit away from MV-007928, which is open for this supplier and carries all three invoice articles.\n\n```json\n{\"orders\": [\"MV-007928\"], \"evidence\": [\"MV-007928 is open for SUP-22847255 and has all three invoice articles at the invoice unit prices (KH-99298 13.49, KH-32906 1.20, KH-91995 11.60). Goods receipt BL889520 is dated 2026-09-03, the invoice delivery date, and accepts 32 KH-99298, 19.48 KH-32906 and 20 KH-91995, exactly the invoiced quantities. KH-99298 has 80 accepted, 48 already billed, so 32 remain; the other two articles have nothing billed yet.\"], \"confidence\": 0.9, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22847255"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-0079228"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007931"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007914"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007908"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007900"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007896"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007928"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.003139055",
+ "latency_seconds": 19.48,
+ "error": null
+}

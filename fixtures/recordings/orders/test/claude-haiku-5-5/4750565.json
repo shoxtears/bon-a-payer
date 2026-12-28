@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "8ed1bdff76249da51cf684ea1efec7c1825c70c9ad68d71d3c5e508728820438",
+ "answer": "```json\n{\"orders\": [\"CMD/2026/1039\"], \"evidence\": [\"CMD/2026/1039 has receipt BL894646 dated 2026-06-24, the invoice's delivery note and date. Its accepted quantities match the invoice lines: AK-22330 68.950, AK-44085 10, AK-64354 39. Billed-plus-invoice stays within accepted: AK-22330 30+68.95=98.95 of 98.95 accepted, AK-64354 9+39=48 of 48, AK-44085 10 of 10. Unit prices 7.04, 4.10 and 5.61 match the order.\"], \"confidence\": 0.8, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24750565"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1039"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1034"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1021"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1019"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1014"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/1007"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0017017150000000001",
+ "latency_seconds": 10.98,
+ "error": null
+}

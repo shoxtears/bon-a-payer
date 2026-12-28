@@ -1,0 +1,30 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e76cf807d7cfdc22056d3080c22735134746f5117b5cb78508fbf28ebba3f79a",
+ "answer": "{\"orders\": [\"MV-004000\"], \"evidence\": [\"Stated MV-040000 does not exist; MV-004000 is the closest open order of this supplier. Its receipt BL295143 accepted exactly 7 x 41.767, 49.550 x 33.396 and 12 x 84.479, matching the invoice. Unit prices 5.73, 28.53 and 15.53 match the order. Already billed 41.767 (96) plus 7 equals the 103 accepted, and nothing is billed yet for 33.396 or 84.479.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25877805"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-040000"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004000"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 4,
+ "cost_usd": "0.001233975",
+ "latency_seconds": 10.1,
+ "error": null
+}

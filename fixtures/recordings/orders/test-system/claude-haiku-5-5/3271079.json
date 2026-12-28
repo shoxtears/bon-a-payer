@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "67594f40b67a36edb1c48fe8ca35c57398bf84e6ca142efbf9916c76f53c8149",
+ "answer": "{\"orders\": [], \"evidence\": [\"BC26-656 does not exist; no set satisfies the rules: 50530-MM (10 billed) has no accepted headroom on any open order (only BC26-6534 has a receipt, 24 accepted and 24 already billed), while 38269-MM is only on BC26-6509 and BC26-6533 (40 accepted each, not billed).\"], \"confidence\": 0.1, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 2026-002458 datée du 01/06/2026. Pourriez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23271079"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-656"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6544"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6534"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6533"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6519"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6509"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-656"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00218848",
+ "latency_seconds": 14.35,
+ "error": null
+}

@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "dd2b46c1c1b999dcd78b1cfda319d489172b0f2b9368cec89f6772b678da89ed",
+ "answer": "```json\n{\"orders\": [\"4500003671\", \"4500003675\", \"4500003681\"], \"evidence\": [\"4500003671: stated on invoice. Lines 92.491 (28), 59.737 (60) and 78.262 (2) fit the accepted quantities after billed amounts. GR-0012 is dated 2026-08-25, the delivery date. Unit prices match.\", \"4500003675: stated on invoice. Lines 10.414 (20), 59.737 (34.79) and 52.546 (48) fit the accepted quantities. GR-0010 is dated 2026-08-25. Unit prices match.\", \"4500003681: no order number on lines 59.737 (50 kg), 78.262 (3 L) and 52.546 (60 pc). Only this order has room for all three: accepted 50, 3 and 60 with nothing billed yet. GR-0014 is dated 2026-08-25. Unit prices match.\"], \"confidence\": 0.8, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29122633"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003671"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003675"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003693"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003681"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003659"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003657"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0024720849999999997",
+ "latency_seconds": 16.21,
+ "error": null
+}

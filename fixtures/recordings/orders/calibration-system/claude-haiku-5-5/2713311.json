@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e8d911ee03905063897c5f43b6c139ca823a712fcf41542e22123094ed756791",
+ "answer": "{\"orders\": [\"MV-001840\"], \"evidence\": [\"MV-001840 (open, supplier SUP-22713311, ordered 2026-08-17) is the only candidate with all three invoiced articles at the invoice unit prices (48.382 at 5.01, 52.284 at 20.24, 32.594 at 4.08). Accepted quantities cover the invoice: 48.382 accepted 60, billed 0, invoiced 60; 52.284 accepted 50, billed 0, invoiced 50; 32.594 accepted 24 (5 on BL376781 + 19 on BL359645), billed 19, invoiced 5. The stated MV-00184 does not exist and is one character short of MV-001840. MV-001841 has the same prices but no receipt for 48.382 or 52.284, so it cannot cover the invoice.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22713311"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-00184"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001849"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001830"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001848"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001852"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001840"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001841"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0018438499999999997",
+ "latency_seconds": 10.91,
+ "error": null
+}

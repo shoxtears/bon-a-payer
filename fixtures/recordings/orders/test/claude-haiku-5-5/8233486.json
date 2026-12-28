@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "c5d68a309737fb9c6833038d33f4dc0d37518d9a4fc1c17af208822450f25af2",
+ "answer": "{\"orders\": [\"2026/BC/0158\", \"2026/BC/0181\", \"2026/BC/0186\", \"2026/BC/0190\"], \"evidence\": [\"2026/BC/0158: stated 2026/BC/0758 does not exist (one-digit typo). Invoice bills 2.511 x48 and 30.355 x68 here; accepted 60 minus billed 12 leaves 48, and accepted 96 minus billed 28 leaves 68. Receipt BL539082 (48 and 68) matches those quantities.\", \"2026/BC/0181: needed for the two lines with no order number, 30.355 x96 and 72.415 x96. Accepted 96 for each, nothing billed yet. No other open order has room for 30.355 x96.\", \"2026/BC/0186: bills 35.622 x12 (accepted 20, billed 8, leaves 12), 72.415 x48 (accepted 96, billed 48, leaves 48), 50.547 x12 (accepted 22, billed 10, leaves 12). Unit prices match the order.\", \"2026/BC/0190: bills 72.415 x96, 50.547 x50, 30.067 x120. Receipt BL143933 accepted exactly these quantities, nothing billed before, and unit prices match.\"], \"confidence\": 0.7, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28233486"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0758"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0186"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0190"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0188"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0181"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0176"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0158"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0162"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.004566829999999999",
+ "latency_seconds": 27.76,
+ "error": null
+}

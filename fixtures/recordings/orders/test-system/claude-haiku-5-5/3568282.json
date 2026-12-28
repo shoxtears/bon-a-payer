@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "1084977e59e588bca18a9eb40191df1d469d023d47c47b34aa6458af49ef1285",
+ "answer": "{\"orders\": [\"CMD/2026/0741\", \"CMD/2026/0703\"], \"evidence\": [\"CMD/2026/0741: GR-0012 received 2026-06-03 (the invoice delivery date) accepts exactly 24 A-28786 and 39 A-35180, matching the invoice. Its A-35180 price is 9.48, as on the invoice. Billed 153 + 39 = 192 = accepted 192.\", \"CMD/2026/0703: GR-0011 received 2026-06-03 accepts exactly 16 A-34679 and 9 A-07467, matching the invoice. Its A-34679 price is 5.4462, as on the invoice. A-34679: 36 billed + 16 = 52 = accepted 52. A-07467: 3 billed + 9 = 12 = accepted 12.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23568282"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0741"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0736"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0734"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0729"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0722"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0712"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0706"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0703"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0696"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/0694"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.002554795",
+ "latency_seconds": 10.99,
+ "error": null
+}

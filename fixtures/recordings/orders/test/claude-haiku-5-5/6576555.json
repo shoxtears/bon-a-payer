@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "3af32dec3b1b131ab066c59fba888e0105cc4882ce512e64925e5727b4fc828b",
+ "answer": "The invoice's delivery note BL975120 is a receipt on order 4500006176, and that order covers both invoice lines at the order prices. The stated number 450006176 is 4500006176 with one digit missing.\n\n```json\n{\"orders\": [\"4500006176\"], \"evidence\": [\"Stated 450006176 does not exist; 4500006176 is the open order of this supplier that differs by one digit. Its goods receipt BL975120 matches the invoice delivery note, and it has nothing billed yet. LD/32/516: 8 billed vs 8 accepted; LD/12/121: 24 billed vs 24 accepted; unit prices 1.53 and 1.14 match the order.\"], \"confidence\": 0.9, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26576555"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "450006176"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006176"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006177"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006184"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006203"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006206"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006222"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006224"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0017833150000000002",
+ "latency_seconds": 7.98,
+ "error": null
+}

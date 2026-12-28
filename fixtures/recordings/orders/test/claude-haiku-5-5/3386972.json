@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "416d0d75aa42c7b301f4c18af8f51bb270b37eda9dcf822d4aab02ec103ae6e2",
+ "answer": "{\"orders\": [\"CMD/2026/3897\"], \"evidence\": [\"CMD/2026/3897 (open, 2026-01-19) is the only order that holds receipts for all seven invoiced articles. Its remaining accepted-minus-billed quantities cover the invoice exactly: TN43322 80/80, TN14060 24/24, TN65343 50/50, TN82197 14/14, TN41949 11/11, TN49272 18/18, TN27872 7/7. Every invoice unit price matches its order price, and the GR-0008 receipt of 2026-05-25 matches the invoiced quantities. The stated CMD/2026/3891 does not exist and is one character off from 3897.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23386972"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3891"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3923"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3914"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3912"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3902"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3897"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/3896"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.002500305",
+ "latency_seconds": 14.1,
+ "error": null
+}

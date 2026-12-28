@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b5538a0ae0fa1ac868a55dcf75f061da9653e52951121f381faa0bcc6bb30526",
+ "answer": "{\"orders\": [\"MV-007744\", \"MV-007745\"], \"evidence\": [\"MV-007744: receipt GR-0013 of 2026-10-04 accepts 24.875 nectar de poire (003135) and 2 planches (052867), matching the invoice quantity and delivery date; the remaining planche quantity from GR-0014 (7 accepted, 7 billed) is also on this order, and the 052867 availability here is 2 units.\", \"MV-007745: receipt GR-0016 of 2026-10-04 accepts 120 sardines (080871) and 8 planches (052867), matching the invoice quantities and delivery date; these are the only unbilled sardine quantities on any open order of this supplier.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29437207"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007747"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007745"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007744"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007739"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007734"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007721"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007718"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007716"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007710"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007709"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007745"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.003269495",
+ "latency_seconds": 13.71,
+ "error": null
+}

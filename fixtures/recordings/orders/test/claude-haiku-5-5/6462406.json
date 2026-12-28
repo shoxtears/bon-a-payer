@@ -1,0 +1,120 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "da0cff8baeaa52868214e019e57235226eb5c1e5bddebc67ff3677fb37655143",
+ "answer": "{\"orders\": [\"PO-2026-04636\", \"PO-2026-04656\", \"PO-2026-04675\"], \"evidence\": [\"PO-2026-04636: stated on the invoice and exists. Billed AL-95170 36, AL-94073 100, AL-16436 40 and AL-91414 39.48 are covered by its receipt BL688104 (36, 100, 40) and by the 39.48 vinegar not yet billed on it. Its prices (19.12, 1.06, 17.21, 1.85) match the invoice.\", \"PO-2026-04656: stated on the invoice and exists. Receipts BL105229 and BL667217 cover AL-91414 39.48 and AL-76059 9 and 24, and its prices (12.66, 1.85) match the invoice.\", \"PO-2026-04675: stated PO-2026-04676 does not exist; this is the one-character match. It holds receipts for AL-27889 96 and AL-76059 24, and its Gelée de coing price 5.99 matches the invoice line. AL-94073 50 and AL-16436 40 are billed on it. Set-wide quantity checks pass for all six articles.\"], \"confidence\": 0.75, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26462406"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04636"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04676"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04656"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04675"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04669"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04662"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04655"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04650"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04646"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04633"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04627"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04623"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04621"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04616"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04612"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04610"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04675"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 19,
+ "cost_usd": "0.005797305",
+ "latency_seconds": 29.53,
+ "error": null
+}

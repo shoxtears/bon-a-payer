@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b1f4063a0c63d65fb9716f95a8f0c2dee9b682d76eebc5b96afa728aa72e64d7",
+ "answer": "{\"orders\": [\"2026/BC/6243\"], \"evidence\": [\"Stated number 20266/BC/6243 does not exist. 2026/BC/6243 (open, same supplier) is the closest match. It holds HM-06005 at 0.95 and HM-52917 at 25.44, the invoice prices. Receipt BL364046 dated 2026-09-08 accepted 15 HM-06005 and 30 HM-52917, which covers the invoiced 15 and 30 with nothing billed on those lines yet. The other receipt on the order (BL748067) is also dated 2026-09-08, and it accepts 30 HM-52917 more, so HM-52917 has 60 accepted against 30 billed plus 30 invoiced. Every other order sharing HM-06005 or HM-52917 (2026/BC/6246, 6244, 6262, 6267, 6259, 6274, 6275, 6216) fails on remaining accepted quantity or has no receipt for HM-52917.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28888839"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "20266/BC/6243"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6243"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6246"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6275"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6274"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6267"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6262"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6259"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6244"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/6216"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.002606355",
+ "latency_seconds": 11.09,
+ "error": null
+}

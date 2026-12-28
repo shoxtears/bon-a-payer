@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ea5d0ffe333056349a55ed56e3190bfe0337aab5187493dd39673b7abaafc6bb",
+ "answer": "{\"orders\": [\"ACH26-02376\"], \"evidence\": [\"ACH26-02376 is the only open order of this supplier with both articles at the invoice prices (45558-SP at 17.88, 93253-SP at 4.23). Remaining accepted quantity covers the invoice: 45558-SP has 36 accepted (GR-0014 11, GR-0009 25) with 25 billed, leaving 11 for the invoiced 11; 93253-SP has 25 accepted (GR-0014) with none billed, covering the invoiced 25. GR-0014 (2026-08-02) is the closest receipt to the invoice date.\"], \"confidence\": 0.75, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27983548"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02397"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02388"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02377"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02376"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02373"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02372"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02368"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02363"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02351"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.002821385",
+ "latency_seconds": 15.17,
+ "error": null
+}

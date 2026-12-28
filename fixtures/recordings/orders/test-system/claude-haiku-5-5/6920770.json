@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "454816eb2967fba95f9d0984e6cf50b1a73d37509d896f9df86f830a5dc08d1b",
+ "answer": "{\"orders\": [\"4500006404\"], \"evidence\": [\"Stated 450006404 does not exist; 4500006404 is one character away and is an open order of SUP-26920770. Its lines carry all three invoice articles at the invoice prices (REF53662 8.19/kg, REF71019 10.01, REF30238 25.73). Receipt BL180970 (2026-11-26) accepted exactly 7.832 kg, 120 and 24, equal to the billed quantities. Remaining capacity: REF53662 19.832 accepted minus 12 billed leaves 7.832; the other two have nothing billed yet. The invoice total 1882.86 matches the sum of its lines.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26920770"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "450006404"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006404"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006400"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006385"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006384"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006378"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006377"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006374"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006369"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006362"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006356"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.00245495",
+ "latency_seconds": 14.6,
+ "error": null
+}

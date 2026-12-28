@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "b97c1791d39822a2afb8f62631df2c6d9b1f694bc984133dcd1cfd07b83c6121",
+ "answer": "{\"orders\": [\"ACH26-07931\", \"ACH26-07959\", \"ACH26-07939\"], \"evidence\": [\"ACH26-07931: only order with accepted flocons (CT-25870, 12.5 received 2026-11-04 on BL487394, price 1.82 matches). Also supplies 40 semoule (CT-99921) at 2.31 on the same delivery, giving 60 with ACH26-07959's remaining 20.\", \"ACH26-07959: 20 semoule still unbilled (BL900582, 2026-11-04), and 14 jus (CT-55126) at 4.35 received 2026-11-04 on BL900582, matching the 14 L invoice line.\", \"ACH26-07939: only order with enough accepted pesto (CT-98987, 48 unbilled at 3.80) and 24 pince at 4.40 received 2026-11-04 on BL385056. Its 20 L jus at 4.10 covers the rest of the 34 L jus together with ACH26-07959. All article quantities fit their accepted amounts.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22630420"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07959"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07958"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07954"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07944"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07939"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-07931"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.0026047699999999997",
+ "latency_seconds": 17.57,
+ "error": null
+}

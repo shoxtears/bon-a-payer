@@ -1,0 +1,48 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e1022b8ad5e074a415d472af7ccbb98ed22d49ddeb3282c113e0564f57932ca7",
+ "answer": "{\"orders\": [\"MV-007756\"], \"evidence\": [\"Stated MV-007156 does not exist; MV-007756 differs by one digit and is an open order of SUP-28142472. All three invoice lines match it: PX-75164 at 3.53, PX-68445 at 3.72, PX-41135 at 6.38, the same as the order prices. Receipt BL170907 is dated 2026-12-06, the invoice delivery date, and its accepted quantities (10, 12, 24.700) equal the billed quantities. Remaining quantities are covered: PX-75164 has 50 accepted and 40 billed, so 10 more fits; the other two are unbilled. The invoice total of 237.53 equals the sum of its lines.\", \"MV-007774, MV-007734 and MV-007728 also share articles with the invoice, but their prices differ from the invoice and none has a receipt dated 2026-12-06, so they are excluded.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28142472"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007156"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007774"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007734"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007728"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-007756"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 7,
+ "cost_usd": "0.001646675",
+ "latency_seconds": 11.11,
+ "error": null
+}

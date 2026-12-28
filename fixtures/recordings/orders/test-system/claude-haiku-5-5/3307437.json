@@ -1,0 +1,43 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "508b3b89d4c35345ab9ee2a1d58b7788661c2ce790cd4d48aa1dd1ca38ccc202",
+ "answer": "{\"orders\": [], \"evidence\": [\"Stated order 2026/BC/1380 does not exist. The closest open order, 2026/BC/7380, covers six of the seven invoice articles within the receipt limits, but no open order of this supplier carries article A-76276 (Poivre noir, 25 units, 548.75), so no set of orders can cover the whole invoice.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° F2026/4424 datée du 20/09/2026. Pouvez-vous nous indiquer le numéro de bon de commande correspondant à cette facture ?\\n\\nMerci d'avance et bien cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23307437"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/1380"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7380"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/7400"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23307437",
+    "article": "A-76276"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 6,
+ "cost_usd": "0.0015967800000000001",
+ "latency_seconds": 11.22,
+ "error": null
+}

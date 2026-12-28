@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ea0733e6d211f570510ea25af9e3f64ac842e621174027ec8443438802f212a7",
+ "answer": "{\"orders\": [\"4500003188\"], \"evidence\": [\"Stated order 4500003189 does not exist; 4500003188 is one digit away. It is open, with this supplier, and carries both invoiced articles at the invoice prices (64376-VH at 21.93, 8891-VH at 25.70). Accepted minus billed leaves exactly 5 kg of 64376-VH (25 accepted, 20 billed) and 12.5 kg of 8891-VH (25 accepted, 12.5 billed), which matches the invoice. Receipt BL554493 of 2026-07-05 shows exactly 5 and 12.5, equal to the billed quantities.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003189"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28279991"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003188"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003235"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003210"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003198"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003171"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003206"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003170"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.00166371",
+ "latency_seconds": 9.83,
+ "error": null
+}

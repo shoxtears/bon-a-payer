@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d98015b33fa811ca41753f310c67da560d36f9bfb83b66bb841d6f6da4eab26f",
+ "answer": "{\"orders\": [\"2026/BC/3051\"], \"evidence\": [\"Stated 2066/BC/3051 does not exist; 2026/BC/3051 is the open order of this supplier that matches (one-character typo). Its four lines cover the invoice exactly: MC-91039 48 (accepted 96, billed 48, 48 free), MC-96217 96 (accepted 240, billed 144, 96 free), MC-55767 20 (accepted 20, billed 0), MC-04275 20 (accepted 20, billed 0). Unit prices match the order (6.31, 17.56, 26.70, 2.76). Invoice total 2577.84 equals the sum of the four lines. Receipts GR-0013 and GR-0014 are dated 2026-10-29, the day before the invoice date. The other open orders hold no remaining accepted quantity for MC-91039 and so cannot be part of the set.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23421919"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2066/BC/3051"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3051"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3056"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3053"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3038"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3026"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3021"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3074"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3069"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3066"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/3051"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.00267478",
+ "latency_seconds": 15.93,
+ "error": null
+}

@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7cf1af99a3b81f4a72dd2f70e51f6c8621e8c1aa1cfcc3744bc9d31ba4f0234d",
+ "answer": "{\"orders\": [\"4500006926\"], \"evidence\": [\"Order 4500006926 has exactly the invoiced lines: A-55019 at 9.89 and A-86807 at 24.35, 48 pieces each, so its net total of 1643.52 equals the invoice total. Goods receipt BL544071 accepted 48 of each, and nothing is billed yet, so the invoice fits. No other open order has room for both articles: the A-86807 capacity on the other orders is already used up, or the order has no A-86807 line.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22768854"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006933"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006926"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006923"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006918"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006913"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006910"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006905"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006886"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.00134912",
+ "latency_seconds": 7.64,
+ "error": null
+}

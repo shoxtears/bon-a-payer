@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d31a11d32e780c594658fab87dcbe944fb99f64c4d5158d9b4e4ab1694c8731c",
+ "answer": "{\"orders\": [], \"evidence\": [\"No set can be proven. BC26-2842 is the only order that fits RK-38399 (72 accepted, 0 billed, receipt GR-0014 on 2026-10-25) and RK-84507 (36 accepted, 0 billed). But its RK-24241 remainder is only 5 kg (15 accepted, 10 already billed), so the invoice's 15 kg needs at least one more order. Candidates BC26-2848, BC26-2834, BC26-2825 and BC26-2810 each have enough open kilograms at 8.82, and no clue (delivery date, delivery note, price) singles one out. The invoice also states no order number. Several sets fit, so no order is proposed.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 2026-003184 datée du 29/10/2026. Pourriez-vous nous indiquer le ou les numéros de commande (BC26-...) auxquels elle se rapporte ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21338375"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2852"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2848"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2842"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2840"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2834"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2831"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2825"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2823"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2819"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2810"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2804"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-2852"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.0037113249999999997",
+ "latency_seconds": 20.44,
+ "error": null
+}

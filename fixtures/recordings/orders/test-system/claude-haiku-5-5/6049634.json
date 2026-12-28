@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "dd5a19eb92be2b93fe9f7d17db4bfd0959aa8f0d06ef84e220072d03a0190ecc",
+ "answer": "{\"orders\": [\"4500007568\"], \"evidence\": [\"Order 4500007568 (open, same supplier) holds HL22491 at 6.58/m and HL77611 at 14.22/kg, both matching the invoice prices. Its receipt BL320633 is dated 2026-10-26, the invoice delivery date, and receives 8 HL22491 and 20 HL77611, exactly the invoiced quantities. Accepted minus billed leaves room for the invoice (HL22491: 8 accepted, 0 billed; HL77611: 50 accepted, 30 billed). The stated 4500001568 does not exist and differs from 4500007568 by one digit. No other open order can cover HL22491 or HL77611 within accepted quantities.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500001568"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26049634"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007602"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007597"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007590"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007577"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500007568"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.001412865",
+ "latency_seconds": 10.09,
+ "error": null
+}

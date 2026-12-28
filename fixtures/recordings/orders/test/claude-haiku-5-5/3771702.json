@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e893aa9296c34f57c9a9df364df59e3d4ac2771c43094585a479eadc5dcefc1a",
+ "answer": "{\"orders\": [\"ACH26-03002\"], \"evidence\": [\"ACH26-03002 has receipt BL660041, the delivery note number on the invoice. Its accepted quantities (78.724: 36, 36.208: 72, 94.129: 5) match the invoiced quantities exactly. Unit prices (47.33, 5.25, 10.95) match the order. Billed-plus-invoiced stays within accepted for every article (olives: 5 billed + 5 invoiced = 10 accepted).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23771702"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03039"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03032"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03022"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03016"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03002"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03000"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02991"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-02987"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.00160523",
+ "latency_seconds": 12.5,
+ "error": null
+}

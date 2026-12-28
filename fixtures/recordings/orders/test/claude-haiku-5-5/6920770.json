@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "454816eb2967fba95f9d0984e6cf50b1a73d37509d896f9df86f830a5dc08d1b",
+ "answer": "{\"orders\": [\"4500006404\"], \"evidence\": [\"Stated number 450006404 does not exist; 4500006404 is the one-digit match. Open order of SUP-26920770 with all three invoice articles. REF53662 unit price 8.19 matches the invoice, and receipt BL180970 accepted 7.832, equal to the billed quantity. REF71019 (120 accepted, 0 billed) and REF30238 (24 accepted, 0 billed) fit the accepted quantities; order-line prices 10.01 and 25.73 match the invoice. The other open orders with these articles either carry different prices (7.51, 24.74) or have no remaining accepted quantity for the billed amount.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "450006404"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26920770"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006404"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006400"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006385"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006384"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006378"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006377"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006374"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006369"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006362"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006356"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.0023260900000000003",
+ "latency_seconds": 14.29,
+ "error": null
+}

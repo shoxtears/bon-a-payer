@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e62b4c0f28f449c6c4c1ee6cecdd343e0a05f3afb2ed9eeaa9d19443669dc126",
+ "answer": "{\"orders\": [\"BC26-3015\", \"BC26-3034\", \"BC26-3045\", \"BC26-3051\"], \"evidence\": [\"BC26-3015: 72 SH-48756 at 4.91 (GR-0016, 6 Oct, accepted 72, none billed) and 20 kg SH-77850 (GR-0016, 6 Oct, accepted 20, none billed).\", \"BC26-3034: 19.720 kg SH-77850 (GR-0017, 6 Oct, exact match), 18 SH-47499 at 5.96 (GR-0017, 6 Oct; 30 already billed, 48 accepted) and 24 SH-11679 at 2.43 (GR-0017, 6 Oct, none billed).\", \"BC26-3045: 29 SH-76188 at 1.91 (GR-0013, 6 Oct; 67 billed of 96 accepted), 10 SH-95696 at 9.45 (GR-0013, 6 Oct) and 116 SH-13340 at 48.32 (GR-0013, 6 Oct, 76 billed of 192 accepted).\", \"BC26-3051: 33 SH-95696 at 9.45 (GR-0014, 6 Oct, none billed), 12 SH-47499 at 5.96 (GR-0014, 6 Oct, none billed) and 96 SH-13340 at 48.32 (GR-0014, 6 Oct, none billed).\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24182591"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3051"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3045"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3040"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3034"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3030"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3024"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3022"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3015"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3009"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3004"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3002"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.004684915",
+ "latency_seconds": 23.2,
+ "error": null
+}

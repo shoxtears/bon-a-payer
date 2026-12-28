@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7ab58eecab8bc1cd17a706b0c591a0a966cff150f25abea2992a641df0873e4c",
+ "answer": "{\"orders\": [\"BC26-5522\"], \"evidence\": [\"Stated BC26-55222 does not exist; BC26-5522 is the open order of this supplier one character away. All four invoiced articles are on it at the same unit prices (2.88, 4.15, 17.87, 14.42). Accepted quantities on GR-0013 (2026-08-26, before the invoice date) equal the invoiced quantities 240, 15, 25 and 3, and with billed quantities none exceeds the accepted amount (056841: 240/240; 080216: 33+15 ≤ 48; 092859: 25 ≤ 25; 054624: 48+3 ≤ 51). The lines total 1243.46, matching the invoice.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23342105"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-55222"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5522"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5545"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5533"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5521"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5504"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-5487"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00187616",
+ "latency_seconds": 10.28,
+ "error": null
+}

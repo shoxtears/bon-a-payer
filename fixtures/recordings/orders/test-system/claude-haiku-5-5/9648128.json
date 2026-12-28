@@ -1,0 +1,36 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "65eb4752bc5e20c5c2ca6038552540c4c38056da54e89eea0e1e705320fa981b",
+ "answer": "{\"orders\": [\"PO-2026-04202\"], \"evidence\": [\"PO-2026-04252 does not exist. PO-2026-04202 is one character away, is open for this supplier, and covers all five invoiced articles at matching unit prices. Goods receipt GR-0012 (2026-09-20, the day before the invoice) accepts FB-44738 10, FB-18203 36, FB-30412 96, FB-82286 48 and FB-90377 72. Billed to date is only FB-18203 24, so 24+36 = 60 is within the 60 accepted.\", \"PO-2026-04212, the other one-character candidate, is rejected: its FB-18203 receipt (24) is already fully billed, so adding this invoice's 36 would exceed what was accepted.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29648128"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04252"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04212"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-04202"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 5,
+ "cost_usd": "0.0018306050000000001",
+ "latency_seconds": 12.86,
+ "error": null
+}

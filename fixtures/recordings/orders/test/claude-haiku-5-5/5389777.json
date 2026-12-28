@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6b09a3817261f4490ddccb1b60705bf058706b1875d87cb20ecbb7064190732a",
+ "answer": "{\"orders\": [\"BC26-1496\"], \"evidence\": [\"BC26-1496 (stated BC62-1496 does not exist; one-character typo): receipt BL221417 dated 2026-11-30, the invoice delivery date, has accepted quantities equal to every invoice line (40596-BN 24, 2431-BN 120, 45705-BN 22, 93248-BN 76, 96465-BN 36); unit prices match the order; 45705-BN has 36 accepted with 14 billed, so 14+22 is within the limit; 2431-BN (seau à glace) is on no other order with accepted quantity.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25389777"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC62-1496"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1496"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1486"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1501"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1500"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1485"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1480"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1496"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.00227855",
+ "latency_seconds": 13.42,
+ "error": null
+}

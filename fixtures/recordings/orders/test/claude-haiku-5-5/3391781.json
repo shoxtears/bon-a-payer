@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "8715727d54ef060662b11336f0c6001116ca1fc772d2eb61e0533544b16a7b32",
+ "answer": "{\"orders\": [\"CMD/2026/2436\"], \"evidence\": [\"CMD/2026/2436 (2026-06-06) carries delivery note BL971520, received 2026-10-11, whose accepted quantities equal every invoice line (CN-01214 12, CN-63176 2, CN-64751 8, CN-92372 40, CN-74958 49.750, CN-06033 60, CN-29829 60, CN-59499 13.622). All 8 unit prices match the order, and the capacity check passes for every article (CN-59499: 6 billed + 13.622 invoiced = 19.622 accepted). Other open orders could be added for some articles, but none is needed to cover the invoice, so none is included.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23391781"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2481"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2460"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2454"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2447"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2441"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2439"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2436"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.00221621",
+ "latency_seconds": 12.91,
+ "error": null
+}

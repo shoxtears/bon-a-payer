@@ -1,0 +1,32 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "e4a15b213572b531affb0eaa4bbc6bf474e7a0158643bb1836d3355b1f62e39c",
+ "answer": "{\"orders\": [], \"evidence\": [\"No order proposed: invoice F2026/7097 bills article RD-85322 (Fleur de sel, 25 units, 351.50 EUR), but none of the 15 open orders of SUP-27593399 contains this article (searched by article, 0 matches), so no set of orders can cover every billed article. The invoice states no order number, so there is no stated number to check.\"], \"confidence\": 0.1, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° F2026/7097 datée du 16 novembre 2026. Pourriez-vous nous indiquer le numéro de la commande correspondante ?\\n\\nMerci d'avance et bien cordialement.\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27593399"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27593399",
+    "article": "RD-85322"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27593399",
+    "article": "RD-85322"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 4,
+ "cost_usd": "0.000936215",
+ "latency_seconds": 6.1,
+ "error": null
+}

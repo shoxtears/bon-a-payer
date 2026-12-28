@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ff95a5648a56ca3f54df7aee3d800c73866f625750699e067553e0b3b365e32a",
+ "answer": "{\"orders\": [\"BC-2026-4985\"], \"evidence\": [\"Stated BC-2026-4987 does not exist; BC-2026-4985 is one digit away and is an open order of this supplier. Its goods receipt GR-0007 is dated 2026-06-19, the invoice date, and its accepted quantities equal the invoice quantities on all 7 lines (REF89023 16, REF52866 10, REF91014 38, REF95500 19.62, REF25547 29.79, REF68162 6, REF57725 12). Unit prices match the order. Billed plus invoiced quantities stay within accepted quantities on every line.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25749550"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4987"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-5003"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4997"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4991"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4985"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4974"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4973"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-4985"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.00343873",
+ "latency_seconds": 18.99,
+ "error": null
+}

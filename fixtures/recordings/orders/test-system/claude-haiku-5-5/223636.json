@@ -1,0 +1,75 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "68379b063efd874aa448e527f44f0d85d4045530ef4cc48f0d3ce7bae84e9bb1",
+ "answer": "{\"orders\": [], \"evidence\": [\"Article DN48805 (Flocons d'avoine, 25 units, 88.75) is on no open order of supplier SUP-20223636, so no order set can cover every billed article. The invoice also states no order number. The other two articles (DN05860, DN70953) appear on several orders, and no set can be settled without the DN48805 order.\"], \"confidence\": 0.2, \"email\": \"Bonjour,\\n\\nNous avons bien reçu votre facture n° 26FA06034 datée du 16/07/2026. Pourriez-vous nous indiquer le numéro de commande correspondant à cette facture ?\\n\\nNous vous remercions par avance.\\n\\nCordialement\"}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20223636"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20223636",
+    "article": "DN48805"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004121"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004112"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004109"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004106"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004105"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004098"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-004139"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20223636",
+    "article": "DN48805",
+    "ordered_from": "2020-01-01"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0015205499999999999",
+ "latency_seconds": 8.43,
+ "error": null
+}

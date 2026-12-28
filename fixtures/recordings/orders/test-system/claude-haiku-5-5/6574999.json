@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "add189556d604d1644224fe95f9199344a50086c22905270b964d61f1b6c04f3",
+ "answer": "{\"orders\": [\"MV-006200\"], \"evidence\": [\"MV-006200 covers all five invoice articles at the invoice unit prices (EK38091 13.33, EK30579 12.91, EK53061 7.24, EK35962 20.56, EK57158 20.71), and its receipt BL531151 is dated 2026-05-30, the invoice delivery date. Accepted vs. invoiced plus billed: EK38091 40 of 40, EK30579 240 of 240, EK53061 15+21=36 of 36, EK35962 6.895+3=9.895 of 9.895, EK57158 80 of 80. The invoice lines sum to 5538.76, matching the invoice total.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-26574999"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006234"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006229"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006226"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006222"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006214"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006212"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006206"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-006200"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.002168265",
+ "latency_seconds": 12.18,
+ "error": null
+}

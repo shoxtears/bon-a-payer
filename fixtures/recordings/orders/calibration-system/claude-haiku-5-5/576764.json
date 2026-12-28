@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ec8087e28e9cdde634c10c1de658561ae7c16fda6deccd06d3592e1669c961d8",
+ "answer": "{\"orders\": [\"BC26-3498\", \"BC26-3512\"], \"evidence\": [\"BC26-3498: receipt GR-0012 dated 2026-08-01 accepted RE33477 24 (billed 0), RE64172 14.550 (billed 35 of 49.55, so 14.55 left) and RE32099 50 (unbilled). Invoice bills RE33477 24, RE64172 14.550 and RE32099 50 at the order prices.\", \"BC26-3512: receipt GR-0014 dated 2026-08-01 accepted RE64172 50, RE41889 120 and RE32099 15 (billed 35 of 50, so 15 left). Invoice bills RE64172 50, RE41889 120 and RE32099 15 at the order prices.\", \"Only these two orders can cover the invoice: RE33477 needs BC26-3498 (other orders have no accepted quantity left), RE41889 needs BC26-3512 (120 accepted, none billed). Together they cover RE64172 (64.55) and RE32099 (65) exactly.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-20576764"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3540"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3539"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3532"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3531"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3518"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3512"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3506"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-3498"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.002738885",
+ "latency_seconds": 15.82,
+ "error": null
+}

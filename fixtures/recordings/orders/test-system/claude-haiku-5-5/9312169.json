@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "6603ffa93bc36ebfd56e8baf3105573fd8437e327cc37c95a689e1827d036d66",
+ "answer": "{\"orders\": [\"CMD/2026/6136\", \"CMD/2026/6164\"], \"evidence\": [\"CMD/2026/6136 (stated CMD/2026/6536 does not exist; this is the one-character match): RG/39/389 120 and RG/83/926 50 fit accepted quantities (GR-0015, 2026-08-06, billed 0); RG/04/185 gets its 14 from GR-0015; prices match.\", \"CMD/2026/6164: supplies the remaining RG/04/185 36 (GR-0012, 2026-08-06, billed 0), RG/87/562 10 (accepted 50, billed 40) and RG/79/788 12.5 (GR-0012, billed 0); prices match. Only these two orders have room for RG/04/185 (14 + 36 = 50).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-29312169"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6536"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6132"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6133"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6134"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6136"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6176"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6172"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6164"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6158"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6157"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/6150"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.004132955",
+ "latency_seconds": 21.25,
+ "error": null
+}

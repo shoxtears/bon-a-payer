@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ea0733e6d211f570510ea25af9e3f64ac842e621174027ec8443438802f212a7",
+ "answer": "{\"orders\": [\"4500003188\"], \"evidence\": [\"4500003188 (open, same supplier): 64376-VH at 21.93 and 8891-VH at 25.70 match the invoice prices. Receipt BL554493 of 2026-07-05 accepts exactly 5.000 pepper and 12.500 cheese, the invoice quantities. Billed 20 of 25 pepper and 12.5 of 25 cheese, so 5 and 12.5 more stay within the accepted quantities. The stated 4500003189 does not exist and is one digit away from this order. The invoice net 430.90 is fully covered by this order alone.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003189"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28279991"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003188"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003198"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003171"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003210"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003235"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500003188"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0019541750000000003",
+ "latency_seconds": 13.22,
+ "error": null
+}

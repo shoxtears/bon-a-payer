@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "611e030b8975f97355b9ce98b441a0047b2f1372af0cd70045fd42d75c4cc73f",
+ "answer": "{\"orders\": [\"4500005915\", \"4500005935\", \"4500005940\", \"4500005946\"], \"evidence\": [\"4500005915: 77883 x50 at 3.23, 50788 x10 at 12.05 (only open source at that price), 71890 x72 at 6.40 (only open source); receipt BL784938 of 2026-05-26 covers all three.\", \"4500005935: 7973 x12 at 9.07 and 50788 x8.4 at 12.89; receipt BL872101 of 2026-05-26 covers both.\", \"4500005940: 61289 x120 at 33.65 is accepted (BL305020, 2026-05-26) and not yet billed, and no other order has 120 accepted and unbilled at that price; 72853 x40 at 13.15 also fits.\", \"4500005946: 7973 x8 at 9.07 (receipt BL967895, 2026-05-26) completes the 20 units of 7973; 71890 x36 at 6.85 is accepted (BL967895) and unbilled.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22885641"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005962"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005959"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005954"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005947"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005946"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005940"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005935"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005931"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005924"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005922"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500005915"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.00471041",
+ "latency_seconds": 27.03,
+ "error": null
+}

@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "427386096f975b1f9e51ec205fdfcac471d5b8284c65791858232c1c234cd65c",
+ "answer": "{\"orders\": [\"BC-2026-3092\"], \"evidence\": [\"BC-2026-3092 (supplier SUP-23881160, open) is the one-character match for the stated BC-2126-3092, which does not exist. Its goods receipt GR-0014 is dated 2026-07-08, the invoice delivery date, and accepts exactly 96 of A-28020 and 97.200 of A-27445, the invoiced quantities. Unit prices match the order (33.00 and 4.29), and nothing is billed yet on these two articles.\"], \"confidence\": 0.93, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2126-3092"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23881160"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3092"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3093"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3090"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3085"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3083"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC-2026-3044"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.001568425",
+ "latency_seconds": 9.59,
+ "error": null
+}

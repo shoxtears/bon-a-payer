@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "90c135b62bd25c9510d9f5d84761425561f1b23a4fd1b99806c5af40c4e25290",
+ "answer": "{\"orders\": [\"BC26-1094\", \"BC26-1130\"], \"evidence\": [\"BC26-1094 (stated, exists, open): receipt BL139451 dated 2026-11-03 accepts 19.94 of 83603, 50 of 95097 and 34 of 11266; invoice bills 19.94, 50 and 34 (with 14 already billed, 48 accepted in total). Lines total 2202.87 at the order prices.\", \"BC26-1130 (open): receipt BL208490 dated 2026-11-03 accepts 10 of 58890 and 120 of 66560; invoice bills 10 and 120, unit prices 14.04 and 17.77 match the order. Lines total 2272.80. Together with BC26-1094 the invoice total of 4475.67 is exact.\", \"Only BC26-1130 has unbilled accepted quantity for 66560 (120) and 58890 (10) that fits the invoice. The other orders' receipts are already fully billed or dated differently.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21729442"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1094"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1145"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1141"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1136"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1130"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1124"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1114"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1105"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1100"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.00300615",
+ "latency_seconds": 17.97,
+ "error": null
+}

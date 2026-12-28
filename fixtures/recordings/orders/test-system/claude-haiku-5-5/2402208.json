@@ -1,0 +1,66 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "ba03ac82fe89c174aba7b300e48edf936ef4c17341a7fbdfc78f0b7275d8bec6",
+ "answer": "{\"orders\": [\"2026/BC/0298\"], \"evidence\": [\"2026/BC/0298 (open, same supplier) covers all six invoice articles. Receipt GR-0013 dated 2026-07-30 matches each invoiced quantity exactly, and the unit prices match the order.\", \"Only 0298 has enough unbilled accepted quantity for GV-06505 (24 available; 2026/BC/0294 gives only 19), so 0298 is required and sufficient alone. Adding 2026/BC/0301 would also pass the quantity check but is not needed.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22402208"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0307"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0306"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0303"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0301"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0298"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0294"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0293"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "2026/BC/0284"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0042130449999999995",
+ "latency_seconds": 24.82,
+ "error": null
+}

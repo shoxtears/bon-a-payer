@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "666bc77d14b41bbe21d636e0f9622f2642fc6e6943946634462d8b0cf7174837",
+ "answer": "{\"orders\": [\"BC26-7077\", \"BC26-7065\", \"BC26-7058\"], \"evidence\": [\"BC26-7077: 28.088 x120 (receipt BL431298, 2026-10-16, only order with stock for it), 87.018 x24 available, unit prices match the invoice.\", \"BC26-7065: 87.018 x24.950 (receipt BL443014, 2026-10-16) and 53.541 x40 (same receipt), nothing billed yet, prices match.\", \"BC26-7058: 11.809 x19.560 (receipt BL483549, 2026-10-16) and 87.018 x25, nothing billed yet, prices match. Together the three orders cover 87.018 exactly (25 + 24.950 + 24 = 73.950).\"], \"confidence\": 0.75, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28733198"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7085"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7111"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7109"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7106"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7101"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7091"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7087"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7079"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7077"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7065"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7058"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-7077"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.00394643",
+ "latency_seconds": 21.31,
+ "error": null
+}

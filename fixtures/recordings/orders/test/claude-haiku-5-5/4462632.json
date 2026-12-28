@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "fddf49daeb49d962a57c922a73994559ea0e5c359717df60b3d08594152d1f7c",
+ "answer": "```json\n{\"orders\": [\"PO-2026-06789\"], \"evidence\": [\"Stated number PO-2206-06789 does not exist. PO-2026-06789 is a two-character transposition, open, and from this supplier. Its receipt BL966984 is dated 2026-07-26, the invoice delivery date, and its accepted quantities (84, 4, 16, 120) equal the invoiced quantities. Line prices match the order, and the invoice total 3749.56 equals the sum of the four invoice lines. Within this order, every billed article stays within accepted quantity: A-82879 36+84=120, A-75906 0+4<=4, A-21074 24+16=40, A-64825 0+120=120.\"], \"confidence\": 0.85, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-24462632"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2206-06789"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06789"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06831"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06818"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06814"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06807"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06797"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06783"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06771"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-06770"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.0021328650000000003",
+ "latency_seconds": 11.39,
+ "error": null
+}

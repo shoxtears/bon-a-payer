@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "67594f40b67a36edb1c48fe8ca35c57398bf84e6ca142efbf9916c76f53c8149",
+ "answer": "{\"orders\": [\"BC26-6516\"], \"evidence\": [\"BC26-6516: open order of SUP-23271079; the stated number BC26-656 does not exist and this is one character away. Its receipt BL717332 is dated 2026-06-01 (the invoice delivery date) and accepts 8 of 38269-MM and 10 of 50530-MM, exactly the invoiced quantities. Unit prices match (30.211 and 13.97). Remaining room: 38269-MM 40 accepted, 32 billed, so 8 fits; 50530-MM 24 accepted, 14 billed, so 10 fits. The invoice total 381.39 equals 241.69 + 139.70.\"], \"confidence\": 0.8, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23271079"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-656"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6509"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6544"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6534"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6533"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6519"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-6516"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.0025671749999999997",
+ "latency_seconds": 20.51,
+ "error": null
+}

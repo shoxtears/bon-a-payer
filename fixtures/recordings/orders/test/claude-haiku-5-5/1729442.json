@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "90c135b62bd25c9510d9f5d84761425561f1b23a4fd1b99806c5af40c4e25290",
+ "answer": "{\"orders\": [\"BC26-1094\", \"BC26-1130\"], \"evidence\": [\"BC26-1094 (stated on invoice, exists, open): covers 83603-AS 19.94 (receipt BL139451 on 2026-11-03, the delivery date), 95097-AS 50 (same receipt), and 11266-AS 34 (48 accepted, 14 already billed, so 48 total is within limit); unit prices match.\", \"BC26-1130 (open): the only order with spare accepted quantity for 66560-AS (120 accepted via BL208490 on 2026-11-03, none billed) and for 58890-AS (10 accepted, none billed); unit prices 17.77 and 14.04 match the invoice.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21729442"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1094"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1145"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1141"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1136"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1130"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1124"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1114"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1105"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "BC26-1100"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.0025554",
+ "latency_seconds": 13.76,
+ "error": null
+}

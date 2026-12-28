@@ -1,0 +1,54 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "741207eb29129b6e3671e4ffd678f4389c820438ae0ae34c5556eba3d0fd49a6",
+ "answer": "The invoice matches ACH26-03431 alone, and the delivery note BL820264 is on that order's receipt.\n\n```json\n{\"orders\": [\"ACH26-03431\"], \"evidence\": [\"ACH26-03431: receipt BL820264 (2026-10-15) accepts FG-04532 x19 and FG-32269 x20, the exact invoiced quantities; billed FG-04532 is 9 of 28 accepted, so 19 more fits; FG-32269 has 20 accepted and 0 billed; unit prices 3.88 and 13.43 match the order.\"], \"confidence\": 0.95, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-23945784"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03431"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03425"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03423"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03415"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03401"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-03383"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 8,
+ "cost_usd": "0.00158904",
+ "latency_seconds": 11.23,
+ "error": null
+}

@@ -1,0 +1,92 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "d65bdb490873d53c89d21de6b819a84ef50c74f47e60fa662d4f90720cac7796",
+ "answer": "{\"orders\": [\"CMD/2026/2199\"], \"evidence\": [\"CMD/2026/2199 (open, same supplier) has CE-06359 at 1.02/metre with 40 accepted (GR-0013, nothing billed) and CE-91664 at 23.33/kg with 12.5 accepted (GR-0013, nothing billed); the invoice's 40 and 12.5 match both exactly, with unit prices equal to the order's. The other orders carrying these articles have their CE-91664 receipts fully billed or no CE-91664 receipt at all.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27113494"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27113494",
+    "article": "CE-06359"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27113494",
+    "article": "CE-91664"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2224"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2218"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2216"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2213"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2200"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2199"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2194"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2189"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2183"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "CMD/2026/2179"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.0022181149999999997",
+ "latency_seconds": 12.69,
+ "error": null
+}

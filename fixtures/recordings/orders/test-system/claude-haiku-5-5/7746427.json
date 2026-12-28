@@ -1,0 +1,84 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7edcb1fecbacd032b125b0362de9f2d9fa5d467b21ffe98854774751d828f981",
+ "answer": "{\"orders\": [\"MV-001547\"], \"evidence\": [\"Stated MV-0O1547 does not exist; MV-001547 is the one-character match (0 for O) and is an open order of SUP-27746427. Its lines carry the invoice prices (5.36, 18.03, 34.10, 16.59, 10.59). Receipt BL211523 dated 2026-08-21 (the invoice date) accepts exactly the invoiced quantities: 41.769 49.5, 2.913 3.956, 32.990 36, 63.696 12, 72.000 39. Already billed plus invoiced stays within accepted for every article (2.913 19.956/19.956, 32.990 120/120, 72.000 48/48). Article 63.696 can only be covered by this order.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27746427"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-0O1547"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001547"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001591"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001581"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001576"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001567"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001563"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001557"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001553"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001550"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-001542"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 13,
+ "cost_usd": "0.002130405",
+ "latency_seconds": 14.47,
+ "error": null
+}

@@ -1,0 +1,68 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "848663bd3c82e54a48cf73fe37c9a1b87fad4f5d4ef079e0f13bb697a3b95bef",
+ "answer": "```json\n{\"orders\": [\"MV-000516\"], \"evidence\": [\"MV-000516 (open, same supplier) has 030990 at 2.92 and 089216 at 7.37, the same prices as the invoice. Receipt BL151579 dated 2026-11-27 (the invoice delivery date) accepts exactly 57 of 030990 and 11 of 089216, matching the invoice quantities. Nothing is billed yet for 030990 and 153 of 164 accepted are billed for 089216, so the invoice fits within the accepted quantities.\"], \"confidence\": 0.9, \"email\": null}\n```",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22780865"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22780865",
+    "article": "030990"
+   }
+  },
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-22780865",
+    "article": "089216"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000516"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000510"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000505"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000490"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000484"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "MV-000458"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 10,
+ "cost_usd": "0.0019394050000000002",
+ "latency_seconds": 11.27,
+ "error": null
+}

@@ -1,0 +1,90 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "19ef84b96bddcf577a02e8b3ec0f3d716752fd56976693afa707808b56a29e7b",
+ "answer": "{\"orders\": [\"4500006812\", \"4500006836\", \"4500006852\", \"4500006867\"], \"evidence\": [\"4500006812: 6929-NN 16 (receipt GR-0016 of 2026-06-25 accepted 40, billed 24) and 15351-NN 96 and 96697-NN 24.4 (GR-0016 on 2026-06-25, nothing billed yet).\", \"4500006836: 15351-NN 28 (GR-0018 on 2026-06-25), 2813-NN 10 (GR-0018 on 2026-06-25) and 72404-NN 48 (remaining accepted after 48 billed; GR-0018 on 2026-06-25).\", \"4500006852: 30906-NN 72 and 52716-NN 10 (GR-0014 on 2026-06-25) and 72404-NN 96 (GR-0014, nothing billed yet).\", \"4500006867: 24803-NN 14 and 72404-NN 96 (GR-0012 on 2026-06-25, nothing billed yet).\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-21156891"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006869"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006867"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006861"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006856"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006852"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006843"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006836"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006834"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006823"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006820"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006813"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500006812"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 14,
+ "cost_usd": "0.00345943",
+ "latency_seconds": 18.09,
+ "error": null
+}

@@ -1,0 +1,72 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "fd06870635d3b88b48ba210833f22a77ad43160e227e21f2d51870dd9f9771be",
+ "answer": "{\"orders\": [\"PO-2026-02558\", \"PO-2026-02568\", \"PO-2026-02584\"], \"evidence\": [\"PO-2026-02558: MB19966 29 (GR-0013 of 2026-07-12, 48 accepted, 19 billed) and MB52250 10 at 20.25 (GR-0013, unbilled).\", \"PO-2026-02568: MB14818 24 (GR-0012 of 2026-07-12, unbilled) and MB79547 48 (GR-0012, unbilled); it is the only order with 24 unbilled MB14818.\", \"PO-2026-02584: MB91729 25 at 3.48 (GR-0014 of 2026-07-12, unbilled) and MB52250 10 at 20.66 (GR-0014, unbilled). Invoice total 1243.29 equals the sum of its lines.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-25420906"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02586"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02584"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02577"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02572"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02570"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02568"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02558"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02557"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "PO-2026-02551"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 11,
+ "cost_usd": "0.002637085",
+ "latency_seconds": 18.24,
+ "error": null
+}

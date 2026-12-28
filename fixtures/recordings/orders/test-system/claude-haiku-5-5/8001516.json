@@ -1,0 +1,60 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "38dc7216a86dee3e75351df8235d0a0178a8869014c5bc0e4bbe53962e35a8fb",
+ "answer": "{\"orders\": [\"4500002418\", \"4500002415\"], \"evidence\": [\"4500002418 is the stated order and exists. It covers XS-75927 (24, accepted 24 on GR-0010 of 2026-07-27), XS-21322 (8, accepted 8 on GR-0010) and XS-11047 (3.75; accepted 21.25 in total, 17.5 already billed, so 21.25 ≤ 21.25). Prices match the order and the delivery date matches.\", \"4500002415 is the only order with accepted receipts for XS-83925 (60, GR-0009 of 2026-07-27) and it also covers XS-80102 (19.56 invoiced, accepted 19.56 on the same receipt, nothing billed yet). Unit prices match and the receipt date matches the delivery date.\", \"Other orders were excluded: 4500002406 has XS-11047 fully billed (25 of 25 accepted), 4500002422 and 4500002411 have no accepted receipt for XS-83925, and 4500002429 has no billed articles on the invoice.\"], \"confidence\": 0.9, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-28001516"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002418"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002429"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002422"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002415"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002411"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002406"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "4500002418"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 9,
+ "cost_usd": "0.002005315",
+ "latency_seconds": 12.74,
+ "error": null
+}

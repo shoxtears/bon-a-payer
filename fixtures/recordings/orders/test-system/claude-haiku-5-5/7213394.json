@@ -1,0 +1,78 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_sha256": "7f0ef23ae80adf27518ad4e203b108af7c8eba86306c7c84cb9d2bc759695bbe",
+ "answer": "{\"orders\": [\"ACH26-00180\"], \"evidence\": [\"ACH26-00180 (2026-08-07): all three invoice articles at the invoice unit prices (86.483 at 5.48, 52.928 at 12.60, 88.561 at 7.74). Accepted quantities cover the invoice: 86.483 42 of 60 accepted, 52.928 12 of 12, 88.561 40 accepted (28 from GR-0012 plus 12 from GR-0003) with 12 already billed, leaving 28. Receipt GR-0012 is dated 2026-11-22 and matches the 42 and 28 billed. Stated number ACH26-001180 does not exist and is read as a mistyped ACH26-00180. ACH26-00195 has the same prices but no remaining accepted quantity for 88.561 and no remaining accepted quantity for 52.928, so it cannot carry any of the invoice.\"], \"confidence\": 0.85, \"email\": null}",
+ "tool_calls": [
+  {
+   "name": "mcp__erp__search_open_orders",
+   "input": {
+    "supplier_id": "SUP-27213394"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-001180"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00222"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00221"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00220"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00213"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00201"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00195"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00180"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00174"
+   }
+  },
+  {
+   "name": "mcp__erp__get_order",
+   "input": {
+    "number": "ACH26-00180"
+   }
+  }
+ ],
+ "refused_reads": [],
+ "turns": 12,
+ "cost_usd": "0.0026192200000000002",
+ "latency_seconds": 18.3,
+ "error": null
+}
