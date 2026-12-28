@@ -114,8 +114,6 @@ def test_a_large_amount_or_date_is_a_value(large: str) -> None:
 )
 def test_a_heading_that_is_like_a_word_of_a_name_stays(heading: str, name: str) -> None:
     for source in (EvidenceSource.PDF_TEXT, EvidenceSource.PAGE_IMAGE):
-        if source is EvidenceSource.PAGE_IMAGE and heading == "DEVIS":
-            continue  # one character from the whole name of the party, as a scan would read it
         found = read(TITLE, line(200, (heading, 40, 22)), names=(name,), source=source)
         assert found == f"Facture\n{heading}"
 
@@ -142,3 +140,58 @@ def test_a_name_that_wraps_over_two_lines_is_no_heading() -> None:
 def test_an_identifier_beside_its_label_is_a_value_in_large_text_too() -> None:
     footer = line(760, ("SIREN:080687692-SIRET:08068769200097-TVA:FR73080687692", 40, 15))
     assert read(TITLE, footer) == "Facture"
+
+
+@pytest.mark.parametrize("source", [EvidenceSource.PDF_TEXT, EvidenceSource.PAGE_IMAGE])
+@pytest.mark.parametrize(
+    ("heading", "name"),
+    [
+        ("DUPLICATA", "Duplicata Services SARL"),
+        ("RELANCE", "Relance Industrie SARL"),
+        ("AVOIR", "Savoir Fer SARL"),
+        ("ACOMPTE", "Compte Pro SARL"),
+    ],
+)
+def test_a_heading_above_a_name_that_holds_its_word_stays(
+    heading: str, name: str, source: EvidenceSource
+) -> None:
+    stacked = line(200, (heading, 40, 22)), line(226, (name, 40, 22))
+    assert read(TITLE, *stacked, names=(name,), source=source) == f"Facture\n{heading}"
+
+
+@pytest.mark.parametrize(
+    "heading",
+    ["N° client 4711-AVOIR", "SIREN 732829320-DUPLICATA", "Code client 2026-RAPPEL"],
+)
+def test_a_word_joined_to_a_code_in_large_text_stays(heading: str) -> None:
+    assert read(TITLE, line(200, (heading, 40, 22))) == f"Facture\n{heading}"
+
+
+def test_each_page_with_enough_words_has_its_own_usual_size() -> None:
+    small = tuple(line(200 + 12 * i, ("Soupe de poisson en bocal", 40, 8)) for i in range(8))
+    terms = tuple(line(40 + 12 * i, ("Conditions de vente et de", 40, 10)) for i in range(30))
+    first = Page(595, 842, EvidenceSource.PDF_TEXT, (TITLE, line(80, ("AVOIR", 40, 12)), *small))
+    second = Page(595, 842, EvidenceSource.PDF_TEXT, terms)
+    assert headings((first, second), NAMES).value == "Facture\nAVOIR"
+
+
+def test_small_terms_on_another_page_make_no_heading_of_ordinary_text() -> None:
+    terms = tuple(line(40 + 8 * i, ("Conditions de vente et de", 40, 6)) for i in range(60))
+    assert read(TITLE, line(200, ("Livraison à quai", 40, 10)), more=terms) == "Facture"
+
+
+@pytest.mark.parametrize("share", ["30 %", "2/3"])
+def test_a_share_in_large_text_is_no_value(share: str) -> None:
+    assert read(TITLE, line(200, (share, 300, 22))) == f"Facture\n{share}"
+
+
+@pytest.mark.parametrize("beside", ["ACPT 30 %", "2026-AVOIR"])
+def test_letters_beside_the_title_are_no_value_without_a_label(beside: str) -> None:
+    assert read(TITLE, line(66, (beside, 40, 10))) == f"Facture\n{beside}"
+
+
+@pytest.mark.parametrize(
+    "beside", ["n° FAC 26 6121", "N° client C-118", "03/03/2026", "12 mars 2026"]
+)
+def test_a_number_or_date_beside_the_title_is_a_value(beside: str) -> None:
+    assert read(TITLE, line(66, (beside, 40, 10))) == "Facture"

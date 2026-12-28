@@ -6,6 +6,7 @@ check ``document_type``.
 
 import re
 import unicodedata
+from collections import Counter
 from collections.abc import Sequence
 from statistics import median
 
@@ -17,9 +18,11 @@ from bap.match.kind import DATE
 from bap.read.page import Page
 from bap.verify.page import LABEL, Line, Segment, Sheet, label_kind
 
-# A heading is printed this much taller than the text of the document. The smallest title on a scan
-# of dev reaches 1.35; a body line of a scan stays mostly below it.
+# A heading is printed this much taller than the usual text of its page. The smallest title on a
+# scan of dev reaches 1.35; a body line of a scan stays mostly below it.
 _LARGER = 1.35
+# A page with fewer words has no usual size of its own and takes that of the document.
+_WORDS = 30
 # What stands this many heading heights above or below a heading stands beside it, and on the
 # same line what is at most this many heading heights away.
 # A subtitle is set closer than the address block that may stand above a centred title.
@@ -31,18 +34,24 @@ _VALUE = re.compile(
     r"|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre"
     r"|january|february|march|april|june|july|august|september|october|november|december|may)*+"
 )
-# In large text a letter beside a digit is no value: "2026-AVOIR", "ACPT 30 %".
-_LARGE_VALUE = re.compile(rf"(?i)(?>{DATE}|[\s:.,;/()#%€$£+\u2013-]|\d|n°|eur\b)*+")
-
-
-# What follows one of these labels is a code with letters in it, in any size.
+# Without a label, and in large text, a letter beside a digit is no value: "2026-AVOIR".
+_PLAIN_VALUE = re.compile(rf"(?i)(?>{DATE}|[\s:.,;/()#%€$£+\u2013-]|\d|n°|eur\b)*+")
+# Nor is a share in large text, which can say that the invoice covers a part: "30 %", "2/3".
+_SHARE = re.compile(r"%|(?<![\d/])\d{1,2}\s*/\s*\d{1,2}(?![\d/])")
+# What follows one of these labels is a code with letters in it, in large text too. A run of five
+# letters is a word: "4711-AVOIR".
 _CODED = ("customer", "siren", "siret", "vat_id", "iban")
+_CODE = re.compile(r"(?i)(?>[\s:.,;/()#+\u2013-]|(?=\w*\d)(?!\w*[^\W\d_]{5})\w+)*+")
+_NUMBERED = re.compile(r"(?i)n\s*°")
 
 
 def _stated(text: str, larger: bool) -> bool:
     """Whether the segment is labels and their values, or values alone."""
     rest = unicodedata.normalize("NFKC", text).strip()
-    pattern = _LARGE_VALUE if larger else _VALUE
+    if larger and _SHARE.search(rest):
+        return False
+    labelled = LABEL.match(rest) or _NUMBERED.match(rest)
+    pattern = _VALUE if labelled and not larger else _PLAIN_VALUE
     while found := LABEL.match(rest):
         # A large "Facture n° 12" is a title, and a large "Bon de livraison" a heading, with or
         # without a number. Both are shown to the check.
@@ -50,18 +59,16 @@ def _stated(text: str, larger: bool) -> bool:
         if larger and kind in ("number", "delivery_note", "order"):
             return False
         rest = rest[found.end() :].lstrip()
-        value = (_VALUE if kind in _CODED else pattern).match(rest)
+        value = (_CODE if larger and kind in _CODED else pattern).match(rest)
         rest = rest[value.end() if value else 0 :]
     return pattern.fullmatch(rest) is not None
 
 
 def _named(text: str, parties: Sequence[str], scanned: bool) -> bool:
-    """Whether the segment is a party's name: every word of it, with or without its legal form,
-    or legal forms of it alone. Only a scan may get a character wrong."""
+    """Whether the segment is a party's name: every word of it once, with or without its legal
+    form, or legal forms of it alone. Only a scan may get a character wrong, and not in a name of
+    one word: "Lavoir" is a character away from "Avoir"."""
     words = normalise.description(text).split()
-
-    def same(a: str, b: str) -> bool:
-        return a == b or (scanned and len(a) > 3 and Levenshtein.distance(a, b) <= 1)
 
     for party in parties:
         name = normalise.description(party).split()
@@ -71,9 +78,17 @@ def _named(text: str, parties: Sequence[str], scanned: bool) -> bool:
         # A scan can lose the space between two words.
         if "".join(words) in ("".join(name), "".join(core)):
             return True
-        legal = all(w in name and w in normalise.LEGAL_FORMS for w in words)
-        inside = all(any(same(w, n) for n in name) for w in words)
-        if legal or (inside and all(any(same(w, c) for w in words) for c in core)):
+        if all(w in name and w in normalise.LEGAL_FORMS for w in words):
+            return True
+        unread = Counter(name) - Counter(words)
+        unknown = list((Counter(words) - Counter(name)).elements())
+        if scanned and len(core) > 1:
+            for word in unknown[:]:
+                near = (n for n in unread if len(n) > 3 and Levenshtein.distance(word, n) <= 1)
+                if len(word) > 3 and (match := next(near, None)):
+                    unread -= Counter([match])
+                    unknown.remove(word)
+        if not unknown and not unread & Counter(core):
             return True
     return False
 
@@ -90,8 +105,12 @@ def headings(pages: Sequence[Page], parties: Sequence[str]) -> Field[str]:
     segments = [(line, segment) for line in sheet.lines for segment in line.segments()]
     if not segments:
         return Field[str]()
-    # Over all pages: a page that holds only large text has no usual size of its own.
-    body = median(w.y1 - w.y0 for page in pages for line in page.lines for w in line)
+    heights = [[w.y1 - w.y0 for line in page.lines for w in line] for page in pages]
+    document = median(h for page in heights for h in page)
+    usual = [median(page) if len(page) >= _WORDS else document for page in heights]
+
+    def large_(line: Line, segment: Segment) -> bool:
+        return _height(segment) >= _LARGER * usual[line.page - 1]
 
     def named(line: Line, segment: Segment) -> bool:
         """Alone, or with the line above or below it, over which a long name wraps."""
@@ -111,13 +130,12 @@ def headings(pages: Sequence[Page], parties: Sequence[str]) -> Field[str]:
         return False
 
     def open_(line: Line, segment: Segment) -> bool:
-        larger = _height(segment) >= _LARGER * body
-        return not (named(line, segment) or _stated(segment.text, larger))
+        return not (named(line, segment) or _stated(segment.text, large_(line, segment)))
 
     large = [
         (line, segment)
         for line, segment in segments
-        if _height(segment) >= _LARGER * body and open_(line, segment)
+        if large_(line, segment) and open_(line, segment)
     ]
 
     def beside(line: Line, segment: Segment) -> bool:

@@ -227,3 +227,33 @@ def test_an_xml_that_refers_to_an_earlier_invoice_is_missing() -> None:
     earlier = Field[str](value="F2026/17")
     assert status(of_xml=xml("380", preceding_invoice=earlier)) is MISSING
     assert status(of_xml=xml("380", preceding_invoice=Field[str](value=""))) is MISSING
+
+
+@pytest.mark.parametrize(
+    ("number", "expected"),
+    [("AVOIR-2026-17", MISSING), ("PROFORMA-12", MISSING), ("FACTURE-2026-17", CONFIRMED)],
+)
+def test_a_number_that_holds_another_word_is_not_certain(
+    number: str, expected: CheckStatus
+) -> None:
+    assert status(of_page=page(f"Facture n° {number}", number=Field[str](value=number))) is expected
+
+
+@pytest.mark.parametrize(
+    ("beside", "expected"),
+    [
+        ("F2026/5712", CONFIRMED),
+        ("n° F2026/5712 du 03/03/2026", CONFIRMED),
+        ("F2026/5713", MISSING),
+        ("2026-AVOIR", MISSING),
+        ("ACPT 30 %", MISSING),
+    ],
+)
+def test_only_the_invoice_number_and_a_date_may_stand_beside_the_title(
+    beside: str, expected: CheckStatus
+) -> None:
+    assert status(of_page=page(f"Facture\n{beside}")) is expected
+
+
+def test_the_invoice_number_alone_is_no_title() -> None:
+    assert status(of_page=page("F2026/5712")) is MISSING

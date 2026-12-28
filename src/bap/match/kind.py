@@ -84,6 +84,7 @@ DATE = (
 _DATED = re.compile(rf"(?i)(?:(?<!\w)(?:du|dated|date|le|of)\b\s*:?\s*)?{DATE}")
 _NUMBER_MARK = re.compile(r"^(?:n\s*°|(?:no|nr|numero|number|ref|n)\b)")
 _SEPARATORS = " :.,;|/#()-\u2013\u2014"
+_WORD = re.compile(r"[^\W\d_]{5,}")
 # Shorter words are too close to other words to allow for a scan.
 _DAMAGEABLE = 6
 
@@ -116,9 +117,12 @@ def _reads(found: str, word: str, scanned: bool) -> bool:
 
 
 def _numbers(rest: str, number: str | None) -> bool:
-    """Whether ``rest`` is nothing, or the invoice number with or without its "n°"."""
+    """Whether ``rest`` is nothing, or the invoice number with or without its "n°". A word in the
+    number other than a title may say what the document is: "AVOIR-2026-17"."""
     rest = rest.strip(_SEPARATORS)
     unmarked = _NUMBER_MARK.sub("", rest).strip(_SEPARATORS)
+    if any(word not in _ORDINARY for word in _WORD.findall(unmarked)):
+        return False
     return not unmarked or (number is not None and number in (reference(rest), reference(unmarked)))
 
 
@@ -131,10 +135,15 @@ def _follows(rest: str, number: str | None) -> bool:
     return any(_numbers(left, number) for left in (rest, *undated))
 
 
+def _plain(text: str) -> str:
+    """In small letters without accents."""
+    decomposed = unicodedata.normalize("NFKD", text).casefold()
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
 def _rests(line: str, titles: tuple[str, ...], scanned: bool) -> list[str]:
     """What is left of the line after one or two of ``titles`` at its start."""
-    decomposed = unicodedata.normalize("NFKD", line).casefold()
-    text = "".join(c for c in decomposed if not unicodedata.combining(c))
+    text = _plain(line)
     tokens = list(re.finditer(r"[^\W_]+", text))
     ends = {0}
     # Twice: "Facture / Invoice".
@@ -174,7 +183,11 @@ def _check_headings(found: Findings, doc: InvoiceDoc) -> None:
         return
     scanned = any(e.source is EvidenceSource.PAGE_IMAGE for e in doc.document_type.evidence)
     number = read_text(doc.number, reference)
-    for line in value.split("\n"):
+    # The invoice number and the date often stand beside the title, in a cell of their own.
+    others = [line for line in value.split("\n") if not _follows(_plain(line), number)]
+    if not others:
+        found.miss("No title of an invoice was found on the page")
+    for line in others:
         if any(_follows(rest, number) for rest in _rests(line, _ORDINARY, scanned)):
             continue
         if _rests(line, _OTHER, scanned):
