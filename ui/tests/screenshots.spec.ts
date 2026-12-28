@@ -54,6 +54,10 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await page.goto("/exceptions");
       await expect(page.getByRole("heading", { level: 1 })).toBeAttached();
       await shot("exceptions");
+      await page.goto("/walkthrough");
+      await expect(page.getByRole("heading", { level: 1 })).toBeAttached();
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: `${OUT}/walkthrough-${size}-${scheme}.png`, fullPage: true });
     });
   }
 }
