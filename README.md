@@ -1,6 +1,10 @@
 # Bon à payer
 
-Supplier invoices from arrival to ERP posting, with a bounded error rate for automatic approval.
+A mid-size company gets hundreds of supplier invoices a month. Someone compares each one with the order and the delivery, and one wrong or double booking costs more than a day of that work.
+
+Bon à payer reads each invoice, checks it against orders, deliveries and earlier invoices, and posts it to the accounting system (the ERP) if everything fits. If something does not fit or is unclear, a person gets the case with the reason and the place on the page.
+
+> The invoices, the companies and the ERP here are generated. The faults in the second figure are fixed by design, each pairing a step of the program with a fault, so its zero is the result of a test and not a rate from production.
 
 <!-- generated:opening-a -->
 **76.6% of invoices approved without a person, 0 wrong.**
@@ -32,6 +36,53 @@ The demo runs version 2.
 The price: 320 of these 976 invoices ended with a person, 150 with a question and 170 held.
 <!-- /generated:opening-b -->
 
+## Walkthrough
+
+One minute in the demo: an invoice that is held, the evidence on the page, the approval, and a worker killed during a posting.
+
+<!-- phase 2: `make gif` writes this file -->
+![The path through the demo](docs/media/walkthrough.gif)
+
+## Run it
+
+You need Docker. No API key is needed: the demo replays recorded model answers.
+
+```
+git clone <address of this repository> bon-a-payer
+cd bon-a-payer
+make demo
+```
+
+The interface is at http://127.0.0.1:3200, the API at http://127.0.0.1:8200/api/docs. `make demo-down` stops it. TODO(try): the time of the first start, for downloads and after them, and the machine it was measured on.
+
+Without Docker, `make setup` and `make ci` run lint, types, tests and the gate (Python 3.13 and `uv`). `make help` lists the other targets.
+
+## How it works
+
+```mermaid
+flowchart LR
+  F[File] --> R[Read: model and XML]
+  R --> C[Eleven checks: code]
+  C --> T{Threshold}
+  T -->|hold| P[A person]
+  T -->|approve| S[Send once: one activity]
+  P -->|approve| S
+  S --> E[(ERP)]
+  S -->|no answer| L[Search by our reference]
+  L -->|not found in time| P
+```
+
+One Temporal workflow runs each file. Models read the page. A structured XML is read by code.
+Code decides: eleven checks, then a threshold that was calibrated on generated invoices ([ADR 0005](docs/adr/0005-models-read-rules-decide.md), [ADR 0004](docs/adr/0004-a-threshold-with-a-guarantee.md)).
+A missing order number is searched by a short program. The order agent is built and is not on this path ([ADR 0006](docs/adr/0006-order-search.md)).
+One activity, `dispatch`, is the only code that writes to the ERP. It marks a row in Postgres, sends once, and records the answer ([ADR 0003](docs/adr/0003-send-once-then-look.md)).
+Without an answer the workflow searches the ERP. If it cannot tell, a person settles it on the closed ledger.
+The certificate of the thresholds names the software it was made for. The worker checks it at each decision, and certifies nothing for other software.
+Every step leaves an event in the audit trail. Traces and metrics are optional ([OBSERVABILITY](docs/OBSERVABILITY.md)).
+The same image runs on a local Kubernetes cluster ([DEPLOY](docs/DEPLOY.md)), and a worker can be upgraded under waiting invoices ([UPGRADE](docs/UPGRADE.md)).
+<!-- TODO(session): one line each for capacity and containment, with links, once reports/capacity.json and reports/containment.json exist. -->
+For the person on call: [RUNBOOK](docs/RUNBOOK.md).
+
 ## Results
 
 <!-- generated:results -->
@@ -50,19 +101,56 @@ The price: 320 of these 976 invoices ended with a person, 150 with a question an
 How these were measured: [docs/EVALUATION.md](docs/EVALUATION.md).
 <!-- /generated:results -->
 
+## Architecture decisions
+
+**The hard stops do the work.** A failed check, or an open one among those that say what is owed, holds an invoice at every threshold. On test 2,298 invoices had no hard stop and the threshold approved all 2,298 ([h1.json](reports/h1.json), commit 26cdba5), so it held back nobody. With the same hard stops every simpler rule approves the same invoices, with 0 wrong by construction, which is no evidence of its own. What calibration adds is the bound on the error rate, and no automatic approval at all where the calibration data do not support one.
+
+**H2 is not supported.** Against the fourth simpler rule the difference is not significant ([h2.json](reports/h2.json), commit 26cdba5).
+
+**H3 missed its bar for errors caught.** The verifier flagged 344 of 440 real reading errors on the generated calibration and test invoices, under the bar of 80% ([h3.json](reports/h3.json), commit 26cdba5).
+
+**A short program beat the agent.** On 400 closed cases of the order search the program found the true set of orders more often ([h7.json](reports/h7.json), commit 76b34b5), so the agent is off the production path. The cases are drawn so that the program is right by construction on a correct reading ([protocol](docs/PREREGISTRATION.md)).
+
+**Model cost** and the choice of the model: [EVALUATION, Models](docs/EVALUATION.md#models). Decisions: [docs/adr](docs/adr).
+
 ## The ERP loses its response
 
-<!-- generated:matrix -->
-| System | Struck runs | Booked twice or wrongly | At most | Question to a person | Held | Cells not clean |
-| --- | --- | --- | --- | --- | --- | --- |
-| workflow | 976 | 0 | 0.31% | 150 | 170 | 0 |
-| naive retry loop | 826 | 266 | 35.0% | 0 | 38 | 47 |
-| search-then-retry loop | 1050 | 129 | 14.1% | 0 | 56 | 36 |
+The hardest case: the ERP receives an invoice, sends no answer, and books it later than it promises. In the [recorded run](reports/walkthrough.md) (commit cc8ea27), "send it again" and "look first, then send again" both book the invoice twice. Bon à payer books it once and asks a person, because it cannot tell a slow booking from a lost request. A booking that arrives within the promise it finds by itself. `make walkthrough` repeats the run, and the demo shows it on the page "Lost answer".
 
-![Under 976 faulted runs the workflow booked nothing twice; booked twice or wrongly by the loops: naive retry loop 266, search-then-retry loop 129](docs/media/matrix.svg)
-<!-- /generated:matrix -->
+## Limits
 
-## Use
+- **Everything was generated.** The policy, the generator, the judge that says what is right and the checks that decide were written by coding agents of one model family. The judge and the checks are separate programs from one text, so a mistake in that text is in both. The only documents from outside are 123 invoices of the public ZUGFeRD corpus. On those, 88.0% of the fields were read right, and 91.4% of the fields that the page prints ([h4.json](reports/h4.json), commit e986dfd). The orders behind them were generated.
+- **The bound holds for invoices like those in the calibration set.** Prices that rise or a new layout send more invoices to people (52% and 77% approved, 0 wrong; [shifts.json](reports/shifts.json), commit 7d73ce3). A new kind of document is worse, because nothing fails: the drift alarm stayed silent, and order, goods receipt and price were all true for the documents that got through. Version 2 looks at title, stamp and XML code. It does not read sentences, so a document that says only in a sentence that nothing is owed can still be approved. [What a company would add](docs/CASE.md#the-gap-and-what-would-close-it).
+- **Version 2 is strict about words.** An ordinary invoice with an unusual title or an unknown extra charge goes to a person. A customer would extend both lists from the invoices of the shadow phase.
+- **The hard stops do the work.** On the test set every invoice without a hard stop was approved, so the calibrated threshold held nobody back. It adds the bound, and it switches automatic approval off if the calibration data do not support one.
+- **The ERP is a simulator** with the bad habits that we gave it: no key against double booking, bookings that appear up to 30 seconds late, refusals that are not documented. "Send once, then look" needs an ERP that can be searched by our reference and can close a day. Without the second, an unclear posting stays with a person.
+- **The fault matrix covers the faults on its list.** It never corrects a number or a total on the way; that path has tests and no matrix runs. The two retry programs run one job at a time. One run of the matrix was discarded and repeated in full ([which and why](docs/adr/0003-send-once-then-look.md#the-runs-of-the-fault-matrix)).
+- **An open question waits for a person without a time limit**, and nobody is reminded.
+- **An outage ends invoices as held.** If the ERP or the model gateway does not answer while a file is being read, the invoice is held after five tries, and sending the same file again does not start it again ([RUNBOOK](docs/RUNBOOK.md#the-erp-is-down)).
+- **One worker process reads one page file at a time**, because the lock on the PDF library is held during the model call.
+- **The order agent**: after a cancellation its program lives about 5 seconds and can still ask the model. It is not on the path of an invoice.
+- **One company, one machine, no login.** The name of the user is taken as sent. The API listens on this machine only.
+- **Scans are drawn**: rotation, noise, blur, stamps. No photo from a phone, no handwriting.
+- **Two languages.** Version 2 knows the titles of French and English invoices. An invoice in German goes to a person. Version 2 was not run on the public corpus.
+- **Not run**: the GitHub workflow, a cloud cluster, x86 hardware. The containment of the order agent was measured on macOS.
 
-The approval policy is in [docs/POLICY.md](docs/POLICY.md).
-Run `make setup` and `make ci`; run `make help` for the other targets. MIT license.
+## How it was built
+
+Coding agents wrote the code, the generator, the judge and the reports, and another model reviewed their work. The hypotheses and their bars were committed before the closed sets existed ([protocol](docs/PREREGISTRATION.md)), and later changes are listed there with their reasons. Design decisions are in [docs/adr](docs/adr), questions and answers about them in [INTERVIEW](docs/INTERVIEW.md).
+
+## Repository map
+
+| Folder | Content |
+| --- | --- |
+| `src/bap` | checks, reading, risk control, workflow, generator, evaluation |
+| `services` | API, ERP simulator, model gateway |
+| `ui` | the interface |
+| `chaos` | the fault matrix |
+| `tests` | tests |
+| `docs` | policy, protocol, evaluation, runbook, decisions |
+| `reports`, `runs` | measured results and their rows |
+| `data`, `fixtures` | manifests and the sealed set, recorded model answers, demo data |
+| `ops`, `deploy` | dashboards and upgrade tools; Docker, Helm and Terraform |
+| `spikes`, `assets` | the trial of the Agent SDK; fonts of the generator |
+
+MIT license, see [LICENSE](LICENSE). The approval policy is [docs/POLICY.md](docs/POLICY.md).

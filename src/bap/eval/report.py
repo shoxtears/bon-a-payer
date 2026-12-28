@@ -1944,13 +1944,11 @@ def readme_blocks(
 ) -> dict[str, str]:
     mark = [REHEARSAL_MARK] if area.rehearsal else []
     opened = "No closed set was opened." if area.rehearsal else openings_of_test(root)
-    matrix = matrix_table(found.matrix) if found.matrix else h5_sentence(None, found.old_matrix)
     link = "How these were measured: [docs/EVALUATION.md](docs/EVALUATION.md)."
     return {
         "opening-a": "\n\n".join([*mark, opening_a(found, made, f" {opened}")]),
         "opening-b": "\n\n".join([*mark, opening_b(found, made)]),
         "results": "\n\n".join([*mark, results_table(found), link]),
-        "matrix": "\n\n".join([*mark, matrix, _image(made, "matrix", "docs/media")]),
     }
 
 

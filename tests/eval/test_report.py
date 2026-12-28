@@ -303,7 +303,7 @@ def templates(folder: Path) -> None:
     (folder / "docs").mkdir(exist_ok=True)
     blocks = "".join(
         f"<!-- generated:{n} -->\n<!-- /generated:{n} -->\n"
-        for n in ("opening-a", "opening-b", "results", "matrix")
+        for n in ("opening-a", "opening-b", "results")
     )
     (folder / "README.md").write_text(f"# R\n\n{blocks}")
     (folder / "docs/CASE.md").write_text(
