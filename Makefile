@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down migrate worker lint types test test-services test-chaos upgrade-demo chaos ci gate demo demo-down report ui ui-test walkthrough deploy-check deploy-local deploy-local-down gif
+.PHONY: help setup up down migrate worker lint types test test-services test-chaos upgrade-demo chaos capacity containment ci gate demo demo-down report ui ui-test walkthrough deploy-check deploy-local deploy-local-down gif
 
 help: ## List the targets
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -40,6 +40,12 @@ upgrade-demo: ## Upgrade and roll back the worker with invoices in flight (make 
 
 chaos: ## Run the whole fault matrix and write reports/fault_matrix.json (make up first)
 	.venv/bin/python -m chaos run --out reports/fault_matrix.json
+
+capacity: ## Measure 100 dev invoices at 1, 4 and 8 in parallel (make up first, about 40 minutes)
+	.venv/bin/python -m ops.capacity.capacity
+
+containment: ## Count what the order agent did not do, and try it on purpose (no key, no services)
+	.venv/bin/python -m ops.capacity.containment
 
 gate: ## Check the generated pages and compute the numbers again from the committed rows
 	.venv/bin/python -m bap.eval.report --check
