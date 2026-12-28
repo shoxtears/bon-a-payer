@@ -15,7 +15,7 @@ Second look at the same 3,000 invoices, known when version 2 was written: it app
 
 The demo runs version 2.
 
-**Where it fails.** Kinds of document that the rules did not know. Version 1 wrongly approved 76 of 85 credit notes and late payment penalties. Version 2 approves 0 of them wrongly, but both kinds were known when it was written. Version 2 was built to stop that, and it missed its own bar of 5%: 100 of 500 documents of five other new kinds got through (version 1: 324). Where a title, a stamp or the XML code names the kind, 0 of 378 got through. Where only a sentence says it, 100 of 122 did. The price of version 2: of 300 ordinary invoices with unusual wording it approves 36, version 1 approved 205. [How that was measured](docs/EVALUATION.md)
+**Where it fails.** Version 1 wrongly approved 76 of 85 credit notes and late payment penalties. Version 2 was built to stop that. It lets none of those through, but they were known when it was written. Of 500 documents of five new kinds, version 2 still let 100 through and missed its own bar of 5% (version 1: 324). Where a title, a stamp or the XML code names the kind, 0 of 378 got through. Where only a sentence says it, 100 of 122 did: the program does not read sentences. The price: of 300 ordinary invoices with unusual wording version 2 approves 36, version 1 approved 205. [How that was measured](docs/EVALUATION.md)
 <!-- /generated:opening-a -->
 
 <!-- generated:opening-b -->

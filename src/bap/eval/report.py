@@ -1863,9 +1863,10 @@ def _old_kinds(held: HeldOut | None) -> str:
     kinds = " and ".join(KIND_NAMES.get(k, figures.words(k)) for k in held.kinds)
     text = f"Version 1 wrongly approved {held.approved_wrongly:,} of {held.invoices:,} {kinds}."
     if held.version_2 is not None:
+        through = f"{held.version_2:,}" if held.version_2 else "none"
         text += (
-            f" Version 2 approves {held.version_2:,} of them wrongly, but both kinds were known "
-            "when it was written."
+            " Version 2 was built to stop that. It lets "
+            f"{through} of those through, but they were known when it was written."
         )
     return text
 
@@ -1873,8 +1874,7 @@ def _old_kinds(held: HeldOut | None) -> str:
 def _failures(found: Inputs) -> str:
     """Where the rules fail: the kinds of document that they did not know."""
     h8, versions = found.h8, found.versions
-    parts = ["**Where it fails.** Kinds of document that the rules did not know."]
-    parts.append(_old_kinds(found.heldout))
+    parts = [f"**Where it fails.** {_old_kinds(found.heldout)}"]
     if h8 is None or versions is None:
         parts.append("What version 2 does with unseen kinds: not run.")
         return " ".join(parts)
@@ -1884,18 +1884,17 @@ def _failures(found: Inputs) -> str:
     new = versions.sets["unseen-kinds"]
     bar = f"{confirm.H8_BAR:.0%}"
     others = (
-        f"{NUMBER_WORDS[len(h8.by_kind)]} other new kinds"
+        f"{NUMBER_WORDS[len(h8.by_kind)]} new kinds"
         if len(h8.by_kind) < len(NUMBER_WORDS)
-        else "other new kinds"
+        else "new kinds"
     )
     outcome = (
-        f"it met its own bar of {bar}: only"
+        f"let {h8.all.approvals:,} through and met its own bar of {bar}"
         if h8.verdict == "supported"
-        else (f"it missed its own bar of {bar}:")
+        else f"still let {h8.all.approvals:,} through and missed its own bar of {bar}"
     )
     parts.append(
-        f"Version 2 was built to stop that, and {outcome} {h8.all.approvals:,} of "
-        f"{h8.all.invoices:,} documents of {others} got through (version 1: "
+        f"Of {h8.all.invoices:,} documents of {others}, version 2 {outcome} (version 1: "
         f"{new.version_1.approvals:,})."
     )
     if found.naming:
@@ -1903,13 +1902,14 @@ def _failures(found: Inputs) -> str:
         parts.append(
             "Where a title, a stamp or the XML code names the kind, "
             f"{named.version_2:,} of {named.documents:,} got through. Where only a sentence says "
-            f"it, {sentence.version_2:,} of {sentence.documents:,} did."
+            f"it, {sentence.version_2:,} of {sentence.documents:,} did: the program does not read "
+            "sentences."
         )
     usual = versions.sets["unusual-wording"]
     first, second = usual.version_1, usual.version_2
     parts.append(
-        f"The price of version 2: of {second.invoices:,} ordinary invoices with unusual wording "
-        f"it approves {second.approvals:,}, version 1 approved {first.approvals:,}."
+        f"The price: of {second.invoices:,} ordinary invoices with unusual wording version 2 "
+        f"approves {second.approvals:,}, version 1 approved {first.approvals:,}."
     )
     return " ".join(parts)
 

@@ -44,10 +44,25 @@ The bound holds for the kinds of problem in the calibration data. A document tha
 
 ![76.6% of the usual invoices were approved without a person, 0 of them wrongly; of unseen kinds, version 1 approved 324 of 500, version 2 approved 100](media/approved.svg)
 
-**Where it fails.** Kinds of document that the rules did not know. Version 1 wrongly approved 76 of 85 credit notes and late payment penalties. Version 2 approves 0 of them wrongly, but both kinds were known when it was written. Version 2 was built to stop that, and it missed its own bar of 5%: 100 of 500 documents of five other new kinds got through (version 1: 324). Where a title, a stamp or the XML code names the kind, 0 of 378 got through. Where only a sentence says it, 100 of 122 did. The price of version 2: of 300 ordinary invoices with unusual wording it approves 36, version 1 approved 205.
+**Where it fails.** Version 1 wrongly approved 76 of 85 credit notes and late payment penalties. Version 2 was built to stop that. It lets none of those through, but they were known when it was written. Of 500 documents of five new kinds, version 2 still let 100 through and missed its own bar of 5% (version 1: 324). Where a title, a stamp or the XML code names the kind, 0 of 378 got through. Where only a sentence says it, 100 of 122 did: the program does not read sentences. The price: of 300 ordinary invoices with unusual wording version 2 approves 36, version 1 approved 205.
 
 The full report: [EVALUATION.md](EVALUATION.md).
 <!-- /generated:case-results -->
+
+## The gap, and what would close it
+
+Every document that got through had passed all that Maison Vasseur asks of an invoice today: an order, a goods receipt for every line, the agreed price, the right VAT, and no earlier invoice for the same goods. All of it was true. The goods had been ordered and had arrived. Only the claim was missing: the supplier wrote in a sentence that the goods were free or on deposit, or that the document was void or no invoice yet, and no check reads sentences.
+
+So "only known suppliers" and "an order and a goods receipt for every line" are in place and do not help here. What a company would add:
+
+| Control | What it does about this gap | State |
+|---|---|---|
+| A person reads a random sample of the approved invoices every week | Finds a new kind after the fact, and says how common it is | part of the rollout below |
+| The supplier's monthly statement against the ledger | Shows a booking that the supplier does not claim. It works only if nothing is paid before | not built |
+| A person approves the first invoices of each supplier | Catches a supplier who always sends such documents, not one who does it now and then | not built |
+| A limit on the amount that is approved alone | Makes each error smaller, not rarer | not built |
+
+Holding every invoice with a sentence that the program cannot explain was tried on the development set and left out, because fewer than one in ten invoices then went through alone ([protocol, section 8](PREREGISTRATION.md)). A model that is asked whether any sentence takes the claim back is the next idea. It is not tested, and it would need new kinds that nobody has seen.
 
 ## Rollout
 

@@ -634,8 +634,8 @@ def test_version_2_stands_beside_version_1(written: results.Area, tmp_path: Path
     assert "| H8. Documents of unseen kinds approved | 2 | 13 of 500" in files[Path("docs/CASE.md")]
     first = block(readme, "opening-a")
     assert "known when version 2 was written: it approves 377 (75.4%), 3 wrong." in first
-    assert "missed its own bar of 5%: 13 of 500 documents of five other new kinds" in first
-    assert "unusual wording it approves 377, version 1 approved 411." in first
+    assert "Of 500 documents of five new kinds, version 2 still let 13 through and missed" in first
+    assert "unusual wording version 2 approves 377, version 1 approved 411." in first
     assert "The demo runs version 2." in first
     cv = files[Path("reports/cv.md")]
     assert "Documents of unknown kinds: 13 of 500 still got through." in cv
@@ -747,13 +747,13 @@ def test_the_unseen_kinds_are_split_by_where_they_name_their_kind(
     assert line_of(text, "| Only in a sentence |").endswith("| 1 | 1 | 1 |")
     first = block(files[Path("README.md")], "opening-a")
     assert "names the kind, 0 of 3 got through." in first
-    assert "Where only a sentence says it, 1 of 1 did." in first
+    assert "Where only a sentence says it, 1 of 1 did:" in first
 
 
 def test_the_opening_follows_the_verdict_on_h8(written: results.Area, tmp_path: Path) -> None:
     second_version(written, verdict="supported")
     first = block(report.build(written, tmp_path)[Path("README.md")], "opening-a")
-    assert "met its own bar of 5%: only 13 of 500" in first
+    assert "version 2 let 13 through and met its own bar of 5%" in first
     assert "missed" not in first
 
 
@@ -785,6 +785,6 @@ def test_the_old_kinds_never_stand_without_the_new_ones(
         block(files[Path("docs/CASE.md")], "case-results"),
     ):
         paragraph = line_of(text, "**Where it fails.**")
-        assert "Version 2 approves 0 of them wrongly, but both kinds were known" in paragraph
-        assert "13 of 500 documents of five other new kinds" in paragraph
+        assert "none of those through, but they were known when it was written." in paragraph
+        assert "Of 500 documents of five new kinds, version 2 still let 13 through" in paragraph
         assert report.BOUND_HOLDS in text
