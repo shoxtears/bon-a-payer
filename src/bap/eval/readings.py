@@ -39,6 +39,9 @@ WORKERS = int(os.environ.get("BAP_WORKERS", "4"))
 """Processes that read pages beside this one. Fewer on a machine that is short of memory."""
 HALVES = {"calibration": 0, "test": 1}
 """Rehearsal: dev seeds by parity stand in for the two sets. Other sets use the test half."""
+RERUNS = ("calibration", "test", "shift-heldout")
+"""Sets whose page answers version 1 paid for. Version 2 reads them from those and sends
+nothing (protocol section 8)."""
 CAP_USD = Decimal(40)
 # USD per request at batch price, measured on dev (task 11 and 13b). For the projection only.
 RATES = {"llm-text": Decimal("0.00018"), "llm-vision": Decimal("0.00021")}
@@ -329,6 +332,11 @@ def judged_rows(
     return rows
 
 
+def may_send(name: str, area: results.Area) -> bool:
+    """Whether reading a set may cost money."""
+    return area.rehearsal or area.version == 1 or name not in RERUNS
+
+
 def read_set(
     name: str, area: results.Area, *, label: str, send: bool = True
 ) -> list[results.InvoiceRow]:
@@ -374,7 +382,8 @@ def main() -> None:
         area = results.area_of(args.version, args.rehearsal)
         label = "rehearsal" if area.rehearsal else f"confirm-{args.set}"
         try:
-            rows = read_set(args.set, area, label=label, send=not args.no_calls)
+            send = may_send(args.set, area) and not args.no_calls
+            rows = read_set(args.set, area, label=label, send=send)
         except (freeze.Refused, OverCap, LookupError, data.SetClosed) as stop:
             parser.exit(2, f"{stop}\n")
         cost = sum((r.cost for r in rows), Decimal(0))
