@@ -1,4 +1,4 @@
-import { call, type S } from "@/lib/api";
+import { call, isDemo, type S } from "@/lib/api";
 import { myName } from "@/lib/name";
 import { Nav } from "./nav";
 
@@ -9,11 +9,15 @@ const MODES: Record<S["Mode"], string> = {
 };
 
 export async function Header() {
-  const [settings, name] = await Promise.all([call<S["SettingsView"]>("/api/settings"), myName()]);
+  const [settings, demo, name] = await Promise.all([
+    call<S["SettingsView"]>("/api/settings"),
+    isDemo(),
+    myName(),
+  ]);
   return (
     <header className="top">
       <p className="brand">Bon à payer</p>
-      <Nav />
+      <Nav demo={demo} />
       <p className="state">
         {settings.ok ? (
           <>
