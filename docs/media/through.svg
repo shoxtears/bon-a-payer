@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 442" width="520" height="589" role="img">
+<title>76.6% go through alone, at most 0.2% of them wrongly</title>
+<style>text{font:12px system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}.title{font-size:14px;font-weight:600}.small{font-size:11px}.strong{font-weight:600}.bg{fill:#ffffff}.ink{fill:#191919}.muted{fill:#666666}.grid{stroke:#e5e5e5}.ring{stroke:#ffffff}.s1{fill:#257de0}.s1-line{stroke:#257de0}.s2{fill:#f47230}.s2-line{stroke:#f47230}.s3{fill:#00b894}.s3-line{stroke:#00b894}@media (prefers-color-scheme:dark){.bg{fill:#191919}.ink{fill:#efefef}.muted{fill:#9c9c9c}.grid{stroke:#333333}.ring{stroke:#191919}.s1{fill:#338ced}.s1-line{stroke:#338ced}.s2{fill:#e76624}.s2-line{stroke:#e76624}.s3{fill:#00a888}.s3-line{stroke:#00a888}}</style>
+<rect class="bg" width="390" height="442"/>
+<text x="12.0" y="26.0" class="ink title" text-anchor="start">76.6% go through alone, at most 0.2% of them</text>
+<text x="12.0" y="44.0" class="ink title" text-anchor="start">wrongly</text>
+<text x="12.0" y="64.0" class="muted small" text-anchor="start">Wrong approvals among those approved</text>
+<line x1="46.0" y1="296.0" x2="374.0" y2="296.0" class="grid"/>
+<text x="40.0" y="300.0" class="muted small" text-anchor="end">0%</text>
+<line x1="46.0" y1="252.0" x2="374.0" y2="252.0" class="grid"/>
+<text x="40.0" y="256.0" class="muted small" text-anchor="end">0.8%</text>
+<line x1="46.0" y1="208.0" x2="374.0" y2="208.0" class="grid"/>
+<text x="40.0" y="212.0" class="muted small" text-anchor="end">1.6%</text>
+<line x1="46.0" y1="164.0" x2="374.0" y2="164.0" class="grid"/>
+<text x="40.0" y="168.0" class="muted small" text-anchor="end">2.4%</text>
+<line x1="46.0" y1="120.0" x2="374.0" y2="120.0" class="grid"/>
+<text x="40.0" y="124.0" class="muted small" text-anchor="end">3.2%</text>
+<line x1="46.0" y1="76.0" x2="374.0" y2="76.0" class="grid"/>
+<text x="40.0" y="80.0" class="muted small" text-anchor="end">4%</text>
+<text x="46.0" y="312.0" class="muted small" text-anchor="middle">0%</text>
+<text x="128.0" y="312.0" class="muted small" text-anchor="middle">25%</text>
+<text x="210.0" y="312.0" class="muted small" text-anchor="middle">50%</text>
+<text x="292.0" y="312.0" class="muted small" text-anchor="middle">75%</text>
+<text x="374.0" y="312.0" class="muted small" text-anchor="middle">100%</text>
+<line x1="210.0" y1="76.0" x2="210.0" y2="296.0" class="s3-line" stroke-dasharray="4 3" stroke-width="1" style="opacity:.8"/>
+<text x="206.0" y="86.0" class="muted small" text-anchor="end">bar: half</text>
+<line x1="46.0" y1="241.0" x2="374.0" y2="241.0" class="s3-line" stroke-dasharray="4 3" stroke-width="1" style="opacity:.8"/>
+<text x="50.0" y="237.0" class="muted small" text-anchor="start">bar: 1% wrong</text>
+<circle cx="297.2" cy="123.7" r="7" class="s2 ring" stroke-width="1.5"><title>(a): 3.1% wrong at 76.6%</title></circle>
+<circle cx="297.2" cy="276.9" r="7" class="s2 ring" stroke-width="1.5"><title>(b), (c): 0.3% wrong at 76.6%</title></circle>
+<circle cx="297.2" cy="291.2" r="7" class="s2 ring" stroke-width="1.5"><title>(d): 0.1% wrong at 76.6%</title></circle>
+<line x1="297.2" y1="296.0" x2="297.2" y2="288.8" class="s1-line" stroke-width="2"/>
+<line x1="292.2" y1="288.8" x2="302.2" y2="288.8" class="s1-line" stroke-width="2"/>
+<line x1="297.2" y1="296.0" x2="297.2" y2="288.8" class="s1-line" stroke-width="2"/>
+<line x1="292.2" y1="288.8" x2="302.2" y2="288.8" class="s1-line" stroke-width="2"/>
+<line x1="297.2" y1="296.0" x2="297.2" y2="288.8" class="s1-line" stroke-width="2"/>
+<line x1="292.2" y1="288.8" x2="302.2" y2="288.8" class="s1-line" stroke-width="2"/>
+<circle cx="297.2" cy="296.0" r="4.5" class="s1 ring" stroke-width="1.5"><title>our rule, stop 1%, 2%, 5%: 0% wrong</title></circle>
+<text x="289.2" y="219.0" class="ink small strong" text-anchor="end">stop 1%, 2%, 5%</text>
+<text x="308.2" y="294.0" class="ink small" text-anchor="start">(d)</text>
+<text x="308.2" y="280.9" class="ink small" text-anchor="start">(b) (c)</text>
+<text x="308.2" y="127.7" class="ink small" text-anchor="start">(a)</text>
+<text x="12.0" y="330.0" class="muted small" text-anchor="start">Invoices that go through without a person</text>
+<circle cx="17.0" cy="350.0" r="4.5" class="s1 ring" stroke-width="1.5"><title>our rule</title></circle>
+<text x="28.0" y="354.0" class="ink small" text-anchor="start">our rule, with its 95% upper bound</text>
+<circle cx="17.0" cy="366.0" r="4.5" class="s2 ring" stroke-width="1.5"><title>simpler rules</title></circle>
+<text x="28.0" y="370.0" class="ink small" text-anchor="start">simpler rules, as many approvals as stop 1%</text>
+<text x="12.0" y="386.0" class="muted small" text-anchor="start">(a) no check failed</text>
+<text x="12.0" y="400.0" class="muted small" text-anchor="start">(b) a model answers approve or hold</text>
+<text x="12.0" y="414.0" class="muted small" text-anchor="start">(c) the confidence a model states</text>
+<text x="12.0" y="428.0" class="muted small" text-anchor="start">(d) logistic regression on the checks</text>
+</svg>

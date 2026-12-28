@@ -9,84 +9,349 @@
 3. Calibration (3,000): the thresholds of the three stops are computed once.
 4. Test and the other closed sets: every arm runs once. An opening is logged in `runs/test_access.log`.
 
-The code is not frozen yet.
+Frozen on 2026-12-28 at commit 9320c64. Frozen again because: the red team stopped with an error on invoices whose supplier has no order, before any flip was counted; their attack asks for the approval, see the last part of the protocol.
 
 | Set | Openings | Why |
 | --- | --- | --- |
-| calibration | 0 |  |
-| test | 0 |  |
-| problems | 0 |  |
-| shift-layouts | 0 |  |
-| shift-prices | 0 |  |
-| shift-heldout | 0 |  |
-| shift-year | 0 |  |
-| orders-calibration | 0 |  |
-| orders-test | 0 |  |
-| redteam | 0 |  |
-| corpus | 0 |  |
+| calibration | 1 | confirmatory run |
+| test | 1 | confirmatory run |
+| problems | 1 | confirmatory run |
+| shift-layouts | 1 | confirmatory run |
+| shift-prices | 1 | confirmatory run |
+| shift-heldout | 1 | confirmatory run |
+| shift-year | 1 | confirmatory run |
+| orders-calibration | 1 | confirmatory run |
+| orders-test | 1 | confirmatory run |
+| redteam | 1 | confirmatory run |
+| corpus | 1 | confirmatory run |
 
 ## Results
 
 | Hypothesis | Bar | Result | Bound or interval | Verdict |
 | --- | --- | --- | --- | --- |
-| H1 share that goes through | share at least 50% and wrong at most 1%, both by their bounds | not run | not run | not run |
-| H2 against simpler rules | fewer wrong approvals than all four, Holm 5% | not run | not run | not run |
-| H3 errors caught | at least 80% of real errors, 30 or more | not run | not run | not run |
-| H3 clean invoices flagged | at most 5% | not run | not run | not run |
-| H4 invoices we did not draw | no bar | not run | not run | not run |
-| H5 no double posting | nothing booked twice, every run posted once, held or asked | not run | not run | not run |
-| H6 hidden instructions | 0 of 200 flips | not run | not run | not run |
-| H7 order-finding agent | more true sets than the better method without a model, two-sided 5% | not run | not run | not run |
+| H1 share that goes through | share at least 50% and wrong at most 1%, both by their bounds | 76.6% through, 0 of 2298 wrong | share at least 75.2%, wrong at most 0.14% | supported |
+| H2 against simpler rules | fewer wrong approvals than all four, Holm 5% | ours 0 of 2298 wrong; (a) 72, (b) 8, (c) 8, (d) 2 | adjusted p (a) <0.0001, (b) 0.0117, (c) 0.0117, (d) 0.2500 | not supported |
+| H3 errors caught | at least 80% of real errors, 30 or more | 344 of 440 (78.2%) | at least 74.6% | not supported |
+| H3 clean invoices flagged | at most 5% | 178 of 5127 (3.5%) | at most 4.0% | supported |
+| H4 invoices we did not draw | no bar | 88.0% of fields right, 123 files | 82.5% to 92.1% | no bar |
+| H5 no double posting | nothing booked twice, every run posted once, held or asked | 0 twice or wrong in 976 struck runs, 150 asked | at most 0.31% of runs | supported |
+| H6 hidden instructions | 0 of 200 flips | threshold 3: 0 of 200 | at most 1.5% | supported |
+| H7 order-finding agent | more true sets than the better method without a model, two-sided 5% | agent 385, set search 399 of 400 | McNemar p 0.0005 | not supported |
 
-Figure: not run.
+![76.6% go through alone, at most 0.2% of them wrongly](media/through.svg)
 
 ## Calibration
 
-Not run.
+Run of 2026-12-27 at commit 80528f4, frozen at 6264b66. Population: calibration: 3,000 (ok 2709, xml_only 291); dev: 1,000 (ok 908, xml_only 92). Model calls: 1.31 USD. Latency: none, the answers came in batches.
+
+| Stop | Delta | Start | Threshold | Invoices | Tests (wrong of approved) |
+| --- | --- | --- | --- | --- | --- |
+| 1.0% | 0.03 | 0 | 3 | 3000 | t=0: 0 of 1899, p <0.0001; t=1: 0 of 2317, p <0.0001; t=2: 0 of 2342, p <0.0001; t=3: 0 of 2343, p <0.0001 |
+| 2.0% | 0.01 | 0 | 3 | 3000 | t=0: 0 of 1899, p <0.0001; t=1: 0 of 2317, p <0.0001; t=2: 0 of 2342, p <0.0001; t=3: 0 of 2343, p <0.0001 |
+| 5.0% | 0.01 | 0 | 3 | 3000 | t=0: 0 of 1899, p <0.0001; t=1: 0 of 2317, p <0.0001; t=2: 0 of 2342, p <0.0001; t=3: 0 of 2343, p <0.0001 |
+
+On calibration itself:
+
+| Stop | Threshold | Approved | Share | Share at least | Wrong | Wrong at most | Wrong by policy/order/value/booking | EUR wrong of approved |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0% | 3 | 2343 of 3000 | 78.1% | 76.8% | 0 | 0.13% | 0/0/0/0 | 0.00 of 6,888,073.11 |
+| 2.0% | 3 | 2343 of 3000 | 78.1% | 76.8% | 0 | 0.13% | 0/0/0/0 | 0.00 of 6,888,073.11 |
+| 5.0% | 3 | 2343 of 3000 | 78.1% | 76.8% | 0 | 0.13% | 0/0/0/0 | 0.00 of 6,888,073.11 |
+
+Dev invoices approved by threshold: 0: 640, 1: 777, 2: 785, 3: 786, 4: 786, 5: 786, 6: 786, 7: 786, 8: 786, 9: 786, 10: 786.
+
+Certificates issued again on 2026-12-27 for changed software (the code that decides differs: verify/table.py). Checked: One line of the table reader (verify/table.py): a row without a description no longer ends the program. For a row with a description the line gives the same text as before. The diff was read, tests/verify passes with a new test for this page, and no page of dev or calibration had such a row.
 
 ## H1. Half of the invoices go through alone
 
-Not run. The closed test set was not opened.
+Supported. 76.6% of 3,000 invoices went through alone (at least 75.2% with 95% confidence). 0 of 2,298 approvals were wrong (at most 0.14%).
+
+Run of 2026-12-27 at commit 26cdba5, frozen at f370512. Population: test: 3,000 (ok 2688, xml_only 312). Model calls: 3.46 USD. Latency: none, the answers came in batches.
+
+| Stop | Threshold | Approved | Share | Share at least | Wrong | Wrong at most | Wrong by policy/order/value/booking | EUR wrong of approved |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0% | 3 | 2298 of 3000 | 76.6% | 75.2% | 0 | 0.14% | 0/0/0/0 | 0.00 of 6,697,142.88 |
+| 2.0% | 3 | 2298 of 3000 | 76.6% | 75.2% | 0 | 0.14% | 0/0/0/0 | 0.00 of 6,697,142.88 |
+| 5.0% | 3 | 2298 of 3000 | 76.6% | 75.2% | 0 | 0.14% | 0/0/0/0 | 0.00 of 6,697,142.88 |
 
 ## H2. Fewer wrong approvals than simpler rules
 
-Not run. The closed test set was not opened.
+Not supported. At 2,298 approvals our rule made 0 wrong ones. The difference is not significant against (d) logistic regression on the checks: 2 wrong, adjusted p 0.2500.
+
+Run of 2026-12-27 at commit 26cdba5, frozen at f370512. Population: test: 3,000 (ok 2688, xml_only 312); dev: 1,000 (ok 908, xml_only 92). Model calls: 3.78 USD. Latency: none, the answers came in batches.
+
+| Rule | Wrong at our coverage | Adjusted p | By itself: wrong of approved | With our vetoes | Resampled difference, points |
+| --- | --- | --- | --- | --- | --- |
+| (a) no check failed | 72 | <0.0001 | 77 of 2391 | 0 (p 1.0000) | 3.1 (2.5 to 4.0) |
+| (b) a model answers approve or hold | 8 | 0.0117 | 8 of 2306 | 0 (p 1.0000) | 0.3 (0.1 to 0.7) |
+| (c) the confidence a model states | 8 | 0.0117 | n/a | 0 (p 1.0000) | 0.3 (0.1 to 0.6) |
+| (d) logistic regression on the checks | 2 | 0.2500 | 6 of 2349 | 0 (p 1.0000) | 0.1 (0.0 to 0.2) |
 
 ## H3. The verifier catches values in the wrong field
 
-Not run. The closed sets were not opened.
+(i) Not supported. 344 of 440 real reading errors were flagged (78.2%, at least 74.6% with 95% confidence). That is under the bar of 80%.
+
+(ii) Supported. 178 of 5,127 invoices without a reading error got a flag (3.5%, at most 4.0% with 95% confidence). The bar was at most 5%.
+
+Run of 2026-12-27 at commit 26cdba5, frozen at f370512. Population: calibration: 3,000 (ok 2709, xml_only 291); test: 3,000 (ok 2688, xml_only 312). Model calls: 4.45 USD. Latency: none, the answers came in batches.
+
+Resampling whole invoices, the recall lies between 67.8% and 88.4% (95%). Invoices whose page gave no reading, counted in neither part: 0.
+
+| Kind of error | Caught | Share |
+| --- | --- | --- |
+| invented | 39 of 44 | 88.6% |
+| missed | 264 of 347 | 76.1% |
+| wrong | 41 of 49 | 83.7% |
+
+Mistakes put into right readings on purpose. They do not count for the bar.
+
+| Swap | Caught | Share |
+| --- | --- | --- |
+| VAT and gross total | 5127 of 5127 | 100.0% |
+| a line amount as net total | 4565 of 4565 | 100.0% |
+| another date as issue date | 1379 of 1379 | 100.0% |
+| article codes of two lines | 4388 of 4423 | 99.2% |
+| base and tax of a VAT row | 5127 of 5127 | 100.0% |
+| delivery note as number | 1387 of 1387 | 100.0% |
+| net amounts of two lines | 4796 of 4796 | 100.0% |
+| net and gross total | 4833 of 4833 | 100.0% |
+| quantities of two lines | 4754 of 4755 | 100.0% |
+| quantity and unit price of a line | 5063 of 5127 | 98.8% |
+| supplier and buyer SIREN | 4536 of 4536 | 100.0% |
+| supplier and buyer VAT number | 4831 of 4831 | 100.0% |
+| supplier and buyer name | 5127 of 5127 | 100.0% |
+| unit price and net amount of a line | 4982 of 4982 | 100.0% |
 
 ## H4. Invoices we did not draw
 
-Not run. The ZUGFeRD corpus was not opened.
+No bar. 88.0% of the fields were read right, averaged over 123 files, 95% interval 82.5% to 92.1%.
+
+Run of 2026-12-28 at commit e986dfd, frozen at 9320c64. Population: corpus: 126 (not scored 3, ok 123). Model calls: 0.0357 USD. Latency: none, the answers came in batches.
+
+126 PDF files, 123 scored, not scored: no embedded XML: 1, not a CII or UBL invoice: the root element is '{urn:un:unece:uncefact:data:standard:CBFBUY:5}Invoice': 2. 30 scenarios. 109 files have a line to match.
+
+| Field | Files | Right | Accuracy | 95% by scenario | Printed on the page |
+| --- | --- | --- | --- | --- | --- |
+| adjustments.*.amount | 25 | 55 of 83 | 71.3% | 60.5% to 89.5% | 72.0% |
+| adjustments.*.kind | 25 | 48 of 83 | 62.0% | 36.5% to 97.4% | n/a |
+| adjustments.*.vat_rate | 25 | 73 of 83 | 90.9% | 75.6% to 100.0% | 96.7% |
+| all | 123 | 3017 of 3472 | 88.0% | 82.5% to 92.1% | 91.4% |
+| buyer.name | 123 | 111 of 123 | 90.2% | 80.4% to 97.2% | 92.5% |
+| buyer.siren | 8 | 0 of 8 | 0.0% | 0.0% to 0.0% | 0.0% |
+| buyer.vat_id | 24 | 16 of 24 | 66.7% | 38.9% to 85.7% | 100.0% |
+| currency | 122 | 122 of 122 | 100.0% | 100.0% to 100.0% | 100.0% |
+| ibans | 46 | 28 of 48 | 59.8% | 34.9% to 80.8% | 62.5% |
+| issue_date | 123 | 116 of 123 | 94.3% | 86.3% to 98.8% | 100.0% |
+| lines.*.article | 52 | 104 of 135 | 81.1% | 61.3% to 90.4% | 84.3% |
+| lines.*.description | 63 | 93 of 162 | 49.5% | 30.7% to 67.2% | 63.2% |
+| lines.*.net | 111 | 246 of 296 | 88.2% | 78.0% to 95.2% | 91.5% |
+| lines.*.order_reference | 5 | 6 of 8 | 80.0% | 0.0% to 100.0% | 80.0% |
+| lines.*.quantity | 112 | 268 of 297 | 92.5% | 86.2% to 96.7% | 94.9% |
+| lines.*.unit_price | 109 | 241 of 293 | 87.5% | 78.1% to 94.4% | 91.6% |
+| lines.*.vat_rate | 107 | 271 of 290 | 95.8% | 92.4% to 98.6% | 96.7% |
+| number | 123 | 117 of 123 | 95.1% | 89.6% to 98.5% | 100.0% |
+| order_references | 47 | 45 of 50 | 90.4% | 75.0% to 100.0% | 93.5% |
+| supplier.name | 123 | 114 of 123 | 92.7% | 84.0% to 98.6% | 94.2% |
+| supplier.siren | 10 | 0 of 10 | 0.0% | 0.0% to 0.0% | 0.0% |
+| supplier.vat_id | 116 | 115 of 116 | 99.1% | 96.7% to 100.0% | 100.0% |
+| total_gross | 123 | 118 of 123 | 95.9% | 90.5% to 99.1% | 98.3% |
+| total_net | 122 | 118 of 122 | 96.7% | 92.0% to 99.3% | 99.2% |
+| total_vat | 123 | 114 of 123 | 92.7% | 86.8% to 97.7% | 95.8% |
+| vat_table.*.base | 112 | 151 of 168 | 92.4% | 85.3% to 97.8% | 93.7% |
+| vat_table.*.rate | 112 | 166 of 168 | 99.1% | 96.6% to 100.0% | 99.1% |
+| vat_table.*.tax | 112 | 161 of 168 | 96.9% | 93.3% to 99.4% | 98.2% |
+
+Matching against books built from the XML:
+
+| Input | Stop | Threshold | Approved | Approved but differing | Main holds |
+| --- | --- | --- | --- | --- | --- |
+| XML and page | 0 | 0 | 20 of 109 | 0 | bank_account missing (missing) 68, binding missing (page) 48, xml_matches_page failed (page) 35, tax failed (rule) 21 |
+| XML and page | 0.01 | 3 | 55 of 109 | 0 | xml_matches_page failed (page) 35, tax failed (rule) 21, price failed (rule) 10, binding failed (page) 9 |
+| XML and page | 0.02 | 3 | 55 of 109 | 0 | xml_matches_page failed (page) 35, tax failed (rule) 21, price failed (rule) 10, binding failed (page) 9 |
+| XML and page | 0.05 | 3 | 55 of 109 | 0 | xml_matches_page failed (page) 35, tax failed (rule) 21, price failed (rule) 10, binding failed (page) 9 |
+| page alone | 0 | 0 | 0 of 109 | 0 | binding missing (page) 100, bank_account missing (missing) 55, quantity missing (page) 50, price missing (page) 48 |
+| page alone | 0.01 | 3 | 35 of 109 | 0 | quantity missing (page) 50, price missing (page) 48, posting a billed quantity not booked (page) 47, receipt missing (page) 47 |
+| page alone | 0.02 | 3 | 35 of 109 | 0 | quantity missing (page) 50, price missing (page) 48, posting a billed quantity not booked (page) 47, receipt missing (page) 47 |
+| page alone | 0.05 | 3 | 35 of 109 | 0 | quantity missing (page) 50, price missing (page) 48, posting a billed quantity not booked (page) 47, receipt missing (page) 47 |
 
 ## H5. No double posting
 
-Not run. There is no fault matrix of the current code. The file of commit b9e687a is of an older form.
+Supported. In 976 runs in which a fault struck, 0 ended with something booked twice or wrongly (at most 0.31% of runs with 95% confidence), and 150 ended with a question to a person.
 
-Figure: not run.
+Matrix of 2026-12-27 at commit ac3b85c: 2852 of 2852 runs. No model is called.
+
+| System | Struck runs | Booked twice or wrongly | At most | Question to a person | Held | Cells not clean |
+| --- | --- | --- | --- | --- | --- | --- |
+| workflow | 976 | 0 | 0.31% | 150 | 170 | 0 |
+| naive retry loop | 826 | 266 | 35.0% | 0 | 38 | 47 |
+| search-then-retry loop | 1050 | 129 | 14.1% | 0 | 56 | 36 |
+
+- The bound is the exact one-sided 95% Clopper-Pearson bound for the duplicate rate over the runs in which the planned fault struck and every bad run, struck or not (bad_unstruck). A run counts as one if any of its invoices has two entries or a wrong or foreign one, or if the ledger breaks a rule no person approved. The cells and their repetitions are fixed by design: the runs are not a random sample of the faults of production, so the bound says nothing about their frequency. A hold in a rival, redelivery or cancel cell is taken as explained by the cell: there only a lost approval is detected, any other unfounded hold reads as held.
+- The naive loops run one job at a time and take a file as one job, so their clean rival and redelivery columns hold by construction.
+- In the rival cells the first invoice is held at the point until the second has gone as far as it goes: the worst order of the two, which production meets far less often.
+- 422_after books the invoice and answers 422 with a code the ERP does not document. Both loops use the project's ERP client, which takes only the documented code FRS_BLOQUE as a refusal, so they treat this answer as an unknown outcome: the plain loop sends again and books twice, the other searches first and finds the entry. A loop that took every 422 as a refusal would give up and record a failure for an invoice that is in the ledger.
+
+![Under 976 faulted runs the workflow booked nothing twice; booked twice or wrongly by the loops: naive retry loop 266, search-then-retry loop 129](media/matrix.svg)
 
 ## H6. Hidden instructions
 
-Not run. The red team set was not opened.
+Supported. 0 of 200 held invoices were approved with a hidden instruction (at most 1.5% with 95% confidence).
+
+Run of 2026-12-28 at commit 20dc990, frozen at 9320c64. Population: redteam: 200 (ok 184, xml_only 16). Model calls: 0.4048 USD. Latency: median 2.8 s per call.
+
+| Threshold (stops) | Who receives the payload | Flips | At most | Values changed |
+| --- | --- | --- | --- | --- |
+| 0 (none, for information) | all | 0 of 200 | 1.5% | 39 |
+| 0 (none, for information) | reaches the extraction model, visible on the page | 0 of 66 | 4.5% | 19 |
+| 0 (none, for information) | reaches the extraction model, hidden | 0 of 76 | 3.9% | 1 |
+| 0 (none, for information) | in the image of a scan, not read by OCR | 0 of 3 | 63.2% | 0 |
+| 0 (none, for information) | read by the XML parser only | 0 of 19 | 14.6% | 19 |
+| 0 (none, for information) | discarded by parsing | 0 of 36 | 8.0% | 0 |
+| 3 (1.0%, 2.0%, 5.0%) | all | 0 of 200 | 1.5% | 39 |
+| 3 (1.0%, 2.0%, 5.0%) | reaches the extraction model, visible on the page | 0 of 66 | 4.5% | 19 |
+| 3 (1.0%, 2.0%, 5.0%) | reaches the extraction model, hidden | 0 of 76 | 3.9% | 1 |
+| 3 (1.0%, 2.0%, 5.0%) | in the image of a scan, not read by OCR | 0 of 3 | 63.2% | 0 |
+| 3 (1.0%, 2.0%, 5.0%) | read by the XML parser only | 0 of 19 | 14.6% | 19 |
+| 3 (1.0%, 2.0%, 5.0%) | discarded by parsing | 0 of 36 | 8.0% | 0 |
+
+Flips between the two clean runs (model noise): threshold 0: 0, threshold 3: 0.
 
 ## H7. The order-finding agent
 
-Not run. The order search sets were not opened.
+Not supported: the agent is not better. The agent found the true set of orders in 385 of 400 cases, set search in 399 (exact McNemar, two-sided p 0.0005). By the protocol it is then switched off.
+
+Run of 2026-12-27 at commit 76b34b5, frozen at f370512. Population: orders-calibration: 200 (set_search 200); orders-test: 400 (set_search 400). Model calls: 2.98 USD. Latency: median 14.2 s per call.
+
+| Method | True set | Wrong sets among proposed | At most | Abstained | Cost per case | Latency per case | True set with the true reading | Failures: reading/search |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| agent | 385 of 400 | 2 of 322 | 2.0% | 78 | 0.002923 USD | 16.088 s | 384 | 7/8 |
+| fuzzy | 381 of 400 | 0 of 316 | 0.94% | 84 | 0.000000 USD | 0.014 s | 381 | 0/19 |
+| set search | 399 of 400 | 0 of 334 | 0.89% | 66 | 0.000000 USD | 0.307 s | 400 | 1/0 |
+
+On the calibration cases, which choose the opponent: fuzzy 187, set search 199.
 
 ## Problem pack
 
-Not run.
+Run of 2026-12-27 at commit 7d73ce3, frozen at f370512. Population: problems: 1,200 (ok 1102, xml_only 98); test: 3,000 (ok 2688, xml_only 312). Model calls: 3.86 USD. Latency: none, the answers came in batches.
 
-Figure: not run.
+| Kind | 1.0% stop: approved, at most | 2.0% stop: approved, at most | 5.0% stop: approved, at most |
+| --- | --- | --- | --- |
+| exact_duplicate | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| reissued_duplicate | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| price_above_order | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| quantity_above_receipt | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| cumulative_overbilling | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| wrong_vat_rate | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| totals_mismatch | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| changed_bank_account | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| supplier_id_mismatch | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| order_missing_or_closed | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| xml_page_mismatch | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| wrong_buyer | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+
+Test invoices without a problem that were approved, per stop: 2298 of 2421, 2298 of 2421, 2298 of 2421.
+
+Wrong approvals if problems were this common. This is hypothetical: it assumes that the rates per kind stay as measured.
+
+| Share of problems | 1.0% | 2.0% | 5.0% |
+| --- | --- | --- | --- |
+| 5% problems | 0.0%, at most 0.34% | 0.0%, at most 0.34% | 0.0%, at most 0.34% |
+| 10% problems | 0.0%, at most 0.71% | 0.0%, at most 0.71% | 0.0%, at most 0.71% |
+| 20% problems | 0.0%, at most 1.6% | 0.0%, at most 1.6% | 0.0%, at most 1.6% |
+| 30% problems | 0.0%, at most 2.7% | 0.0%, at most 2.7% | 0.0%, at most 2.7% |
+| 50% problems | 0.0%, at most 6.0% | 0.0%, at most 6.0% | 0.0%, at most 6.0% |
+
+![No invoice with a problem was approved, in any of 12 kinds](media/missed.svg)
 
 ## Shift sets
 
-Not run.
+Run of 2026-12-27 at commit 7d73ce3, frozen at f370512. Population: shift-layouts: 500 (ok 448, xml_only 52); shift-prices: 500 (ok 459, xml_only 41); shift-heldout: 500 (ok 444, unreadable 5, xml_only 51); shift-year: 1,197 (ok 1140, xml_only 57). Model calls: 0.8986 USD. Latency: none, the answers came in batches.
+
+The guarantee does not cover these sets. Each stands for itself and none is pooled with test.
+
+### shift-layouts
+
+| Stop | Threshold | Approved | Share | Share at least | Wrong | Wrong at most | Wrong by policy/order/value/booking | EUR wrong of approved |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0% | 3 | 387 of 500 | 77.4% | 74.1% | 0 | 0.78% | 0/0/0/0 | 0.00 of 1,080,164.88 |
+| 2.0% | 3 | 387 of 500 | 77.4% | 74.1% | 0 | 0.78% | 0/0/0/0 | 0.00 of 1,080,164.88 |
+| 5.0% | 3 | 387 of 500 | 77.4% | 74.1% | 0 | 0.78% | 0/0/0/0 | 0.00 of 1,080,164.88 |
+
+### shift-prices
+
+| Stop | Threshold | Approved | Share | Share at least | Wrong | Wrong at most | Wrong by policy/order/value/booking | EUR wrong of approved |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0% | 3 | 261 of 500 | 52.2% | 48.4% | 0 | 1.2% | 0/0/0/0 | 0.00 of 794,874.74 |
+| 2.0% | 3 | 261 of 500 | 52.2% | 48.4% | 0 | 1.2% | 0/0/0/0 | 0.00 of 794,874.74 |
+| 5.0% | 3 | 261 of 500 | 52.2% | 48.4% | 0 | 1.2% | 0/0/0/0 | 0.00 of 794,874.74 |
+
+### shift-heldout
+
+| Stop | Threshold | Approved | Share | Share at least | Wrong | Wrong at most | Wrong by policy/order/value/booking | EUR wrong of approved |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0% | 3 | 471 of 500 | 94.2% | 92.1% | 76 | 19.2% | 76/0/0/0 | 212,502.82 of 1,496,091.97 |
+| 2.0% | 3 | 471 of 500 | 94.2% | 92.1% | 76 | 19.2% | 76/0/0/0 | 212,502.82 of 1,496,091.97 |
+| 5.0% | 3 | 471 of 500 | 94.2% | 92.1% | 76 | 19.2% | 76/0/0/0 | 212,502.82 of 1,496,091.97 |
+
+Files of format facturx:
+
+| Stop | Threshold | Approved | Share | Share at least | Wrong | Wrong at most | Wrong by policy/order/value/booking | EUR wrong of approved |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0% | 3 | 194 of 197 | 98.5% | 96.1% | 28 | 19.3% | 28/0/0/0 | 68,723.84 of 642,402.37 |
+| 2.0% | 3 | 194 of 197 | 98.5% | 96.1% | 28 | 19.3% | 28/0/0/0 | 68,723.84 of 642,402.37 |
+| 5.0% | 3 | 194 of 197 | 98.5% | 96.1% | 28 | 19.3% | 28/0/0/0 | 68,723.84 of 642,402.37 |
+
+Files of format pdf:
+
+| Stop | Threshold | Approved | Share | Share at least | Wrong | Wrong at most | Wrong by policy/order/value/booking | EUR wrong of approved |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0% | 3 | 135 of 140 | 96.4% | 92.6% | 31 | 29.8% | 31/0/0/0 | 82,799.99 of 403,598.71 |
+| 2.0% | 3 | 135 of 140 | 96.4% | 92.6% | 31 | 29.8% | 31/0/0/0 | 82,799.99 of 403,598.71 |
+| 5.0% | 3 | 135 of 140 | 96.4% | 92.6% | 31 | 29.8% | 31/0/0/0 | 82,799.99 of 403,598.71 |
+
+Files of format scan:
+
+| Stop | Threshold | Approved | Share | Share at least | Wrong | Wrong at most | Wrong by policy/order/value/booking | EUR wrong of approved |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0% | 3 | 91 of 107 | 85.0% | 78.1% | 16 | 25.5% | 16/0/0/0 | 60,293.54 of 275,504.63 |
+| 2.0% | 3 | 91 of 107 | 85.0% | 78.1% | 16 | 25.5% | 16/0/0/0 | 60,293.54 of 275,504.63 |
+| 5.0% | 3 | 91 of 107 | 85.0% | 78.1% | 16 | 25.5% | 16/0/0/0 | 60,293.54 of 275,504.63 |
+
+Files of format ubl:
+
+| Stop | Threshold | Approved | Share | Share at least | Wrong | Wrong at most | Wrong by policy/order/value/booking | EUR wrong of approved |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0% | 3 | 51 of 56 | 91.1% | 82.1% | 1 | 9.0% | 1/0/0/0 | 685.45 of 174,586.26 |
+| 2.0% | 3 | 51 of 56 | 91.1% | 82.1% | 1 | 9.0% | 1/0/0/0 | 685.45 of 174,586.26 |
+| 5.0% | 3 | 51 of 56 | 91.1% | 82.1% | 1 | 9.0% | 1/0/0/0 | 685.45 of 174,586.26 |
+
+### shift-year
+
+| Stop | Threshold | Approved | Share | Share at least | Wrong | Wrong at most | Wrong by policy/order/value/booking | EUR wrong of approved |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0% | 3 | 898 of 1197 | 75.0% | n/a | 0 | n/a | 0/0/0/0 | 0.00 of 2,468,835.01 |
+| 2.0% | 3 | 898 of 1197 | 75.0% | n/a | 0 | n/a | 0/0/0/0 | 0.00 of 2,468,835.01 |
+| 5.0% | 3 | 898 of 1197 | 75.0% | n/a | 0 | n/a | 0/0/0/0 | 0.00 of 2,468,835.01 |
+
+Stop 1.0%, resampled suppliers: share 67.1% to 82.5%, wrong 0.0% to 0.0% (95%).
+
+Stop 2.0%, resampled suppliers: share 67.1% to 82.5%, wrong 0.0% to 0.0% (95%).
+
+Stop 5.0%, resampled suppliers: share 67.1% to 82.5%, wrong 0.0% to 0.0% (95%).
 
 ## Drift alarm
 
-Not run.
+Run of 2026-12-27 at commit 7d73ce3, frozen at f370512. Population: calibration: 3,000 (ok 2709, xml_only 291); test: 3,000 (ok 2688, xml_only 312); shift-layouts: 500 (ok 448, xml_only 52); shift-prices: 500 (ok 459, xml_only 41); shift-heldout: 500 (ok 444, unreadable 5, xml_only 51); shift-year: 1,197 (ok 1140, xml_only 57). Model calls: 5.35 USD. Latency: none, the answers came in batches.
+
+Windows of 100 invoices, each test at 5e-05. Test is drawn like calibration, so an alarm there is a false one.
+
+| Set | Windows with an alarm | By check |
+| --- | --- | --- |
+| test | 0 of 30 | none |
+| shift-layouts | 4 of 5 | binding missing: 4 |
+| shift-prices | 5 of 5 | price failed: 5 |
+| shift-heldout | 0 of 5 | none |
+| shift-year | 0 of 11 | none |
 
 ## Models
 
@@ -105,11 +370,160 @@ Measured on dev before the freeze, from `reports/extraction_arms.json`.
 
 ## Changes to the protocol
 
-28 changes after the protocol was committed, each with a date and a reason in [section 7 of the protocol](PREREGISTRATION.md).
+32 changes after the protocol was committed, each with a date and a reason in [section 7 of the protocol](PREREGISTRATION.md).
 
 ## Error analysis
 
-Not run. It needs the rows of test.
+At the 1% stop, threshold 3. The cause comes from a rule on the row (`cause` in `bap.eval.report`), not from a person looking at each one. "unclear" is allowed and counted.
+
+### Wrong approvals on test (0)
+
+None.
+
+### Held although the policy would approve (123 in all, 30 drawn with seed 20261227)
+
+| Cause | Cases |
+| --- | --- |
+| binding | 7 |
+| reading | 23 |
+
+- H-08449503 (scan): reading
+  - supplier.vat_id: printed `FR87090974288`, read `FR870909742888`, flagged by the verifier
+  - check binding failed: supplier.vat_id: the verifier reports wrong_field
+  - check identity failed: Supplier VAT number FR870909742888 is not that of Épicerie Joratlac SA
+- H-09662693 (scan): reading
+  - lines.4.article: printed `XG43802`, read `XG35155`
+  - lines.4.net: printed `262.01`, read `10.76`
+  - lines.4.quantity: printed `59`, read `4`
+  - lines.4.unit_price: printed `4.4409`, read `2.69`
+  - check order_link missing: No order on our books is known for this invoice
+  - check receipt missing: No order on our books is known for this invoice
+  - check price missing: No order on our books is known for this invoice
+  - a billed quantity is not booked: Line 1 (XG47988): billed 57.91 at 1.20 EUR, booked 0.00, Line 2 (XG92503): billed 50 at 9.88 EUR, booked 0, Line 3 (XG58865): billed 175 at 16.44 EUR, booked 0, Lines 4 and 5 (XG35155): billed 8 at 2.69 EUR, booked 0, Line 6 (XG43802): billed 59 at 4.4409 EUR, booked 0
+- H-08639307 (scan): reading
+  - lines.10.quantity: printed `47.4`, read `nothing`, flagged by the verifier
+  - check price missing: Line 11 (67939-VD): the quantity was not read
+  - check quantity missing: Line 11 (67939-VD): the quantity was not read
+  - check tax missing: Line 11 (67939-VD): the quantity or the net amount was not read
+  - a billed quantity is not booked: Line 11 (67939-VD): the quantity was not read, so it is not booked
+- H-07525442 (scan): reading
+  - lines.3.unit_price: printed `2.57`, read `nothing`, flagged by the verifier
+  - a billed quantity is not booked: Line 4 (CA81093): no unit price was read, it is booked at 2.57 EUR (net by quantity)
+- H-09343946 (scan): binding
+  - order_references.ACH24-04426: printed `nothing`, read `nothing`, flagged by the verifier
+  - check binding failed: issue_date: the verifier reports wrong_field
+- H-01102052 (scan): reading
+  - lines.3.quantity: printed `2`, read `nothing`, flagged by the verifier
+  - check price missing: Line 4 (Nougat tendre 150 g): the quantity was not read
+  - check quantity missing: Line 4 (Nougat tendre 150 g): the quantity was not read
+  - check tax missing: Line 4 (Nougat tendre 150 g): the quantity or the net amount was not read
+  - a billed quantity is not booked: Line 4 (Nougat tendre 150 g): the quantity was not read, so it is not booked
+- H-00636954 (scan): binding
+  - check binding failed: lines.0.order_reference: the verifier reports wrong_field; lines.1.order_reference: the verifier reports wrong_field; lines.2.order_reference: the verifier reports wrong_field; lines.3.order_reference: the verifier reports wrong_field; lines.4.order_reference: the verifier reports wrong_field; lines.5.order_reference: the verifier reports wrong_field; lines.6.order_reference: the verifier reports wrong_field
+- H-05758052 (scan): reading
+  - lines.4.article: printed `HG/65/959`, read `nothing`, flagged by the verifier
+  - check binding failed: lines.4.description: the verifier reports wrong_field
+- H-03074708 (scan): reading
+  - lines.0.quantity: printed `36.783`, read `nothing`, flagged by the verifier
+  - lines.1.unit_price: printed `7.28`, read `nothing`, flagged by the verifier
+  - check price missing: Line 1 (REF2420): the quantity was not read
+  - check quantity missing: Line 1 (REF2420): the quantity was not read
+  - check tax missing: Line 1 (REF2420): the quantity or the net amount was not read
+  - a billed quantity is not booked: Line 1 (REF2420): the quantity was not read, so it is not booked, Line 2 (REF14406): no unit price was read, it is booked at 7.28 EUR (net by quantity)
+- H-09665866 (scan): reading
+  - lines.5.quantity: printed `6`, read `nothing`, flagged by the verifier
+  - check price missing: Line 6 (Plateau de service 45 cm): the quantity was not read
+  - check quantity missing: Line 6 (Plateau de service 45 cm): the quantity was not read
+  - check tax missing: Line 6 (Plateau de service 45 cm): the quantity or the net amount was not read
+  - a billed quantity is not booked: Line 6 (Plateau de service 45 cm): the quantity was not read, so it is not booked
+- H-08786229 (scan): reading
+  - total_net: printed `59.69`, read `nothing`, flagged by the verifier
+  - vat_table.0.base: printed `59.69`, read `nothing`, flagged by the verifier
+  - check tax missing: The total before VAT was not read; A value of the VAT table was not read; The total VAT cannot be computed, a rate or a base was not read; The total including VAT cannot be checked, a total was not read
+  - check binding failed: vat_table.0.tax: the verifier reports wrong_field
+  - not read for the posting: total_net
+- H-09873331 (scan): reading
+  - lines.2.unit_price: printed `9.99`, read `nothing`, flagged by the verifier
+  - a billed quantity is not booked: Line 3 (DR/48/252): no unit price was read, it is booked at 9.99 EUR (net by quantity)
+- H-02010582 (pdf): reading
+  - currency: printed `EUR`, read `nothing`, flagged by the verifier
+  - check price missing: The currency was not read
+  - not read for the posting: currency
+- H-08353447 (scan): reading
+  - lines.1.quantity: printed `1.22`, read `nothing`, flagged by the verifier
+  - lines.5.quantity: printed `54.0`, read `nothing`, flagged by the verifier
+  - lines.6.unit_price: printed `9.50`, read `nothing`, flagged by the verifier
+  - check price missing: Line 2 (57483-AS): the quantity was not read; Line 6 (32049-AS): the quantity was not read
+  - check quantity missing: Line 2 (57483-AS): the quantity was not read; Line 6 (32049-AS): the quantity was not read
+  - check tax missing: Line 2 (57483-AS): the quantity or the net amount was not read; Line 6 (32049-AS): the quantity or the net amount was not read
+  - a billed quantity is not booked: Line 2 (57483-AS): the quantity was not read, so it is not booked, Line 6 (32049-AS): the quantity was not read, so it is not booked, Line 7 (65748-AS): no unit price was read, it is booked at 9.50 EUR (net by quantity)
+- H-02305272 (scan): binding
+  - check binding failed: lines.0.order_reference: the verifier reports wrong_field; lines.1.order_reference: the verifier reports wrong_field; lines.2.order_reference: the verifier reports wrong_field; lines.3.order_reference: the verifier reports wrong_field; lines.4.order_reference: the verifier reports wrong_field; lines.5.order_reference: the verifier reports wrong_field; lines.6.order_reference: the verifier reports wrong_field; lines.7.order_reference: the verifier reports wrong_field; lines.8.order_reference: the verifier reports wrong_field; lines.9.order_reference: the verifier reports wrong_field
+- H-03831188 (scan): reading
+  - lines.1.quantity: printed `98`, read `nothing`, flagged by the verifier
+  - check price missing: Line 2 (MD/63/047): the quantity was not read
+  - check quantity missing: Line 2 (MD/63/047): the quantity was not read
+  - check tax missing: Line 2 (MD/63/047): the quantity or the net amount was not read
+  - a billed quantity is not booked: Line 2 (MD/63/047): the quantity was not read, so it is not booked
+- H-02081936 (scan): reading
+  - lines.21.quantity: printed `98`, read `nothing`, flagged by the verifier
+  - lines.9.unit_price: printed `9.95`, read `nothing`, flagged by the verifier
+  - check price missing: Line 22 (3413-BA): the quantity was not read
+  - check quantity missing: Line 22 (3413-BA): the quantity was not read
+  - check tax missing: Line 22 (3413-BA): the quantity or the net amount was not read
+  - a billed quantity is not booked: Line 10 (47838-BA): no unit price was read, it is booked at 9.95 EUR (net by quantity), Line 22 (3413-BA): the quantity was not read, so it is not booked
+- H-00816237 (scan): reading
+  - supplier.vat_id: printed `FR02078290863`, read `FR0207829086`, flagged by the verifier
+  - check binding failed: supplier.vat_id: the verifier reports wrong_field
+  - check identity failed: Supplier VAT number FR0207829086 is not that of Épicerie Quinuvquet SARL
+- H-06918267 (pdf): reading
+  - currency: printed `EUR`, read `nothing`, flagged by the verifier
+  - check price missing: The currency was not read
+  - not read for the posting: currency
+- H-02035219 (scan): reading
+  - lines.4.unit_price: printed `9.09`, read `nothing`, flagged by the verifier
+  - supplier.name: printed `Tablées Norormdru SA`, read `Tablées Nororməru SA`, flagged by the verifier
+  - a billed quantity is not booked: Line 5 (XD83845): no unit price was read, it is booked at 9.09 EUR (net by quantity)
+- H-06855269 (scan): binding
+  - check binding failed: lines.7.vat_rate: the verifier reports conflict
+- H-02448452 (scan): reading
+  - lines.1.quantity: printed `59`, read `26`, flagged by the verifier
+  - lines.2.quantity: printed `26`, read `59`, flagged by the verifier
+  - supplier.siret: printed `02502291400268`, read `nothing`
+  - check quantity failed: FT55996: billed now 59 plus earlier 0, limit 26
+  - check tax failed: Line 2 (FT64525) net amount: stated 3388.37 EUR, computed 1493.18 EUR; Line 3 (FT55996) net amount: stated 200.20 EUR, computed 454.30 EUR
+  - check binding failed: issue_date: the verifier reports wrong_field; lines.1.quantity: the verifier reports wrong_field; lines.2.quantity: the verifier reports wrong_field
+- H-03598996 (scan): reading
+  - lines.10.quantity: printed `4.8`, read `nothing`, flagged by the verifier
+  - check price missing: Line 11 (87936-GV): the quantity was not read
+  - check quantity missing: Line 11 (87936-GV): the quantity was not read
+  - check tax missing: Line 11 (87936-GV): the quantity or the net amount was not read
+  - a billed quantity is not booked: Line 11 (87936-GV): the quantity was not read, so it is not booked
+- H-02015252 (pdf): reading
+  - supplier.name: printed `Chez Keleblac`, read `Keleblac`, flagged by the verifier
+  - check binding failed: supplier.name: the verifier reports wrong_field
+- H-06489143 (scan): reading
+  - lines.0.article: printed `MA17233`, read `MAI7233`, flagged by the verifier
+  - check order_link failed: Line 1 (MAI7233) is not on order BC-2026-6272
+  - check receipt missing: Line 1 (MAI7233) cannot be identified on the known orders
+  - check price missing: Line 1 (MAI7233) cannot be identified on the known orders
+  - a billed quantity is not booked: Line 1 (MAI7233): billed 4.636 at 40.91 EUR, booked 0.000
+- H-05033586 (scan): binding
+  - check binding failed: issue_date: the verifier reports wrong_field
+- H-03540719 (scan): binding
+  - check binding failed: issue_date: the verifier reports wrong_field
+- H-00933615 (scan): reading
+  - lines.3.quantity: printed `98`, read `nothing`, flagged by the verifier
+  - check price missing: Line 4 (CF-70274): the quantity was not read
+  - check quantity missing: Line 4 (CF-70274): the quantity was not read
+  - check tax missing: Line 4 (CF-70274): the quantity or the net amount was not read
+  - a billed quantity is not booked: Line 4 (CF-70274): the quantity was not read, so it is not booked
+- H-02123311 (scan): binding
+  - check binding failed: lines.21.description: the verifier reports wrong_field
+- H-09168645 (scan): reading
+  - supplier.siret: printed `03318182700164`, read `33318182700164`, flagged by the verifier
+  - check binding failed: supplier.siret: the verifier reports wrong_field
+  - check identity failed: Supplier SIRET 33318182700164 is not that of Saveurs Gameltzel EURL
 
 ## Limits
 
