@@ -11,12 +11,13 @@ from statistics import median
 
 from rapidfuzz.distance import Levenshtein
 
-from bap.contracts import BBox, Evidence, Field
+from bap.contracts import BBox, Evidence, EvidenceSource, Field
 from bap.match import normalise
+from bap.match.kind import DATE
 from bap.read.page import Page
 from bap.verify.page import LABEL, Line, Segment, Sheet, label_kind
 
-# A heading is printed this much taller than the text of its page. The smallest title on a scan
+# A heading is printed this much taller than the text of the document. The smallest title on a scan
 # of dev reaches 1.35; a body line of a scan stays mostly below it.
 _LARGER = 1.35
 # What stands this many heading heights above or below a heading stands beside it, and on the
@@ -30,42 +31,51 @@ _VALUE = re.compile(
     r"|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre"
     r"|january|february|march|april|june|july|august|september|october|november|december|may)*+"
 )
+# In large text a letter beside a digit is no value: "2026-AVOIR", "ACPT 30 %".
+_LARGE_VALUE = re.compile(rf"(?i)(?>{DATE}|[\s:.,;/()#%€$£+\u2013-]|\d|n°|eur\b)*+")
 
 
 def _stated(text: str, larger: bool) -> bool:
     """Whether the segment is labels and their values, or values alone."""
     rest = unicodedata.normalize("NFKC", text).strip()
-    valued = any(c.isdigit() for c in rest)
+    pattern = _LARGE_VALUE if larger else _VALUE
     while found := LABEL.match(rest):
-        # A large "Facture n° 12" is a title, and a large "Bon de livraison" without a number a
-        # heading. Both are shown to the check.
-        kind = label_kind(found)
-        if larger and (kind == "number" or (kind in ("delivery_note", "order") and not valued)):
+        # A large "Facture n° 12" is a title, and a large "Bon de livraison" a heading, with or
+        # without a number. Both are shown to the check.
+        if larger and label_kind(found) in ("number", "delivery_note", "order"):
             return False
         rest = rest[found.end() :].lstrip()
-        value = _VALUE.match(rest)
+        value = pattern.match(rest)
         rest = rest[value.end() if value else 0 :]
-    return _VALUE.fullmatch(rest) is not None
+    return pattern.fullmatch(rest) is not None
 
 
-def _named(text: str, names: Sequence[list[str]]) -> bool:
-    """Whether every word is of one party's name. A scan may get a character wrong, or lose the
-    space between two words."""
+def _named(text: str, parties: Sequence[str], scanned: bool) -> bool:
+    """Whether the segment is a party's name: every word of it, with or without its legal form,
+    or legal forms of it alone. Only a scan may get a character wrong."""
     words = normalise.description(text).split()
-    if words and any("".join(words) == "".join(name) for name in names):
-        return True
-    return bool(words) and any(
-        all(
-            word in name
-            or (len(word) > 3 and any(Levenshtein.distance(word, n) <= 1 for n in name))
-            for word in words
-        )
-        for name in names
-    )
+
+    def same(a: str, b: str) -> bool:
+        return a == b or (scanned and len(a) > 3 and Levenshtein.distance(a, b) <= 1)
+
+    for party in parties:
+        name = normalise.description(party).split()
+        core = normalise.company_name(party).split()
+        if not words or not core:
+            continue
+        # A scan can lose the space between two words.
+        if "".join(words) in ("".join(name), "".join(core)):
+            return True
+        legal = all(w in name and w in normalise.LEGAL_FORMS for w in words)
+        inside = all(any(same(w, n) for n in name) for w in words)
+        if legal or (inside and all(any(same(w, c) for w in words) for c in core)):
+            return True
+    return False
 
 
 def _height(segment: Segment) -> float:
-    return median(w.y1 - w.y0 for w in segment.words)
+    """Of its tallest word: a large word is large with small text beside it."""
+    return max(w.y1 - w.y0 for w in segment.words)
 
 
 def headings(pages: Sequence[Page], parties: Sequence[str]) -> Field[str]:
@@ -75,21 +85,18 @@ def headings(pages: Sequence[Page], parties: Sequence[str]) -> Field[str]:
     segments = [(line, segment) for line in sheet.lines for segment in line.segments()]
     if not segments:
         return Field[str]()
-    names = [normalise.description(name).split() for name in parties]
-    body = {
-        number: median(w.y1 - w.y0 for line in page.lines for w in line)
-        for number, page in enumerate(pages, 1)
-        if page.lines
-    }
+    # Over all pages: a page that holds only large text has no usual size of its own.
+    body = median(w.y1 - w.y0 for page in pages for line in page.lines for w in line)
 
     def open_(line: Line, segment: Segment) -> bool:
-        larger = _height(segment) >= _LARGER * body[line.page]
-        return not (_named(segment.text, names) or _stated(segment.text, larger))
+        larger = _height(segment) >= _LARGER * body
+        scanned = pages[line.page - 1].source is EvidenceSource.PAGE_IMAGE
+        return not (_named(segment.text, parties, scanned) or _stated(segment.text, larger))
 
     large = [
         (line, segment)
         for line, segment in segments
-        if _height(segment) >= _LARGER * body[line.page] and open_(line, segment)
+        if _height(segment) >= _LARGER * body and open_(line, segment)
     ]
 
     def beside(line: Line, segment: Segment) -> bool:
