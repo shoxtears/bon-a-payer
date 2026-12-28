@@ -150,7 +150,7 @@ def at_most(share: float) -> str:
 _CAPITALS = {"vat": "VAT", "id": "ID", "xml": "XML"}
 
 
-def _words(kind: str) -> str:
+def words(kind: str) -> str:
     """``unknown_vat_id`` as a reader writes it."""
     return " ".join(_CAPITALS.get(word, word) for word in kind.split("_"))
 
@@ -239,10 +239,12 @@ def through_vs_wrong(h1: confirm.H1, h2: confirm.H2 | None, *, rehearsal: bool =
     for point, names in sorted(_together(ours), key=lambda p: p[0].wrong):
         taken = min(taken, y(point.wrong) - 3)
         right = point.through < 0.2
+        # short, or it would cross the line of the bar at half
+        label = f"stops {names[0]}-{names[-1]}" if len(names) > 1 else f"stop {names[0]}"
         canvas.text(
             x(point.through) + (8 if right else -8),
             taken,
-            f"stop {', '.join(names)}",
+            label,
             "ink small strong",
             "start" if right else "end",
         )
@@ -293,7 +295,7 @@ def miss_rates(problems: confirm.Problems, *, rehearsal: bool = False) -> Figure
         name, worst = kinds[0]
         title = (
             f"{total} invoices with a problem were approved, most often "
-            f"{_words(name)} ({_percent(worst.approved / worst.invoices)})"
+            f"{words(name)} ({_percent(worst.approved / worst.invoices)})"
         )
     canvas = _Canvas(title, rehearsal)
     intervals = [
@@ -304,11 +306,11 @@ def miss_rates(problems: confirm.Problems, *, rehearsal: bool = False) -> Figure
     canvas.paragraph("Share approved at the 1% stop, with the exact 95% interval", "muted small")
     canvas.y += 6
     for name, missed, low, high in intervals:
-        canvas.line_of_text(_words(name), "ink small", 17)
+        canvas.line_of_text(words(name), "ink small", 17)
         canvas.y += 9
         share = missed.approved / missed.invoices
         canvas.line(x(0), canvas.y, x(x.high), canvas.y, "grid")
-        canvas.line(x(low), canvas.y, x(high), canvas.y, "s2-line", ' stroke-width="3"')
+        canvas.line(x(low), canvas.y, x(high), canvas.y, "rule", ' stroke-width="3"')
         canvas.dot(x(share), canvas.y, "s2", f"{name}: {_percent(share)}", 4)
         label = f"{missed.approved} of {missed.invoices}"
         canvas.text(WIDTH - 12, canvas.y + 4, label, "muted small", "end")
@@ -512,7 +514,9 @@ def _unseen(found: confirm.Approved) -> list[_Part]:
     return [*parts, _Part("s3", held, f"{held:,} to a person")]
 
 
-def approved(h1: confirm.H1, versions: confirm.Versions | None, *, rehearsal: bool = False) -> Figure:
+def approved(
+    h1: confirm.H1, versions: confirm.Versions | None, *, rehearsal: bool = False
+) -> Figure:
     """The share approved on the usual kinds, above what gets through on unseen kinds."""
     main = h1.stops[0]
     unseen = versions.sets["unseen-kinds"] if versions else None
@@ -526,8 +530,8 @@ def approved(h1: confirm.H1, versions: confirm.Versions | None, *, rehearsal: bo
         if unseen:
             first, second = unseen.version_1, unseen.version_2
             title += (
-                f"; of unseen kinds version 1 approved {first.approvals:,} of "
-                f"{first.invoices:,}, version 2 {second.approvals:,}"
+                f"; of unseen kinds, version 1 approved {first.approvals:,} of "
+                f"{first.invoices:,}, version 2 approved {second.approvals:,}"
             )
     canvas = _Canvas(title, rehearsal)
     canvas.paragraph(
@@ -539,7 +543,9 @@ def approved(h1: confirm.H1, versions: confirm.Versions | None, *, rehearsal: bo
         canvas,
         main.invoices,
         [
-            _Part("s1", main.approvals - main.wrong, f"{main.approvals:,} approved without a person"),
+            _Part(
+                "s1", main.approvals - main.wrong, f"{main.approvals:,} approved without a person"
+            ),
             _Part("s2", main.wrong, f"of these wrong: {main.wrong:,}{bound}"),
             _Part("s3", held, f"{held:,} to a person"),
         ],
@@ -557,6 +563,8 @@ def approved(h1: confirm.H1, versions: confirm.Versions | None, *, rehearsal: bo
     ):
         canvas.paragraph(head, "ink strong", width=50, step=18)
         _stacked(canvas, found.invoices, _unseen(found))
+        if found.threshold is None:
+            canvas.line_of_text("No threshold was certified", "muted small", 17)
         canvas.y += 8
     return canvas.done()
 
@@ -580,14 +588,20 @@ def booked_twice(systems: Sequence[Ends], *, rehearsal: bool = False) -> Figure:
         full, at = WIDTH - 24, 12.0
         canvas.bar(at, canvas.y, full, 18, "track", f"{system.runs:,} runs")
         rest = system.other - system.doubled
-        for kind, count in (("s1", system.posted), ("s3", system.held_or_asked), ("s2", system.doubled)):
+        for kind, count in (
+            ("s1", system.posted),
+            ("s3", system.held_or_asked),
+            ("s2", system.doubled),
+        ):
             if not count:
                 continue
             width = full * count / system.runs
             canvas.bar(at, canvas.y, max(width - 1.5, 1.5), 18, kind, f"{count:,}")
             at += width
         canvas.y += 19
-        canvas.line_of_text(f"Booked twice: {system.doubled:,} of {system.runs:,}", "ink strong", 17)
+        canvas.line_of_text(
+            f"Booked twice: {system.doubled:,} of {system.runs:,}", "ink strong", 17
+        )
         if position == 0:
             canvas.line_of_text(f"Ended with a person: {system.held_or_asked:,}", "ink strong", 17)
             canvas.line_of_text(f"{system.asked:,} of them with a question", "muted small", 15)
