@@ -78,12 +78,12 @@ const column = (
 const WALKTHROUGH: S["WalkthroughView"] = {
   intro: "An ERP is the accounting program that keeps the ledger. Here it books 8 seconds late.",
   columns: [
-    column("No answer, so send it again", "twice", 2, "Booked 2 times. The program reports success."),
+    column("No answer, so send it again", "twice", 2, "Booked twice. The program reports success."),
     column(
       "No answer, so look in the ERP first, then send again",
       "twice",
       2,
-      "Booked 2 times. The program reports success.",
+      "Booked twice. The program reports success.",
     ),
     column(
       "Bon à payer: sends once, then looks, and asks a person if it cannot tell",
