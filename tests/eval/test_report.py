@@ -633,9 +633,12 @@ def test_version_2_stands_beside_version_1(written: results.Area, tmp_path: Path
         assert line_of(table_of, "| H8 ").endswith("| not supported |"), name
     assert "| H8. Documents of unseen kinds approved | 2 | 13 of 500" in files[Path("docs/CASE.md")]
     first = block(readme, "opening-a")
-    assert "A second look at the same, already opened invoices" in first
-    assert "377 of 500 documents of five other new kinds got through" in first
-    assert "Version 2 let 13 of 500 unseen-kind documents through." in files[Path("reports/cv.md")]
+    assert "known when version 2 was written: it approves 377 (75.4%), 3 wrong." in first
+    assert "missed its own bar of 5%: 13 of 500 documents of five other new kinds" in first
+    assert "unusual wording it approves 377, version 1 approved 411." in first
+    assert "The demo runs version 2." in first
+    cv = files[Path("reports/cv.md")]
+    assert "Documents of unknown kinds: 13 of 500 still got through." in cv
     assert "377" in files[Path("docs/media/approved.svg")]
 
 
@@ -655,7 +658,7 @@ def test_the_count_of_the_held_out_kinds_comes_from_the_rows(
     results.write_rows(written.runs / "shift-heldout.jsonl.gz", found)
     # the four with a problem tag are held by their failed check, so none of them was approved
     readme = report.build(written, tmp_path)[Path("README.md")]
-    assert "version 1 wrongly approved 0 of 4 price above order" in readme
+    assert "Version 1 wrongly approved 0 of 4 price above order" in readme
 
 
 def test_check_counts_the_held_out_kinds_again_from_the_rows(
@@ -706,6 +709,82 @@ def test_version_2_without_a_threshold_is_said_to_approve_nothing(
     }
     results.write_report(two, "versions", versions.model_copy(update={"sets": sets}))
     files = report.build(written, tmp_path)
-    assert "it approves nothing alone" in block(files[Path("README.md")], "opening-a")
+    assert "so it approves nothing alone" in block(files[Path("README.md")], "opening-a")
     assert "Version 2 certified no automatic approval." in files[Path("reports/cv.md")]
     assert "No threshold was certified" in files[Path("docs/media/approved.svg")]
+
+
+def worded(number: int, tag: str, file_format: FileFormat, *, hold: bool) -> results.InvoiceRow:
+    made = row(number, hold=hold, loss=True)
+    return made.model_copy(update={"tags": (tag,), "file_format": file_format})
+
+
+def unseen_rows(area: results.Area, *, held: set[int], version: int) -> None:
+    """Pro formas and void documents: a title, a type code or only a sentence names them."""
+    made = [
+        worded(1, "wording:pro_forma:0", FileFormat.PDF, hold=1 in held),
+        worded(2, "wording:pro_forma:0", FileFormat.UBL, hold=2 in held),
+        worded(3, "wording:void_document:0", FileFormat.UBL, hold=3 in held),
+        worded(4, "wording:void_document:0", FileFormat.FACTURX, hold=4 in held),
+    ]
+    two = report.second_of(area)
+    folder = two.runs if version == 2 else two.runs.parent / "v1"
+    results.write_rows(folder / "unseen-kinds.jsonl.gz", made)
+
+
+def test_the_unseen_kinds_are_split_by_where_they_name_their_kind(
+    written: results.Area, tmp_path: Path
+) -> None:
+    second_version(written)
+    unseen_rows(written, held=set(), version=1)
+    unseen_rows(written, held={1, 2, 4}, version=2)
+    files = report.build(written, tmp_path)
+    text = files[PAGE]
+    assert "This split was made after the result was seen." in text
+    # a title on a PDF, a code in UBL and a stamp on Factur-X name it; UBL has no stamp
+    named = line_of(text, "| In a title or a stamp")
+    assert named.endswith("| 3 | 3 | 0 |")
+    assert line_of(text, "| Only in a sentence |").endswith("| 1 | 1 | 1 |")
+    first = block(files[Path("README.md")], "opening-a")
+    assert "names the kind, 0 of 3 got through." in first
+    assert "Where only a sentence says it, 1 of 1 did." in first
+
+
+def test_the_opening_follows_the_verdict_on_h8(written: results.Area, tmp_path: Path) -> None:
+    second_version(written, verdict="supported")
+    first = block(report.build(written, tmp_path)[Path("README.md")], "opening-a")
+    assert "met its own bar of 5%: only 13 of 500" in first
+    assert "missed" not in first
+
+
+def test_the_wrong_approval_of_version_1_on_unusual_wording_is_told(
+    written: results.Area, tmp_path: Path
+) -> None:
+    second_version(written)
+    seen = results.ErrorSeen(outcome="wrong", caught=True)
+    wrong = row(1, loss=True).model_copy(
+        update={"errors": {"issue_date": seen}, "file_format": FileFormat.SCAN}
+    )
+    two = report.second_of(written)
+    results.write_rows(two.runs.parent / "v1" / "unusual-wording.jsonl.gz", [wrong, row(2)])
+    text = report.build(written, tmp_path)[PAGE]
+    assert "One was a wrong issue date on a scan, which the verifier had caught, 10.00 EUR." in text
+
+
+def test_the_old_kinds_never_stand_without_the_new_ones(
+    written: results.Area, tmp_path: Path
+) -> None:
+    second_version(written)
+    found = rows(1, 10, held=4)
+    two = report.second_of(written)
+    results.write_rows(written.runs / "shift-heldout.jsonl.gz", found)
+    results.write_rows(two.runs / "shift-heldout.jsonl.gz", found)
+    files = report.build(written, tmp_path)
+    for text in (
+        block(files[Path("README.md")], "opening-a"),
+        block(files[Path("docs/CASE.md")], "case-results"),
+    ):
+        paragraph = line_of(text, "**Where it fails.**")
+        assert "Version 2 approves 0 of them wrongly, but both kinds were known" in paragraph
+        assert "13 of 500 documents of five other new kinds" in paragraph
+        assert report.BOUND_HOLDS in text
