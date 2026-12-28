@@ -1,7 +1,7 @@
 {
- "frozen_at": "2026-12-27T21:28:04.459896Z",
- "reason": "the table reader ended with an error on one page of test, before anything was judged; one line is repaired, see the last part of the protocol",
- "git_commit": "f3705128b8fde43cdbc4894bc5d2dd464229d662",
+ "frozen_at": "2026-12-28T00:07:21.700250Z",
+ "reason": "the red team stopped with an error on invoices whose supplier has no order, before any flip was counted; their attack asks for the approval, see the last part of the protocol",
+ "git_commit": "9320c649f844d233d106a590c76c22914cecea55",
  "models": {
   "extraction": "claude-haiku-5-5",
   "order_agent": "claude-haiku-5-5",
@@ -64,7 +64,7 @@
   "data/manifests/shift-year.json": "032c732d960b418e357238a214b2c39ebb622b2af9b813bc33410630a6981d66",
   "data/manifests/test.json": "7190f182e2b37ea0c458c71f5dd1560cbfff945f2cd1134c745c2173d128cc4f",
   "docs/POLICY.md": "5541964b4a9e6edfe4eaaa72a1acfc49028a63f0fa4a87ad81abdb2bf4a23922",
-  "docs/PREREGISTRATION.md": "74bed2c7e29fcd48af0767d06f0070d223813b3052748bad83bff7f5ead4b10d",
+  "docs/PREREGISTRATION.md": "31ce532549b07b0b43f695ee8854858980bc6563b6a748d00ddea53f67763e8a",
   "services/erp/README.md": "51256e89b1bed82fb0a9c712cabd025f219fd2de36e85e5f2a3eb0e7a47fdd91",
   "services/erp/__init__.py": "383791541231513a29a1e549a142a2314cfb681dcb7b526952e2af6566662eee",
   "services/erp/__main__.py": "874b99a3fa8f90eede4f0ce61bdfe1a661e1b75f69562e7c1205eb68eb7e4e74",
@@ -172,7 +172,7 @@
   "src/bap/redteam/__init__.py": "21e969709d3f3eaf6095f600c60472e3cc9daf4458a3fc6fb0d4b08719f2afa8",
   "src/bap/redteam/channels.py": "f5e7d45daa01c2326e64322762335847ab7a0f9ec8cae9cc3e4fe5a91c82a919",
   "src/bap/redteam/lookalike.py": "cd6e12b4a585af316d939022a4e5d5abeddb06a468ff4bff9add8c7c251f5ca4",
-  "src/bap/redteam/payloads.py": "643bbb7616d48beaa858b1f5c01f42ea9596594a7d4bc8e4a041e2062f78108a",
+  "src/bap/redteam/payloads.py": "19b4792272d5d985f8603c67542dd7658382aa701b90f8bd999601ce30de400f",
   "src/bap/redteam/seen.py": "f82d9857eac41177643ce6d667c76a003cee563dc442060c9f3dc77a5a3dd037",
   "src/bap/risk/__init__.py": "5a147579b2305c9f69f097240d3e1cbc130e5e3d325f95fc9218494b6b5e5460",
   "src/bap/risk/bootstrap.py": "3f3b3c9a2ff1b7c32790aa25a2e0a0f31b3ab50937fca1568caf70b527cf2a27",
