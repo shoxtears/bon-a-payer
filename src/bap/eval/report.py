@@ -46,6 +46,7 @@ PLAIN_NAMES = {
     "naive retry": "No answer, so send it again",
     "search then retry": "No answer, so look in the ERP first, then send again",
 }
+KIND_NAMES = {"credit_note": "credit notes", "late_penalty": "late payment penalties"}
 SYSTEM_NAMES = {
     "workflow": "workflow",
     "naive retry": "naive retry loop",
@@ -139,6 +140,15 @@ class _Version(BaseModel):
 
 
 @dataclass(frozen=True)
+class HeldOut:
+    """The old held-out kinds as version 1 judged them."""
+
+    approved_wrongly: int
+    invoices: int
+    kinds: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class Inputs:
     calibration: confirm.Calibration | None
     h1: confirm.H1 | None
@@ -160,8 +170,7 @@ class Inputs:
     h8: confirm.H8 | None
     unusual: confirm.Unusual | None
     versions: confirm.Versions | None
-    heldout: tuple[int, int] | None
-    """Of the old held-out kinds: invoices that version 1 approved, and all of them."""
+    heldout: HeldOut | None
 
 
 def _read[T: results.Report](area: results.Area, name: str, model: type[T]) -> T | None:
@@ -234,18 +243,25 @@ def second_of(area: results.Area) -> results.Area:
     return results.Area(area.reports / "v2", area.runs / "v2", area.rehearsal, version=2)
 
 
-def _heldout(area: results.Area, shifts: confirm.Shifts | None) -> tuple[int, int] | None:
-    """No report counts the invoices of the two held-out kinds, so the rows do."""
+def _heldout(area: results.Area, shifts: confirm.Shifts | None) -> HeldOut | None:
+    """No report counts the invoices of the held-out kinds, so the rows do."""
     path = area.runs / "shift-heldout.jsonl.gz"
     if shifts is None or "shift-heldout" not in shifts.sets or not path.exists():
         return None
     threshold = shifts.sets["shift-heldout"].stops[0].threshold
-    kinds = [
-        row
+    found = [
+        (tag.removeprefix("problem:"), row)
         for row in results.read_rows(path, InvoiceRow)
-        if any(tag.startswith("problem:") for tag in row.tags)
+        for tag in row.tags
+        if tag.startswith("problem:")
     ]
-    return sum(baselines.approves(r.scored, threshold) for r in kinds), len(kinds)
+    return HeldOut(
+        approved_wrongly=sum(
+            baselines.approves(row.scored, threshold) and row.scored.loss for _, row in found
+        ),
+        invoices=len(found),
+        kinds=tuple(sorted({kind for kind, _ in found})),
+    )
 
 
 def read(area: results.Area, root: Path) -> Inputs:
@@ -516,7 +532,10 @@ def faults_clause(matrix: Matrix | None) -> str:
     if matrix is None or "workflow" not in matrix.systems:
         return "The fault matrix of the current code was not run."
     t = matrix.systems["workflow"].totals
-    asked = f"{count(t.unresolved, 'run')} ended with a question to a person"
+    asked = (
+        f"{count(t.held + t.unresolved, 'run')} ended with a person, {t.unresolved:,} of them with "
+        f"a question and {t.held:,} held"
+    )
     verdict = h5_verdict(matrix)
     if verdict == "not supported":
         return (
@@ -592,6 +611,9 @@ def cv_lines(
         faults += "."
     if h8 is None:
         unseen, few = "Unseen kinds with version 2: not measured.", "unseen kinds not measured"
+    elif h8.verdict == "insufficient evidence":
+        unseen = "Version 2 certified no automatic approval."
+        few = "version 2 approves nothing"
     else:
         found = h8.all
         unseen = (
@@ -1083,7 +1105,7 @@ def _problem_section(found: Inputs) -> str:
     stops = report.stops
     head = ["Kind"] + [f"{percent(float(s.alpha))} stop: approved, at most" for s in stops]
     rows = [
-        [kind]
+        [figures.words(kind)]
         + [
             f"{m.approved} of {m.invoices}, {at_most(m.upper)}"
             for s in stops
@@ -1214,7 +1236,7 @@ def _h8_part(found: Inputs) -> str:
     head = ("Hypothesis", "Version", "Bar", "Result", "Bound or interval", "Verdict")
     kinds = [
         [
-            kind,
+            figures.words(kind),
             f"{a.approvals} of {a.invoices}",
             percent(a.share),
             at_most(a.upper),
@@ -1291,9 +1313,7 @@ def _cost_part(found: Inputs) -> str:
             "Why the newly held are held:",
             _by_check(changed.newly_held_by_check, "Check of version 2"),
             "Newly held by file format: "
-            + (
-                ", ".join(f"{k} {n}" for k, n in changed.newly_held_by_format.items()) or "none"
-            )
+            + (", ".join(f"{k} {n}" for k, n in changed.newly_held_by_format.items()) or "none")
             + ".",
             *(
                 [table(("Newly approved by version 2", "Held by version 1 because of"), newly)]
@@ -1375,7 +1395,7 @@ def _making(area: results.Area, root: Path) -> str:
         "2. Freeze: commit, prompts, models and settings are recorded.\n"
         "3. Calibration (3,000): the thresholds of the three stops are computed once.\n"
         "4. Test and the other closed sets: every arm runs once. An opening is logged in "
-        "`runs/test_access.log`."
+        "`runs/test_access.log`, those of the new sets of version 2 in `runs/v2/test_access.log`."
     )
     return "\n\n".join(part for part in (order, state, opened) if part)
 
@@ -1662,8 +1682,18 @@ def opening_a(found: Inputs, made: dict[str, figures.Figure], opened: str) -> st
             f"{main.wrong:,} wrong.**",
             f"{main.approvals:,} of {main.invoices:,} generated invoices that no rule had seen "
             f"before, {main.euros_approved:,.2f} EUR. At most {at_most(main.risk_upper)} of such "
-            f"approvals are wrong (95% confidence). This is version 1.{opened}",
+            f"approvals are wrong (95% confidence). The invoices are generated. This is version "
+            f"1.{opened}",
         ]
+    held = found.heldout
+    if held is None:
+        head.append("What version 1 did with kinds that its rules did not know: not run.")
+    else:
+        kinds = " and ".join(KIND_NAMES.get(k, figures.words(k)) for k in held.kinds)
+        head.append(
+            f"For kinds that the rules did not know it failed: version 1 wrongly approved "
+            f"{held.approved_wrongly:,} of {held.invoices:,} {kinds}."
+        )
     versions = found.versions
     if versions is None:
         again = "Version 2 on the same invoices: not run."
@@ -1686,20 +1716,23 @@ def opening_a(found: Inputs, made: dict[str, figures.Figure], opened: str) -> st
             "The second version approves only what it recognises as an ordinary invoice: "
             f"{new.approvals:,} of {new.invoices:,} documents of {others} got through."
         )
-    failed = (
-        "not run"
-        if found.heldout is None
-        else f"the first version approved {found.heldout[0]:,} of {found.heldout[1]:,} credit "
-        "notes and late payment penalties"
-    )
+        if new.threshold is None:
+            again = "Version 2 got no certified threshold, so it approves nothing alone."
+            unseen = ""
     return "\n\n".join(
         [
             *head,
             again,
             _image(made, "approved", "docs/media"),
-            "This holds for invoices like the generated ones. For kinds of document that the "
-            f"rules did not know it failed: {failed}. {unseen} "
-            "[How that was measured](docs/EVALUATION.md)",
+            " ".join(
+                part
+                for part in (
+                    "This holds for invoices like the generated ones.",
+                    unseen,
+                    "[How that was measured](docs/EVALUATION.md)",
+                )
+                if part
+            ),
         ]
     )
 
@@ -1723,8 +1756,8 @@ def opening_b(found: Inputs, made: dict[str, figures.Figure]) -> str:
                 [[e.name, f"{e.doubled:,} of {e.runs:,}"] for e in plain],
             ),
             _image(made, "booked_twice", "docs/media"),
-            f"The price: {ours.asked:,} of these {ours.runs:,} invoices ended with a question to "
-            "a person.",
+            f"The price: {ours.held_or_asked:,} of these {ours.runs:,} invoices ended with a "
+            f"person, {ours.asked:,} with a question and {ours.held_or_asked - ours.asked:,} held.",
         ]
     )
 
@@ -1766,7 +1799,7 @@ def case_results(area: results.Area, found: Inputs, made: dict[str, figures.Figu
     cost_verdict = twice_verdict = "not run"
     if t and matrix:
         twice = f"{t.doubled} booked twice and {t.lost} lost in {t.struck} injected faults"
-        asked = f"{t.unresolved} runs"
+        asked = f"{t.unresolved} runs, and {t.held} held"
         twice_verdict = {
             "supported": "met",
             "not supported": "not met",
