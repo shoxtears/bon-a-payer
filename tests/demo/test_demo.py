@@ -68,7 +68,11 @@ async def test_demo_routes_absent_without_flag(tmp_path: Path) -> None:
 
     added = await paths(True) - await paths(False)
 
-    assert added == {"/api/demo/crash-during-posting", "/api/demo/reset"}
+    assert added == {
+        "/api/demo/crash-during-posting",
+        "/api/demo/reset",
+        "/api/demo/walkthrough",
+    }
 
 
 @pytest.mark.services
