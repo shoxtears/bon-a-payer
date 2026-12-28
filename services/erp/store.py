@@ -6,6 +6,7 @@ from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from services.erp import shapes
 
@@ -21,6 +22,10 @@ CREATE TABLE IF NOT EXISTS audit (
     id INTEGER PRIMARY KEY, at TEXT, event TEXT, method TEXT, path TEXT,
     reference TEXT, entry TEXT, fault TEXT);
 """
+
+
+# The books are a French company's: a day of them begins at midnight there.
+ZONE = ZoneInfo("Europe/Paris")
 
 
 def _day(value: date) -> str:
@@ -185,7 +190,7 @@ class Store:
     def _open_first_day(self) -> None:
         self.db.execute(
             "INSERT INTO days (day) SELECT ? WHERE NOT EXISTS (SELECT 1 FROM days)",
-            (_day(datetime.now(UTC).date()),),
+            (_day(datetime.now(ZONE).date()),),
         )
 
     def _book_pending(self, due_by: float) -> None:

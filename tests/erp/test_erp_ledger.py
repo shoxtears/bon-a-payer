@@ -1,11 +1,14 @@
 """Booking, searching, the end-of-day ledger, durability and the admin switch."""
 
 import time
+from datetime import UTC, datetime, tzinfo
 from pathlib import Path
 
 import httpx
 import pytest
 from erp_harness import Erp, entry
+
+from services.erp import store
 
 
 def book(erp: Erp, reference: str) -> str:
@@ -108,3 +111,19 @@ def test_admin_endpoints_are_off_unless_enabled(tmp_path: Path) -> None:
 
 def test_foreign_host_name_is_refused(erp: Erp) -> None:
     assert erp.http.get("/healthz", headers={"host": "evil.example"}).status_code == 400
+
+
+def test_the_first_accounting_day_is_the_day_in_paris(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class AfterMidnightInParis(datetime):
+        @classmethod
+        def now(cls, tz: tzinfo | None = None) -> "AfterMidnightInParis":
+            return cls(2026, 12, 27, 23, 30, tzinfo=UTC).astimezone(tz)
+
+    monkeypatch.setattr(store, "datetime", AfterMidnightInParis)
+    books = store.Store(tmp_path / "erp.sqlite3")
+    try:
+        assert books.current_day() == "20261228"
+    finally:
+        books.close()
