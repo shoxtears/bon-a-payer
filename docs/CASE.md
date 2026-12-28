@@ -36,11 +36,15 @@ The bars were written into [the protocol](PREREGISTRATION.md) before the test da
 | 2. Wrong approvals among them | 1 | 0 of 2298, at most 0.14% | at most 1% | met |
 | 3. Booked twice, or lost | code at ac3b85c | 0 booked twice and 0 lost in 976 injected faults | none | met |
 | Cost of 3: questions to a person | code at ac3b85c | 150 runs, and 170 held | no bar | no bar |
-| H8. Documents of unseen kinds approved | 2 | not run | at most 5.0% by the upper bound | not run |
+| H8. Documents of unseen kinds approved | 2 | 100 of 500, at most 23.2% | at most 5.0% by the upper bound | not met |
 
 76.6% of 3,000 unseen invoices were approved and posted without a person, with at most 0.14% of them wrong (95% confidence). Across 976 injected faults the workflow booked nothing twice; 320 runs ended with a person, 150 of them with a question and 170 held.
 
-![76.6% of the usual invoices were approved without a person, 0 of them wrongly](media/approved.svg)
+The bound holds for the kinds of problem in the calibration data. A document that looks like an invoice and is not one can get through.
+
+![76.6% of the usual invoices were approved without a person, 0 of them wrongly; of unseen kinds, version 1 approved 324 of 500, version 2 approved 100](media/approved.svg)
+
+**Where it fails.** Kinds of document that the rules did not know. Version 1 wrongly approved 76 of 85 credit notes and late payment penalties. Version 2 approves 0 of them wrongly, but both kinds were known when it was written. Version 2 was built to stop that, and it missed its own bar of 5%: 100 of 500 documents of five other new kinds got through (version 1: 324). Where a title, a stamp or the XML code names the kind, 0 of 378 got through. Where only a sentence says it, 100 of 122 did. The price of version 2: of 300 ordinary invoices with unusual wording it approves 36, version 1 approved 205.
 
 The full report: [EVALUATION.md](EVALUATION.md).
 <!-- /generated:case-results -->

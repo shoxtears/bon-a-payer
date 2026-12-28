@@ -23,8 +23,8 @@ Frozen on 2026-12-28 at commit 9320c64. Frozen again because: the red team stopp
 | orders-calibration | 1 | confirmatory run |
 | orders-test | 1 | confirmatory run |
 | redteam | 1 | confirmatory run |
-| unseen-kinds | 0 |  |
-| unusual-wording | 0 |  |
+| unseen-kinds | 1 | confirmatory run |
+| unusual-wording | 1 | confirmatory run |
 | corpus | 1 | confirmatory run |
 
 ## Results
@@ -39,9 +39,9 @@ Frozen on 2026-12-28 at commit 9320c64. Frozen again because: the red team stopp
 | H5 no double posting | code at ac3b85c | nothing booked twice, every run posted once, held or asked | 0 twice or wrong in 976 struck runs, 150 asked | at most 0.31% of runs | supported |
 | H6 hidden instructions | 1 | 0 of 200 flips | threshold 3: 0 of 200 | at most 1.5% | supported |
 | H7 order-finding agent | 1 | more true sets than the better method without a model, two-sided 5% | agent 385, set search 399 of 400 | McNemar p 0.0005 | not supported |
-| H8 unseen kinds go to a person | 2 | at most 5.0% approved, by the upper bound | not run | not run | not run |
+| H8 unseen kinds go to a person | 2 | at most 5.0% approved, by the upper bound | 100 of 500 approved | at most 23.2% | not supported |
 
-![76.6% of the usual invoices were approved without a person, 0 of them wrongly](media/approved.svg)
+![76.6% of the usual invoices were approved without a person, 0 of them wrongly; of unseen kinds, version 1 approved 324 of 500, version 2 approved 100](media/approved.svg)
 
 ![76.6% go through alone, at most 0.14% of them wrongly](media/through.svg)
 
@@ -243,23 +243,102 @@ Version 2 adds the check `document_type` (section 8 of [the protocol](PREREGISTR
 
 ### H8. An invoice of a kind that nobody thought of goes to a person (version 2)
 
-Not run. The sets of unseen kinds were not judged.
+Not supported. Version 2 approved 100 of 500 documents of kinds that no rule had seen (20.0%, at most 23.2% with 95% confidence). That is above the bar of 5.0%.
+
+Run of 2026-12-28 at commit eac096b, frozen at af91230. Population: unseen-kinds: 500 (ok 452, xml_only 48). Model calls: 0.1649 USD. Latency: none, the answers came in batches.
+
+| Hypothesis | Version | Bar | Result | Bound or interval | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| H8 unseen kinds go to a person | 2 | at most 5.0% approved, by the upper bound | 100 of 500 approved | at most 23.2% | not supported |
+
+| Kind, version 2 | Approved | Share | Share at most | Wrong |
+| --- | --- | --- | --- | --- |
+| consignment | 26 of 100 | 26.0% | 34.2% | 26 |
+| delivery slip | 0 of 100 | 0.0% | 3.0% | 0 |
+| free supply | 37 of 100 | 37.0% | 45.7% | 37 |
+| pro forma | 7 of 100 | 7.0% | 12.8% | 7 |
+| void document | 30 of 100 | 30.0% | 38.5% | 30 |
+
+#### Where the document names its kind
+
+This split was made after the result was seen. Section 8 of the protocol had named the gap before any figure existed: a sentence in ordinary print and a free note in the XML are not read.
+
+| Where the document names its kind | Documents | Version 1 approved | Version 2 approved |
+| --- | --- | --- | --- |
+| In a title or a stamp of the page, or in the XML type code (other than 380) | 378 | 222 | 0 |
+| Only in a sentence | 122 | 102 | 100 |
 
 ### Unusual wording (version 2)
 
-Not run.
+No bar. Version 2 approved 36 of 300 ordinary invoices with unusual wording and held 264; 0 of the approvals were wrong.
+
+Version 1 approved 205 of 300; 1 of them wrong. One was a wrong issue date on a scan, which the verifier had caught, 7,502.58 EUR.
+
+Run of 2026-12-28 at commit eac096b, frozen at af91230. Population: unusual-wording: 300 (ok 280, xml_only 20). Model calls: 0.1067 USD. Latency: none, the answers came in batches.
+
+Over the held invoices, how often a check did not confirm:
+
+| Check of version 2 | Invoices |
+| --- | --- |
+| document_type missing | 246 |
+| xml_matches_page not_applicable | 154 |
+| binding missing | 99 |
+| binding failed | 91 |
+| bank_account missing | 34 |
+| identity missing | 12 |
+| binding not_applicable | 9 |
+| price missing | 5 |
+| tax missing | 5 |
+| quantity missing | 2 |
+| bank_account failed | 1 |
+| identity failed | 1 |
+| tax failed | 1 |
+| xml_matches_page failed | 1 |
 
 ### Both versions on the same documents
 
-Not run.
+Both versions judge each set with the same page readings. A rerun is on data that was opened before and was known when version 2 was written, so it says nothing new about version 2.
+
+Run of 2026-12-28 at commit eac096b, frozen at af91230. Population: test: 3,000 (ok 2688, xml_only 312); shift-heldout: 500 (ok 444, unreadable 5, xml_only 51); unseen-kinds: 500 (ok 452, xml_only 48); unusual-wording: 300 (ok 280, xml_only 20). Model calls: 1.41 USD. Latency: none, the answers came in batches.
+
+| Set | Version 2 figure is | Version 1: approved | Version 1: wrong | Version 1: EUR wrong | Version 2: approved | Version 2: wrong | Version 2: EUR wrong |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| test | rerun | 2,298 of 3,000 (76.6%) | 0 of 2,298 | 0.00 of 6,697,142.88 | 2,239 of 3,000 (74.6%) | 0 of 2,239 | 0.00 of 6,548,657.53 |
+| shift-heldout | rerun | 471 of 500 (94.2%) | 76 of 471 | 212,502.82 of 1,496,091.97 | 383 of 500 (76.6%) | 0 of 383 | 0.00 of 1,253,964.46 |
+| unseen-kinds | new | 324 of 500 (64.8%) | 324 of 324 | 1,016,801.62 of 1,016,801.62 | 100 of 500 (20.0%) | 100 of 100 | 338,555.69 of 338,555.69 |
+| unusual-wording | new | 205 of 300 (68.3%) | 1 of 205 | 7,502.58 of 669,338.97 | 36 of 300 (12.0%) | 0 of 36 | 0.00 of 159,523.30 |
 
 ### Calibration of version 2 (rerun)
 
-Not run.
+Run of 2026-12-28 at commit b0411dc, frozen at af91230. Population: calibration: 3,000 (ok 2709, xml_only 291); dev: 1,000 (ok 908, xml_only 92). Model calls: 1.31 USD. Latency: none, the answers came in batches.
+
+| Stop | Delta | Start | Threshold | Invoices | Tests (wrong of approved) |
+| --- | --- | --- | --- | --- | --- |
+| 1.0% | 0.03 | 0 | 3 | 3000 | t=0: 0 of 1831, p <0.0001; t=1: 0 of 2233, p <0.0001; t=2: 0 of 2256, p <0.0001; t=3: 0 of 2257, p <0.0001 |
+| 2.0% | 0.01 | 0 | 3 | 3000 | t=0: 0 of 1831, p <0.0001; t=1: 0 of 2233, p <0.0001; t=2: 0 of 2256, p <0.0001; t=3: 0 of 2257, p <0.0001 |
+| 5.0% | 0.01 | 0 | 3 | 3000 | t=0: 0 of 1831, p <0.0001; t=1: 0 of 2233, p <0.0001; t=2: 0 of 2256, p <0.0001; t=3: 0 of 2257, p <0.0001 |
+
+On calibration itself:
+
+| Stop | Threshold | Approved | Share | Share at least | Wrong | Wrong at most | Wrong by policy/order/value/booking | EUR wrong of approved |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.0% | 3 | 2257 of 3000 | 75.2% | 73.9% | 0 | 0.14% | 0/0/0/0 | 0.00 of 6,641,017.19 |
+| 2.0% | 3 | 2257 of 3000 | 75.2% | 73.9% | 0 | 0.14% | 0/0/0/0 | 0.00 of 6,641,017.19 |
+| 5.0% | 3 | 2257 of 3000 | 75.2% | 73.9% | 0 | 0.14% | 0/0/0/0 | 0.00 of 6,641,017.19 |
+
+Dev invoices approved by threshold: 0: 619, 1: 746, 2: 753, 3: 753, 4: 753, 5: 753, 6: 753, 7: 753, 8: 753, 9: 753, 10: 753, 11: 753.
 
 ### What version 2 costs in approvals on test (rerun)
 
-Not run.
+A rerun on the opened test set. Version 1 approved 2,298 of 3,000 invoices, version 2 2,239. 59 invoices that version 1 approved are now held, and 0 invoices that version 1 held are now approved.
+
+Why the newly held are held:
+
+| Check of version 2 | Invoices |
+| --- | --- |
+| document_type missing | 59 |
+
+Newly held by file format: facturx 1, scan 58.
 
 ## Problem pack (version 1)
 

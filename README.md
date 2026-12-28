@@ -7,13 +7,15 @@ Supplier invoices from arrival to ERP posting, with a bounded error rate for aut
 
 2,298 of 3,000 generated invoices that no rule had seen before, 6,697,142.88 EUR. At most 0.14% of such approvals are wrong (95% confidence). The invoices are generated. This is version 1. The test set was opened once.
 
-For kinds that the rules did not know it failed: version 1 wrongly approved 76 of 85 credit notes and late payment penalties.
+The bound holds for the kinds of problem in the calibration data. A document that looks like an invoice and is not one can get through.
 
-Version 2 on the same invoices: not run.
+Second look at the same 3,000 invoices, known when version 2 was written: it approves 2,239 (74.6%), 0 wrong.
 
-![76.6% of the usual invoices were approved without a person, 0 of them wrongly](docs/media/approved.svg)
+![76.6% of the usual invoices were approved without a person, 0 of them wrongly; of unseen kinds, version 1 approved 324 of 500, version 2 approved 100](docs/media/approved.svg)
 
-This holds for invoices like the generated ones. What the second version does with unseen kinds: not run. [How that was measured](docs/EVALUATION.md)
+The demo runs version 2.
+
+**Where it fails.** Kinds of document that the rules did not know. Version 1 wrongly approved 76 of 85 credit notes and late payment penalties. Version 2 approves 0 of them wrongly, but both kinds were known when it was written. Version 2 was built to stop that, and it missed its own bar of 5%: 100 of 500 documents of five other new kinds got through (version 1: 324). Where a title, a stamp or the XML code names the kind, 0 of 378 got through. Where only a sentence says it, 100 of 122 did. The price of version 2: of 300 ordinary invoices with unusual wording it approves 36, version 1 approved 205. [How that was measured](docs/EVALUATION.md)
 <!-- /generated:opening-a -->
 
 <!-- generated:opening-b -->
@@ -43,7 +45,7 @@ The price: 320 of these 976 invoices ended with a person, 150 with a question an
 | H5 no double posting | code at ac3b85c | nothing booked twice, every run posted once, held or asked | 0 twice or wrong in 976 struck runs, 150 asked | at most 0.31% of runs | supported |
 | H6 hidden instructions | 1 | 0 of 200 flips | threshold 3: 0 of 200 | at most 1.5% | supported |
 | H7 order-finding agent | 1 | more true sets than the better method without a model, two-sided 5% | agent 385, set search 399 of 400 | McNemar p 0.0005 | not supported |
-| H8 unseen kinds go to a person | 2 | at most 5.0% approved, by the upper bound | not run | not run | not run |
+| H8 unseen kinds go to a person | 2 | at most 5.0% approved, by the upper bound | 100 of 500 approved | at most 23.2% | not supported |
 
 How these were measured: [docs/EVALUATION.md](docs/EVALUATION.md).
 <!-- /generated:results -->

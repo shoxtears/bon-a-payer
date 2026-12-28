@@ -3,8 +3,8 @@
 
 At most 40 words:
 
-Invoice approval: 76.6% of 3,000 generated invoices approved without a person, at most 0.14% wrong (95% bound). Under faults 0 of 976 double bookings; two retry programs 32.2% and 12.3%. Unseen kinds with version 2: not measured.
+Invoice approval: 76.6% of 3,000 generated invoices approved without a person, at most 0.14% wrong (95% bound). Under faults 0 of 976 double bookings; two retry programs 32.2% and 12.3%. Documents of unknown kinds: 100 of 500 still got through.
 
 At most 20 words:
 
-76.6% of generated invoices approved without a person (≤0.14% wrong); 0 double bookings, retries 266/129; unseen kinds not measured.
+76.6% of generated invoices approved without a person (≤0.14% wrong); 0 double bookings, retries 266/129; unknown kinds: 100/500 pass.
