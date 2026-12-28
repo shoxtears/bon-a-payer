@@ -5,6 +5,7 @@ import type { components } from "@/api/schema";
 type S = components["schemas"];
 
 const WHY: Record<S["CheckName"], string> = {
+  document_type: "it may not be an ordinary invoice",
   order_link: "the purchase order is not clear",
   receipt: "the goods were not received",
   quantity: "more is billed than arrived",
