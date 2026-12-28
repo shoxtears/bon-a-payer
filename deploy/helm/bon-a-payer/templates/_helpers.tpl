@@ -38,6 +38,44 @@ securityContext:
       key: url
 {{- end -}}
 
+{{/* The demo's own certificate, as in docker-compose.yml. */}}
+{{- define "bap.calibrationEnv" -}}
+- name: BAP_CALIBRATION
+  value: fixtures/demo/calibration.json
+{{- end -}}
+
+{{- define "bap.telemetryEnv" -}}
+{{- with .Values.telemetry.endpoint }}
+- name: OTEL_EXPORTER_OTLP_ENDPOINT
+  value: {{ . | quote }}
+{{- end }}
+{{- end -}}
+
+{{/*
+Start only when the named Services accept a connection, which is when their pods are ready.
+Without it a process exits at its start and Kubernetes waits longer before each new try.
+*/}}
+{{- define "bap.waitFor" -}}
+- name: wait
+  {{- include "bap.image" .root | nindent 2 }}
+  command:
+    - python
+    - -c
+    - |
+      import socket, sys, time
+      for service in sys.argv[1:]:
+          host, port = service.split(":")
+          while True:
+              try:
+                  socket.create_connection((host, int(port)), 2).close()
+                  break
+              except OSError:
+                  time.sleep(2)
+  args: {{ toJson .services }}
+  resources: {{- toYaml .root.Values.resources.migrate | nindent 4 }}
+  {{- include "bap.container" . | nindent 2 }}
+{{- end -}}
+
 {{/* The probe names a Host that the ERP, the gateway and the interface answer to. */}}
 {{- define "bap.httpGet" -}}
 httpGet:

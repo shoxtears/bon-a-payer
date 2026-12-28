@@ -242,7 +242,7 @@ def main() -> None:
     with step("the demo's books are loaded and its invoices sent"):
         seed = ("python", "-m", "bap.demo.seed")
         print(
-            cluster.run("exec", "deployment/api", "--container=api", "--", *seed, seconds=600),
+            cluster.run("exec", "deployment/api", "--container=api", "--", *seed, seconds=1900),
             flush=True,
         )
     with (

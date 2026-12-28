@@ -98,3 +98,27 @@ spec:
       ports:
         - {protocol: TCP, port: 443}
 {{- end }}
+{{- with .Values.telemetry.endpoint }}
+{{- if not (regexMatch `^https?://([0-9]{1,3}\.){3}[0-9]{1,3}:4317/?$` .) }}
+{{- fail "telemetry.endpoint must be http(s)://<IPv4 address>:4317: a NetworkPolicy cannot name a host" }}
+{{- end }}
+---
+# To the collector's port and nowhere else.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: telemetry-egress
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values: [api, worker, erp, gateway]
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: {{ printf "%s/32" (regexFind `([0-9]{1,3}\.){3}[0-9]{1,3}` .) }}
+      ports:
+        - {protocol: TCP, port: 4317}
+{{- end }}

@@ -17,12 +17,16 @@ spec:
       # A dispatch starts to send within 5 s of its mark and its request ends 10 s later
       # (Timing in posting_activities.py). What is cut off anyway is found again in the ERP.
       terminationGracePeriodSeconds: 30
+      initContainers:
+        {{- include "bap.waitFor" (dict "root" . "services" (list "postgres:5432" "temporal:7233")) | nindent 8 }}
       containers:
         - name: worker
           {{- include "bap.image" . | nindent 10 }}
           command: ["python", "-m", "bap.workflow.worker"]
           env:
             {{- include "bap.databaseEnv" . | nindent 12 }}
+            {{- include "bap.calibrationEnv" . | nindent 12 }}
+            {{- include "bap.telemetryEnv" . | nindent 12 }}
             - name: BAP_DEMO
               value: "1"
             - name: BAP_ERP_URL

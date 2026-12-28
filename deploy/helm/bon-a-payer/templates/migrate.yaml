@@ -14,6 +14,8 @@ spec:
     spec:
       {{- include "bap.pod" 10001 | nindent 6 }}
       restartPolicy: OnFailure
+      initContainers:
+        {{- include "bap.waitFor" (dict "root" . "services" (list "postgres:5432")) | nindent 8 }}
       containers:
         - name: migrate
           {{- include "bap.image" . | nindent 10 }}

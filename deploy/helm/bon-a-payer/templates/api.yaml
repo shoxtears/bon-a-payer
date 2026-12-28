@@ -30,12 +30,16 @@ spec:
       {{- include "bap.pod" 10001 | nindent 6 }}
       # An answer to a review waits up to 20 s for the workflow.
       terminationGracePeriodSeconds: 30
+      initContainers:
+        {{- include "bap.waitFor" (dict "root" . "services" (list "postgres:5432" "temporal:7233")) | nindent 8 }}
       containers:
         - name: api
           {{- include "bap.image" . | nindent 10 }}
           command: ["python", "-m", "services.api"]
           env:
             {{- include "bap.databaseEnv" . | nindent 12 }}
+            {{- include "bap.calibrationEnv" . | nindent 12 }}
+            {{- include "bap.telemetryEnv" . | nindent 12 }}
             - name: BAP_DEMO
               value: "1"
             - name: BAP_ERP_URL
@@ -91,8 +95,10 @@ spec:
           ports:
             - containerPort: 3200
           readinessProbe:
-            {{- include "bap.httpGet" (dict "path" "/" "port" 3200) | nindent 12 }}
+            # A page that asks the API, as in docker-compose.yml.
+            {{- include "bap.httpGet" (dict "path" "/control" "port" 3200) | nindent 12 }}
             periodSeconds: 10
+            timeoutSeconds: 5
           livenessProbe:
             tcpSocket:
               port: 3200
@@ -102,6 +108,9 @@ spec:
           volumeMounts:
             - name: ui-tmp
               mountPath: /tmp
+            # Next.js writes its cache beside the program.
+            - name: ui-cache
+              mountPath: /app/.next/cache
         {{- end }}
       volumes:
         - name: documents
@@ -113,6 +122,8 @@ spec:
           emptyDir: {}
         {{- if .Values.ui.enabled }}
         - name: ui-tmp
+          emptyDir: {}
+        - name: ui-cache
           emptyDir: {}
         {{- end }}
 {{- if .Values.ui.enabled }}

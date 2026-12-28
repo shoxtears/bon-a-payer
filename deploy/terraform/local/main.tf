@@ -7,7 +7,7 @@ locals {
   # The default node image of kind 0.33.0, by the digest its release names. Its network plugin,
   # kindnet, enforces NetworkPolicy.
   node_image = "kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5"
-  images     = concat(["bap-demo:${var.image_tag}"], var.ui_enabled ? ["bap-ui:${var.image_tag}"] : [])
+  images     = ["bap-demo:${var.image_tag}", "bap-ui:${var.image_tag}"]
 }
 
 resource "terraform_data" "cluster" {
@@ -65,9 +65,10 @@ resource "helm_release" "bap" {
   timeout          = 600
 
   values = [yamlencode({
-    image   = { tag = var.image_tag }
-    ui      = { enabled = var.ui_enabled, image = { tag = var.image_tag } }
-    gateway = { keySecret = var.gateway_key_secret }
+    image     = { tag = var.image_tag }
+    ui        = { image = { tag = var.image_tag } }
+    gateway   = { keySecret = var.gateway_key_secret }
+    telemetry = { endpoint = var.otel_endpoint }
   })]
 
   depends_on = [terraform_data.images]

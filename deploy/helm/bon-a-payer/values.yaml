@@ -6,7 +6,7 @@ image:
 
 # The interface runs beside the API, in its pod.
 ui:
-  enabled: false
+  enabled: true
   image:
     repository: bap-ui
     tag: latest
@@ -15,6 +15,11 @@ gateway:
   # Name of a Secret with the key "env", a dotenv file that sets ANTHROPIC_API_KEY. Without
   # one the gateway only replays recorded answers and nothing leaves the cluster.
   keySecret: ""
+
+# Traces and metrics over OTLP/gRPC (docs/OBSERVABILITY.md), off when empty. A NetworkPolicy
+# cannot name a host, so this is an address: http://10.1.2.3:4317.
+telemetry:
+  endpoint: ""
 
 # The ERP's limit for a booking to appear after its response was lost, in seconds. The ERP and
 # the worker must agree on it.
@@ -32,8 +37,10 @@ resources:
     requests: {cpu: 100m, memory: 256Mi}
     limits: {cpu: "1", memory: 1Gi}
   worker:
+    # OCR runs on four threads. In the compose demo it peaked at 1.2 GiB, and at 1.7 GiB on a
+    # loaded machine.
     requests: {cpu: 250m, memory: 768Mi}
-    limits: {cpu: "2", memory: 1536Mi}
+    limits: {cpu: "4", memory: 2Gi}
   erp:
     requests: {cpu: 25m, memory: 96Mi}
     limits: {cpu: 500m, memory: 256Mi}

@@ -43,6 +43,7 @@ spec:
           {{- include "bap.image" . | nindent 10 }}
           command: ["python", "-m", "services.erp"]
           env:
+            {{- include "bap.telemetryEnv" . | nindent 12 }}
             - name: BAP_ERP_LISTEN
               value: 0.0.0.0
             - name: BAP_ALLOWED_HOSTS

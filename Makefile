@@ -79,6 +79,8 @@ CHART := deploy/helm/bon-a-payer
 KUBECONFORM := kubeconform -strict -summary -kubernetes-version 1.37.0
 # Name of a Secret with the API key in the namespace bap (docs/DEPLOY.md). Empty: replay only.
 KEY_SECRET ?=
+# http://<IPv4 address>:4317 of a collector. Empty: no telemetry.
+OTEL_ENDPOINT ?=
 
 # Whatever a tool would read or write by default is inside var/, not in ~/.kube.
 deploy-local deploy-local-down: export KUBECONFIG := $(KIND_DIR)/kubeconfig
@@ -87,17 +89,21 @@ deploy-local deploy-local-down: export KUBECACHEDIR := $(KIND_DIR)/cache
 deploy-check: ## Check the chart and the Terraform without a cluster
 	helm lint --strict $(CHART)
 	helm template bap $(CHART) --namespace bap | $(KUBECONFORM)
-	helm template bap $(CHART) --namespace bap --set ui.enabled=true --set gateway.keySecret=k | $(KUBECONFORM)
+	helm template bap $(CHART) --namespace bap --set ui.enabled=false | $(KUBECONFORM)
+	helm template bap $(CHART) --namespace bap --set gateway.keySecret=k --set telemetry.endpoint=http://192.0.2.10:4317 | $(KUBECONFORM)
 	$(TERRAFORM) fmt -check -diff
 	$(TERRAFORM) init -backend=false -input=false -lockfile=readonly
 	$(TERRAFORM) validate
 
-deploy-local: ## Build the image, make the kind cluster bap, install the chart, run the smoke test
+deploy-local: ## Build the images, make the kind cluster bap, install the chart, run the smoke test
 	docker build --provenance=false --tag bap-demo .
-	tag=$$(docker image inspect --format '{{.Id}}' bap-demo | cut -c8-19) && \
+	docker build --provenance=false --tag bap-ui ui
+	tag=$$(docker image inspect --format '{{.Id}}' bap-demo bap-ui | shasum -a 256 | cut -c1-12) && \
 		docker tag bap-demo "bap-demo:$$tag" && \
+		docker tag bap-ui "bap-ui:$$tag" && \
 		$(TERRAFORM) init -input=false -lockfile=readonly && \
-		$(TERRAFORM) apply -input=false -auto-approve -var image_tag="$$tag" -var gateway_key_secret="$(KEY_SECRET)"
+		$(TERRAFORM) apply -input=false -auto-approve -var image_tag="$$tag" \
+			-var gateway_key_secret="$(KEY_SECRET)" -var otel_endpoint="$(OTEL_ENDPOINT)"
 	.venv/bin/python -m deploy.smoke --kubeconfig $(KIND_DIR)/kubeconfig
 
 deploy-local-down: ## Delete the chart and the cluster bap

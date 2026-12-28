@@ -10,7 +10,7 @@ of `make setup`. `make deploy-check` also needs `helm` and `kubeconform`. Stop t
 of this project first, so that the cluster has the memory.
 
 ```
-make deploy-local        # build the image, make the cluster bap, install the chart, smoke test
+make deploy-local        # build both images, make the cluster bap, install the chart, smoke test
 make deploy-local-down   # delete the chart and the cluster
 make deploy-check        # check the chart and the Terraform without a cluster
 ```
@@ -68,7 +68,31 @@ at zero. A limit for all clusters belongs on the key itself.
 | postgres | database | nothing |
 | temporal | development server | nothing |
 
-The interface is off (`ui.enabled: false`) until its image `bap-ui` exists.
+The interface runs beside the API (`ui.enabled`). `make deploy-local` builds its image `bap-ui` from
+`ui/`, as `docker-compose.yml` does, and gives both images the same tag.
+
+```
+kubectl -n bap port-forward deployment/api 3200:3200    # http://127.0.0.1:3200
+```
+
+The api pod runs the demo (`BAP_DEMO=1`) with the demo's certificate
+(`fixtures/demo/calibration.json`, `BAP_CALIBRATION`). Here the worker has no supervisor, so the
+interface's crash button does not kill it: the worker is held for 30 s and goes on. Delete the pod
+in that time, as the smoke test does.
+
+## Traces and metrics
+
+Off by default. Give the address of an OTLP/gRPC collector on port 4317:
+
+```
+make deploy-local OTEL_ENDPOINT=http://10.1.2.3:4317
+```
+
+The API, the worker, the ERP and the gateway then export to it, and may reach that address on that
+port and nothing more. A name is refused, because a NetworkPolicy cannot name a host. The address
+must be one that the traffic really goes to, such as a machine outside the cluster; a Service address
+is not matched reliably. The chart runs no collector, and the Grafana of `docker-compose.yml`
+listens on 127.0.0.1 of your machine, which the cluster cannot reach.
 
 ## Security, and where it stops
 
