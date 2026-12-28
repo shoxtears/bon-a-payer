@@ -100,6 +100,7 @@ def recorded(number: str, billed: int, *, review_first: bool) -> Recorded:
     net = (quantity * PRICE).quantize(Decimal("0.01"))
     vat = (net * Decimal("0.2")).quantize(Decimal("0.01"))
     doc = InvoiceDoc(
+        document_type=Field(value="380"),
         number=Field(value=number),
         issue_date=Field(value=date(2026, 12, 1)),
         currency=Field(value="EUR"),
