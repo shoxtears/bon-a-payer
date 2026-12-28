@@ -51,7 +51,7 @@ export default async function Walkthrough() {
   return (
     <div className="walkthrough">
       <h1>One lost answer, three programs</h1>
-      <p className="headline">{shown.intro}</p>
+      <p>{shown.intro}</p>
       <div className="walk">
         {shown.columns.map((column) => (
           <Program key={column.name} column={column} />
