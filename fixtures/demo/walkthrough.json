@@ -1,0 +1,139 @@
+{
+ "commit": "cc8ea2704b4266287846d95a8389074af6bc86de",
+ "recorded_at": "2026-12-28T23:25:24.679983Z",
+ "promised_s": 2.0,
+ "booked_after_s": 8.0,
+ "runs": [
+  {
+   "system": "naive retry",
+   "steps": [
+    {
+     "at": 0.0,
+     "by_erp": false,
+     "text": "Sends the invoice to the ERP. No answer comes back.",
+     "times": 1,
+     "until": null
+    },
+    {
+     "at": 0.6,
+     "by_erp": false,
+     "text": "Sends the invoice to the ERP again. The ERP books it and answers with an entry number.",
+     "times": 1,
+     "until": null
+    },
+    {
+     "at": 8.0,
+     "by_erp": true,
+     "text": "The ERP books the request it did not answer.",
+     "times": 1,
+     "until": null
+    }
+   ],
+   "ledger": [
+    {
+     "number": "EC00000001",
+     "invoice": "FA-000003",
+     "total": "28.80",
+     "currency": "EUR"
+    },
+    {
+     "number": "EC00000002",
+     "invoice": "FA-000003",
+     "total": "28.80",
+     "currency": "EUR"
+    }
+   ],
+   "asked": null
+  },
+  {
+   "system": "search then retry",
+   "steps": [
+    {
+     "at": 0.0,
+     "by_erp": false,
+     "text": "Sends the invoice to the ERP. No answer comes back.",
+     "times": 1,
+     "until": null
+    },
+    {
+     "at": 0.6,
+     "by_erp": false,
+     "text": "Looks in the ERP for the invoice: finds nothing.",
+     "times": 1,
+     "until": null
+    },
+    {
+     "at": 0.6,
+     "by_erp": false,
+     "text": "Sends the invoice to the ERP again. The ERP books it and answers with an entry number.",
+     "times": 1,
+     "until": null
+    },
+    {
+     "at": 8.0,
+     "by_erp": true,
+     "text": "The ERP books the request it did not answer.",
+     "times": 1,
+     "until": null
+    }
+   ],
+   "ledger": [
+    {
+     "number": "EC00000003",
+     "invoice": "FA-000003",
+     "total": "28.80",
+     "currency": "EUR"
+    },
+    {
+     "number": "EC00000004",
+     "invoice": "FA-000003",
+     "total": "28.80",
+     "currency": "EUR"
+    }
+   ],
+   "asked": null
+  },
+  {
+   "system": "workflow",
+   "steps": [
+    {
+     "at": 0.0,
+     "by_erp": false,
+     "text": "Sends the invoice to the ERP. No answer comes back.",
+     "times": 1,
+     "until": null
+    },
+    {
+     "at": 0.0,
+     "by_erp": false,
+     "text": "Looks in the ERP for the invoice: finds nothing.",
+     "times": 7,
+     "until": 6.5
+    },
+    {
+     "at": 6.6,
+     "by_erp": false,
+     "text": "Asks a person: not found in the ERP after the commit delay.",
+     "times": 1,
+     "until": null
+    },
+    {
+     "at": 8.0,
+     "by_erp": true,
+     "text": "The ERP books the request it did not answer.",
+     "times": 1,
+     "until": null
+    }
+   ],
+   "ledger": [
+    {
+     "number": "EC00000005",
+     "invoice": "FA-000003",
+     "total": "28.80",
+     "currency": "EUR"
+    }
+   ],
+   "asked": "not found in the ERP after the commit delay"
+  }
+ ]
+}
