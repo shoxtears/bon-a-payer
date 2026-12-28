@@ -45,6 +45,59 @@ const SCENARIOS = [
 ] as const;
 type Scenario = (typeof SCENARIOS)[number];
 
+/** Made-up counts: the interface only shows the sentences of the API. */
+const column = (
+  name: string,
+  ending: S["Ending"],
+  invoices: number,
+  verdict: string,
+): S["WalkColumn"] => ({
+  name,
+  ending,
+  steps: [
+    { at: 0, by_erp: false, text: "Sends the invoice to the ERP. No answer comes back.", times: 1 },
+    {
+      at: 0.5,
+      by_erp: false,
+      text: "Looks in the ERP for the invoice: finds nothing.",
+      times: 9,
+      until: 6,
+    },
+    { at: 8, by_erp: true, text: "The ERP books the request it did not answer.", times: 1 },
+  ],
+  ledger: Array.from({ length: invoices }, (_, i) => ({
+    number: `EC0000000${i + 1}`,
+    invoice: "FA-000003",
+    total: "28.80",
+    currency: "EUR",
+  })),
+  verdict,
+  matrix: "Booked twice in 7 of 11 runs of the full fault matrix, and in 1 of 2 with this late booking.",
+});
+
+const WALKTHROUGH: S["WalkthroughView"] = {
+  intro: "An ERP is the accounting program that keeps the ledger. Here it books 8 seconds late.",
+  columns: [
+    column("No answer, so send it again", "twice", 2, "Booked 2 times. The program reports success."),
+    column(
+      "No answer, so look in the ERP first, then send again",
+      "twice",
+      2,
+      "Booked 2 times. The program reports success.",
+    ),
+    column(
+      "Bon à payer: sends once, then looks, and asks a person if it cannot tell",
+      "asked",
+      1,
+      "A question to a person is open. The ledger holds the invoice once.",
+    ),
+  ],
+  search: "Looking first is right when what the search shows is final.",
+  ours: "Our program never sends a second time by itself.",
+  recorded: "Recorded on 2026-01-01 (UTC) with commit 0000000.",
+  counted: "Counts: reports/fault_matrix.json, run on 2026-01-01 with commit 0000000.",
+};
+
 const SLOW = 2500;
 const PAGE = 3;
 
@@ -208,6 +261,10 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
     const paths = scenario === "no-demo" ? {} : { "/api/demo/crash-during-posting": {} };
     return json(response, 200, { paths });
   }
+  if (path === "/api/demo/walkthrough" && method === "GET") {
+    if (scenario === "no-demo") return problem(response, 404, "Not Found");
+    return json(response, 200, WALKTHROUGH, "WalkthroughView");
+  }
   if (path === "/api/invoices" && method === "GET") {
     const view = url.searchParams.get("view") ?? "all";
     const wanted = view === "review" ? "awaiting_review" : view;
@@ -315,6 +372,7 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
 function checkTheBooks(): void {
   const found = [
     ...mismatches(dial(true, []), "SettingsView"),
+    ...mismatches(WALKTHROUGH, "WalkthroughView"),
     ...mismatches(dial(false, ["x"]), "SettingsView"),
   ];
   for (const { detail } of newBooks().invoices.values()) {
