@@ -1020,12 +1020,96 @@ section > form > label:not(.choice) {
   text-align: right;
 }
 
+/* --- walkthrough ----------------------------------------------------------------------------- */
+
+.walkthrough > * + * {
+  margin-top: 0.75rem;
+}
+
+.walkthrough > h2 {
+  margin-top: 1.5rem;
+}
+
+.walkthrough > p {
+  max-width: 72ch;
+}
+
+/* The five parts of a program stand level across the three columns. */
+.walk {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto auto auto auto;
+  gap: 0.75rem 1.25rem;
+}
+
+.walk > section {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+}
+
+.walk h2 {
+  margin: 0;
+  align-self: end;
+}
+
+.walk h3 {
+  margin-bottom: 0.5rem;
+}
+
+.walk .timeline li {
+  grid-template-columns: 3rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+}
+
+.walk .at {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.timeline li.by-erp > div::before {
+  background: var(--missing);
+}
+
+.verdict {
+  padding: 0.6rem 0.75rem;
+  border-left: 4px solid var(--ok);
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.verdict.ending-twice,
+.verdict.ending-missing {
+  border-left-color: var(--fail);
+}
+
+.verdict.ending-asked {
+  border-left-color: var(--missing);
+}
+
 /* --- narrow screens -------------------------------------------------------------------------- */
 
 @media (max-width: 60rem) {
   .invoice,
   .reconciliation {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .walk {
+    display: block;
+  }
+
+  .walk > section {
+    display: block;
+  }
+
+  .walk > section > * + * {
+    margin-top: 0.75rem;
+  }
+
+  .walk > section + section {
+    margin-top: 2rem;
   }
 
   .document {
