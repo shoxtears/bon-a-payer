@@ -1,5 +1,8 @@
-"""The four figures of the report as SVG: light and dark, no script, the same bytes for the same
+"""The figures of the report as SVG: light and dark, no script, the same bytes for the same
 numbers. The canvas is 390 units wide, so a phone shows the text at about its own size.
+
+Where a colour stands for an outcome it is always the same one: blue is right without a person,
+green is to a person, orange is wrong.
 """
 
 import math
@@ -47,7 +50,8 @@ def _rules(colours: dict[str, str]) -> str:
     c = colours
     return (
         f".bg{{fill:{c['surface']}}}.ink{{fill:{c['ink']}}}.muted{{fill:{c['muted']}}}"
-        f".grid{{stroke:{c['grid']}}}.ring{{stroke:{c['surface']}}}"
+        f".grid{{stroke:{c['grid']}}}.ring{{stroke:{c['surface']}}}.rule{{stroke:{c['muted']}}}"
+        f".track{{fill:{c['grid']}}}"
         + "".join(f".{s}{{fill:{c[s]}}}.{s}-line{{stroke:{c[s]}}}" for s in ("s1", "s2", "s3"))
     )
 
@@ -137,9 +141,18 @@ def _percent(share: float) -> str:
     return f"{share * 100:.1f}".removesuffix(".0") + "%"
 
 
-def _share_up(share: float) -> str:
-    """A bound as it is written: never below what was measured."""
-    return _percent(math.ceil(share * 1000 - 1e-9) / 1000)
+def at_most(share: float) -> str:
+    """An upper bound is never written below what was measured. Below 1% it has two decimals."""
+    digits = 2 if share < 0.01 else 1
+    return f"{math.ceil(share * 100 * 10**digits - 1e-9) / 10**digits:.{digits}f}%"
+
+
+_CAPITALS = {"vat": "VAT", "id": "ID", "xml": "XML"}
+
+
+def _words(kind: str) -> str:
+    """``unknown_vat_id`` as a reader writes it."""
+    return " ".join(_CAPITALS.get(word, word) for word in kind.split("_"))
 
 
 class _Scale:
@@ -177,7 +190,7 @@ def through_vs_wrong(h1: confirm.H1, h2: confirm.H2 | None, *, rehearsal: bool =
         assert main.risk_upper is not None
         found = (
             f"{_percent(main.straight_through)} go through alone, "
-            f"at most {_share_up(main.risk_upper)} of them wrongly"
+            f"at most {at_most(main.risk_upper)} of them wrongly"
         )
         if h1.verdict == "supported":
             title = found
@@ -204,14 +217,14 @@ def through_vs_wrong(h1: confirm.H1, h2: confirm.H2 | None, *, rehearsal: bool =
     for i in range(5):
         canvas.text(x(i / 4), bottom + 16, f"{i * 25}%", "muted small", "middle")
     dashed = ' stroke-dasharray="4 3" stroke-width="1" style="opacity:.8"'
-    canvas.line(x(0.5), top, x(0.5), bottom, "s3-line", dashed)
+    canvas.line(x(0.5), top, x(0.5), bottom, "rule", dashed)
     canvas.text(x(0.5) - 4, top + 10, "bar: half", "muted small", "end")
-    canvas.line(_LEFT, y(0.01), WIDTH - _RIGHT, y(0.01), "s3-line", dashed)
+    canvas.line(_LEFT, y(0.01), WIDTH - _RIGHT, y(0.01), "rule", dashed)
     canvas.text(_LEFT + 4, y(0.01) - 4, "bar: 1% wrong", "muted small")
 
     for point, names in _together(baselines):
         tip = f"{', '.join(names)}: {_percent(point.wrong)} wrong at {_percent(point.through)}"
-        canvas.dot(x(point.through), y(point.wrong), "s2", tip, 7)
+        canvas.dot(x(point.through), y(point.wrong), "muted", tip, 7)
     ours = [_Point(s.straight_through, s.risk, f"{_percent(float(s.alpha))}") for s in stops]
     for stop in stops:
         assert stop.risk_upper is not None or stop.approvals == 0
@@ -222,11 +235,17 @@ def through_vs_wrong(h1: confirm.H1, h2: confirm.H2 | None, *, rehearsal: bool =
     for point, names in _together(ours):
         tip = f"our rule, stop {', '.join(names)}: {_percent(point.wrong)} wrong"
         canvas.dot(x(point.through), y(point.wrong), "s1", tip)
-    highest_bound = max((s.risk_upper or 0.0 for s in stops), default=0.0)
-    taken = min(y(highest_bound), y(0.01)) - 22
-    for point, names in sorted(_together(ours), key=lambda p: -p[0].through):
-        label = f"stop {', '.join(names)}"
-        canvas.text(x(point.through) - 8, taken, label, "ink small strong", "end")
+    taken = bottom - 2
+    for point, names in sorted(_together(ours), key=lambda p: p[0].wrong):
+        taken = min(taken, y(point.wrong) - 3)
+        right = point.through < 0.2
+        canvas.text(
+            x(point.through) + (8 if right else -8),
+            taken,
+            f"stop {', '.join(names)}",
+            "ink small strong",
+            "start" if right else "end",
+        )
         taken -= 13
     taken = bottom - 2
     for point, names in sorted(_together(baselines), key=lambda p: p[0].wrong):
@@ -247,7 +266,7 @@ def through_vs_wrong(h1: confirm.H1, h2: confirm.H2 | None, *, rehearsal: bool =
     canvas.text(28, canvas.y + 16, "our rule, with its 95% upper bound", "ink small")
     canvas.y += 16
     if baselines:
-        canvas.dot(17, canvas.y + 12, "s2", "simpler rules")
+        canvas.dot(17, canvas.y + 12, "muted", "simpler rules")
         canvas.text(28, canvas.y + 16, "simpler rules, as many approvals as stop 1%", "ink small")
         canvas.y += 18
         for name in sorted(h2.comparison.as_is if h2 else ()):
@@ -274,7 +293,7 @@ def miss_rates(problems: confirm.Problems, *, rehearsal: bool = False) -> Figure
         name, worst = kinds[0]
         title = (
             f"{total} invoices with a problem were approved, most often "
-            f"{name.replace('_', ' ')} ({_percent(worst.approved / worst.invoices)})"
+            f"{_words(name)} ({_percent(worst.approved / worst.invoices)})"
         )
     canvas = _Canvas(title, rehearsal)
     intervals = [
@@ -285,12 +304,12 @@ def miss_rates(problems: confirm.Problems, *, rehearsal: bool = False) -> Figure
     canvas.paragraph("Share approved at the 1% stop, with the exact 95% interval", "muted small")
     canvas.y += 6
     for name, missed, low, high in intervals:
-        canvas.line_of_text(name.replace("_", " "), "ink small", 17)
+        canvas.line_of_text(_words(name), "ink small", 17)
         canvas.y += 9
         share = missed.approved / missed.invoices
         canvas.line(x(0), canvas.y, x(x.high), canvas.y, "grid")
-        canvas.line(x(low), canvas.y, x(high), canvas.y, "s1-line", ' stroke-width="3"')
-        canvas.dot(x(share), canvas.y, "s1", f"{name}: {_percent(share)}", 4)
+        canvas.line(x(low), canvas.y, x(high), canvas.y, "s2-line", ' stroke-width="3"')
+        canvas.dot(x(share), canvas.y, "s2", f"{name}: {_percent(share)}", 4)
         label = f"{missed.approved} of {missed.invoices}"
         canvas.text(WIDTH - 12, canvas.y + 4, label, "muted small", "end")
     canvas.y += 6
@@ -313,6 +332,7 @@ class Ends:
     held_or_asked: int
     other: int
     doubled: int
+    asked: int = 0
 
     @property
     def runs(self) -> int:
@@ -382,7 +402,7 @@ class Reading:
     usd_per_1000: float
 
 
-ARMS = {"llm-text": ("s1", "files with a text layer"), "llm-vision": ("s2", "scans")}
+ARMS = {"llm-text": ("ink", "files with a text layer"), "llm-vision": ("muted", "scans")}
 
 
 def model_name(model: str) -> str:
@@ -431,7 +451,7 @@ def cost_quality(readings: Sequence[Reading], *, rehearsal: bool = False) -> Fig
         kind = ARMS[reading.arm][0]
         at = x(math.log10(reading.usd_per_1000))
         high = min(reading.right + 2 * reading.error, 1.0)
-        canvas.line(at, y(high), at, y(reading.right - 2 * reading.error), f"{kind}-line")
+        canvas.line(at, y(high), at, y(reading.right - 2 * reading.error), "rule")
         tip = f"{reading.model}, {reading.arm}: {_percent(reading.right)}"
         canvas.dot(at, y(reading.right), kind, tip)
         # a neighbour close on the right takes the place of the label
@@ -451,4 +471,126 @@ def cost_quality(readings: Sequence[Reading], *, rehearsal: bool = False) -> Fig
         canvas.dot(17, canvas.y - 4, kind, label)
         canvas.text(28, canvas.y, f"{label} ({n} invoices)", "ink small")
     canvas.line_of_text("Lines: two standard errors to each side", "muted small")
+    return canvas.done()
+
+
+# --- The two charts of the opening --------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class _Part:
+    kind: str
+    count: int
+    label: str
+
+
+def _stacked(canvas: _Canvas, total: int, parts: Sequence[_Part]) -> None:
+    """One bar of the full width for ``total``, and under it a line for every part."""
+    canvas.y += 8
+    full = WIDTH - 24
+    canvas.bar(12, canvas.y, full, 18, "track", f"{total:,}")
+    at = 12.0
+    for part in parts:
+        if not part.count:
+            continue
+        width = full * part.count / total
+        canvas.bar(at, canvas.y, max(width - 1.5, 1.5), 18, part.kind, part.label)
+        at += width
+    canvas.y += 19
+    for part in parts:
+        canvas.y += 17
+        canvas.bar(12, canvas.y - 9, 10, 10, part.kind, part.label)
+        canvas.text(28, canvas.y, part.label, "ink small")
+
+
+def _unseen(found: confirm.Approved) -> list[_Part]:
+    right = found.approvals - found.wrong
+    held = found.invoices - found.approvals
+    parts = [_Part("s2", found.wrong, f"{found.wrong:,} wrongly approved")]
+    if right:
+        parts.insert(0, _Part("s1", right, f"{right:,} approved and right"))
+    return [*parts, _Part("s3", held, f"{held:,} to a person")]
+
+
+def approved(h1: confirm.H1, versions: confirm.Versions | None, *, rehearsal: bool = False) -> Figure:
+    """The share approved on the usual kinds, above what gets through on unseen kinds."""
+    main = h1.stops[0]
+    unseen = versions.sets["unseen-kinds"] if versions else None
+    if main.threshold is None:
+        title = "No threshold was certified, so no invoice is approved without a person"
+    else:
+        title = (
+            f"{_percent(main.straight_through)} of the usual invoices were approved without a "
+            f"person, {main.wrong:,} of them wrongly"
+        )
+        if unseen:
+            first, second = unseen.version_1, unseen.version_2
+            title += (
+                f"; of unseen kinds version 1 approved {first.approvals:,} of "
+                f"{first.invoices:,}, version 2 {second.approvals:,}"
+            )
+    canvas = _Canvas(title, rehearsal)
+    canvas.paragraph(
+        f"{main.invoices:,} invoices of the usual kinds, version 1", "ink strong", width=50, step=18
+    )
+    bound = "" if main.risk_upper is None else f" (at most {at_most(main.risk_upper)})"
+    held = main.invoices - main.approvals
+    _stacked(
+        canvas,
+        main.invoices,
+        [
+            _Part("s1", main.approvals - main.wrong, f"{main.approvals:,} approved without a person"),
+            _Part("s2", main.wrong, f"of these wrong: {main.wrong:,}{bound}"),
+            _Part("s3", held, f"{held:,} to a person"),
+        ],
+    )
+    canvas.y += 8
+    if unseen is None:
+        canvas.line_of_text("Documents of unseen kinds: not run", "muted small", 17)
+        return canvas.done()
+    for head, found in (
+        (
+            f"{unseen.version_1.invoices:,} documents of kinds that no rule had seen, version 1",
+            unseen.version_1,
+        ),
+        ("The same, version 2", unseen.version_2),
+    ):
+        canvas.paragraph(head, "ink strong", width=50, step=18)
+        _stacked(canvas, found.invoices, _unseen(found))
+        canvas.y += 8
+    return canvas.done()
+
+
+def booked_twice(systems: Sequence[Ends], *, rehearsal: bool = False) -> Figure:
+    """``systems`` under their names in plain words, ours first."""
+    ours = systems[0]
+    title = (
+        f"When the ERP does not answer, Bon à payer booked {ours.doubled:,} of {ours.runs:,} "
+        "invoices twice"
+    )
+    canvas = _Canvas(title, rehearsal)
+    for kind, label in (("s1", "posted once"), ("s3", "to a person"), ("s2", "booked twice")):
+        canvas.y += 16
+        canvas.bar(12, canvas.y - 9, 10, 10, kind, label)
+        canvas.text(28, canvas.y, label, "ink small")
+    for position, system in enumerate(systems):
+        canvas.y += 10
+        canvas.paragraph(system.name, "ink strong", width=50, step=17)
+        canvas.y += 6
+        full, at = WIDTH - 24, 12.0
+        canvas.bar(at, canvas.y, full, 18, "track", f"{system.runs:,} runs")
+        rest = system.other - system.doubled
+        for kind, count in (("s1", system.posted), ("s3", system.held_or_asked), ("s2", system.doubled)):
+            if not count:
+                continue
+            width = full * count / system.runs
+            canvas.bar(at, canvas.y, max(width - 1.5, 1.5), 18, kind, f"{count:,}")
+            at += width
+        canvas.y += 19
+        canvas.line_of_text(f"Booked twice: {system.doubled:,} of {system.runs:,}", "ink strong", 17)
+        if position == 0:
+            canvas.line_of_text(f"Ended with a person: {system.held_or_asked:,}", "ink strong", 17)
+            canvas.line_of_text(f"{system.asked:,} of them with a question", "muted small", 15)
+        if rest:
+            canvas.line_of_text(f"{rest:,} ended in another way", "muted small", 15)
     return canvas.done()
