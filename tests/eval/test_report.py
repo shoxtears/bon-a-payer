@@ -624,7 +624,7 @@ def test_version_2_stands_beside_version_1(written: results.Area, tmp_path: Path
     text, readme = files[PAGE], files[Path("README.md")]
     section = text.split("## Version 2\n")[1].split("\n## ")[0]
     assert "Not supported. Version 2 approved 13 of 500 documents" in section
-    assert "| kind_2 | 2 of 100 |" in section
+    assert "| kind 2 | 2 of 100 |" in section
     assert "document_type failed | 71" in section
     assert "| test | rerun |" in section
     assert "| unseen-kinds | new |" in section
@@ -639,9 +639,7 @@ def test_version_2_stands_beside_version_1(written: results.Area, tmp_path: Path
     assert "377" in files[Path("docs/media/approved.svg")]
 
 
-def test_without_version_2_every_place_says_not_run(
-    written: results.Area, tmp_path: Path
-) -> None:
+def test_without_version_2_every_place_says_not_run(written: results.Area, tmp_path: Path) -> None:
     files = report.build(written, tmp_path)
     assert line_of(files[PAGE], "| H8 ").count("not run") == 3
     section = files[PAGE].split("## Version 2\n")[1].split("\n## ")[0]
@@ -657,7 +655,18 @@ def test_the_count_of_the_held_out_kinds_comes_from_the_rows(
     results.write_rows(written.runs / "shift-heldout.jsonl.gz", found)
     # the four with a problem tag are held by their failed check, so none of them was approved
     readme = report.build(written, tmp_path)[Path("README.md")]
-    assert "the first version approved 0 of 4 credit notes" in readme
+    assert "version 1 wrongly approved 0 of 4 price above order" in readme
+
+
+def test_check_counts_the_held_out_kinds_again_from_the_rows(
+    written: results.Area, tmp_path: Path
+) -> None:
+    path = written.runs / "shift-heldout.jsonl.gz"
+    results.write_rows(path, rows(1, 10, held=4))
+    out = tmp_path / "out"
+    report.write(report.build(written, tmp_path), out)
+    results.write_rows(path, rows(1, 10, held=3))
+    assert Path("README.md") in report.stale(report.build(written, tmp_path), out)
 
 
 def test_the_second_figure_of_the_opening_names_the_programs_in_plain_words(
@@ -675,7 +684,28 @@ def test_the_second_figure_of_the_opening_names_the_programs_in_plain_words(
     files = report.build(written, tmp_path)
     second = block(files[Path("README.md")], "opening-b")
     assert "| No answer, so send it again | 111 of 900 |" in second
-    assert "The price: 40 of these 900 invoices" in second
+    assert (
+        "The price: 60 of these 900 invoices ended with a person, 40 with a question and 20 held."
+        in second
+    )
     svg = files[Path("docs/media/booked_twice.svg")]
     assert "Booked twice: 111 of 900" in svg
     assert "Ended with a person: 60" in svg
+
+
+def test_version_2_without_a_threshold_is_said_to_approve_nothing(
+    written: results.Area, tmp_path: Path
+) -> None:
+    second_version(written, verdict="insufficient evidence")
+    two = report.second_of(written)
+    versions = stored(two, "versions", confirm.Versions)
+    none = invented(0, 500).model_copy(update={"threshold": None})
+    sets = {
+        name: compared.model_copy(update={"version_2": none})
+        for name, compared in versions.sets.items()
+    }
+    results.write_report(two, "versions", versions.model_copy(update={"sets": sets}))
+    files = report.build(written, tmp_path)
+    assert "it approves nothing alone" in block(files[Path("README.md")], "opening-a")
+    assert "Version 2 certified no automatic approval." in files[Path("reports/cv.md")]
+    assert "No threshold was certified" in files[Path("docs/media/approved.svg")]
