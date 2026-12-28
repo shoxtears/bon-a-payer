@@ -4,6 +4,7 @@ Positive lists only. Whatever is not recognised goes to a person, so a kind of d
 nobody thought of does too.
 """
 
+import re
 import unicodedata
 
 from rapidfuzz.distance import Levenshtein
@@ -14,12 +15,13 @@ from bap.contracts import (
     CheckName,
     CheckResult,
     EvidenceSource,
+    Field,
     InvoiceDoc,
     InvoiceReading,
 )
 
 from .findings import Findings
-from .normalise import description
+from .normalise import description, reference
 from .values import read_text, shown
 
 
@@ -70,12 +72,18 @@ _OTHER = (
     "partial invoice",
     "self billed invoice",
 )
-_NUMBER_WORDS = frozenset({"n", "no", "nr", "numero", "number", "ref"})
-_DATE_WORDS = _set(
-    "du date dated janvier fevrier mars avril mai juin juillet aout septembre octobre novembre "
-    "decembre january february march april june july august september october november "
-    "december may"
+_MONTHS = (
+    "janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[ûu]t|septembre|octobre|novembre|d[ée]cembre"
+    "|january|february|march|april|may|june|july|august|september|october|november|december"
 )
+DATE = (
+    r"(?<!\d)(?:\d{4}-\d{2}-\d{2}|\d{1,2}[./-]\d{1,2}[./-](?:\d{4}|\d{2})"
+    rf"|\d{{1,2}}(?:er)?\s+(?:{_MONTHS})\b\s+\d{{4}}|(?:{_MONTHS})\b\s+\d{{1,2}},?\s+\d{{4}})(?!\d)"
+)
+"""A date as French and English invoices print it, as a pattern that ignores case."""
+_DATED = re.compile(rf"(?i)(?:(?<!\w)(?:du|dated|date|le|of)\b\s*:?\s*)?{DATE}")
+_NUMBER_MARK = re.compile(r"^(?:n\s*°|(?:no|nr|numero|number|ref|n)\b)")
+_SEPARATORS = " :.,;|/#()-\u2013\u2014"
 # Shorter words are too close to other words to allow for a scan.
 _DAMAGEABLE = 6
 
@@ -107,26 +115,27 @@ def _reads(found: str, word: str, scanned: bool) -> bool:
     )
 
 
-def _reference(tokens: list[str]) -> bool:
-    """Whether the words after a title are only its number and date."""
-    numbered = False
-    for i, token in enumerate(tokens):
-        if any(c.isdigit() for c in token):
-            continue
-        if token in _NUMBER_WORDS:
-            numbered = True
-        # The letters of a number such as "n° FAC 26 6121".
-        elif not (
-            token in _DATE_WORDS
-            or (numbered and len(token) <= 4 and any(c.isdigit() for c in "".join(tokens[i + 1 :])))
-        ):
-            return False
-    return True
+def _numbers(rest: str, number: str | None) -> bool:
+    """Whether ``rest`` is nothing, or the invoice number with or without its "n°"."""
+    rest = rest.strip(_SEPARATORS)
+    unmarked = _NUMBER_MARK.sub("", rest).strip(_SEPARATORS)
+    return not unmarked or (number is not None and number in (reference(rest), reference(unmarked)))
 
 
-def _is_title(line: str, titles: tuple[str, ...], scanned: bool) -> bool:
-    """Whether the line is one or two of ``titles``, with nothing but a number and a date."""
-    tokens = description(unicodedata.normalize("NFKC", line)).split()
+def _follows(rest: str, number: str | None) -> bool:
+    """Whether what follows a title is at most the invoice number that was read and a date.
+    Anything else can change what the title means: "30 %", "2/3", "PRO"."""
+    if "%" in rest:
+        return False
+    undated = (f"{rest[: d.start()]} {rest[d.end() :]}" for d in _DATED.finditer(rest))
+    return any(_numbers(left, number) for left in (rest, *undated))
+
+
+def _rests(line: str, titles: tuple[str, ...], scanned: bool) -> list[str]:
+    """What is left of the line after one or two of ``titles`` at its start."""
+    decomposed = unicodedata.normalize("NFKD", line).casefold()
+    text = "".join(c for c in decomposed if not unicodedata.combining(c))
+    tokens = list(re.finditer(r"[^\W_]+", text))
     ends = {0}
     # Twice: "Facture / Invoice".
     for _ in range(2):
@@ -135,10 +144,10 @@ def _is_title(line: str, titles: tuple[str, ...], scanned: bool) -> bool:
                 words = title.split()
                 found = tokens[start : start + len(words)]
                 if len(found) == len(words) and all(
-                    _reads(f, w, scanned) for f, w in zip(found, words, strict=True)
+                    _reads(f[0], w, scanned) for f, w in zip(found, words, strict=True)
                 ):
                     ends.add(start + len(words))
-    return any(_reference(tokens[end:]) for end in ends - {0})
+    return [text[tokens[end - 1].end() :] for end in sorted(ends - {0})]
 
 
 def _check_code(found: Findings, doc: InvoiceDoc) -> None:
@@ -150,28 +159,41 @@ def _check_code(found: Findings, doc: InvoiceDoc) -> None:
         (found.fail if code in _CODES else found.miss)(note)
 
 
+def _check_preceding(found: Findings, doc: InvoiceDoc) -> None:
+    """EN 16931 BT-25: a credit note or a correction names the invoice it follows."""
+    if doc.preceding_invoice != Field[str]():
+        found.look("preceding_invoice")
+        earlier = shown(doc.preceding_invoice.value or "")
+        found.miss(f"The XML refers to an earlier invoice {earlier!r}")
+
+
 def _check_headings(found: Findings, doc: InvoiceDoc) -> None:
     value = doc.document_type.value
     if value is None:
         found.miss("No title of an invoice was found on the page")
         return
     scanned = any(e.source is EvidenceSource.PAGE_IMAGE for e in doc.document_type.evidence)
+    number = read_text(doc.number, reference)
     for line in value.split("\n"):
-        if _is_title(line, _ORDINARY, scanned):
+        if any(_follows(rest, number) for rest in _rests(line, _ORDINARY, scanned)):
             continue
-        if _is_title(line, _OTHER, scanned):
+        if _rests(line, _OTHER, scanned):
             found.fail(f"The page is headed {shown(line)!r}, which is no ordinary invoice")
         else:
             found.miss(f"The page shows {shown(line)!r} as or beside its title")
 
 
 def _delivery_service(adjustment: Adjustment) -> bool:
+    """By its text, and by its reason code if the XML states one: neither may say otherwise."""
     label = read_text(adjustment.label)
     if label is None:
         return False
     stated = adjustment.label.evidence
-    if stated and (stated[0].xpath or "").endswith("ReasonCode"):
-        return label in _DELIVERY_CODES
+    codes = [e.text.strip() for e in stated if (e.xpath or "").endswith("ReasonCode")]
+    if not all(code in _DELIVERY_CODES for code in codes):
+        return False
+    if codes and len(codes) == len(stated):
+        return True
     words = [w for w in description(label).split() if not w.isdigit()]
     return any(w in _SERVICES for w in words) and all(w in _SERVICES | _FILLERS for w in words)
 
@@ -192,6 +214,7 @@ def check_document_type(reading: InvoiceReading) -> CheckResult:
     found.look("document_type")
     if reading.xml is not None:
         _check_code(found, reading.xml)
+        _check_preceding(found, reading.xml)
         _check_charges(found, reading.xml)
     if reading.page is not None:
         _check_headings(found, reading.page)
