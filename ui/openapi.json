@@ -971,6 +971,7 @@
       "CheckName": {
         "type": "string",
         "enum": [
+          "document_type",
           "order_link",
           "receipt",
           "price",
@@ -1415,6 +1416,18 @@
       },
       "InvoiceDoc": {
         "properties": {
+          "document_type": {
+            "$ref": "#/components/schemas/Field_str_",
+            "default": {
+              "evidence": []
+            }
+          },
+          "preceding_invoice": {
+            "$ref": "#/components/schemas/Field_str_",
+            "default": {
+              "evidence": []
+            }
+          },
           "number": {
             "$ref": "#/components/schemas/Field_str_",
             "default": {
