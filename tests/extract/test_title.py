@@ -1,5 +1,7 @@
 """The headings of a page and what stands beside them."""
 
+import pytest
+
 from bap.contracts import EvidenceSource
 from bap.extract.title import headings
 from bap.read.page import Page, Word
@@ -17,12 +19,20 @@ def line(y: float, *texts: tuple[str, float, float]) -> tuple[Word, ...]:
     return tuple(words)
 
 
-def read(*lines: tuple[Word, ...]) -> str | None:
+def read(
+    *lines: tuple[Word, ...],
+    names: tuple[str, ...] = NAMES,
+    source: EvidenceSource = EvidenceSource.PDF_TEXT,
+    more: tuple[tuple[Word, ...], ...] | None = None,
+) -> str | None:
+    """``more``: the lines of a second page, which has no other text."""
     body = tuple(
         line(300 + 15 * i, ("Soupe de poisson en bocal de 780 ml", 40, 10)) for i in range(8)
     )
-    page = Page(595, 842, EvidenceSource.PDF_TEXT, (*lines, *body))
-    return headings((page,), NAMES).value
+    pages = [Page(595, 842, source, (*lines, *body))]
+    if more is not None:
+        pages.append(Page(595, 842, source, more))
+    return headings(pages, names).value
 
 
 def test_the_title_stands_alone_between_names_and_fields() -> None:
@@ -64,3 +74,58 @@ def test_names_that_a_scan_ran_together_are_no_headings() -> None:
 def test_an_address_above_a_centred_title_is_not_beside_it() -> None:
     found = read(line(101, ("31000 Toulouse", 260, 11)), line(132, ("Facture", 262, 24)))
     assert found == "Facture"
+
+
+TITLE = line(40, ("Facture", 40, 22))
+
+
+def test_a_page_of_large_text_only_has_headings() -> None:
+    found = read(
+        TITLE, more=(line(300, ("PRO FORMA", 100, 40)), line(360, ("NE PAS PAYER", 100, 40)))
+    )
+    assert found == "Facture\nPRO FORMA\nNE PAS PAYER"
+
+
+def test_a_large_word_makes_its_segment_a_heading() -> None:
+    found = read(TITLE, line(200, ("AVOIR", 40, 15), ("n° AV-2026-17 du 03/03/2026", 82, 9)))
+    assert found == "Facture\nAVOIR n° AV-2026-17 du 03/03/2026"
+
+
+@pytest.mark.parametrize(
+    "heading", ["2EMERELANCE", "2026-AVOIR", "3-SITUATION", "Bon de livraison n° 123"]
+)
+def test_a_large_text_is_no_value_because_it_has_a_digit(heading: str) -> None:
+    assert read(TITLE, line(200, (heading, 40, 22))) == f"Facture\n{heading}"
+
+
+def test_letters_before_a_number_are_no_value_in_large_text() -> None:
+    found = read(TITLE, line(66, ("ACPT 30 %", 40, 15)))
+    assert found == "Facture\nACPT 30 %"
+
+
+@pytest.mark.parametrize("large", ["1 234,56 EUR", "12 mars 2026", "Date 03/03/2026"])
+def test_a_large_amount_or_date_is_a_value(large: str) -> None:
+    assert read(TITLE, line(200, (large, 40, 22))) == "Facture"
+
+
+@pytest.mark.parametrize(
+    ("heading", "name"),
+    [("AVOIR", "Savoir Fer SARL"), ("DEVIS", "Davis SARL"), ("Fer", "Savoir Fer SARL")],
+)
+def test_a_heading_that_is_like_a_word_of_a_name_stays(heading: str, name: str) -> None:
+    for source in (EvidenceSource.PDF_TEXT, EvidenceSource.PAGE_IMAGE):
+        if source is EvidenceSource.PAGE_IMAGE and heading == "DEVIS":
+            continue  # one character from the whole name of the party, as a scan would read it
+        found = read(TITLE, line(200, (heading, 40, 22)), names=(name,), source=source)
+        assert found == f"Facture\n{heading}"
+
+
+def test_a_scan_may_change_a_character_of_a_whole_name() -> None:
+    misread = (
+        line(200, ("Fournitures Vexorvin", 40, 22)),
+        line(230, ("Fournitures Vexorwin", 40, 22)),
+    )
+    scanned = read(TITLE, misread[1], source=EvidenceSource.PAGE_IMAGE)
+    assert scanned == "Facture"
+    assert read(TITLE, misread[1]) == "Facture\nFournitures Vexorwin"
+    assert read(TITLE, misread[0]) == "Facture"
