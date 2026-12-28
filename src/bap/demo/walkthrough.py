@@ -223,7 +223,8 @@ def _verdict(run: Run) -> str:
     count = len(run.ledger)
     match ending_of(run):
         case Ending.TWICE:
-            return f"Booked {count} times. The program reports success."
+            often = "twice" if count == 2 else f"{count} times"
+            return f"Booked {often}. The program reports success."
         case Ending.ASKED:
             held = "once" if count == 1 else f"{count} times"
             return f"A question to a person is open. The ledger holds the invoice {held}."
@@ -289,8 +290,11 @@ def view(recording: Recording, matrix_file: Path = MATRIX) -> WalkthroughView:
         intro=(
             "An ERP is the accounting program that keeps a company's ledger, the list of booked "
             "invoices. Here it receives one invoice, sends no answer, and books it "
-            f"{recording.booked_after_s:g} seconds later. It promises to take no longer than "
-            f"{recording.promised_s:g} (30 in the real setting; shortened for the test)."
+            f"{recording.booked_after_s:g} seconds later, although it promises to take no more "
+            f"than {recording.promised_s:g}. Both times are shortened for the test; the promise "
+            "is 30 seconds in the real setting. This is the hardest case, because the ERP breaks "
+            "its promise. When a booking arrives within the promise, Bon à payer finds it by "
+            "itself."
         ),
         columns=columns,
         search=_search(matrix),
