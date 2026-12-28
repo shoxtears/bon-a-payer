@@ -241,6 +241,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/demo/walkthrough": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Shown Walkthrough
+         * @description The recorded run of one lost answer, with the counts of the fault matrix.
+         */
+        get: operations["walkthrough"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -391,6 +411,11 @@ export interface components {
             /** Sample Size */
             sample_size: number | null;
         };
+        /**
+         * Ending
+         * @enum {string}
+         */
+        Ending: "once" | "twice" | "asked" | "missing";
         /**
          * Evidence
          * @description Where a value was seen.
@@ -1024,6 +1049,62 @@ export interface components {
          * @enum {string}
          */
         View: "review" | "unresolved" | "posted" | "held" | "discrepant" | "all";
+        /** WalkColumn */
+        WalkColumn: {
+            /** Name */
+            name: string;
+            ending: components["schemas"]["Ending"];
+            /** Steps */
+            steps: components["schemas"]["WalkStep"][];
+            /** Ledger */
+            ledger: components["schemas"]["WalkEntry"][];
+            /** Verdict */
+            verdict: string;
+            /** Matrix */
+            matrix: string;
+        };
+        /** WalkEntry */
+        WalkEntry: {
+            /** Number */
+            number: string;
+            /** Invoice */
+            invoice: string;
+            /** Total */
+            total: string;
+            /** Currency */
+            currency: string;
+        };
+        /** WalkStep */
+        WalkStep: {
+            /** At */
+            at: number;
+            /** By Erp */
+            by_erp: boolean;
+            /** Text */
+            text: string;
+            /**
+             * Times
+             * @default 1
+             */
+            times: number;
+            /** Until */
+            until?: number | null;
+        };
+        /** WalkthroughView */
+        WalkthroughView: {
+            /** Intro */
+            intro: string;
+            /** Columns */
+            columns: components["schemas"]["WalkColumn"][];
+            /** Search */
+            search: string;
+            /** Ours */
+            ours: string;
+            /** Recorded */
+            recorded: string;
+            /** Counted */
+            counted: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -1588,6 +1669,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    walkthrough: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalkthroughView"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
         };
