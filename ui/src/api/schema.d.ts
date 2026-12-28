@@ -340,7 +340,7 @@ export interface components {
          * CheckName
          * @enum {string}
          */
-        CheckName: "order_link" | "receipt" | "price" | "quantity" | "tax" | "bank_account" | "xml_matches_page" | "binding" | "identity" | "no_duplicate";
+        CheckName: "document_type" | "order_link" | "receipt" | "price" | "quantity" | "tax" | "bank_account" | "xml_matches_page" | "binding" | "identity" | "no_duplicate";
         /**
          * CheckStatus
          * @enum {string}
@@ -479,6 +479,18 @@ export interface components {
          * @description The content of one invoice, from one source (the page or the XML).
          */
         InvoiceDoc: {
+            /**
+             * @default {
+             *       "evidence": []
+             *     }
+             */
+            document_type: components["schemas"]["Field_str_"];
+            /**
+             * @default {
+             *       "evidence": []
+             *     }
+             */
+            preceding_invoice: components["schemas"]["Field_str_"];
             /**
              * @default {
              *       "evidence": []
