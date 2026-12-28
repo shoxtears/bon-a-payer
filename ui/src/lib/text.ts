@@ -7,6 +7,7 @@ import { date, decimal } from "./format";
 type S = components["schemas"];
 
 export const CHECK_NAMES: Record<S["CheckName"], string> = {
+  document_type: "Kind of document",
   order_link: "Order",
   receipt: "Goods received",
   quantity: "Quantity",
@@ -122,6 +123,13 @@ function value(what: string, written: string): string {
   return / quantity$/.test(what) ? decimal(written) : written;
 }
 
+/** Text from the document as the check writes it, in Python's quotes. */
+const QUOTED = String.raw`(?:'(.*)'|"(.*)")`;
+
+/** The text between the quotes: one of the two patterns of ``QUOTED`` found nothing. */
+const unquoted = (single: string | undefined, double: string | undefined): string =>
+  (single ?? double ?? "").replace(/\\(['\\])/g, "$1");
+
 /**
  * The sentences of ``src/bap/match``, said again for an accountant. Each pattern takes a whole
  * sentence. Text from the document only ever stands where ``(.+)`` is, and is given back as it
@@ -188,6 +196,46 @@ const SENTENCES: [RegExp, (...found: string[]) => string][] = (
     [
       "([a-z_]+(?:\\.[a-z_0-9]+)*): the verifier reports (wrong_field|conflict|not_found)",
       (path, status) => `${label(path)}: ${VERIFIER[status]}`,
+    ],
+    [
+      "The XML states no document type code",
+      () => "The invoice data do not say what kind of document this is",
+    ],
+    [
+      String.raw`The XML has document type code (.+), and an invoice has 380`,
+      (code) => `The invoice data mark it as document type ${code}, an ordinary invoice is 380`,
+    ],
+    [
+      `The XML refers to an earlier invoice ${QUOTED}`,
+      (single, double) => {
+        const number = unquoted(single, double);
+        return number
+          ? `The invoice data refer to an earlier invoice ${number}`
+          : "The invoice data refer to an earlier invoice without giving its number";
+      },
+    ],
+    [
+      "No title of an invoice was found on the page",
+      () => "No title “Facture” or “Invoice” was found on the page",
+    ],
+    [
+      `The page is headed ${QUOTED}, which is no ordinary invoice`,
+      (single, double) =>
+        `The page is headed “${unquoted(single, double)}”: this is no ordinary invoice`,
+    ],
+    [
+      `The page shows ${QUOTED} as or beside its title`,
+      (single, double) =>
+        `“${unquoted(single, double)}” stands at or beside the title: please look what kind of document it is`,
+    ],
+    [
+      `An extra charge labelled ${QUOTED} names no service that comes with delivery`,
+      (single, double) =>
+        `The extra charge “${unquoted(single, double)}” is not clearly a delivery service`,
+    ],
+    [
+      "An extra charge without a label names no service that comes with delivery",
+      () => "An extra charge has no label, so it is not clearly a delivery service",
     ],
   ] satisfies [string, (...found: string[]) => string][]
 ).map(([pattern, say]) => [new RegExp(`^${pattern}$`), say]);
