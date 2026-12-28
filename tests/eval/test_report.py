@@ -302,7 +302,8 @@ PAGE = Path("docs/EVALUATION.md")
 def templates(folder: Path) -> None:
     (folder / "docs").mkdir(exist_ok=True)
     blocks = "".join(
-        f"<!-- generated:{n} -->\n<!-- /generated:{n} -->\n" for n in ("claim", "results", "matrix")
+        f"<!-- generated:{n} -->\n<!-- /generated:{n} -->\n"
+        for n in ("opening-a", "opening-b", "results", "matrix")
     )
     (folder / "README.md").write_text(f"# R\n\n{blocks}")
     (folder / "docs/CASE.md").write_text(
@@ -354,7 +355,7 @@ def test_a_missing_report_is_shown_as_not_run(written: results.Area, tmp_path: P
     text = files[PAGE]
     assert line_of(text, "| H1 ").count("not run") == 3
     assert line_of(text, "| H5 ").count("not run") == 3
-    assert "## H1. Half of the invoices go through alone\n\nNot run." in text
+    assert "## H1. Half of the invoices go through alone (version 1)\n\nNot run." in text
     assert Path("docs/media/through.svg") not in files
 
 
@@ -394,7 +395,7 @@ def test_figures_are_the_same_bytes_for_the_same_input(
         return {p: t for p, t in report.build(written, tmp_path).items() if p.suffix == ".svg"}
 
     first = drawn()
-    assert {p.stem for p in first} == {"through", "missed", "matrix"}
+    assert {p.stem for p in first} == {"approved", "booked_twice", "through", "missed", "matrix"}
     assert drawn() == first
     for svg in first.values():
         assert "<script" not in svg
@@ -506,16 +507,20 @@ def test_not_supported_is_said_as_plainly_as_supported(copy: results.Area) -> No
     assert "was not met" in report.claim(failed, matrix_of(copy, doubled=2))
     assert "booked 2 twice" in report.claim(failed, matrix_of(copy, doubled=2))
     assert "short of half" in figures.through_vs_wrong(failed, None).title
-    assert "2 duplicate or wrong" in report.cv_lines(failed, matrix_of(copy, doubled=2))[0]
+    assert "2 of 2 double bookings" in report.cv_lines(failed, matrix_of(copy, doubled=2))[0]
 
 
 def test_the_cv_line_keeps_its_length(copy: results.Area) -> None:
     h1 = stored(copy, "h1", confirm.H1)
+    two = report.second_of(copy)
+    second_version(copy)
+    h8 = stored(two, "h8", confirm.H8)
     for share in (None, h1, without_threshold(h1)):
         for matrix in (None, matrix_of(copy), matrix_of(copy, doubled=1200, struck=2700)):
-            long, short = report.cv_lines(share, matrix)
-            assert len(long.split()) <= 40, long
-            assert len(short.split()) <= 20, short
+            for unseen in (None, h8):
+                long, short = report.cv_lines(share, matrix, unseen)
+                assert len(long.split()) <= 40, long
+                assert len(short.split()) <= 20, short
 
 
 # --- Error analysis -----------------------------------------------------------------------------
@@ -547,3 +552,130 @@ def test_the_cause_of_a_hold_comes_from_the_row() -> None:
     )
     assert report.cause(waiting, 0, approved=False) == "policy"
     assert report.cause(row(3), 0, approved=False) == "unclear"
+
+
+# --- Version 2 ----------------------------------------------------------------------------------
+
+
+def invented(approvals: int, invoices: int, *, wrong: int = 0) -> confirm.Approved:
+    """Figures that are clearly made up: the real reports of version 2 are not read here."""
+    return confirm.Approved(
+        threshold=1,
+        invoices=invoices,
+        approvals=approvals,
+        share=approvals / invoices,
+        lower=0.001,
+        upper=0.077,
+        wrong=wrong,
+        risk_upper=0.088,
+        euros_approved=Decimal("1111.11"),
+        euros_wrong=Decimal("22.22"),
+    )
+
+
+def second_version(area: results.Area, *, verdict: confirm.Verdict = "not supported") -> None:
+    two = report.second_of(area)
+    run = confirm.header(two, {})
+    calibration = stored(area, "calibration", confirm.Calibration)
+    reports: dict[str, results.Report] = {
+        "calibration": calibration.model_copy(update={"run": run, "evidence": "rerun"}),
+        "h8": confirm.H8(
+            run=run,
+            evidence="new",
+            all=invented(13, 500, wrong=13),
+            by_kind={f"kind_{n}": invented(n, 100, wrong=n) for n in (1, 2, 3, 4, 5)},
+            verdict=verdict,
+        ),
+        "unusual": confirm.Unusual(
+            run=run,
+            evidence="new",
+            found=invented(217, 300),
+            held_by_check={"document_type failed": 71, "price missing": 12},
+        ),
+        "versions": confirm.Versions(
+            run=run,
+            sets={
+                name: confirm.Compared(
+                    evidence=evidence,
+                    version_1=invented(411, 500, wrong=333),
+                    version_2=invented(377, 500, wrong=3),
+                )
+                for name, evidence in confirm.COMPARED.items()
+            },
+            changed_on_test=confirm.Changed(
+                newly_held=34,
+                newly_held_by_check={"document_type failed": 34},
+                newly_held_by_format={"pdf": 34},
+                newly_approved=(),
+            ),
+        ),
+    }
+    for name, made in reports.items():
+        results.write_report(two, name, made)
+
+
+def block(text: str, name: str) -> str:
+    return text.split(f"<!-- generated:{name} -->")[1].split(f"<!-- /generated:{name} -->")[0]
+
+
+def test_version_2_stands_beside_version_1(written: results.Area, tmp_path: Path) -> None:
+    second_version(written)
+    files = report.build(written, tmp_path)
+    text, readme = files[PAGE], files[Path("README.md")]
+    section = text.split("## Version 2\n")[1].split("\n## ")[0]
+    assert "Not supported. Version 2 approved 13 of 500 documents" in section
+    assert "| kind_2 | 2 of 100 |" in section
+    assert "document_type failed | 71" in section
+    assert "| test | rerun |" in section
+    assert "| unseen-kinds | new |" in section
+    assert "34 invoices that version 1 approved are now held" in section
+    for name, table_of in (("README", readme), ("page", text)):
+        assert line_of(table_of, "| H8 ").endswith("| not supported |"), name
+    assert "| H8. Documents of unseen kinds approved | 2 | 13 of 500" in files[Path("docs/CASE.md")]
+    first = block(readme, "opening-a")
+    assert "A second look at the same, already opened invoices" in first
+    assert "377 of 500 documents of five other new kinds got through" in first
+    assert "Version 2 let 13 of 500 unseen-kind documents through." in files[Path("reports/cv.md")]
+    assert "377" in files[Path("docs/media/approved.svg")]
+
+
+def test_without_version_2_every_place_says_not_run(
+    written: results.Area, tmp_path: Path
+) -> None:
+    files = report.build(written, tmp_path)
+    assert line_of(files[PAGE], "| H8 ").count("not run") == 3
+    section = files[PAGE].split("## Version 2\n")[1].split("\n## ")[0]
+    assert section.count("Not run.") >= 4
+    assert "Version 2 on the same invoices: not run." in files[Path("README.md")]
+    assert "not run" in files[Path("docs/media/approved.svg")]
+
+
+def test_the_count_of_the_held_out_kinds_comes_from_the_rows(
+    written: results.Area, tmp_path: Path
+) -> None:
+    found = rows(1, 10, held=4)
+    results.write_rows(written.runs / "shift-heldout.jsonl.gz", found)
+    # the four with a problem tag are held by their failed check, so none of them was approved
+    readme = report.build(written, tmp_path)[Path("README.md")]
+    assert "the first version approved 0 of 4 credit notes" in readme
+
+
+def test_the_second_figure_of_the_opening_names_the_programs_in_plain_words(
+    written: results.Area, tmp_path: Path
+) -> None:
+    matrix = matrix_of(written, struck=900, unresolved=40, held=20, posted_once=840)
+    retry = matrix.systems["workflow"]
+    loops = {
+        "naive retry": retry.model_copy(
+            update={"totals": retry.totals.model_copy(update={"doubled": 111, "posted_once": 729})}
+        ),
+    }
+    matrix = matrix.model_copy(update={"systems": {**matrix.systems, **loops}})
+    (written.reports / "fault_matrix.json").write_text(matrix.model_dump_json())
+    files = report.build(written, tmp_path)
+    second = block(files[Path("README.md")], "opening-b")
+    assert "| No answer, so send it again | 111 of 900 |" in second
+    assert "The price: 40 of these 900 invoices" in second
+    svg = files[Path("docs/media/booked_twice.svg")]
+    assert "Booked twice: 111 of 900" in svg
+    assert "Ended with a person: 60" in svg
