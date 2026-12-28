@@ -209,6 +209,22 @@ def _each_once(values: Iterable[Field[str]]) -> tuple[Field[str], ...]:
     return tuple(found.values())
 
 
+def _label(text: list[_Stated], code: list[_Stated]) -> Field[str]:
+    stated, coded = _string(text), _string(code)
+    if not stated.evidence:
+        return coded
+    return Field[str](value=stated.value, evidence=stated.evidence + coded.evidence)
+
+
+def _preceding(blocks: list[_Node], *numbers: tuple[str, ...]) -> Field[str]:
+    """The numbers in the references to earlier invoices. A reference without one counts too."""
+    if not blocks:
+        return Field[str]()
+    found = [_string([s]) for b in blocks for path in numbers for s in b.texts(*path)]
+    value = ", ".join(dict.fromkeys(f.value for f in found if f.value is not None))
+    return Field[str](value=value, evidence=tuple(e for f in found for e in f.evidence))
+
+
 def _adjustment(
     charge: bool,
     label: list[_Stated],
@@ -216,7 +232,8 @@ def _adjustment(
     rate: list[_Stated],
     code: list[_Stated] | None = None,
 ) -> Adjustment:
-    """``code`` is the UNTDID 7161 reason code. It is the label when there is no text."""
+    """``code`` is the UNTDID 7161 reason code. It is kept beside the text of the label, and is
+    the label when there is no text."""
     stated = _number(amount)
     if stated.value is not None and stated.value < 0:
         # ``amount`` is never negative in the contract; the kind carries the sign.
@@ -224,7 +241,7 @@ def _adjustment(
         stated = Field[Number](value=-stated.value, evidence=stated.evidence)
     return Adjustment(
         kind=AdjustmentKind.CHARGE if charge else AdjustmentKind.ALLOWANCE,
-        label=_string(label if any(s.text.strip() for s in label) else code or []),
+        label=_label(label, code or []),
         amount=stated,
         vat_rate=_number(rate),
     )
@@ -478,6 +495,11 @@ def _read_cii(root: _Node, cii: _Cii) -> InvoiceDoc:
     return InvoiceDoc(
         document_type=_string(header.texts("ram:TypeCode")),
         number=_string(header.texts("ram:ID")),
+        preceding_invoice=_preceding(
+            settlement.all("ram:InvoiceReferencedDocument"),
+            ("ram:IssuerAssignedID",),
+            ("ram:ID",),  # ZUGFeRD 1.0
+        ),
         issue_date=Field[date](value=issue_date, evidence=date_evidence),
         currency=currency,
         supplier=_cii_party(agreements, "ram:SellerTradeParty"),
@@ -582,6 +604,9 @@ def _read_ubl(root: _Node) -> InvoiceDoc:
     return InvoiceDoc(
         document_type=_string(root.texts("cbc:InvoiceTypeCode")),
         number=_string(root.texts("cbc:ID")),
+        preceding_invoice=_preceding(
+            root.all("cac:BillingReference"), ("cac:InvoiceDocumentReference", "cbc:ID")
+        ),
         issue_date=Field[date](value=issue_date, evidence=date_evidence),
         currency=currency,
         supplier=_ubl_party(root, "cac:AccountingSupplierParty"),
