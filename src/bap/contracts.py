@@ -151,6 +151,11 @@ class InvoiceDoc(Model):
     document_type: Field[str] = Constraint(default=Field[str](), exclude_if=lambda f: f == Field())
     """What the document says it is. XML: the type code. Page: the headings and what stands
     beside them, one per line. Left out when unread, so that older records keep their bytes."""
+    preceding_invoice: Field[str] = Constraint(
+        default=Field[str](), exclude_if=lambda f: f == Field()
+    )
+    """XML only: the numbers of earlier invoices that it refers to (EN 16931 BT-25), "" for a
+    reference without a number. Left out when there is none."""
     number: Field[str] = Field[str]()
     issue_date: Field[date] = Field[date]()
     currency: Field[CurrencyCode] = Field[CurrencyCode]()
