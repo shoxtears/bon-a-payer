@@ -1,6 +1,6 @@
 # Bon à payer
 
-A mid-size company gets hundreds of supplier invoices a month. Someone compares each one with the order and the delivery, and one wrong or double booking costs more than a day of that work.
+A mid-size company gets hundreds of supplier invoices a month. Someone compares each one with the order and the delivery, and a mistake or a double booking costs money.
 
 Bon à payer reads each invoice, checks it against orders, deliveries and earlier invoices, and posts it to the accounting system (the ERP) if everything fits. If something does not fit or is unclear, a person gets the case with the reason and the place on the page.
 
@@ -122,7 +122,6 @@ The hardest case: the ERP receives an invoice, sends no answer, and books it lat
 - **Everything was generated.** The policy, the generator, the judge that says what is right and the checks that decide were written by coding agents of one model family. The judge and the checks are separate programs from one text, so a mistake in that text is in both. The only documents from outside are 123 invoices of the public ZUGFeRD corpus. On those, 88.0% of the fields were read right, and 91.4% of the fields that the page prints ([h4.json](reports/h4.json), commit e986dfd). The orders behind them were generated.
 - **The bound holds for invoices like those in the calibration set.** Prices that rise or a new layout send more invoices to people (52% and 77% approved, 0 wrong; [shifts.json](reports/shifts.json), commit 7d73ce3). A new kind of document is worse, because nothing fails: the drift alarm stayed silent, and order, goods receipt and price were all true for the documents that got through. Version 2 looks at title, stamp and XML code. It does not read sentences, so a document that says only in a sentence that nothing is owed can still be approved. [What a company would add](docs/CASE.md#the-gap-and-what-would-close-it).
 - **Version 2 is strict about words.** An ordinary invoice with an unusual title or an unknown extra charge goes to a person. A customer would extend both lists from the invoices of the shadow phase.
-- **The hard stops do the work.** On the test set every invoice without a hard stop was approved, so the calibrated threshold held nobody back. It adds the bound, and it switches automatic approval off if the calibration data do not support one.
 - **The ERP is a simulator** with the bad habits that we gave it: no key against double booking, bookings that appear up to 30 seconds late, refusals that are not documented. "Send once, then look" needs an ERP that can be searched by our reference and can close a day. Without the second, an unclear posting stays with a person.
 - **The fault matrix covers the faults on its list.** It never corrects a number or a total on the way; that path has tests and no matrix runs. The two retry programs run one job at a time. One run of the matrix was discarded and repeated in full ([which and why](docs/adr/0003-send-once-then-look.md#the-runs-of-the-fault-matrix)).
 - **An open question waits for a person without a time limit**, and nobody is reminded.

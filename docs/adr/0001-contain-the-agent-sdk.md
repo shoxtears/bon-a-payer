@@ -69,7 +69,7 @@ The money limit stays in the gateway. The SDK's limits only shorten a runaway lo
   the gateway's recordings for this arm. If it must, use the Messages API with our own tool loop.
 - The CLI still lists some built-in skills, plugins and commands. Without the `Skill` and `Agent`
   tools the model cannot use them. An upgrade of the SDK needs a new run of the spike.
-
-Run it again with `make up`, then `spikes/agent_sdk/run.sh`.
 - Measured later: after a cancellation of the run, while the worker lives, the program of the agent
   lives about 5 seconds and can still ask the model. It is not on the path of an invoice.
+
+Run it again with `make up`, then `spikes/agent_sdk/run.sh`.

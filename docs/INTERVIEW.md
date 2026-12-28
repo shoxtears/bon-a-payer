@@ -18,7 +18,7 @@ To show that an error rate is at most 1% with 95% confidence, having seen no err
 
 ### 3. What does exchangeability mean here?
 
-That the invoices I decide later come from the same source as those I calibrated on, so their order does not matter. In a company it means: same suppliers, same layouts, same habits, same kinds of problem. A new season with new prices or a new scanner can break it. I cannot prove it from the outside. I can watch how often each check fails or stays open, and I check a sample of approvals by hand.
+That the invoices I decide later come from the same source as those I calibrated on, so their order does not matter. In a company it means: same suppliers, same layouts, same habits, same kinds of problem. A new season with new prices or a new scanner can break it. I cannot prove it from the outside. At a customer I would watch how often each check fails or stays open, and have a person check a sample of the approvals every week.
 
 `src/bap/risk/calibrate.py:6`, `docs/adr/0004-a-threshold-with-a-guarantee.md:36`
 
