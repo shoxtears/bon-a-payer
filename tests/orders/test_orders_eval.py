@@ -49,7 +49,9 @@ def test_the_calibration_set_is_refused_while_closed(
     with pytest.raises(SystemExit) as stop:
         orders.main(["--set", "calibration"])
     assert stop.value.code == 2
-    assert "closed" in capsys.readouterr().err
+    # Closed, or, in every later version, not the tree that was frozen for it.
+    refusal = capsys.readouterr().err
+    assert "closed" in refusal or "not the frozen one" in refusal
 
 
 async def test_an_unidentified_supplier_counts_as_none_and_starts_no_agent(
