@@ -348,7 +348,9 @@ def redraw(
             seeds = list(dict.fromkeys(entry.seed for entry in manifest.items))
             work = partial(_entries, name, SIZES[name], render_file)
             done = pool.map(work, enumerate(seeds), chunksize=20)
-            if tuple(entry for group in done for entry in group) != manifest.items:
+            same = tuple(entry for group in done for entry in group) == manifest.items
+            print(f"{name}: {'same' if same else 'DIFFERS'}", flush=True)
+            if not same:
                 differ.append(name)
     return differ
 
