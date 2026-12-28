@@ -70,7 +70,7 @@ Holding every invoice with a sentence that the program cannot explain was tried 
 2. **Assisted**, until every kind of problem has turned up at least once. The system fills in the posting and shows where each value stands on the page. A person approves.
 3. **Automatic** at the 1% stop. Everything with a failed check or too many open ones still goes to a person. A random sample of the approved invoices is checked by a person every week, because the bound has to be kept honest. The kill switch belongs to the head of accounting.
 
-Back to assisted when the drift alarm fires, when the weekly sample finds more wrong approvals than the bound allows, or when a supplier group changes its invoices.
+Back to assisted when the checks start to answer differently than on the calibration invoices (the drift test of the evaluation; the running system raises no alarm), when the weekly sample finds more wrong approvals than the bound allows, or when a supplier group changes its invoices.
 
 ## What it is worth
 
