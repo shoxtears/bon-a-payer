@@ -21,6 +21,10 @@ const SCREENS: Record<string, (page: Page) => Promise<void>> = {
     }
     await expect(page.getByRole("heading", { name: "Audit trail" })).toBeVisible();
   },
+  walkthrough: async (page) => {
+    await page.goto("/walkthrough");
+    await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible();
+  },
   control: async (page) => {
     await page.goto("/control");
     await expect(page.getByRole("heading", { name: "Dial" })).toBeVisible();
