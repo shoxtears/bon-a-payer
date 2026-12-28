@@ -1,4 +1,4 @@
-"""The two buttons of the demo. Mounted only when ``BAP_DEMO=1``."""
+"""The two buttons of the demo and its walkthrough. Mounted only when ``BAP_DEMO=1``."""
 
 import asyncio
 import logging
@@ -7,7 +7,7 @@ import httpx
 from fastapi import APIRouter, HTTPException
 
 from bap.contracts import Mode, Model
-from bap.demo import crash, files, seed
+from bap.demo import crash, files, seed, walkthrough
 from bap.workflow import worker
 from services.api import intake, models, views
 from services.api.app import User
@@ -98,6 +98,13 @@ class Demo:
             log.exception("seeding failed")
 
 
+def shown_walkthrough() -> walkthrough.WalkthroughView:
+    """The recorded run of one lost answer, with the counts of the fault matrix."""
+    if not walkthrough.RECORDING.exists():
+        raise HTTPException(404, "nothing is recorded yet: run make walkthrough RECORD=1")
+    return walkthrough.view(walkthrough.load())
+
+
 def router(context: Context) -> APIRouter:
     demo = Demo(context)
     routes = APIRouter(prefix="/api/demo", tags=["demo"])
@@ -106,4 +113,7 @@ def router(context: Context) -> APIRouter:
         demo.crash_during_posting
     )
     routes.post("/reset", operation_id="resetDemo", status_code=202, responses=refused)(demo.reset)
+    routes.get(
+        "/walkthrough", operation_id="walkthrough", responses={404: {"model": models.Problem}}
+    )(shown_walkthrough)
     return routes
