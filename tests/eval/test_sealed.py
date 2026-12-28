@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from bap.eval import __main__ as commands
-from bap.eval import data, freeze, sealed, v1
+from bap.eval import data, freeze, readings, results, sealed, v1
 from bap.eval import open as access
 
 SPEC = "src/bap/foundry/spec.py"
@@ -81,6 +81,15 @@ def test_unsealing_unpacks_the_archive_and_logs_it(repo: Path) -> None:
     assert (repo / NEW).read_text() == "UNSEEN = 2\n"
     assert (repo / "data/sealed/REPORT.md").read_text() == "read\n"
     assert [o.set for o in access.openings("sealed-archive", repo, 2)] == ["sealed-archive"]
+
+
+def test_unsealing_that_stopped_halfway_is_finished_by_unsealing_again(repo: Path) -> None:
+    base = frozen(repo)
+    (repo / NEW).write_text("UNSEEN = 2\n")  # the mark, written before everything else
+
+    commands.unseal(repo, base)
+
+    assert (repo / SPEC).read_text() == "MAIN = 1\nUNSEEN = 2\n"
 
 
 def test_after_unsealing_only_the_bytes_of_the_archive_and_two_manifests_may_differ(
@@ -157,3 +166,11 @@ def test_version_1_says_so_when_its_frozen_commit_is_missing(repo: Path) -> None
 
     with pytest.raises(freeze.Refused, match="fetch-depth: 0"), v1.frozen_source(repo):
         pass
+
+
+def test_the_reruns_of_version_2_cannot_send_a_request() -> None:
+    real, rehearsal = results.CONFIRMATORY_V2, results.REHEARSAL_V2
+    for name in ("calibration", "test", "shift-heldout"):
+        assert not readings.may_send(name, real)
+        assert readings.may_send(name, rehearsal)
+    assert readings.may_send("unseen-kinds", real)
