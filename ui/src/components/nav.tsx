@@ -10,13 +10,16 @@ const PAGES = [
   ["/control", "Control"],
 ] as const;
 
-export function Nav() {
+/** The recorded run is served by the demo only. */
+const DEMO_PAGES = [["/walkthrough", "Lost answer"]] as const;
+
+export function Nav({ demo }: { demo: boolean }) {
   const path = usePathname();
   const current = (href: string) =>
     href === "/" ? path === "/" || path.startsWith("/invoices") : path.startsWith(href);
   return (
     <nav aria-label="Main">
-      {PAGES.map(([href, label]) => (
+      {[...PAGES, ...(demo ? DEMO_PAGES : [])].map(([href, label]) => (
         <Link key={href} href={href} aria-current={current(href) ? "page" : undefined}>
           {label}
         </Link>
