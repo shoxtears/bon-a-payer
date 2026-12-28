@@ -1,0 +1,68 @@
+{
+ "run": {
+  "written": "2026-12-28T22:43:29.609579Z",
+  "git_commit": "eac096b7aa50bd8ff33fc2e7dad9c965c21993fc",
+  "dirty": false,
+  "frozen_commit": "af91230bd9e33670bcbe166a036fd7b80beb941a",
+  "models": {
+   "extraction": "claude-haiku-5-5",
+   "order_agent": "claude-haiku-5-5",
+   "baselines": "claude-haiku-5-5"
+  },
+  "prompt_sha256": {
+   "src/bap/eval/prompts/baseline.txt": "705005e12f285f1164d095ca8175ff36f8bf3e6e194a28056a385d00e2c58f5c",
+   "src/bap/eval/prompts/policy-v1.md": "a6dc5baad014abfc27c7c543562101b0b930bef040870b24eeeae8008c8da96d",
+   "src/bap/extract/prompts/docling+llm.txt": "a1c43fccb667d23956c4505b5652f27b153417664df58bd54c8ef7b0b3cbb7ea",
+   "src/bap/extract/prompts/llm-text.txt": "7789d3fe82ef1e2f9d5ab96236260c3ba514a5012f689d202ade43c5f98183a8",
+   "src/bap/extract/prompts/llm-vision.txt": "26da5f0e13142d39d2b7b0a5c7d4badfbd37fd3cd1a9117c12858ede69be49c3",
+   "orders/agent.py:SYSTEM_PROMPT": "3316a77269e3aaa8d59bc2cc0122ff69554df14d199e6c5bb65de7f5896982a7"
+  },
+  "seed": 20261227,
+  "cost_usd": "0.106693550",
+  "latency_s": null,
+  "sets": [
+   {
+    "name": "unusual-wording",
+    "sha256": "9bff8e646ae78f9b5ab56c33cbcc69dff247c92a46c9a3277c0e3a8988b5b00a",
+    "history_sha256": "e7f8132011b20f0fbf5e747f97fef573409d4578da315022ff72ef298b9e6fc6",
+    "invoices": 300,
+    "openings": 1,
+    "again": [],
+    "statuses": {
+     "ok": 280,
+     "xml_only": 20
+    }
+   }
+  ],
+  "rehearsal": false
+ },
+ "evidence": "new",
+ "found": {
+  "threshold": 3,
+  "invoices": 300,
+  "approvals": 36,
+  "share": 0.12,
+  "lower": 0.09038517228056783,
+  "upper": 0.15537026710682542,
+  "wrong": 0,
+  "risk_upper": 0.07984650951989439,
+  "euros_approved": "159523.30",
+  "euros_wrong": "0"
+ },
+ "held_by_check": {
+  "bank_account failed": 1,
+  "bank_account missing": 34,
+  "binding failed": 91,
+  "binding missing": 99,
+  "binding not_applicable": 9,
+  "document_type missing": 246,
+  "identity failed": 1,
+  "identity missing": 12,
+  "price missing": 5,
+  "quantity missing": 2,
+  "tax failed": 1,
+  "tax missing": 5,
+  "xml_matches_page failed": 1,
+  "xml_matches_page not_applicable": 154
+ }
+}

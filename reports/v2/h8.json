@@ -1,0 +1,115 @@
+{
+ "run": {
+  "written": "2026-12-28T22:43:27.336398Z",
+  "git_commit": "eac096b7aa50bd8ff33fc2e7dad9c965c21993fc",
+  "dirty": false,
+  "frozen_commit": "af91230bd9e33670bcbe166a036fd7b80beb941a",
+  "models": {
+   "extraction": "claude-haiku-5-5",
+   "order_agent": "claude-haiku-5-5",
+   "baselines": "claude-haiku-5-5"
+  },
+  "prompt_sha256": {
+   "src/bap/eval/prompts/baseline.txt": "705005e12f285f1164d095ca8175ff36f8bf3e6e194a28056a385d00e2c58f5c",
+   "src/bap/eval/prompts/policy-v1.md": "a6dc5baad014abfc27c7c543562101b0b930bef040870b24eeeae8008c8da96d",
+   "src/bap/extract/prompts/docling+llm.txt": "a1c43fccb667d23956c4505b5652f27b153417664df58bd54c8ef7b0b3cbb7ea",
+   "src/bap/extract/prompts/llm-text.txt": "7789d3fe82ef1e2f9d5ab96236260c3ba514a5012f689d202ade43c5f98183a8",
+   "src/bap/extract/prompts/llm-vision.txt": "26da5f0e13142d39d2b7b0a5c7d4badfbd37fd3cd1a9117c12858ede69be49c3",
+   "orders/agent.py:SYSTEM_PROMPT": "3316a77269e3aaa8d59bc2cc0122ff69554df14d199e6c5bb65de7f5896982a7"
+  },
+  "seed": 20261227,
+  "cost_usd": "0.164906200",
+  "latency_s": null,
+  "sets": [
+   {
+    "name": "unseen-kinds",
+    "sha256": "db8dae6726477b29910bd1612bb61e41cf0b65658ee4315a6f315216e9907757",
+    "history_sha256": "6363877882f8562ae1f8157644673400b30a3ae22d619c97f1f6bae487e5b732",
+    "invoices": 500,
+    "openings": 1,
+    "again": [],
+    "statuses": {
+     "ok": 452,
+     "xml_only": 48
+    }
+   }
+  ],
+  "rehearsal": false
+ },
+ "evidence": "new",
+ "all": {
+  "threshold": 3,
+  "invoices": 500,
+  "approvals": 100,
+  "share": 0.2,
+  "lower": 0.1709512830265742,
+  "upper": 0.23171628756015206,
+  "wrong": 100,
+  "risk_upper": 1.0,
+  "euros_approved": "338555.69",
+  "euros_wrong": "338555.69"
+ },
+ "by_kind": {
+  "consignment": {
+   "threshold": 3,
+   "invoices": 100,
+   "approvals": 26,
+   "share": 0.26,
+   "lower": 0.18901677312147694,
+   "upper": 0.3419918018360242,
+   "wrong": 26,
+   "risk_upper": 1.0,
+   "euros_approved": "72048.97",
+   "euros_wrong": "72048.97"
+  },
+  "delivery_slip": {
+   "threshold": 3,
+   "invoices": 100,
+   "approvals": 0,
+   "share": 0.0,
+   "lower": 0.0,
+   "upper": 0.029513049607039925,
+   "wrong": 0,
+   "risk_upper": 1.0,
+   "euros_approved": "0",
+   "euros_wrong": "0"
+  },
+  "free_supply": {
+   "threshold": 3,
+   "invoices": 100,
+   "approvals": 37,
+   "share": 0.37,
+   "lower": 0.28935536744099805,
+   "upper": 0.4565659065200735,
+   "wrong": 37,
+   "risk_upper": 1.0,
+   "euros_approved": "123453.67",
+   "euros_wrong": "123453.67"
+  },
+  "pro_forma": {
+   "threshold": 3,
+   "invoices": 100,
+   "approvals": 7,
+   "share": 0.07,
+   "lower": 0.03331191561763199,
+   "upper": 0.12745801558297026,
+   "wrong": 7,
+   "risk_upper": 1.0,
+   "euros_approved": "23443.56",
+   "euros_wrong": "23443.56"
+  },
+  "void_document": {
+   "threshold": 3,
+   "invoices": 100,
+   "approvals": 30,
+   "share": 0.3,
+   "lower": 0.2249232243713866,
+   "upper": 0.3842206127942016,
+   "wrong": 30,
+   "risk_upper": 1.0,
+   "euros_approved": "119609.49",
+   "euros_wrong": "119609.49"
+  }
+ },
+ "verdict": "not supported"
+}
