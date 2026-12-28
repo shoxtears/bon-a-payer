@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down migrate worker lint types test test-services test-chaos upgrade-demo chaos ci gate demo demo-down report ui ui-test walkthrough deploy-check deploy-local deploy-local-down
+.PHONY: help setup up down migrate worker lint types test test-services test-chaos upgrade-demo chaos ci gate demo demo-down report ui ui-test walkthrough deploy-check deploy-local deploy-local-down gif
 
 help: ## List the targets
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -54,6 +54,9 @@ demo: ## Run the demo: needs Docker only, no API key
 	$(DEMO) exec -T api python -m bap.demo.seed
 	@echo "API: http://127.0.0.1:8200/api/docs"
 	@echo "Interface: http://127.0.0.1:3200"
+
+gif: ## Record the demo's path into docs/media as GIF and MP4 (make demo first; needs ffmpeg)
+	cd ui && pnpm install --frozen-lockfile && node scripts/record.ts
 
 walkthrough: ## One lost answer under three programs (make up or make demo first); RECORD=1 keeps it
 	.venv/bin/python -m bap.demo.walkthrough $(if $(RECORD),--record)
