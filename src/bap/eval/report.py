@@ -19,13 +19,14 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field, JsonValue
 
-from bap.contracts import CheckResult, CheckStatus
+from bap.contracts import CheckResult, CheckStatus, FileFormat
 from bap.eval import baselines, confirm, corpus, data, figures, freeze, orders, results
 from bap.eval import open as access
 from bap.eval.confirm import Verdict
 from bap.eval.figures import at_most
 from bap.eval.results import InvoiceRow
 from bap.foundry import generate
+from bap.foundry.unseen import WORDINGS, Unseen
 from bap.risk.calibrate import Step
 from bap.risk.decide import MONEY
 
@@ -47,6 +48,10 @@ PLAIN_NAMES = {
     "search then retry": "No answer, so look in the ERP first, then send again",
 }
 KIND_NAMES = {"credit_note": "credit notes", "late_penalty": "late payment penalties"}
+BOUND_HOLDS = (
+    "The bound holds for the kinds of problem in the calibration data. A document that looks like "
+    "an invoice and is not one can get through."
+)
 SYSTEM_NAMES = {
     "workflow": "workflow",
     "naive retry": "naive retry loop",
@@ -146,6 +151,29 @@ class HeldOut:
     approved_wrongly: int
     invoices: int
     kinds: tuple[str, ...]
+    version_2: int | None
+    """How many of them version 2 approves wrongly, on its rerun."""
+
+
+@dataclass(frozen=True)
+class Naming:
+    """The documents of unseen kinds that name their kind in one way, and how many of them each
+    version approved.
+    """
+
+    documents: int
+    version_1: int
+    version_2: int
+
+
+@dataclass(frozen=True)
+class Missed:
+    """An invoice that was approved and is wrong."""
+
+    fields: tuple[str, ...]
+    file_format: FileFormat
+    caught: bool
+    gross: Decimal | None
 
 
 @dataclass(frozen=True)
@@ -171,6 +199,10 @@ class Inputs:
     unusual: confirm.Unusual | None
     versions: confirm.Versions | None
     heldout: HeldOut | None
+    naming: tuple[Naming, Naming] | None
+    """Named in a title, stamp or XML code; said in a sentence only."""
+    missed_unusual: tuple[Missed, ...]
+    """What version 1 approved wrongly on the unusual wording."""
 
 
 def _read[T: results.Report](area: results.Area, name: str, model: type[T]) -> T | None:
@@ -243,24 +275,93 @@ def second_of(area: results.Area) -> results.Area:
     return results.Area(area.reports / "v2", area.runs / "v2", area.rehearsal, version=2)
 
 
-def _heldout(area: results.Area, shifts: confirm.Shifts | None) -> HeldOut | None:
+def _wrongly(path: Path, threshold: int | None) -> list[tuple[str, bool]]:
+    """The invoices of the held-out kinds: their kind, and whether it was approved and wrong."""
+    return [
+        (
+            tag.removeprefix("problem:"),
+            baselines.approves(row.scored, threshold) and row.scored.loss,
+        )
+        for row in results.read_rows(path, InvoiceRow)
+        for tag in row.tags
+        if tag.startswith("problem:")
+    ]
+
+
+def _heldout(
+    area: results.Area, shifts: confirm.Shifts | None, versions: confirm.Versions | None
+) -> HeldOut | None:
     """No report counts the invoices of the held-out kinds, so the rows do."""
     path = area.runs / "shift-heldout.jsonl.gz"
     if shifts is None or "shift-heldout" not in shifts.sets or not path.exists():
         return None
     threshold = shifts.sets["shift-heldout"].stops[0].threshold
-    found = [
-        (tag.removeprefix("problem:"), row)
-        for row in results.read_rows(path, InvoiceRow)
-        for tag in row.tags
-        if tag.startswith("problem:")
-    ]
+    found = _wrongly(path, threshold)
+    again = second_of(area).runs / "shift-heldout.jsonl.gz"
+    second = None
+    if versions and again.exists():
+        threshold = versions.sets["shift-heldout"].version_2.threshold
+        second = sum(wrong for _, wrong in _wrongly(again, threshold))
     return HeldOut(
-        approved_wrongly=sum(
-            baselines.approves(row.scored, threshold) and row.scored.loss for _, row in found
-        ),
+        approved_wrongly=sum(wrong for _, wrong in found),
         invoices=len(found),
         kinds=tuple(sorted({kind for kind, _ in found})),
+        version_2=second,
+    )
+
+
+def _named(row: InvoiceRow) -> bool:
+    """Whether a title or a stamp of the page, or the XML type code, names the kind."""
+    tag = next(t for t in row.tags if t.startswith("wording:"))
+    _, group, position = tag.split(":")
+    look = WORDINGS[Unseen(group)][int(position)]
+    on_page = row.file_format is not FileFormat.UBL and bool(look.title or look.stamp)
+    in_xml = row.file_format in (FileFormat.UBL, FileFormat.FACTURX) and look.type_code != "380"
+    return on_page or in_xml
+
+
+def _naming(
+    second: results.Area, versions: confirm.Versions | None
+) -> tuple[Naming, Naming] | None:
+    """Split after the result was seen; no report holds it, so the rows do."""
+    paths = (
+        results.v1_rows(second, "unseen-kinds"),
+        second.runs / "unseen-kinds.jsonl.gz",
+    )
+    if versions is None or not all(path.exists() for path in paths):
+        return None
+    compared = versions.sets["unseen-kinds"]
+    first, new = (results.read_rows(path, InvoiceRow) for path in paths)
+    if [r.history_id for r in first] != [r.history_id for r in new]:
+        raise freeze.Refused("the two versions did not judge the same invoices")
+
+    def of(named: bool) -> Naming:
+        one, two = (
+            sum(baselines.approves(r.scored, threshold) for r in rows if _named(r) is named)
+            for rows, threshold in (
+                (first, compared.version_1.threshold),
+                (new, compared.version_2.threshold),
+            )
+        )
+        return Naming(sum(_named(r) is named for r in new), one, two)
+
+    return of(True), of(False)
+
+
+def _missed_unusual(second: results.Area, versions: confirm.Versions | None) -> tuple[Missed, ...]:
+    path = results.v1_rows(second, "unusual-wording")
+    if versions is None or not path.exists():
+        return ()
+    threshold = versions.sets["unusual-wording"].version_1.threshold
+    return tuple(
+        Missed(
+            fields=tuple(sorted(row.errors)),
+            file_format=row.file_format,
+            caught=bool(row.errors) and all(e.caught for e in row.errors.values()),
+            gross=row.gross,
+        )
+        for row in results.read_rows(path, InvoiceRow)
+        if baselines.approves(row.scored, threshold) and row.scored.loss
     )
 
 
@@ -282,12 +383,15 @@ def read(area: results.Area, root: Path) -> Inputs:
             searches[name] = orders.Results.model_validate_json(found.read_bytes())
     second = second_of(area)
     shifts = _read(area, "shifts", confirm.Shifts)
+    versions = _read(second, "versions", confirm.Versions)
     return Inputs(
+        naming=_naming(second, versions),
+        missed_unusual=_missed_unusual(second, versions),
         second=_read(second, "calibration", confirm.Calibration),
         h8=_read(second, "h8", confirm.H8),
         unusual=_read(second, "unusual", confirm.Unusual),
-        versions=_read(second, "versions", confirm.Versions),
-        heldout=_heldout(area, shifts),
+        versions=versions,
+        heldout=_heldout(area, shifts, versions),
         calibration=_read(area, "calibration", confirm.Calibration),
         h1=_read(area, "h1", confirm.H1),
         h2=_read(area, "h2", confirm.H2),
@@ -617,9 +721,9 @@ def cv_lines(
     else:
         found = h8.all
         unseen = (
-            f"Version 2 let {found.approvals} of {found.invoices} unseen-kind documents through."
+            f"Documents of unknown kinds: {found.approvals} of {found.invoices} still got through."
         )
-        few = f"unseen kinds {found.approvals}/{found.invoices}"
+        few = f"unknown kinds: {found.approvals}/{found.invoices} pass"
     return f"{long} {faults} {unseen}", f"{short}; {brief}; {few}."
 
 
@@ -1250,8 +1354,49 @@ def _h8_part(found: Inputs) -> str:
             _run_line(report.run),
             table(head, [row]),
             table(("Kind, version 2", "Approved", "Share", "Share at most", "Wrong"), kinds),
+            *_naming_part(found),
         ]
     )
+
+
+def _naming_part(found: Inputs) -> list[str]:
+    if found.naming is None:
+        return []
+    named, sentence = found.naming
+    rows = [
+        [where, str(n.documents), str(n.version_1), str(n.version_2)]
+        for where, n in (
+            ("In a title or a stamp of the page, or in the XML type code (other than 380)", named),
+            ("Only in a sentence", sentence),
+        )
+    ]
+    head = (
+        "Where the document names its kind",
+        "Documents",
+        "Version 1 approved",
+        "Version 2 approved",
+    )
+    return [
+        "#### Where the document names its kind",
+        "This split was made after the result was seen. Section 8 of the protocol had named the "
+        "gap before any figure existed: a sentence in ordinary print and a free note in the XML "
+        "are not read.",
+        table(head, rows),
+    ]
+
+
+def _first_on_unusual(found: Inputs) -> list[str]:
+    if found.versions is None:
+        return []
+    a = found.versions.sets["unusual-wording"].version_1
+    text = f"Version 1 approved {a.approvals} of {a.invoices}; {a.wrong} of them wrong."
+    for m in found.missed_unusual:
+        what = ", ".join(figures.words(f) for f in m.fields) or "posting"
+        on = {FileFormat.PDF: "a PDF", FileFormat.SCAN: "a scan"}.get(m.file_format, "an XML file")
+        caught = "had caught" if m.caught else "had not caught"
+        amount = "" if m.gross is None else f", {m.gross:,.2f} EUR"
+        text += f" One was a wrong {what} on {on}, which the verifier {caught}{amount}."
+    return [text]
 
 
 def _unusual_part(found: Inputs) -> str:
@@ -1264,6 +1409,7 @@ def _unusual_part(found: Inputs) -> str:
             f"No bar. Version 2 approved {a.approvals} of {a.invoices} ordinary invoices with "
             f"unusual wording and held {a.invoices - a.approvals}; {a.wrong} of the approvals were "
             "wrong.",
+            *_first_on_unusual(found),
             _run_line(report.run),
             "Over the held invoices, how often a check did not confirm:",
             _by_check(report.held_by_check, "Check of version 2"),
@@ -1290,7 +1436,8 @@ def _side_by_side(found: Inputs) -> str:
     return "\n\n".join(
         [
             "Both versions judge each set with the same page readings. A rerun is on data that was "
-            "opened before, so it says nothing new about version 2.",
+            "opened before and was known when version 2 was written, so it says nothing new about "
+            "version 2.",
             _run_line(report.run),
             table(head, rows),
         ]
@@ -1685,56 +1832,86 @@ def opening_a(found: Inputs, made: dict[str, figures.Figure], opened: str) -> st
             f"approvals are wrong (95% confidence). The invoices are generated. This is version "
             f"1.{opened}",
         ]
-    held = found.heldout
-    if held is None:
-        head.append("What version 1 did with kinds that its rules did not know: not run.")
-    else:
-        kinds = " and ".join(KIND_NAMES.get(k, figures.words(k)) for k in held.kinds)
-        head.append(
-            f"For kinds that the rules did not know it failed: version 1 wrongly approved "
-            f"{held.approved_wrongly:,} of {held.invoices:,} {kinds}."
-        )
+    head.append(BOUND_HOLDS)
     versions = found.versions
     if versions is None:
         again = "Version 2 on the same invoices: not run."
-        unseen = "What the second version does with unseen kinds: not run."
+        demo = []
     else:
         second = versions.sets["test"].version_2
         again = (
-            "A second look at the same, already opened invoices: version 2 approves "
-            f"{second.approvals:,} of {second.invoices:,} ({percent(second.share)}) without a "
-            f"person, {second.wrong:,} wrong."
+            f"Second look at the same {second.invoices:,} invoices, known when version 2 was "
+            f"written: it approves {second.approvals:,} ({percent(second.share)}), "
+            f"{second.wrong:,} wrong."
         )
-        new = versions.sets["unseen-kinds"].version_2
-        kinds = len(found.h8.by_kind) if found.h8 else None
-        others = (
-            f"{NUMBER_WORDS[kinds]} other new kinds"
-            if kinds is not None and kinds < len(NUMBER_WORDS)
-            else "other new kinds"
-        )
-        unseen = (
-            "The second version approves only what it recognises as an ordinary invoice: "
-            f"{new.approvals:,} of {new.invoices:,} documents of {others} got through."
-        )
-        if new.threshold is None:
-            again = "Version 2 got no certified threshold, so it approves nothing alone."
-            unseen = ""
+        demo = ["The demo runs version 2."]
     return "\n\n".join(
         [
             *head,
             again,
             _image(made, "approved", "docs/media"),
-            " ".join(
-                part
-                for part in (
-                    "This holds for invoices like the generated ones.",
-                    unseen,
-                    "[How that was measured](docs/EVALUATION.md)",
-                )
-                if part
-            ),
+            *demo,
+            f"{_failures(found)} [How that was measured](docs/EVALUATION.md)",
         ]
     )
+
+
+def _old_kinds(held: HeldOut | None) -> str:
+    """Never shown without the result on the new kinds beside it."""
+    if held is None:
+        return "What version 1 did with them: not run."
+    kinds = " and ".join(KIND_NAMES.get(k, figures.words(k)) for k in held.kinds)
+    text = f"Version 1 wrongly approved {held.approved_wrongly:,} of {held.invoices:,} {kinds}."
+    if held.version_2 is not None:
+        text += (
+            f" Version 2 approves {held.version_2:,} of them wrongly, but both kinds were known "
+            "when it was written."
+        )
+    return text
+
+
+def _failures(found: Inputs) -> str:
+    """Where the rules fail: the kinds of document that they did not know."""
+    h8, versions = found.h8, found.versions
+    parts = ["**Where it fails.** Kinds of document that the rules did not know."]
+    parts.append(_old_kinds(found.heldout))
+    if h8 is None or versions is None:
+        parts.append("What version 2 does with unseen kinds: not run.")
+        return " ".join(parts)
+    if h8.verdict == "insufficient evidence":
+        parts.append("Version 2 got no certified threshold, so it approves nothing alone.")
+        return " ".join(parts)
+    new = versions.sets["unseen-kinds"]
+    bar = f"{confirm.H8_BAR:.0%}"
+    others = (
+        f"{NUMBER_WORDS[len(h8.by_kind)]} other new kinds"
+        if len(h8.by_kind) < len(NUMBER_WORDS)
+        else "other new kinds"
+    )
+    outcome = (
+        f"it met its own bar of {bar}: only"
+        if h8.verdict == "supported"
+        else (f"it missed its own bar of {bar}:")
+    )
+    parts.append(
+        f"Version 2 was built to stop that, and {outcome} {h8.all.approvals:,} of "
+        f"{h8.all.invoices:,} documents of {others} got through (version 1: "
+        f"{new.version_1.approvals:,})."
+    )
+    if found.naming:
+        named, sentence = found.naming
+        parts.append(
+            "Where a title, a stamp or the XML code names the kind, "
+            f"{named.version_2:,} of {named.documents:,} got through. Where only a sentence says "
+            f"it, {sentence.version_2:,} of {sentence.documents:,} did."
+        )
+    usual = versions.sets["unusual-wording"]
+    first, second = usual.version_1, usual.version_2
+    parts.append(
+        f"The price of version 2: of {second.invoices:,} ordinary invoices with unusual wording "
+        f"it approves {second.approvals:,}, version 1 approved {first.approvals:,}."
+    )
+    return " ".join(parts)
 
 
 def opening_b(found: Inputs, made: dict[str, figures.Figure]) -> str:
@@ -1833,7 +2010,9 @@ def case_results(area: results.Area, found: Inputs, made: dict[str, figures.Figu
         *([REHEARSAL_MARK] if area.rehearsal else []),
         table(("Question", "Version", "Measured", "Bar", "Verdict"), rows),
         claim(h1, matrix),
+        BOUND_HOLDS,
         _image(made, "approved", "media"),
+        _failures(found),
         "The full report: [EVALUATION.md](EVALUATION.md).",
     ]
     return "\n\n".join(parts)
