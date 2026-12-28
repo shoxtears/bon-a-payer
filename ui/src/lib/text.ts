@@ -2,6 +2,7 @@
 
 import type { components } from "@/api/schema";
 import { label } from "./evidence";
+import { date, decimal } from "./format";
 
 type S = components["schemas"];
 
@@ -93,18 +94,117 @@ const ACTIONS: Record<string, string> = {
 export const actionName = (action: string): string => ACTIONS[action] ?? action;
 
 const VERIFIER: Record<string, string> = {
-  wrong_field: "the verifier finds this value under another field",
-  conflict: "the verifier finds values that disagree",
-  not_found: "the verifier did not find this value",
+  wrong_field: "the value read seems to belong to another field",
+  conflict: "the values read disagree",
+  not_found: "the value was not found on the page",
 };
 
-/** The API's reason as one sentence for each finding, with field paths put into words. */
+/** A number as the checks write one, and an amount in euros. */
+const N = String.raw`(-?\d+(?:\.\d+)?)`;
+const EUR = `${N} EUR`;
+
+const euros = (amount: string): string =>
+  new Intl.NumberFormat("fr-FR", {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 4,
+  }).format(amount as Intl.StringNumericLiteral);
+
+const share = (rate: string): string => `${decimal(rate)} %`;
+
+/**
+ * One side of a comparison, as a French figure where the name says that it is one. Numbers of
+ * invoices, orders and accounts may be all digits too and stay as written.
+ */
+function value(what: string, written: string): string {
+  if (!new RegExp(`^${N}$`).test(written)) return written;
+  if (/^Total |(net amount|unit price)$/.test(what)) return euros(written);
+  return / quantity$/.test(what) ? decimal(written) : written;
+}
+
+/**
+ * The sentences of ``src/bap/match``, said again for an accountant. Each pattern takes a whole
+ * sentence. Text from the document only ever stands where ``(.+)`` is, and is given back as it
+ * is. A sentence that fits none stays as the API wrote it.
+ */
+const SENTENCES: [RegExp, (...found: string[]) => string][] = (
+  [
+    [
+      `(.+): billed now ${N} plus earlier ${N}, limit ${N}`,
+      (what, now, before, limit) =>
+        `${what}: ${decimal(now)} billed now and ${decimal(before)} before, the deliveries allow ${decimal(limit)}`,
+    ],
+    [
+      "(.+): no accepted quantity on the billed orders",
+      (what) => `${what}: no delivery is recorded`,
+    ],
+    [
+      `(.+): VAT rate ${N}%, catalogue ${N}%`,
+      (what, billed, listed) =>
+        `${what}: VAT charged at ${share(billed)}, the catalogue says ${share(listed)}`,
+    ],
+    [
+      `(.+): billed ${EUR}, agreed ${EUR}, limit ${EUR}`,
+      (what, billed, agreed) => `${what}: billed at ${euros(billed)}, agreed at ${euros(agreed)}`,
+    ],
+    [
+      `(.+): billed ${EUR}, the billed orders agreed ${EUR} for it, limit ${EUR}`,
+      (what, billed, agreed) =>
+        `${what}: ${euros(billed)} billed, ${euros(agreed)} agreed on the orders`,
+    ],
+    [
+      `(?:Total excess over agreed prices|Amounts above what the billed orders agreed add up to) ${EUR}, limit ${EUR}`,
+      (above, limit) =>
+        `Billed ${euros(above)} above the agreed prices, at most ${euros(limit)} is let through`,
+    ],
+    [
+      `Extra charges ${EUR}, limit ${EUR}`,
+      (charged, limit) =>
+        `Extra charges of ${euros(charged)}, at most ${euros(limit)} is let through`,
+    ],
+    [
+      `(.+): stated ${EUR}, computed ${EUR}`,
+      (what, stated, computed) =>
+        `${what}: the invoice says ${euros(stated)}, the calculation gives ${euros(computed)}`,
+    ],
+    [
+      "(.+): page shows (.+), XML shows (.+)",
+      (what, page, xml) =>
+        `${what}: the page says ${value(what, page)}, the data inside the file says ${value(what, xml)}`,
+    ],
+    [
+      `Same total and articles as invoice (.+) of ${EUR}, and the receipts do not cover both`,
+      (number, total) =>
+        `Same amount and articles as invoice ${number} (${euros(total)}), and not enough was delivered for both`,
+    ],
+    [
+      "Invoice number (.+) is already registered as (.+)",
+      (_, earlier) => `Invoice ${earlier} is already in the books`,
+    ],
+    [
+      String.raw`Account (\S+) is not usable on (\d{4}-\d{2}-\d{2}) \(.*\)`,
+      (account, day) => `Account ${account} may not be used on ${date(day)}`,
+    ],
+    [
+      "([a-z_]+(?:\\.[a-z_0-9]+)*): the verifier reports (wrong_field|conflict|not_found)",
+      (path, status) => `${label(path)}: ${VERIFIER[status]}`,
+    ],
+  ] satisfies [string, (...found: string[]) => string][]
+).map(([pattern, say]) => [new RegExp(`^${pattern}$`), say]);
+
+function plain(sentence: string): string {
+  for (const [pattern, say] of SENTENCES) {
+    const found = pattern.exec(sentence);
+    if (found) return say(...found.slice(1));
+  }
+  return sentence;
+}
+
+/** The API's reason as one sentence for each finding, in plain words. */
 export function findings(reason: string): string[] {
-  return reason.split("; ").map((part) => {
-    const said = part.replace(
-      /^([a-z_]+(?:\.[a-z_0-9]+)*): the verifier reports (wrong_field|conflict|not_found)$/,
-      (_, path: string, status: string) => `${label(path)}: ${VERIFIER[status]}`,
-    );
+  // Not inside brackets: a refused bank account lists its periods there.
+  return reason.split(/; (?![^()]*\))/).map((part) => {
+    const said = plain(part);
     return said.charAt(0).toUpperCase() + said.slice(1);
   });
 }
