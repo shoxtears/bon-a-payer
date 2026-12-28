@@ -85,8 +85,9 @@ def _bare(value: JsonValue) -> JsonValue:
 
 def document(doc: InvoiceDoc) -> JsonValue:
     """The values of a document, without the evidence."""
-    # Without the title and type code: the stored answers of (b) and (c) keep their keys.
-    dumped = doc.model_dump(mode="json", exclude_defaults=True, exclude={"document_type"})
+    # Without what version 2 reads besides: the stored answers of (b) and (c) keep their keys.
+    added = {"document_type", "preceding_invoice"}
+    dumped = doc.model_dump(mode="json", exclude_defaults=True, exclude=added)
     return _bare(dumped)
 
 

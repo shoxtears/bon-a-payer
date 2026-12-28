@@ -15,6 +15,7 @@ from bap.contracts import (
     Field,
     FileFormat,
     History,
+    InvoiceDoc,
     InvoiceReading,
     Money,
     PostingRequest,
@@ -338,3 +339,15 @@ def test_a_request_of_dev_has_the_key_that_version_1_sent() -> None:
 
     # the key that the source of version 1 (commit f370512) builds for this invoice
     assert request_hash(baselines.request(case)).startswith("aff783fc38d5")
+
+
+def test_what_version_2_added_to_the_reading_is_not_sent_to_the_model() -> None:
+    plain = InvoiceDoc(number=Field[str](value="R-1"))
+    added = plain.model_copy(
+        update={
+            "document_type": Field[str](value="380"),
+            "preceding_invoice": Field[str](value="R-0"),
+        }
+    )
+
+    assert baselines.document(added) == baselines.document(plain)
