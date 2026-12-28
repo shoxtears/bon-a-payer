@@ -1,6 +1,6 @@
 # 0006. The order search: set search first, the agent has to earn its place
 
-Date: 2026-12-27. Status: draft. The final numbers come from the calibration and test sets (H7).
+Date: 2026-12-27. Status: accepted. Set search is on the path, the agent is switched off.
 
 ## Context
 
@@ -50,8 +50,23 @@ Seeds 30000 to 30099, on which weights and limits were tuned. These are not the 
 
 On those first 20, set search and fuzzy also score 20.
 
+## Results on the closed sets
+
+400 test cases, run at commit 76b34b5 ([h7.json](../../reports/h7.json)). The 200 calibration cases
+chose set search as the opponent of the agent.
+
+| Method | True set | Wrong sets among proposed | Abstained | USD per case | Seconds per case |
+|---|---|---|---|---|---|
+| set search | 399 of 400 | 0 of 334 | 66 | 0 | 0.3 |
+| fuzzy | 381 of 400 | 0 of 316 | 84 | 0 | 0.01 |
+| agent, Haiku 5.5 | 385 of 400 | 2 of 322 | 78 | 0.0029 | 16.1 |
+
+H7 is not supported: the agent is not better than set search (exact McNemar, two-sided p 0.0005).
+The cases are drawn so that set search is right by construction on a correct reading
+([protocol](../PREREGISTRATION.md)), so the result says nothing about orders that can only be found
+from hints outside the books.
+
 ## Consequences
 
-Set search is the method to beat and needs no model, key or money. If the calibration and test
-sets confirm the picture, H7 is not supported and the agent is switched off. It stays in the
-code because the protocol compares it.
+Set search proposes the orders and needs no model, key or money. The agent is switched off, as the
+protocol says. It stays in the code because the evaluation compares it.

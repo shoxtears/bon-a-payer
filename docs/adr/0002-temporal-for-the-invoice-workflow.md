@@ -39,3 +39,14 @@ prove nothing about what reached the ERP; the fault matrix does that.
   recorded again.
 - The compose file runs the Temporal development server. It is a single process with a local
   database and not meant for production.
+
+## Later findings
+
+- A worker can be upgraded while invoices wait: with worker versioning each invoice stays on the
+  build that began it ([UPGRADE](../UPGRADE.md)). Then a changed step needs no patch.
+- A read that fails five times ends the invoice as held, and its workflow completes. The same
+  file does not start a new one, so an outage of the ERP or the model gateway leaves invoices
+  that somebody has to start by hand ([RUNBOOK](../RUNBOOK.md#the-erp-is-down)).
+- A question waits for a person without a time limit, and nobody is reminded.
+- One worker process reads one page file at a time: the lock on the PDF library is held during
+  the model call.

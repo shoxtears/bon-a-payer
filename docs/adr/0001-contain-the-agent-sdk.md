@@ -1,6 +1,7 @@
 # 0001. The Agent SDK runs inside a Temporal activity only through a launcher that contains it
 
-Date: 2026-12-27. Status: accepted.
+Date: 2026-12-27. Status: accepted. The order agent that it contains is not on the path of an invoice
+(record 0006).
 
 ## Context
 
@@ -43,7 +44,8 @@ Contained, the request in flight stays in the ledger as `unknown` at its full re
 
 ## Decision
 
-Keep the Agent SDK, and start it only as `spikes/agent_sdk/agent_call.py` does:
+Keep the Agent SDK, and start it only as below. The spike showed it in `spikes/agent_sdk/`; the
+product code is `src/bap/orders/contained.py` and `src/bap/orders/agent.py`.
 
 1. `cli_path` points to `contain.py`, which replaces the environment with an allowlist and then
    execs the bundled binary. `HOME` and `CLAUDE_CONFIG_DIR` are a disposable folder, the key is a
@@ -69,3 +71,5 @@ The money limit stays in the gateway. The SDK's limits only shorten a runaway lo
   tools the model cannot use them. An upgrade of the SDK needs a new run of the spike.
 
 Run it again with `make up`, then `spikes/agent_sdk/run.sh`.
+- Measured later: after a cancellation of the run, while the worker lives, the program of the agent
+  lives about 5 seconds and can still ask the model. It is not on the path of an invoice.

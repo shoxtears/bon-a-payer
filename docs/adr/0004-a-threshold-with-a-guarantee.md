@@ -22,8 +22,8 @@ it and judged it.
 ## Decision
 
 Option 4. The score of an invoice is the number of checks that could not be decided. Two things hold
-an invoice before the score is looked at: a failed check, and an undecided one among the six that say
-what we owe (orders, receipt, quantity, price, tax, duplicate). The bound describes invoices like
+an invoice before the score is looked at: a failed check, and an undecided one among the seven that say
+what we owe (kind of document, orders, receipt, quantity, price, tax, duplicate). The bound describes invoices like
 those of the sample. It says nothing about a supplier who leaves out a quantity on purpose, so that
 case is closed by a rule and not by the threshold. What the dial decides is how much may stay open
 about the bank account, the supplier's identifiers, the place of a value on the page, and the match of
@@ -45,3 +45,14 @@ or with a wrong value.
   of its approvals passes in 91% of all calibrations, one that is wrong in 0.5% only in 52%.
 - It needs labels: a sample of approved invoices has to be checked by a person, also later on.
 - "None" is a possible result, and the interface shows it as such.
+
+## What the measurements showed
+
+- Calibration certified threshold 3 at all three stops, for version 1
+  ([calibration.json](../../reports/calibration.json), commit 80528f4) and for version 2, where it
+  is a second look at the same invoices ([v2/calibration.json](../../reports/v2/calibration.json),
+  commit b0411dc).
+- On the 3,000 generated test invoices, 2,298 had no hard stop and the threshold approved all
+  2,298 ([h1.json](../../reports/h1.json), commit 26cdba5). The hard stops did the work. The
+  threshold adds the bound, and approves nothing where calibration does not support it.
+- The drift alarm is part of the evaluation. The running system computes none.
