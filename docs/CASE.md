@@ -30,16 +30,17 @@ The bars were written into [the protocol](PREREGISTRATION.md) before the test da
 ## What came out
 
 <!-- generated:case-results -->
-| Question | Measured | Bar | Verdict |
-| --- | --- | --- | --- |
-| 1. Share approved alone at the 1% stop | 76.6%, at least 75.2% | at least half | met |
-| 2. Wrong approvals among them | 0 of 2298, at most 0.14% | at most 1% | met |
-| 3. Booked twice, or lost | 0 booked twice and 0 lost in 976 injected faults | none | met |
-| Cost of 3: questions to a person | 150 runs | no bar | no bar |
+| Question | Version | Measured | Bar | Verdict |
+| --- | --- | --- | --- | --- |
+| 1. Share approved alone at the 1% stop | 1 | 76.6%, at least 75.2% | at least half | met |
+| 2. Wrong approvals among them | 1 | 0 of 2298, at most 0.14% | at most 1% | met |
+| 3. Booked twice, or lost | code at ac3b85c | 0 booked twice and 0 lost in 976 injected faults | none | met |
+| Cost of 3: questions to a person | code at ac3b85c | 150 runs | no bar | no bar |
+| H8. Documents of unseen kinds approved | 2 | not run | at most 5.0% by the upper bound | not run |
 
 76.6% of 3,000 unseen invoices were approved and posted without a person, with at most 0.14% of them wrong (95% confidence). Across 976 injected faults the workflow booked nothing twice; 150 runs ended with a question to a person.
 
-![76.6% go through alone, at most 0.2% of them wrongly](media/through.svg)
+![76.6% of the usual invoices were approved without a person, 0 of them wrongly](media/approved.svg)
 
 The full report: [EVALUATION.md](EVALUATION.md).
 <!-- /generated:case-results -->

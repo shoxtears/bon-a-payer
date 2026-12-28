@@ -3,8 +3,8 @@
 
 At most 40 words:
 
-Built a durable invoice-approval workflow: 76.6% straight-through on 3,000 held-out synthetic invoices with at most 0.14% wrong approvals (95% confidence), and zero duplicate or wrong ERP postings across 976 injected faults, with 150 cases handed to a person.
+Invoice approval: 76.6% of 3,000 generated invoices approved without a person, at most 0.14% wrong (95% bound). Under faults 0 of 976 double bookings; two retry programs 32.2% and 12.3%. Unseen kinds with version 2: not measured.
 
 At most 20 words:
 
-Invoice approval: 76.6% straight-through, at most 0.14% wrong (95% confidence); zero duplicate postings in 976 faults.
+76.6% of generated invoices approved without a person (≤0.14% wrong); 0 double bookings, retries 266/129; unseen kinds not measured.

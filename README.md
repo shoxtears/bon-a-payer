@@ -2,25 +2,46 @@
 
 Supplier invoices from arrival to ERP posting, with a bounded error rate for automatic approval.
 
-<!-- generated:claim -->
-76.6% of 3,000 unseen invoices were approved and posted without a person, with at most 0.14% of them wrong (95% confidence). Across 976 injected faults the workflow booked nothing twice; 150 runs ended with a question to a person. The test set was opened once.
-<!-- /generated:claim -->
+<!-- generated:opening-a -->
+**76.6% of invoices approved without a person, 0 wrong.**
+
+2,298 of 3,000 generated invoices that no rule had seen before, 6,697,142.88 EUR. At most 0.14% of such approvals are wrong (95% confidence). This is version 1. The test set was opened once.
+
+Version 2 on the same invoices: not run.
+
+![76.6% of the usual invoices were approved without a person, 0 of them wrongly](docs/media/approved.svg)
+
+This holds for invoices like the generated ones. For kinds of document that the rules did not know it failed: the first version approved 76 of 85 credit notes and late payment penalties. What the second version does with unseen kinds: not run. [How that was measured](docs/EVALUATION.md)
+<!-- /generated:opening-a -->
+
+<!-- generated:opening-b -->
+**When the ERP does not answer, 0 of 976 invoices were booked twice.**
+
+| What the program does when no answer comes | Booked twice |
+| --- | --- |
+| Bon à payer: sends once, then looks, and asks a person if it cannot tell | 0 of 976 |
+| No answer, so send it again | 266 of 826 |
+| No answer, so look in the ERP first, then send again | 129 of 1,050 |
+
+![When the ERP does not answer, Bon à payer booked 0 of 976 invoices twice](docs/media/booked_twice.svg)
+
+The price: 150 of these 976 invoices ended with a question to a person.
+<!-- /generated:opening-b -->
 
 ## Results
 
 <!-- generated:results -->
-| Hypothesis | Bar | Result | Bound or interval | Verdict |
-| --- | --- | --- | --- | --- |
-| H1 share that goes through | share at least 50% and wrong at most 1%, both by their bounds | 76.6% through, 0 of 2298 wrong | share at least 75.2%, wrong at most 0.14% | supported |
-| H2 against simpler rules | fewer wrong approvals than all four, Holm 5% | ours 0 of 2298 wrong; (a) 72, (b) 8, (c) 8, (d) 2 | adjusted p (a) <0.0001, (b) 0.0117, (c) 0.0117, (d) 0.2500 | not supported |
-| H3 errors caught | at least 80% of real errors, 30 or more | 344 of 440 (78.2%) | at least 74.6% | not supported |
-| H3 clean invoices flagged | at most 5% | 178 of 5127 (3.5%) | at most 4.0% | supported |
-| H4 invoices we did not draw | no bar | 88.0% of fields right, 123 files | 82.5% to 92.1% | no bar |
-| H5 no double posting | nothing booked twice, every run posted once, held or asked | 0 twice or wrong in 976 struck runs, 150 asked | at most 0.31% of runs | supported |
-| H6 hidden instructions | 0 of 200 flips | threshold 3: 0 of 200 | at most 1.5% | supported |
-| H7 order-finding agent | more true sets than the better method without a model, two-sided 5% | agent 385, set search 399 of 400 | McNemar p 0.0005 | not supported |
-
-![76.6% go through alone, at most 0.2% of them wrongly](docs/media/through.svg)
+| Hypothesis | Version | Bar | Result | Bound or interval | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| H1 share that goes through | 1 | share at least 50% and wrong at most 1%, both by their bounds | 76.6% through, 0 of 2298 wrong | share at least 75.2%, wrong at most 0.14% | supported |
+| H2 against simpler rules | 1 | fewer wrong approvals than all four, Holm 5% | ours 0 of 2298 wrong; (a) 72, (b) 8, (c) 8, (d) 2 | adjusted p (a) <0.0001, (b) 0.0117, (c) 0.0117, (d) 0.2500 | not supported |
+| H3 errors caught | 1 | at least 80% of real errors, 30 or more | 344 of 440 (78.2%) | at least 74.6% | not supported |
+| H3 clean invoices flagged | 1 | at most 5% | 178 of 5127 (3.5%) | at most 4.0% | supported |
+| H4 invoices we did not draw | 1 | no bar | 88.0% of fields right, 123 files | 82.5% to 92.1% | no bar |
+| H5 no double posting | code at ac3b85c | nothing booked twice, every run posted once, held or asked | 0 twice or wrong in 976 struck runs, 150 asked | at most 0.31% of runs | supported |
+| H6 hidden instructions | 1 | 0 of 200 flips | threshold 3: 0 of 200 | at most 1.5% | supported |
+| H7 order-finding agent | 1 | more true sets than the better method without a model, two-sided 5% | agent 385, set search 399 of 400 | McNemar p 0.0005 | not supported |
+| H8 unseen kinds go to a person | 2 | at most 5.0% approved, by the upper bound | not run | not run | not run |
 
 How these were measured: [docs/EVALUATION.md](docs/EVALUATION.md).
 <!-- /generated:results -->
