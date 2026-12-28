@@ -263,8 +263,14 @@ main {
   border: 1px solid var(--rule);
 }
 
+.empty > * + *,
 .failure > * + * {
   margin-top: 0.75rem;
+}
+
+.empty ul {
+  padding-left: 1.25rem;
+  list-style: disc;
 }
 
 .note {

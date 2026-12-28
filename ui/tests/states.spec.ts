@@ -179,6 +179,8 @@ test("empty lists say what would be there", async ({ page }) => {
   await expect(page.getByText("No invoice waits for you.")).toBeVisible();
   await page.goto("/exceptions");
   await expect(page.getByText("Nothing is stuck.")).toBeVisible();
+  await expect(page.getByText("A case appears here when")).toBeVisible();
+  await expect(page.getByText("leaves no case here")).toBeVisible();
   await page.goto("/reconciliation");
   await expect(page.getByText("No posting is under way.")).toBeVisible();
 });
