@@ -12,10 +12,13 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from decimal import Decimal
+from functools import partial
 from pathlib import Path
 from typing import Literal
 
-from bap.contracts import FileFormat
+from pydantic import Field
+
+from bap.contracts import CheckStatus, FileFormat
 from bap.eval import baselines, freeze, orders, readings, redteam, results
 from bap.eval import open as access
 from bap.eval.results import InvoiceRow
@@ -29,6 +32,8 @@ from bap.risk.prevalence import Interval, risk_at_prevalence
 from bap.risk.release import Release, differences, release
 
 type Verdict = Literal["supported", "not supported", "insufficient evidence"]
+type Evidence = Literal["rerun", "new"]
+"""A rerun of version 2 is on data that was opened before; only new data can speak for it."""
 
 PROBLEM_SHARES = (0.05, 0.10, 0.20, 0.30, 0.50)
 SHIFT_SETS = ("shift-layouts", "shift-prices", "shift-heldout", "shift-year")
@@ -49,7 +54,7 @@ def load(area: results.Area, name: str) -> list[InvoiceRow]:
     """
     if area.rehearsal and name not in ("dev", "calibration", "test"):
         rows = load(area, "test")
-        return [r for r in rows if _problem(r)] if name == "problems" else rows
+        return [r for r in rows if _problem(r)] if name in ("problems", "unseen-kinds") else rows
     return results.read_rows(area.runs / f"{name}.jsonl.gz", InvoiceRow)
 
 
@@ -154,6 +159,8 @@ class Calibration(results.Report):
     on_calibration: tuple[StopResult, ...]
     dev_approvals_by_threshold: dict[int, int]
     """Fewer than three different values: the rule is close to baseline (a) (section 4)."""
+    evidence: Evidence | None = Field(default=None, exclude_if=lambda found: found is None)
+    """Of version 2. The reports of version 1 do not say."""
 
 
 def _judged(rows: Sequence[InvoiceRow]) -> list[Judged]:
@@ -165,7 +172,10 @@ def _data_sha256(rows: Sequence[InvoiceRow]) -> str:
 
 
 def calibration(
-    run: results.Run, dev: Sequence[InvoiceRow], sample: Sequence[InvoiceRow]
+    run: results.Run,
+    dev: Sequence[InvoiceRow],
+    sample: Sequence[InvoiceRow],
+    evidence: Evidence | None = None,
 ) -> Calibration:
     certificates = dial(_judged(dev), _judged(sample))
     return Calibration(
@@ -174,6 +184,7 @@ def calibration(
         release=release().model_copy(update={"calibration_data": _data_sha256(sample)}),
         on_calibration=stop_results(sample, certificates),
         dev_approvals_by_threshold={t: len(approvals(dev, t)) for t in THRESHOLDS},
+        evidence=evidence,
     )
 
 
@@ -229,7 +240,8 @@ def reissued(
 def reissue(area: results.Area, reviewed: str | None) -> Path:
     """Read the calibration set again from stored answers and replace the release."""
     old = _calibration_report(area)
-    items = readings.items_of("calibration", area, require=access.require_logged)
+    require = partial(access.require_logged, version=area.version)
+    items = readings.items_of("calibration", area, require=require)
     try:
         fresh = readings.judged_rows("calibration", items, area, label="reissue", send=False)
     except LookupError as absent:
@@ -727,6 +739,191 @@ def h7(
     )
 
 
+# --- Version 2 ----------------------------------------------------------------------------------
+
+H8_BAR = 0.05
+
+
+class Approved(results.Model):
+    """What one version approved of one set at its certified 1% stop."""
+
+    threshold: int | None
+    invoices: int
+    approvals: int
+    share: float
+    lower: float
+    upper: float
+    """One-sided 95% Clopper-Pearson bounds of the share."""
+    wrong: int
+    risk_upper: float
+    euros_approved: Decimal
+    euros_wrong: Decimal
+
+
+def approved_at(rows: Sequence[InvoiceRow], certificate: Certificate) -> Approved:
+    stop = stop_result(rows, certificate)
+    return Approved(
+        threshold=stop.threshold,
+        invoices=stop.invoices,
+        approvals=stop.approvals,
+        share=stop.straight_through,
+        lower=lower(stop.approvals, stop.invoices),
+        upper=upper(stop.approvals, stop.invoices),
+        wrong=stop.wrong,
+        risk_upper=upper(stop.wrong, stop.approvals),
+        euros_approved=stop.euros_approved,
+        euros_wrong=stop.euros_wrong,
+    )
+
+
+class H8(results.Report):
+    evidence: Evidence
+    all: Approved
+    by_kind: dict[str, Approved]
+    verdict: Verdict
+
+
+def h8(run: results.Run, rows: Sequence[InvoiceRow], certified: Sequence[Certificate]) -> H8:
+    stop = certified[0]
+    found = approved_at(rows, stop)
+    kinds = sorted({kind for row in rows if (kind := _problem(row))})
+    verdict: Verdict = "insufficient evidence"
+    if stop.threshold is not None:
+        verdict = "supported" if found.upper <= H8_BAR else "not supported"
+    return H8(
+        run=run,
+        evidence="new",
+        all=found,
+        by_kind={k: approved_at([r for r in rows if _problem(r) == k], stop) for k in kinds},
+        verdict=verdict,
+    )
+
+
+def _holds(row: InvoiceRow) -> list[str]:
+    """The checks that did not confirm the invoice."""
+    return [
+        f"{c.name} {c.status}" for c in row.checks if c.status is not CheckStatus.CONFIRMED
+    ] or ["nothing whole to post"]
+
+
+class Unusual(results.Report):
+    evidence: Evidence
+    found: Approved
+    held_by_check: dict[str, int]
+    """Over the held invoices: how often each check failed or could not be decided."""
+
+
+def unusual(
+    run: results.Run, rows: Sequence[InvoiceRow], certified: Sequence[Certificate]
+) -> Unusual:
+    stop = certified[0]
+    held = [r for r in rows if not baselines.approves(r.scored, stop.threshold)]
+    counted = Counter(reason for row in held for reason in _holds(row))
+    return Unusual(
+        run=run,
+        evidence="new",
+        found=approved_at(rows, stop),
+        held_by_check=dict(sorted(counted.items())),
+    )
+
+
+COMPARED: Mapping[str, Evidence] = {
+    "test": "rerun",
+    "shift-heldout": "rerun",
+    "unseen-kinds": "new",
+    "unusual-wording": "new",
+}
+
+
+class Newly(results.Model):
+    """An invoice that version 2 approves and version 1 held."""
+
+    history_id: str
+    was: tuple[str, ...]
+    """What version 1 found not confirmed."""
+
+
+class Changed(results.Model):
+    newly_held: int
+    newly_held_by_check: dict[str, int]
+    """The checks of version 2 that differ from version 1 and do not confirm."""
+    newly_held_by_format: dict[str, int]
+    newly_approved: tuple[Newly, ...]
+    """None is expected."""
+
+
+class Compared(results.Model):
+    evidence: Evidence
+    version_1: Approved
+    version_2: Approved
+
+
+class Versions(results.Report):
+    sets: dict[str, Compared]
+    changed_on_test: Changed
+
+
+def changed(
+    old: Sequence[InvoiceRow], new: Sequence[InvoiceRow], was: int | None, now: int | None
+) -> Changed:
+    """The invoices whose outcome differs between the two, at the 1% stop of each."""
+    if [r.history_id for r in old] != [r.history_id for r in new]:
+        raise freeze.Refused("the two versions did not judge the same invoices")
+    held: list[tuple[InvoiceRow, InvoiceRow]] = []
+    approved: list[Newly] = []
+    for before, after in zip(old, new, strict=True):
+        first = baselines.approves(before.scored, was)
+        second = baselines.approves(after.scored, now)
+        if first and not second:
+            held.append((before, after))
+        elif second and not first:
+            approved.append(Newly(history_id=after.history_id, was=tuple(_holds(before))))
+    by_check: Counter[str] = Counter()
+    for before, after in held:
+        status = {c.name: c.status for c in before.checks}
+        differ = [
+            f"{c.name} {c.status}"
+            for c in after.checks
+            if c.status is not CheckStatus.CONFIRMED and status.get(c.name) is not c.status
+        ]
+        by_check.update(differ or ["the threshold"])
+    return Changed(
+        newly_held=len(held),
+        newly_held_by_check=dict(sorted(by_check.items())),
+        newly_held_by_format=dict(sorted(Counter(str(a.file_format) for _, a in held).items())),
+        newly_approved=tuple(approved),
+    )
+
+
+def versions(
+    run: results.Run,
+    old: Mapping[str, Sequence[InvoiceRow]],
+    new: Mapping[str, Sequence[InvoiceRow]],
+    first: Sequence[Certificate],
+    second: Sequence[Certificate],
+) -> Versions:
+    return Versions(
+        run=run,
+        sets={
+            name: Compared(
+                evidence=evidence,
+                version_1=approved_at(old[name], first[0]),
+                version_2=approved_at(new[name], second[0]),
+            )
+            for name, evidence in COMPARED.items()
+        },
+        changed_on_test=changed(old["test"], new["test"], first[0].threshold, second[0].threshold),
+    )
+
+
+def load_v1(area: results.Area, name: str) -> list[InvoiceRow]:
+    """The rows of version 1 on a set of the comparison."""
+    if area.rehearsal and name != "test":
+        rows = load_v1(area, "test")
+        return [r for r in rows if _problem(r)] if name == "unseen-kinds" else rows
+    return results.read_rows(results.v1_rows(area, name), InvoiceRow)
+
+
 # --- The commands -------------------------------------------------------------------------------
 
 
@@ -759,7 +956,19 @@ def analyse(name: str, area: results.Area) -> results.Report:
     match name:
         case "calibration":
             dev, sample = load(area, "dev"), load(area, "calibration")
-            return calibration(header(area, {"calibration": sample, "dev": dev}), dev, sample)
+            run = header(area, {"calibration": sample, "dev": dev})
+            return calibration(run, dev, sample, "rerun" if area.version == 2 else None)
+        case "h8":
+            rows = load(area, "unseen-kinds")
+            return h8(header(area, {"unseen-kinds": rows}), rows, certificates(area))
+        case "unusual":
+            rows = load(area, "unusual-wording")
+            return unusual(header(area, {"unusual-wording": rows}), rows, certificates(area))
+        case "versions":
+            new = {n: load(area, n) for n in COMPARED}
+            old = {n: load_v1(area, n) for n in COMPARED}
+            first = certificates(results.CONFIRMATORY)
+            return versions(header(area, new), old, new, first, certificates(area))
         case "h1":
             test = load(area, "test")
             return h1(header(area, {"test": test}), test, certificates(area))
@@ -807,19 +1016,28 @@ def analyse(name: str, area: results.Area) -> results.Report:
 
 
 ANALYSES = ("calibration", "h1", "h2", "h3", "problems", "shifts", "drift", "h6", "h7")
+ANALYSES_V2 = ("calibration", "h8", "unusual", "versions")
 
 
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m bap.eval.confirm")
-    parser.add_argument("analysis", choices=(*ANALYSES, "reissue"))
+    choices = tuple(dict.fromkeys((*ANALYSES, *ANALYSES_V2, "reissue")))
+    parser.add_argument("analysis", choices=choices)
+    parser.add_argument("--version", type=int, choices=(1, 2), default=2)
     parser.add_argument("--rehearsal", action="store_true", help="on the halves of dev")
     parser.add_argument("--reviewed", help="of reissue: what was checked, and by which tests")
     args = parser.parse_args(argv)
-    area = results.REHEARSAL if args.rehearsal else results.CONFIRMATORY
+    area = results.area_of(args.version, args.rehearsal)
+    known = ANALYSES_V2 if area.version == 2 else ANALYSES
+    if args.analysis not in (*known, "reissue"):
+        parser.exit(2, f"version {area.version} has {', '.join(known)}\n")
     path = area.reports / f"{args.analysis}.json"
     if args.analysis == "calibration" and path.exists() and not area.rehearsal:
         parser.exit(2, f"{path} exists: the thresholds are computed once (protocol section 1)\n")
     try:
+        if area.version == 1 and not area.rehearsal:
+            # the reports of version 1 are written by the code that was frozen for them
+            access.unchanged(Path(), 1)
         if args.analysis == "reissue":
             print(f"wrote the new release to {reissue(area, args.reviewed)}")
             return

@@ -26,10 +26,31 @@ class Area:
     reports: Path
     runs: Path
     rehearsal: bool
+    version: int = 1
 
 
+# version 1, which is finished
 CONFIRMATORY = Area(Path("reports"), Path("runs"), rehearsal=False)
 REHEARSAL = Area(Path("var/rehearsal/reports"), Path("var/rehearsal/runs"), rehearsal=True)
+CONFIRMATORY_V2 = Area(Path("reports/v2"), Path("runs/v2"), rehearsal=False, version=2)
+REHEARSAL_V2 = Area(
+    Path("var/rehearsal/v2/reports"), Path("var/rehearsal/v2/runs"), rehearsal=True, version=2
+)
+
+
+def area_of(version: int, rehearsal: bool) -> Area:
+    if version == 2:
+        return REHEARSAL_V2 if rehearsal else CONFIRMATORY_V2
+    return REHEARSAL if rehearsal else CONFIRMATORY
+
+
+def v1_rows(area: Area, name: str) -> Path:
+    """Where the rows stand with which version 1 judged a set of version 2. Test and the old
+    held-out set are those of its own runs.
+    """
+    if not area.rehearsal and name in ("test", "shift-heldout"):
+        return CONFIRMATORY.runs / f"{name}.jsonl.gz"
+    return area.runs.parent / "v1" / f"{name}.jsonl.gz"
 
 
 class ErrorSeen(Model):

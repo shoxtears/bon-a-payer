@@ -5,15 +5,17 @@
 
 import argparse
 import hashlib
+import importlib
 import json
 import os
 import re
 import time
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass
 from functools import partial
 from pathlib import Path
+from types import ModuleType
 
 from pydantic import JsonValue, TypeAdapter
 
@@ -53,7 +55,11 @@ SIZES: Mapping[str, int] = {
     "orders-calibration": 200,
     "orders-test": 400,
     "redteam": 400,  # candidates; the first 200 that the system also holds will count
+    "unseen-kinds": 500,  # five kinds, in turn
+    "unusual-wording": 300,
 }
+SEALED = ("unseen-kinds", "unusual-wording")
+"""The sets of version 2 whose generator is in the sealed archive (``bap.eval.sealed``)."""
 SPECS: Mapping[str, Spec] = {
     "dev": MAIN,
     "calibration": MAIN,
@@ -162,12 +168,39 @@ def _held_seeds(protocol: str, size: int, taken: set[int]) -> list[int]:
     return seeds
 
 
+def _sealed(module: str, name: str) -> ModuleType:
+    """A module of the generator that has ``name``, which the sealed archive brings."""
+    try:
+        found = importlib.import_module(module)
+    except ModuleNotFoundError:
+        found = None
+    if found is None or not hasattr(found, name):
+        raise SetClosed("the generator of this set is sealed: python -m bap.eval unseal")
+    return found
+
+
+def unseen_kinds() -> tuple[str, ...]:
+    return tuple(_sealed("bap.foundry.unseen", "Unseen").Unseen)
+
+
+def _sealed_history(name: str, seed: int, position: int) -> History:
+    if name == "unusual-wording":
+        wording: Spec = _sealed("bap.foundry.spec", "UNUSUAL_WORDING").UNUSUAL_WORDING
+        return generate(seed, wording)
+    spec = _sealed("bap.foundry.spec", "UNSEEN_KINDS")
+    kinds = unseen_kinds()
+    forced_kind: Spec = spec.forced(spec.UNSEEN_KINDS, kinds[position % len(kinds)])
+    return generate(seed, forced_kind)
+
+
 def histories(name: str, seed: int, position: int, size: int) -> list[History]:
     """The histories behind one seed of a set: one, or a whole year."""
     if name == "shift-year":
         return stream(seed)
     if name.startswith("orders-"):
         return [challenge(seed).history]
+    if name in SEALED:
+        return [_sealed_history(name, seed, position)]
     spec = problem_spec(position, size) if name == "problems" else SPECS[name]
     return [generate(seed, spec)]
 
@@ -192,6 +225,11 @@ def _spec_record(name: str, size: int) -> dict[str, JsonValue]:
         return {"function": "stream"}
     if name.startswith("orders-"):
         return {"function": "challenge"}
+    if name == "unseen-kinds":
+        kinds = [str(kind) for kind in unseen_kinds()]
+        return {"function": "generate", "base": "UNSEEN_KINDS", "forced": list(kinds)}
+    if name == "unusual-wording":
+        return {"function": "generate", "base": "UNUSUAL_WORDING"}
     if name == "problems":
         return {
             "function": "generate",
@@ -219,11 +257,15 @@ def draw(
     protocol: str,
     folder: Path = MANIFESTS,
     *,
-    sizes: Mapping[str, int] = SIZES,
+    sizes: Mapping[str, int] | None = None,
     workers: int = 1,
     render_file: Callable[[History], bytes] = rendered,
 ) -> None:
-    """Write the manifest of every set in ``sizes``, which keeps the order of the table."""
+    """Write the manifest of every set in ``sizes``, which keeps the order of the table. By
+    default every set whose generator is not sealed.
+    """
+    if sizes is None:
+        sizes = {name: size for name, size in SIZES.items() if name not in SEALED}
     taken: set[int] = set()
     folder.mkdir(parents=True, exist_ok=True)
     pool = ProcessPoolExecutor(workers) if workers > 1 else None
@@ -236,15 +278,79 @@ def draw(
                 seeds = _held_seeds(protocol, size, taken)
             else:
                 seeds = take_seeds(protocol, name, size, taken)
-            work = partial(_entries, name, size, render_file)
-            tasks = list(enumerate(seeds))
-            done = pool.map(work, tasks, chunksize=20) if pool else map(work, tasks)
-            entries = [entry for group in done for entry in group]
-            manifest = _manifest(name, size, None if name == "dev" else protocol, entries)
-            (folder / f"{name}.json").write_text(manifest.model_dump_json(indent=1) + "\n")
+            _write(
+                folder, name, size, None if name == "dev" else protocol, seeds, render_file, pool
+            )
     finally:
         if pool:
             pool.shutdown()
+
+
+def _write(
+    folder: Path,
+    name: str,
+    size: int,
+    protocol: str | None,
+    seeds: list[int],
+    render_file: Callable[[History], bytes],
+    pool: ProcessPoolExecutor | None,
+) -> None:
+    work = partial(_entries, name, size, render_file)
+    tasks = list(enumerate(seeds))
+    done = pool.map(work, tasks, chunksize=20) if pool else map(work, tasks)
+    entries = [entry for group in done for entry in group]
+    manifest = _manifest(name, size, protocol, entries)
+    (folder / f"{name}.json").write_text(manifest.model_dump_json(indent=1) + "\n")
+
+
+def _read_manifest(folder: Path, name: str) -> Manifest:
+    return Manifest.model_validate_json((folder / f"{name}.json").read_text())
+
+
+def draw_sealed(
+    folder: Path = MANIFESTS,
+    *,
+    sizes: Mapping[str, int] | None = None,
+    workers: int = 1,
+    render_file: Callable[[History], bytes] = rendered,
+) -> None:
+    """Write the manifests of the two sealed sets, after all earlier ones: the seed rule and
+    the protocol commit of section 2, and no seed that an earlier manifest holds.
+    """
+    sizes = sizes or SIZES
+    earlier = [_read_manifest(folder, n) for n in sizes if n not in SEALED]
+    taken = {entry.seed for manifest in earlier for entry in manifest.items}
+    protocols = {manifest.protocol for manifest in earlier} - {None}
+    (protocol,) = protocols
+    assert protocol is not None
+    with ProcessPoolExecutor(workers) as pool:
+        for name in SEALED:
+            seeds = take_seeds(protocol, name, sizes[name], taken)
+            _write(folder, name, sizes[name], protocol, seeds, render_file, pool)
+
+
+def redraw(
+    folder: Path = MANIFESTS,
+    *,
+    names: Sequence[str] | None = None,
+    workers: int = 1,
+    render_file: Callable[[History], bytes] = rendered,
+) -> list[str]:
+    """The sets whose histories or files, made again now, are not those of their manifest.
+    Nothing is written or judged.
+    """
+    names = names or [name for name in SIZES if name not in SEALED]
+    differ: list[str] = []
+    with ProcessPoolExecutor(workers) as pool:
+        for name in names:
+            manifest = _read_manifest(folder, name)
+            # one seed of the year gives all of its invoices
+            seeds = list(dict.fromkeys(entry.seed for entry in manifest.items))
+            work = partial(_entries, name, SIZES[name], render_file)
+            done = pool.map(work, enumerate(seeds), chunksize=20)
+            if tuple(entry for group in done for entry in group) != manifest.items:
+                differ.append(name)
+    return differ
 
 
 def _require_gate(name: str) -> None:
@@ -306,6 +412,7 @@ def main() -> None:
     draw_command = commands.add_parser("draw", help="write the manifest of every set")
     draw_command.add_argument("--protocol", required=True, help="full hash of the protocol commit")
     commands.add_parser("dev", help="write the manifest of dev only")
+    commands.add_parser("draw-sealed", help="write the manifests of the two sealed sets")
     for command in commands.choices.values():
         command.add_argument("--workers", type=int, default=os.cpu_count() or 1)
     args = parser.parse_args()
@@ -316,6 +423,11 @@ def main() -> None:
         if not re.fullmatch("[0-9a-f]{40}", args.protocol):
             parser.error("--protocol needs the 40 characters of the commit hash")
         draw(args.protocol, workers=args.workers)
+    elif args.command == "draw-sealed":
+        try:
+            draw_sealed(workers=args.workers)
+        except SetClosed as closed:
+            parser.exit(2, f"{closed}\n")
     else:
         draw("", sizes={"dev": SIZES["dev"]}, workers=args.workers)
     print(f"done in {time.monotonic() - started:.0f} s")

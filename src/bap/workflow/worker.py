@@ -51,7 +51,7 @@ from bap.workflow.steps import Threshold
 from bap.workflow.workflow import InvoiceWorkflow
 
 TASK_QUEUE = "bap-invoices"
-CALIBRATION = Path("reports/calibration.json")
+CALIBRATION = Path("reports/v2/calibration.json")
 DEMO_CALIBRATION = Path("fixtures/demo/calibration.json")
 GATEWAY_URL = "http://127.0.0.1:8202"
 SHUTDOWN_LIMIT = timedelta(seconds=20)

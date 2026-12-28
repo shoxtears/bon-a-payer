@@ -13,6 +13,7 @@ from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from datetime import UTC, datetime
 from decimal import Decimal
+from functools import partial
 from pathlib import Path
 from statistics import median
 
@@ -50,14 +51,14 @@ class OverCap(Exception):
 
 
 def items_of(
-    name: str, area: results.Area, require: Callable[[str], None] = access.require_open
+    name: str, area: results.Area, require: Callable[[str], None] | None = None
 ) -> list[data.Item]:
     """The invoices of a set. A confirmatory set has to be opened; a rehearsal reads dev."""
     if area.rehearsal:
         half = HALVES.get(name, 1)
         return [i for i in data.dataset("dev") if name == "dev" or i.history.seed % 2 == half]
     if name != "dev":
-        require(name)
+        (require or partial(access.require_open, version=area.version))(name)
     return list(data.dataset(name))
 
 
@@ -70,7 +71,7 @@ def set_info(
         path = data.MANIFESTS / f"{stored}.json"
         manifest = data.Manifest.model_validate_json(path.read_text())
         hashes = (manifest.sha256, manifest.history_sha256)
-    opened = [] if area.rehearsal else access.openings(name, root)
+    opened = [] if area.rehearsal else access.openings(name, root, area.version)
     return results.SetInfo(
         name=f"dev, stand-in for {name}" if area.rehearsal and name != "dev" else name,
         sha256=hashes[0],
@@ -91,7 +92,7 @@ def run_header(
     """What every report file says about itself."""
     now = freeze.current()
     try:
-        frozen = None if area.rehearsal else freeze.load().git_commit
+        frozen = None if area.rehearsal else freeze.load(version=area.version).git_commit
     except freeze.Refused:
         frozen = None
     status = freeze.git(Path(), "status", "--porcelain", "--", *freeze.PATHS)
@@ -311,7 +312,8 @@ def judged_rows(
     pages = read_pages(items, label=label, pending=arms.ANSWERS / f"pending-{tag}.json", send=send)
     judged = pipeline_rows(items, pages)
     said: list[tuple[baselines.Answered | None, Decimal]] = [(None, Decimal(0))] * len(items)
-    if name == "test":
+    # (b) and (c) belong to H2, which version 2 does not test again
+    if name == "test" and area.version == 1:
         pending = arms.ANSWERS / f"pending-{tag}-baselines.json"
         asked = judged
         if area.rehearsal:
@@ -358,6 +360,7 @@ def main() -> None:
     parser.add_argument("set", nargs="?", choices=[n for n in data.SIZES if "orders" not in n])
     parser.add_argument("--rehearsal", action="store_true", help="a half of dev stands in")
     parser.add_argument("--no-calls", action="store_true", help="stored answers only")
+    parser.add_argument("--version", type=int, choices=(1, 2), default=2)
     parser.add_argument("--verify-dev", action="store_true", help="compare with baselines")
     args = parser.parse_args()
     started = time.monotonic()
@@ -366,11 +369,11 @@ def main() -> None:
     else:
         if args.set is None or args.set == "redteam":
             parser.error("name a set; the red team has its own command")
-        area = results.REHEARSAL if args.rehearsal else results.CONFIRMATORY
+        area = results.area_of(args.version, args.rehearsal)
         label = "rehearsal" if area.rehearsal else f"confirm-{args.set}"
         try:
             rows = read_set(args.set, area, label=label, send=not args.no_calls)
-        except (freeze.Refused, OverCap, LookupError) as stop:
+        except (freeze.Refused, OverCap, LookupError, data.SetClosed) as stop:
             parser.exit(2, f"{stop}\n")
         cost = sum((r.cost for r in rows), Decimal(0))
         print(f"{len(rows)} invoices, {dict(Counter(r.status for r in rows))}, {cost} USD")

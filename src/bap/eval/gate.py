@@ -1,14 +1,19 @@
 """``python -m bap.eval.gate``: compute the confirmatory numbers again from the committed rows
 and compare every one with ``reports/*.json``. No model, no key, no services.
 
-It covers the certificates, H1 to H4, H6, H7, the problem pack, the shift sets and the drift
-alarm. The runs of the fault matrix (H5) are not committed, so there only the totals are compared
-with the cells. A report that does not exist yet is named as not run.
+Version 1 is computed by its own frozen source (``bap.eval.v1``), so that no later change of the
+checks or thresholds can touch it. Version 2, in ``reports/v2``, is computed by the code here:
+H8, its certificate, the unusual wording and the comparison of the versions.
+
+For version 1 it covers the certificates, H1 to H4, H6, H7, the problem pack, the shift sets
+and the drift alarm. The runs of the fault matrix (H5) are not committed, so there only the
+totals are compared with the cells. A report that does not exist yet is named as not run.
 """
 
 import argparse
 import math
 import statistics
+import sys
 from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
@@ -19,7 +24,7 @@ from pathlib import Path
 from pydantic import BaseModel, JsonValue, TypeAdapter
 
 from bap.contracts import FileFormat
-from bap.eval import confirm, corpus, data, freeze, orders, readings, redteam, results
+from bap.eval import confirm, corpus, data, freeze, orders, readings, redteam, results, v1
 from bap.eval import open as access
 from bap.eval.results import InvoiceRow
 from bap.risk.bounds import upper
@@ -105,9 +110,24 @@ def _of_rows(area: results.Area, name: str, rows: Rows, root: Path) -> list[str]
         case "calibration":
             used = ("calibration", "dev")
             stored = old = _read(area, name, confirm.Calibration)
-            fresh = confirm.calibration(old.run, rows("dev"), rows("calibration"))
+            fresh = confirm.calibration(old.run, rows("dev"), rows("calibration"), old.evidence)
             # what the certificates were made for is a fact about the code, not about the rows
             skip = {"release", "reissued"}
+        case "h8":
+            used = ("unseen-kinds",)
+            stored = _read(area, name, confirm.H8)
+            fresh = confirm.h8(stored.run, rows("unseen-kinds"), certified())
+        case "unusual":
+            used = ("unusual-wording",)
+            stored = _read(area, name, confirm.Unusual)
+            fresh = confirm.unusual(stored.run, rows("unusual-wording"), certified())
+        case "versions":
+            used = tuple(confirm.COMPARED)
+            stored = _read(area, name, confirm.Versions)
+            old_rows = {n: confirm.load_v1(area, n) for n in used}
+            first = _read(results.CONFIRMATORY, "calibration", confirm.Calibration).certificates
+            new_rows = {n: rows(n) for n in used}
+            fresh = confirm.versions(stored.run, old_rows, new_rows, first, certified())
         case "h1":
             used = ("test",)
             stored = _read(area, name, confirm.H1)
@@ -182,7 +202,7 @@ def _corpus(area: results.Area, root: Path) -> list[str]:
     found = results.read_rows(area.runs / f"{data.CORPUS}.jsonl.gz", corpus.CorpusRow)
     certified = _read(area, "calibration", confirm.Calibration).certificates
     fresh = corpus.h4(stored.run, found, certified)
-    opened = [] if area.rehearsal else access.openings(data.CORPUS, root)
+    opened = [] if area.rehearsal else access.openings(data.CORPUS, root, area.version)
     # the corpus holds no invoices of ours, so ``set_info`` cannot describe it
     info = results.SetInfo(
         name=f"dev, stand-in for {data.CORPUS}" if area.rehearsal else data.CORPUS,
@@ -264,7 +284,7 @@ def check(area: results.Area, root: Path = Path()) -> Checked:
         return confirm.load(area, name)
 
     checked = Checked()
-    for name in ANALYSES:
+    for name in confirm.ANALYSES_V2 if area.version == 2 else ANALYSES:
         if not (area.reports / f"{name}.json").exists():
             checked.not_run.append(name)
             continue
@@ -296,15 +316,21 @@ def check(area: results.Area, root: Path = Path()) -> Checked:
 
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="python -m bap.eval.gate")
-    parser.add_argument("--rehearsal", action="store_true", help="on the halves of dev")
+    parser.add_argument("--rehearsal", action="store_true", help="version 2 on the halves of dev")
     args = parser.parse_args(argv)
-    area = results.REHEARSAL if args.rehearsal else results.CONFIRMATORY
-    checked = check(area)
+    failed = False
+    if not args.rehearsal:
+        print("version 1, computed by its frozen source:", flush=True)
+        failed = v1.gate(Path()) != 0
+    print("version 2:")
+    checked = check(results.area_of(2, args.rehearsal))
     print(f"computed again from the rows and equal: {', '.join(checked.same) or 'none'}")
     print(f"not run: {', '.join(checked.not_run) or 'none'}")
     if checked.differences:
         shown = "\n".join(checked.differences[:30])
         parser.exit(1, f"{len(checked.differences)} differences:\n{shown}\n")
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

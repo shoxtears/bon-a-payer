@@ -14,6 +14,7 @@ from bap.eval import data, freeze
 from bap.eval.freeze import Refused
 
 LOG = Path("runs/test_access.log")
+LOGS = {1: LOG, 2: Path("runs/v2/test_access.log")}
 GATE = "BAP_OPEN_SET"
 
 
@@ -26,20 +27,20 @@ class Opening(Model):
     """Why the set was opened once more."""
 
 
-def openings(name: str, root: Path = Path()) -> list[Opening]:
-    path = root / LOG
+def openings(name: str, root: Path = Path(), version: int = 1) -> list[Opening]:
+    path = root / LOGS[version]
     if not path.exists():
         return []
     found = [Opening.model_validate_json(line) for line in path.read_text().splitlines()]
     return [opening for opening in found if opening.set == name]
 
 
-def any_opened(root: Path = Path()) -> bool:
-    return (root / LOG).exists()
+def any_opened(root: Path = Path(), version: int = 1) -> bool:
+    return (root / LOGS[version]).exists()
 
 
-def _unchanged(root: Path) -> freeze.Freeze:
-    frozen = freeze.load(root)
+def unchanged(root: Path, version: int) -> freeze.Freeze:
+    frozen = freeze.load(root, version)
     if found := freeze.differences(frozen, root):
         raise Refused("the working tree is not the frozen one:\n" + "\n".join(found[:20]))
     return frozen
@@ -65,11 +66,12 @@ def open_set(
     *,
     root: Path = Path(),
     check_data: Callable[[str], None] = matches_manifest,
+    version: int = 1,
 ) -> Opening:
     if name == "dev" or name not in (*data.SIZES, data.CORPUS):
         raise Refused(f"{name!r} is not a confirmatory set")
-    frozen = _unchanged(root)
-    if openings(name, root) and not again:
+    frozen = unchanged(root, version)
+    if openings(name, root, version) and not again:
         raise Refused(f"{name!r} was opened before: a second opening needs --again with the reason")
     try:
         check_data(name)
@@ -82,23 +84,27 @@ def open_set(
         set=name,
         again=again,
     )
-    (root / LOG).parent.mkdir(parents=True, exist_ok=True)
-    with (root / LOG).open("a") as log:
-        log.write(opening.model_dump_json() + "\n")
+    log_opening(opening, root, version)
     return opening
 
 
-def require_logged(name: str, *, root: Path = Path()) -> None:
+def log_opening(opening: Opening, root: Path, version: int) -> None:
+    (root / LOGS[version]).parent.mkdir(parents=True, exist_ok=True)
+    with (root / LOGS[version]).open("a") as log:
+        log.write(opening.model_dump_json() + "\n")
+
+
+def require_logged(name: str, *, root: Path = Path(), version: int = 1) -> None:
     """Let this process read an opened set, whatever the code is now. Only for
     ``confirm reissue``, which exists to check code that changed after the freeze.
     """
-    if not openings(name, root):
+    if not openings(name, root, version):
         raise Refused(f"the set {name!r} is closed: python -m bap.eval open {name}")
     os.environ[GATE] = name
 
 
-def require_open(name: str, *, root: Path = Path()) -> None:
+def require_open(name: str, *, root: Path = Path(), version: int = 1) -> None:
     """Let this process read an opened set, if the tree is still the frozen one."""
-    if openings(name, root):
-        _unchanged(root)
-    require_logged(name, root=root)
+    if openings(name, root, version):
+        unchanged(root, version)
+    require_logged(name, root=root, version=version)

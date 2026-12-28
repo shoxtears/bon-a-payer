@@ -1,4 +1,5 @@
-"""``docs/FREEZE.json``: what the protocol fixes before a confirmatory set is opened.
+"""``docs/FREEZE.json`` and ``docs/FREEZE.v2.json``: what the protocol fixes before a
+confirmatory set is opened.
 
 The file records the commit, the prompts, the model IDs, the settings and the hash of every
 file that decides a result. It matches the working tree while none of these has changed.
@@ -12,12 +13,14 @@ from pathlib import Path
 from pydantic import JsonValue
 
 from bap.contracts import Model
-from bap.eval import baselines
+from bap.eval import baselines, sealed
 from bap.extract.arms import HAIKU
 from bap.risk import drift, release
 from bap.risk.calibrate import STOPS
 
 FILE = Path("docs/FREEZE.json")
+"""Of version 1. It is not written again."""
+FILES = {1: FILE, 2: Path("docs/FREEZE.v2.json")}
 PATHS = (
     "src/bap",
     "services/gateway",
@@ -99,15 +102,17 @@ def current(root: Path = Path()) -> Freeze:
     )
 
 
-def load(root: Path = Path()) -> Freeze:
-    path = root / FILE
+def load(root: Path = Path(), version: int = 1) -> Freeze:
+    path = root / FILES[version]
     if not path.exists():
-        raise Refused(f"{FILE} is missing: run python -m bap.eval freeze first")
+        raise Refused(f"{FILES[version]} is missing: run python -m bap.eval freeze first")
     return Freeze.model_validate_json(path.read_bytes())
 
 
 def differences(frozen: Freeze, root: Path = Path()) -> list[str]:
-    """Why the working tree is not the one that was frozen. Empty when it is."""
+    """Why the working tree is not the one that was frozen. Empty when it is. The files of the
+    sealed archive and the manifests of its two sets may be added afterwards.
+    """
     now = current(root)
     found: list[str] = []
     for name in ("models", "prompts", "settings", "files"):
@@ -117,6 +122,7 @@ def differences(frozen: Freeze, root: Path = Path()) -> list[str]:
             f"{name}: {key} differs"
             for key in sorted(before.keys() | after.keys())
             if before.get(key) != after.get(key)
+            and not (name == "files" and sealed.accepts(root, key, now.files.get(key)))
         ]
     try:
         git(root, "merge-base", "--is-ancestor", frozen.git_commit, "HEAD")
@@ -125,8 +131,14 @@ def differences(frozen: Freeze, root: Path = Path()) -> list[str]:
     return found
 
 
-def freeze(root: Path = Path(), *, reason: str | None = None, opened: bool = False) -> Freeze:
-    """Write the freeze of a committed tree. After a set was opened it needs a reason."""
+def freeze(
+    root: Path = Path(), *, reason: str | None = None, opened: bool = False, version: int = 1
+) -> Freeze:
+    """Write the freeze of a committed tree. After a set was opened it needs a reason. Version 2
+    is frozen before the sealed archive is unpacked.
+    """
+    if version == 2 and sealed.unpacked(root):
+        raise Refused("the sealed archive was unpacked: a freeze would cover what it holds")
     if dirty := git(root, "status", "--porcelain", "--", *PATHS).splitlines():
         dirty = [line for line in dirty if not line[3:].startswith(NOT_FROZEN)]
     if dirty:
@@ -134,5 +146,5 @@ def freeze(root: Path = Path(), *, reason: str | None = None, opened: bool = Fal
     if opened and reason is None:
         raise Refused("a set was opened already: a new freeze needs --again with the reason")
     frozen = current(root).model_copy(update={"reason": reason})
-    (root / FILE).write_text(frozen.model_dump_json(indent=1) + "\n")
+    (root / FILES[version]).write_text(frozen.model_dump_json(indent=1) + "\n")
     return frozen
