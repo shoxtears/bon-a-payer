@@ -172,7 +172,7 @@ class Api:
             raise HTTPException(409, "this invoice is posted: there is nothing left to do")
         workflow_id = self.context.workflow_id(document)
         async with await psycopg.AsyncConnection.connect(self.dsn) as connection:
-            other = await cases.change(connection, document, workflow_id, user, body.held)
+            other = await cases.change(connection, workflow_id, user, body.held)
         if other is not None:
             raise HTTPException(409, f"{other} has this case")
         return Response(status_code=204)

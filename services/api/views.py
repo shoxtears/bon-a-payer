@@ -31,7 +31,7 @@ from services.api import models
 # cancelled starts over, and the questions of the run before are not open.
 _SUMMARIES = """
 SELECT i.seq, i.document, i.file_name, i.supplier, i.number, i.total, i.currency,
-       i.received_on, i.received_at, p.reference, p.state AS posting_state, i.holder, a.approved_by,
+       i.received_on, i.received_at, p.reference, p.state AS posting_state, h.holder, a.approved_by,
        coalesce(f.at, q.at, i.received_at) AS since,
        CASE
            WHEN f.data IS NOT NULL THEN CASE f.data->>'state' WHEN 'posted' THEN 'posted'
@@ -69,6 +69,10 @@ LEFT JOIN LATERAL (
 LEFT JOIN LATERAL (
     SELECT reference, state, detail FROM postings WHERE workflow_id = %(prefix)s || i.document
     ORDER BY updated_at DESC LIMIT 1) p ON true
+LEFT JOIN LATERAL (
+    SELECT CASE action WHEN 'taken' THEN actor END AS holder FROM events
+    WHERE workflow_id = %(prefix)s || i.document AND id > s.since
+    AND action IN ('taken', 'given back') ORDER BY id DESC LIMIT 1) h ON true
 LEFT JOIN LATERAL (
     SELECT actor AS approved_by FROM events
     WHERE workflow_id = %(prefix)s || i.document AND id > s.since

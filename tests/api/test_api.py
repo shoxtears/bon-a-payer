@@ -248,9 +248,9 @@ async def test_of_two_who_take_a_case_at_once_one_gets_it(system: System) -> Non
         await AsyncConnection.connect(dsn) as anna,
         await AsyncConnection.connect(dsn) as claire,
     ):
-        # Anna's change is made and not committed: Claire's statement has to wait for the row.
-        assert await cases.change(anna, "9" * 64, "9" * 64, "Anna", held=True) is None
-        second = asyncio.create_task(cases.change(claire, "9" * 64, "9" * 64, "Claire", held=True))
+        # Anna's change is made and not committed: Claire's statement has to wait for its step.
+        assert await cases.change(anna, "9" * 64, "Anna", held=True) is None
+        second = asyncio.create_task(cases.change(claire, "9" * 64, "Claire", held=True))
         await asyncio.sleep(0.3)
         assert not second.done()
         await anna.commit()

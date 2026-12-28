@@ -3,40 +3,49 @@
 from psycopg import AsyncConnection
 from psycopg.rows import TupleRow
 
-# One statement, so that of two who take a case at the same moment one finds it taken: the second
-# waits for the row and then looks at it again. The audit trail is written with the change.
+# Who has a case is what the audit trail says since the invoice was last received. One statement
+# adds to it, and its step names the entry it follows: of two who take a case at the same moment
+# both follow the same one, and the second finds the step taken.
 CHANGE = """
-WITH changed AS (
-    UPDATE invoices SET holder = %(after)s
-    WHERE document = %(document)s AND holder IS NOT DISTINCT FROM %(before)s
-    RETURNING document)
+WITH s AS (
+    SELECT coalesce(max(id), 0) AS since FROM events
+    WHERE workflow_id = %(workflow_id)s AND action = 'received'),
+h AS (
+    SELECT e.id, e.action, e.actor FROM events e, s
+    WHERE e.workflow_id = %(workflow_id)s AND e.id > s.since
+    AND e.action IN ('taken', 'given back') ORDER BY e.id DESC LIMIT 1)
 INSERT INTO events (workflow_id, step, actor, action, data)
-SELECT %(workflow_id)s, NULL, %(user)s, %(action)s, '{}' FROM changed
+SELECT %(workflow_id)s, 'case:' || s.since || ':' || coalesce(h.id, 0), %(user)s, %(action)s, '{}'
+FROM s LEFT JOIN h ON true
+WHERE CASE WHEN %(held)s THEN h.action IS DISTINCT FROM 'taken'
+    ELSE h.action = 'taken' AND h.actor = %(user)s END
+ON CONFLICT (workflow_id, step) DO NOTHING
+"""
+HOLDER = """
+SELECT CASE action WHEN 'taken' THEN actor END FROM events
+WHERE workflow_id = %(workflow_id)s AND action IN ('taken', 'given back') AND id > (
+    SELECT coalesce(max(id), 0) FROM events
+    WHERE workflow_id = %(workflow_id)s AND action = 'received')
+ORDER BY id DESC LIMIT 1
 """
 
 
 async def change(
-    connection: AsyncConnection[TupleRow], document: str, workflow_id: str, user: str, held: bool
+    connection: AsyncConnection[TupleRow], workflow_id: str, user: str, held: bool
 ) -> str | None:
     """Take (``held``) or give back. The name of another who has the case, if that is why
     nothing changed; None when the case is now as asked.
     """
-    cursor = await connection.execute(
-        CHANGE,
-        {
-            "document": document,
-            "workflow_id": workflow_id,
-            "user": user,
-            "before": None if held else user,
-            "after": user if held else None,
-            "action": "taken" if held else "given back",
-        },
-    )
+    values = {
+        "workflow_id": workflow_id,
+        "user": user,
+        "held": held,
+        "action": "taken" if held else "given back",
+    }
+    cursor = await connection.execute(CHANGE, values)
     if cursor.rowcount == 1:
         return None
-    cursor = await connection.execute(
-        "SELECT holder FROM invoices WHERE document = %s", (document,)
-    )
+    cursor = await connection.execute(HOLDER, values)
     row = await cursor.fetchone()
     holder = None if row is None else row[0]
     return None if holder == user else holder
