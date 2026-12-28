@@ -27,6 +27,7 @@ from bap.eval import data
 from bap.extract.router import Router
 from bap.read.container import open_file
 from bap.workflow.documents import Documents
+from services.api import context as api_context
 from services.api import intake, models, views
 from services.api.app import create_app
 from services.api.context import Context
@@ -41,6 +42,14 @@ from bap.workflow import worker
 
 ROOT = Path(__file__).parents[2]
 FIXTURES = ROOT / files.FIXTURES
+
+
+@pytest.fixture(autouse=True)
+def own_workflow_ids(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests send the demo's files to the Temporal that a running demo uses. With the
+    demo's ids they would end its workflows.
+    """
+    monkeypatch.setattr(api_context, "DEMO_PREFIX", f"test-demo-{time.time_ns()}-")
 
 
 async def test_demo_routes_absent_without_flag(tmp_path: Path) -> None:
