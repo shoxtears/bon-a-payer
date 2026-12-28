@@ -3,6 +3,7 @@ imports is the one of version 1. It takes the invoices as files and judges them 
 answers only.
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -12,6 +13,8 @@ from bap.eval import data, readings, results
 
 def main() -> None:
     name, handed, out, tag = sys.argv[1:]
+    # the frozen source has a fixed number
+    readings.WORKERS = int(os.environ.get("BAP_WORKERS", str(readings.WORKERS)))
     items: list[data.Item] = []
     for position, line in enumerate((Path(handed) / "items.jsonl").read_text().splitlines()):
         content = (Path(handed) / str(position)).read_bytes()

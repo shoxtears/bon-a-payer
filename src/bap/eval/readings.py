@@ -7,6 +7,7 @@ set, and on the stand-in for test also asks baselines (b) and (c).
 """
 
 import argparse
+import os
 import time
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
@@ -34,7 +35,8 @@ from bap.read.container import open_file
 from bap.read.xml import UnreadableInvoice
 from bap.verify import verify
 
-WORKERS = 4
+WORKERS = int(os.environ.get("BAP_WORKERS", "4"))
+"""Processes that read pages beside this one. Fewer on a machine that is short of memory."""
 HALVES = {"calibration": 0, "test": 1}
 """Rehearsal: dev seeds by parity stand in for the two sets. Other sets use the test half."""
 CAP_USD = Decimal(40)

@@ -33,9 +33,10 @@ def main(argv: Sequence[str] | None = None) -> None:
     open_command = commands.add_parser("open", help="open a confirmatory set and log it")
     open_command.add_argument("set")
     open_command.add_argument("--again", help="why the set is opened once more")
-    commands.add_parser("unseal", help="unpack the sealed archive")
+    unsealing = commands.add_parser("unseal", help="unpack the sealed archive")
     check = commands.add_parser("check-sets", help="draw the earlier sets again and compare")
-    check.add_argument("--workers", type=int, default=4)
+    for command in (unsealing, check):
+        command.add_argument("--workers", type=int, default=4)
     args = parser.parse_args(argv)
     try:
         match args.command:
@@ -50,7 +51,8 @@ def main(argv: Sequence[str] | None = None) -> None:
                 changed = unseal()
                 print(f"unpacked; existing files that changed (git diff): {', '.join(changed)}")
                 # a new process, which imports the generator as it is now
-                again = [sys.executable, "-m", "bap.eval", "check-sets"]
+                workers = ["--workers", str(args.workers)]
+                again = [sys.executable, "-m", "bap.eval", "check-sets", *workers]
                 sys.exit(subprocess.run(again, check=False).returncode)  # noqa: S603
             case _:
                 found = data.redraw(workers=args.workers)
