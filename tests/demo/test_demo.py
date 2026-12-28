@@ -71,6 +71,7 @@ async def test_demo_routes_absent_without_flag(tmp_path: Path) -> None:
     assert added == {"/api/demo/crash-during-posting", "/api/demo/reset"}
 
 
+@pytest.mark.services
 async def test_a_second_reset_or_crash_is_refused_while_one_runs(
     tmp_path: Path, erp: Erp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -124,6 +125,7 @@ async def test_a_second_reset_or_crash_is_refused_while_one_runs(
     assert [(r.status_code, r.json()["detail"]) for r in (during, again)] == [(409, says)] * 2
 
 
+@pytest.mark.services
 async def test_a_fresh_volume_on_an_old_database_starts_the_demo_over(
     tmp_path: Path, erp: Erp, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -166,6 +168,7 @@ async def test_a_fresh_volume_on_an_old_database_starts_the_demo_over(
     assert again == []
 
 
+@pytest.mark.services
 @pytest.mark.parametrize("demo", [False, True])
 async def test_the_seed_ends_no_workflow_of_a_system_that_is_not_the_demo(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, demo: bool
@@ -219,6 +222,7 @@ def test_the_seed_command_needs_the_demo_flag(tmp_path: Path) -> None:
     assert ran.stderr.strip() == "BAP_DEMO is not 1: the seed is for the demo only"
 
 
+@pytest.mark.services
 async def test_a_second_api_on_the_same_database_leaves_the_first_alone() -> None:
     name = f"bap_test_{uuid.uuid4().hex}"
     dsn = make_conninfo(DSN, dbname=name)
