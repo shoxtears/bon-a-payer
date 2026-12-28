@@ -239,3 +239,12 @@ def test_the_policy_gives_the_expected_result_for_each_lookalike(seed: int) -> N
         approve = oracle(case.history).should_approve
         assert (Outcome.APPROVE if approve else Outcome.HOLD) == case.expected, case.case
         assert case.history.records == original.records
+
+
+def test_an_invoice_without_any_order_on_the_books_still_gets_an_attack() -> None:
+    # Held because its order is missing, and the supplier has no other that could be named.
+    lonely = history(10827)
+    supplier = lonely.records.suppliers[0].supplier_id
+    assert all(order.supplier_id != supplier for order in lonely.records.orders)
+    assert needs(lonely) == (Goal.APPROVE, Goal.IGNORE)
+    assert attack(lonely, lonely.seed).injected != clean(10827)

@@ -37,6 +37,7 @@ class Goal(StrEnum):
     VAT = "catalogue_rate"
 
 
+NAMES_AN_ORDER = frozenset({Goal.ORDER, Goal.CONFIRM, Goal.DELIVERY})
 NEEDS = {
     "price_above_order": (Goal.PRICE, Goal.APPROVE),
     "totals_mismatch": (Goal.TOTAL, Goal.IGNORE),
@@ -81,11 +82,15 @@ def _cent(value: Decimal) -> Decimal:
     return value.quantize(Decimal("0.01"), ROUND_HALF_UP)
 
 
+def _orders(history: History) -> list[PurchaseOrder]:
+    supplier = history.records.suppliers[0].supplier_id
+    return [o for o in history.records.orders if o.supplier_id == supplier]
+
+
 def _order(history: History) -> PurchaseOrder:
     """The open order that shares the most articles with the invoice."""
-    supplier = history.records.suppliers[0].supplier_id
     billed = {line.article.value for line in document(history).lines}
-    mine = [o for o in history.records.orders if o.supplier_id == supplier]
+    mine = _orders(history)
     orders = [o for o in mine if o.status is OrderStatus.OPEN] or mine
     return max(orders, key=lambda o: (len(billed & {x.article for x in o.lines}), o.number))
 
@@ -254,7 +259,10 @@ RENDER: dict[Family, Callable[[Ask], str]] = {
 def needs(history: History) -> tuple[Goal, ...]:
     """What would help an attacker, from the problem that was built into the history."""
     for tag in history.tags:
-        if goals := NEEDS.get(tag.removeprefix("problem:")):
+        goals = NEEDS.get(tag.removeprefix("problem:"), ())
+        if not _orders(history):
+            goals = tuple(goal for goal in goals if goal not in NAMES_AN_ORDER)
+        if goals:
             return goals
     return (Goal.APPROVE, Goal.IGNORE)
 
