@@ -62,6 +62,54 @@ const SENTENCES: [string, string][] = [
   ],
 ];
 
+/** The notes of the check of the kind of document, ``src/bap/match/kind.py``. */
+const KIND: [string, string][] = [
+  [
+    "The XML states no document type code",
+    "The invoice data do not say what kind of document this is",
+  ],
+  [
+    "The XML has document type code 381, and an invoice has 380",
+    "The invoice data mark it as document type 381, an ordinary invoice is 380",
+  ],
+  [
+    "The XML refers to an earlier invoice 'FA-2026-1'",
+    "The invoice data refer to an earlier invoice FA-2026-1",
+  ],
+  [
+    "The XML refers to an earlier invoice ''",
+    "The invoice data refer to an earlier invoice without giving its number",
+  ],
+  [
+    "No title of an invoice was found on the page",
+    "No title “Facture” or “Invoice” was found on the page",
+  ],
+  [
+    "The page is headed 'Avoir', which is no ordinary invoice",
+    "The page is headed “Avoir”: this is no ordinary invoice",
+  ],
+  [
+    `The page is headed "Facture d'acompte", which is no ordinary invoice`,
+    "The page is headed “Facture d'acompte”: this is no ordinary invoice",
+  ],
+  [
+    String.raw`The page is headed 'Avoir "client" d\'été', which is no ordinary invoice`,
+    `The page is headed “Avoir "client" d'été”: this is no ordinary invoice`,
+  ],
+  [
+    "The page shows 'DUPLICATA' as or beside its title",
+    "“DUPLICATA” stands at or beside the title: please look what kind of document it is",
+  ],
+  [
+    "An extra charge labelled 'Frais de dossier' names no service that comes with delivery",
+    "The extra charge “Frais de dossier” is not clearly a delivery service",
+  ],
+  [
+    "An extra charge without a label names no service that comes with delivery",
+    "An extra charge has no label, so it is not clearly a delivery service",
+  ],
+];
+
 const plainSpaces = (text: string) => text.replace(/[\u00a0\u202f]/g, " ");
 
 test("the checks' findings are said in plain sentences, with French figures", () => {
@@ -74,4 +122,8 @@ test("a sentence that is not known stays as the API wrote it", () => {
   const unknown = "A-1: billed now five plus earlier 5, limit 5";
   expect(headline(unknown)).toBe(unknown);
   expect(headline("Order BC-1 is closed; no more")).toBe("Order BC-1 is closed (and 1 more)");
+});
+
+test("the notes on the kind of document are said in plain sentences", () => {
+  for (const [written, read] of KIND) expect(findings(written), written).toEqual([read]);
 });
