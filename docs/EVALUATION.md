@@ -292,7 +292,7 @@ Wrong approvals if problems were this common. This is hypothetical: it assumes t
 | 30% problems | 0.0%, at most 2.7% | 0.0%, at most 2.7% | 0.0%, at most 2.7% |
 | 50% problems | 0.0%, at most 6.0% | 0.0%, at most 6.0% | 0.0%, at most 6.0% |
 
-![No invoice with a problem was approved, in any of 12 kinds](media/missed.svg)
+![No invoice with a problem was approved, in any of the 12 known kinds](media/missed.svg)
 
 ## Shift sets (version 1)
 

@@ -290,7 +290,7 @@ def miss_rates(problems: confirm.Problems, *, rehearsal: bool = False) -> Figure
     if stop.threshold is None:
         title = "No threshold at the 1% stop, so no invoice with a problem can be approved"
     elif total == 0:
-        title = f"No invoice with a problem was approved, in any of {len(kinds)} kinds"
+        title = f"No invoice with a problem was approved, in any of the {len(kinds)} known kinds"
     else:
         name, worst = kinds[0]
         title = (
