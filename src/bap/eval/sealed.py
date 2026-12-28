@@ -115,7 +115,13 @@ def unpack(root: Path, base: str = BASE) -> list[str]:
         if current != _original(root, base, name):
             raise NotTheArchive(f"{name} is not as in {base}: the archive would undo a change")
         changed.append(name)
-    for name, content in files.items():
+    # The mark first and each file whole: if this stops halfway, what was written is accepted
+    # as part of the archive, and unsealing again finishes it.
+    staging = root / "var/unseal.part"
+    staging.parent.mkdir(parents=True, exist_ok=True)
+    mark = MARK.as_posix()
+    for name in sorted(files, key=lambda name: name != mark):
         (root / name).parent.mkdir(parents=True, exist_ok=True)
-        (root / name).write_bytes(content)
+        staging.write_bytes(files[name])
+        staging.replace(root / name)
     return sorted(changed)
