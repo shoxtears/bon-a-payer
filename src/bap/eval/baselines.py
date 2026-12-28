@@ -43,6 +43,7 @@ from bap.contracts import (
 from bap.eval import arms, binding, data
 from bap.eval.judge import Scored, broken_rules, differing_values, score
 from bap.extract.arms import HAIKU, Answer, request_hash
+from bap.extract.title import headings
 from bap.match.case import codes_for, read_line
 from bap.pipeline import Judgement, assess, books_of, no_search, read_invoice, source_of
 from bap.read.container import open_file
@@ -295,6 +296,10 @@ def dev_rows() -> list[Row]:
             assert page is not None, f"no recorded reading for seed {history.seed}"
             scan = history.file_format is FileFormat.SCAN
             assert open_file(item.content).has_text_layer is not scan  # the arm that was recorded
+            # The readings are older than the check of the kind of document, which needs no model.
+            names = (page.supplier.name.value or "", page.buyer.name.value or "")
+            found = headings(arms.cached_words(item.content), names)
+            page = page.model_copy(update={"document_type": found})
         rows.append(judge_one(position, item, page))
     return rows
 
