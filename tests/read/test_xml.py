@@ -241,3 +241,30 @@ def test_a_reason_code_is_the_label_of_a_charge_without_text() -> None:
     (charge,) = (a for a in read_xml(xml).adjustments if a.kind is AdjustmentKind.CHARGE)
     assert charge.label.value == "FC"
     assert (charge.label.evidence[0].xpath or "").endswith("ram:ReasonCode")
+
+
+def test_a_reason_code_is_kept_beside_the_text_of_a_charge() -> None:
+    both = b"<ram:Reason>Port</ram:Reason><ram:ReasonCode>FI</ram:ReasonCode>"
+    doc = read_xml(CII.replace(b"<ram:Reason>Port</ram:Reason>", both))
+    (charge,) = (a for a in doc.adjustments if a.kind is AdjustmentKind.CHARGE)
+    assert charge.label.value == "Port"
+    assert [e.text for e in charge.label.evidence] == ["Port", "FI"]
+
+
+def test_a_reference_to_an_earlier_invoice_is_read() -> None:
+    assert read_xml(CII).preceding_invoice == Field[str]()
+    assert read_xml(UBL).preceding_invoice == Field[str]()
+    reference = (
+        b"<ram:InvoiceReferencedDocument><ram:IssuerAssignedID>F-17</ram:IssuerAssignedID>"
+        b"</ram:InvoiceReferencedDocument></ram:ApplicableHeaderTradeSettlement>"
+    )
+    cii = CII.replace(b"</ram:ApplicableHeaderTradeSettlement>", reference)
+    assert read_xml(cii).preceding_invoice.value == "F-17"
+    billing = (
+        b"<cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>F-17</cbc:ID>"
+        b"</cac:InvoiceDocumentReference></cac:BillingReference><cac:AccountingSupplierParty>"
+    )
+    ubl = UBL.replace(b"<cac:AccountingSupplierParty>", billing, 1)
+    assert read_xml(ubl).preceding_invoice.value == "F-17"
+    unnamed = ubl.replace(b"<cbc:ID>F-17</cbc:ID>", b"")
+    assert read_xml(unnamed).preceding_invoice != Field[str]()
