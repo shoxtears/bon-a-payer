@@ -54,9 +54,10 @@ LABEL = "baseline-llm"
 CALIBRATION_SIZE = 3000
 # Thinking counts against it, and a cut answer counts as a hold.
 MAX_TOKENS = 8000
-ROOT = Path(__file__).parents[3]
 PROMPT = Path(__file__).parent / "prompts" / "baseline.txt"
-POLICY = ROOT / "docs" / "POLICY.md"
+# Parts 1 and 2 of docs/POLICY.md as version 1 sent them. (b) and (c) belong to version 1, and
+# another text would give every stored answer another key.
+POLICY = Path(__file__).parent / "prompts" / "policy-v1.md"
 ROWS = Path("runs/dev-pipeline.jsonl.gz")
 PENDING = arms.ANSWERS / "pending-baseline.json"
 _JSON: TypeAdapter[JsonValue] = TypeAdapter(JsonValue)
@@ -118,8 +119,7 @@ def case_json(
 
 def system_prompt() -> str:
     """The instruction and parts 1 and 2 of the policy, without its log of corrections."""
-    policy = POLICY.read_text().split("\n## Part 3", 1)[0]
-    return PROMPT.read_text() + policy
+    return PROMPT.read_text() + POLICY.read_text()
 
 
 def request(case: str) -> MessageCreateParamsNonStreaming:

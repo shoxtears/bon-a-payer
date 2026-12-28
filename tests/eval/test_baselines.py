@@ -1,5 +1,6 @@
 """The loss, the simpler rules and the comparison with them."""
 
+import hashlib
 from dataclasses import replace
 from decimal import Decimal
 from itertools import islice
@@ -19,7 +20,7 @@ from bap.contracts import (
     PostingRequest,
     RegisteredLine,
 )
-from bap.eval import data
+from bap.eval import baselines, data
 from bap.eval.baselines import (
     Answered,
     Baseline,
@@ -34,9 +35,9 @@ from bap.eval.baselines import (
     with_vetoes,
 )
 from bap.eval.judge import score
-from bap.extract.arms import Answer
+from bap.extract.arms import Answer, request_hash
 from bap.foundry import CLEAN, generate
-from bap.pipeline import Judgement, assess, books_of
+from bap.pipeline import Judgement, assess, books_of, source_of
 from bap.workflow.models import Values
 from tests.test_policy_agreement import as_read
 
@@ -316,3 +317,24 @@ def test_no_gold_value_reaches_a_prompt() -> None:
             assert tag not in text, history.history_id
         assert "billed_orders" not in text
         assert history.history_id not in text
+
+
+# --- the policy that (b) and (c) read ------------------------------------------------------------
+
+
+def test_the_policy_of_the_baselines_is_the_one_that_version_1_sent() -> None:
+    sent = hashlib.sha256(baselines.POLICY.read_bytes()).hexdigest()
+
+    assert sent.startswith("a6dc5baad014")
+    assert baselines.system_prompt().endswith(baselines.POLICY.read_text())
+
+
+def test_a_request_of_dev_has_the_key_that_version_1_sent() -> None:
+    """So a stored answer of version 1 is found again, and nothing is asked twice."""
+    item = next(islice(data.dataset("dev"), 12, None))  # XML only: no page reading
+    row = baselines.judge_one(12, item, None)
+    books = books_of(row.history.records, source_of(row.reading))
+    case = case_json(row.reading, books, row.history.received_on, row.searched.link)
+
+    # the key that the source of version 1 (commit f370512) builds for this invoice
+    assert request_hash(baselines.request(case)).startswith("aff783fc38d5")
