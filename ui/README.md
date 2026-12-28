@@ -3,6 +3,9 @@
 Five screens for an accountant who works through a queue: queue, invoice, reconciliation,
 control, exceptions.
 
+In the demo there is a sixth, Lost answer: one recorded run of the same lost ERP answer under three
+programs, with counts from `reports/fault_matrix.json` (`make walkthrough`).
+
 ## Design direction
 
 1. A working paper and a highlighter: the invoice is on the left, what was checked is marked on it.
