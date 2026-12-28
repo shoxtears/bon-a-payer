@@ -1,0 +1,1972 @@
+{
+ "run": {
+  "written": "2026-12-28T00:10:32.435718Z",
+  "git_commit": "e986dfd597b267d9d19d55838388a6545e055fe7",
+  "dirty": false,
+  "frozen_commit": "9320c649f844d233d106a590c76c22914cecea55",
+  "models": {
+   "extraction": "claude-haiku-5-5",
+   "order_agent": "claude-haiku-5-5",
+   "baselines": "claude-haiku-5-5"
+  },
+  "prompt_sha256": {
+   "src/bap/eval/prompts/baseline.txt": "705005e12f285f1164d095ca8175ff36f8bf3e6e194a28056a385d00e2c58f5c",
+   "src/bap/extract/prompts/docling+llm.txt": "a1c43fccb667d23956c4505b5652f27b153417664df58bd54c8ef7b0b3cbb7ea",
+   "src/bap/extract/prompts/llm-text.txt": "7789d3fe82ef1e2f9d5ab96236260c3ba514a5012f689d202ade43c5f98183a8",
+   "src/bap/extract/prompts/llm-vision.txt": "26da5f0e13142d39d2b7b0a5c7d4badfbd37fd3cd1a9117c12858ede69be49c3",
+   "orders/agent.py:SYSTEM_PROMPT": "3316a77269e3aaa8d59bc2cc0122ff69554df14d199e6c5bb65de7f5896982a7"
+  },
+  "seed": 20261227,
+  "cost_usd": "0.035671750",
+  "latency_s": null,
+  "sets": [
+   {
+    "name": "corpus",
+    "sha256": "eb6d1733389e55e496a01d5a00f1d4d6f26a8c71aaf79126956eff603ef50ec6",
+    "history_sha256": "",
+    "invoices": 126,
+    "openings": 1,
+    "again": [],
+    "statuses": {
+     "ok": 123,
+     "not scored": 3
+    }
+   }
+  ],
+  "rehearsal": false
+ },
+ "files": {
+  "pdf": 126,
+  "not_scored": {
+   "not a CII or UBL invoice: the root element is '{urn:un:unece:uncefact:data:standard:CBFBUY:5}Invoice'": 2,
+   "no embedded XML": 1
+  },
+  "scored": 123,
+  "without_line_to_order": 14,
+  "matched": 109
+ },
+ "clusters": {
+  "1-teilrechnung": [
+   "XML-Rechnung/FX/EN16931_1_Teilrechnung.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_1_Teilrechnung.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_1_Teilrechnung.pdf"
+  ],
+  "2-teilrechnung": [
+   "XML-Rechnung/FX/EN16931_2_Teilrechnung.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_2_Teilrechnung.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_2_Teilrechnung.pdf"
+  ],
+  "abweichenderzahlungsempf + buchungshilfe + einfach + einfach-duedate + einfach-negativepaymentdue + gutschrift + rechnung + sepa-prenotification + zugferd-2p0-minimum": [
+   "XML-Rechnung/FX/EN16931_AbweichenderZahlungsempf.pdf",
+   "XML-Rechnung/FX/EN16931_Einfach.pdf",
+   "XML-Rechnung/FX/EN16931_Einfach_DueDate.pdf",
+   "XML-Rechnung/FX/EN16931_Einfach_negativePaymentDue.pdf",
+   "XML-Rechnung/FX/EN16931_Gutschrift.pdf",
+   "XML-Rechnung/FX/EN16931_SEPA_Prenotification.pdf",
+   "XML-Rechnung/FX/XRECHNUNG_Einfach.pdf",
+   "ZUGFeRDv1/correct/Intarsys/ZUGFeRD_1p0_BASIC_Einfach.pdf",
+   "ZUGFeRDv1/correct/Intarsys/ZUGFeRD_1p0_COMFORT_Einfach.pdf",
+   "ZUGFeRDv1/correct/Intarsys/ZUGFeRD_1p0_COMFORT_SEPA_Prenotification.pdf",
+   "ZUGFeRDv2/correct/intarsys/BASIC/zugferd_2p0_BASIC_Einfach.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_AbweichenderZahlungsempf.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_Einfach.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_Gutschrift.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_SEPA_Prenotification.pdf",
+   "ZUGFeRDv2/correct/intarsys/MINIMUM/zugferd_2p0_MINIMUM.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/BASIC WL/zugferd_2p1_BASIC-WL_Buchungshilfe.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/BASIC WL/zugferd_2p1_BASIC-WL_Einfach.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/BASIC/zugferd_2p1_BASIC_Einfach.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_AbweichenderZahlungsempf.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Einfach.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Einfach_DueDate.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Einfach_negativePaymentDue.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Gutschrift.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_SEPA_Prenotification.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/MINIMUM/zugferd_2p1_MINIMUM_Buchungshilfe.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/MINIMUM/zugferd_2p1_MINIMUM_Rechnung.pdf"
+  ],
+  "acme-invoice-42": [
+   "ZUGFeRDv1/correct/Konik/acme_invoice-42_ZUGFeRD.pdf"
+  ],
+  "additional-data-sample-1 + warenrechnung": [
+   "ZUGFeRDv1/correct/4s4u/additional-data-sample-1.pdf",
+   "ZUGFeRDv1/correct/Intarsys/ZUGFeRD_1p0_EXTENDED_Warenrechnung.pdf",
+   "ZUGFeRDv2/correct/intarsys/EXTENDED/zugferd_2p0_EXTENDED_Warenrechnung.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EXTENDED/zugferd_2p1_EXTENDED_Warenrechnung.pdf"
+  ],
+  "avoir-fr-type381": [
+   "ZUGFeRDv2/correct/FNFE-factur-x-examples/Avoir_FR_type381_BASIC.pdf"
+  ],
+  "beispielre-20140703-502": [
+   "ZUGFeRDv1/correct/Mustangproject/MustangGnuaccountingBeispielRE-20140703_502.pdf"
+  ],
+  "beispielre-20150613-503": [
+   "ZUGFeRDv1/correct/Mustangproject/MustangGnuaccountingBeispielRE-20150613_503.pdf"
+  ],
+  "beispielre-20151008-504": [
+   "ZUGFeRDv1/correct/Mustangproject/MustangGnuaccountingBeispielRE-20151008_504.pdf",
+   "ZUGFeRDv1/correct/Mustangproject/MustangGnuaccountingBeispielRE-20151008_504new.pdf"
+  ],
+  "beispielre-20170509-505": [
+   "ZUGFeRDv1/correct/Mustangproject/MustangGnuaccountingBeispielRE-20170509_505.pdf"
+  ],
+  "beispielre-20190610-507": [
+   "ZUGFeRDv2/correct/Mustangproject/MustangGnuaccountingBeispielRE-20190610_507.pdf"
+  ],
+  "beispielre-20201121-508": [
+   "ZUGFeRDv2/correct/Mustangproject/MustangGnuaccountingBeispielRE-20201121_508.pdf",
+   "ZUGFeRDv2/correct/Mustangproject/MustangGnuaccountingBeispielRE-20201121_508_withBOM.pdf"
+  ],
+  "betriebskostenabrechnung": [
+   "XML-Rechnung/FX/EN16931_Betriebskostenabrechnung.pdf",
+   "XML-Rechnung/FX/XRECHNUNG_Betriebskostenabrechnung.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_Betriebskostenabrechnung.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Betriebskostenabrechnung.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Betriebskostenabrechnung_XRechnung_embedded.pdf"
+  ],
+  "elektron": [
+   "XML-Rechnung/FX/EN16931_Elektron.pdf",
+   "XML-Rechnung/FX/XRECHNUNG_Elektron.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_Elektron.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Elektron.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Elektron_XRechnung.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Elektron_embedded.pdf"
+  ],
+  "elektronischeadresse + miete + rechnungsuebertragung": [
+   "XML-Rechnung/FX/EN16931_ElektronischeAdresse.pdf",
+   "XML-Rechnung/FX/EN16931_Miete.pdf",
+   "XML-Rechnung/FX/EN16931_RechnungsUebertragung.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_ElektronischeAdresse.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_Miete.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_RechnungsUebertragung.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_ElektronischeAdresse.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Miete.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_RechnungsUebertragung.pdf"
+  ],
+  "facture-dom": [
+   "ZUGFeRDv2/correct/FNFE-factur-x-examples/Facture_DOM_BASICWL.pdf",
+   "ZUGFeRDv2/correct/FNFE-factur-x-examples/Facture_DOM_MINIMUM.pdf"
+  ],
+  "facture-fr + sample-inofficial-20190125": [
+   "ZUGFeRDv2/correct/FNFE-factur-x-examples/Facture_FR_BASICWL.pdf",
+   "ZUGFeRDv2/correct/FNFE-factur-x-examples/Facture_FR_MINIMUM.pdf",
+   "ZUGFeRDv2/correct/PHP_@gpFacturX/sample_inofficial_20190125_atgp_factur-x_v_1_0.pdf"
+  ],
+  "facture-ue": [
+   "ZUGFeRDv2/correct/FNFE-factur-x-examples/Facture_UE_BASICWL.pdf",
+   "ZUGFeRDv2/correct/FNFE-factur-x-examples/Facture_UE_MINIMUM.pdf"
+  ],
+  "fremdwaehrung": [
+   "ZUGFeRDv2/correct/intarsys/EXTENDED/zugferd_2p0_EXTENDED_Fremdwaehrung.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EXTENDED/zugferd_2p1_EXTENDED_Fremdwaehrung.pdf"
+  ],
+  "haftpflichtversicherung-versicherungssteuer": [
+   "XML-Rechnung/FX/EN16931_Haftpflichtversicherung_Versicherungssteuer.pdf",
+   "ZUGFeRDv1/correct/Intarsys/ZUGFeRD_1p0_COMFORT_Haftpflichtversicherung_Versicherungssteuer.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_Haftpflichtversicherung_Versicherungssteuer.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Haftpflichtversicherung_Versicherungssteuer.pdf"
+  ],
+  "innergemeinschaftliche-lieferungen + innergemeinschlieferungmehrerebestellungen": [
+   "XML-Rechnung/FX/EN16931_Innergemeinschaftliche_Lieferungen.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_Innergemeinschaftliche_Lieferungen.pdf",
+   "ZUGFeRDv2/correct/intarsys/EXTENDED/zugferd_2p0_EXTENDED_InnergemeinschLieferungMehrereBestellungen.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Innergemeinschaftliche_Lieferungen.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EXTENDED/zugferd_2p1_EXTENDED_InnergemeinschLieferungMehrereBestellungen.pdf"
+  ],
+  "kostenrechnung": [
+   "ZUGFeRDv1/correct/Intarsys/ZUGFeRD_1p0_EXTENDED_Kostenrechnung.pdf",
+   "ZUGFeRDv2/correct/intarsys/EXTENDED/zugferd_2p0_EXTENDED_Kostenrechnung.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EXTENDED/zugferd_2p1_EXTENDED_Kostenrechnung.pdf"
+  ],
+  "kraftfahrversicherung-bruttopreise": [
+   "XML-Rechnung/FX/EN16931_Kraftfahrversicherung_Bruttopreise.pdf",
+   "ZUGFeRDv1/correct/Intarsys/ZUGFeRD_1p0_COMFORT_Kraftfahrversicherung_Bruttopreise.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_Kraftfahrversicherung_Bruttopreise.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Kraftfahrversicherung_Bruttopreise.pdf"
+  ],
+  "oepnv": [
+   "XML-Rechnung/FX/EN16931_OEPNV.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_OEPNV.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_OEPNV.pdf"
+  ],
+  "physiotherapeut": [
+   "XML-Rechnung/FX/EN16931_Physiotherapeut.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_Physiotherapeut.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Physiotherapeut.pdf"
+  ],
+  "rabatte": [
+   "XML-Rechnung/FX/EN16931_Rabatte.pdf",
+   "ZUGFeRDv1/correct/Intarsys/ZUGFeRD_1p0_COMFORT_Rabatte.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_Rabatte.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Rabatte.pdf"
+  ],
+  "rechnungskorrektur": [
+   "XML-Rechnung/FX/EN16931_Rechnungskorrektur.pdf",
+   "ZUGFeRDv1/correct/Intarsys/ZUGFeRD_1p0_BASIC_Rechnungskorrektur.pdf",
+   "ZUGFeRDv1/correct/Intarsys/ZUGFeRD_1p0_COMFORT_Rechnungskorrektur.pdf",
+   "ZUGFeRDv1/correct/Intarsys/ZUGFeRD_1p0_EXTENDED_Rechnungskorrektur.pdf",
+   "ZUGFeRDv2/correct/intarsys/BASIC/zugferd_2p0_BASIC_Rechnungskorrektur.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_Rechnungskorrektur.pdf",
+   "ZUGFeRDv2/correct/intarsys/EXTENDED/zugferd_2p0_EXTENDED_Rechnungskorrektur.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/BASIC/zugferd_2p1_BASIC_Rechnungskorrektur.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Rechnungskorrektur.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EXTENDED/zugferd_2p1_EXTENDED_Rechnungskorrektur.pdf"
+  ],
+  "reisekostenabrechnung": [
+   "XML-Rechnung/FX/EN16931_Reisekostenabrechnung.pdf",
+   "XML-Rechnung/FX/XRECHNUNG_Reisekostenabrechnung.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_Reisekostenabrechnung.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Reisekostenabrechnung.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Reisekostenabrechnung_XRechnung_embedded.pdf"
+  ],
+  "sachversicherung-berechneter-steuersatz": [
+   "XML-Rechnung/FX/EN16931_Sachversicherung_berechneter_Steuersatz.pdf",
+   "ZUGFeRDv1/correct/Intarsys/ZUGFeRD_1p0_COMFORT_Sachversicherung_berechneter_Steuersatz.pdf",
+   "ZUGFeRDv2/correct/intarsys/EN16931/zugferd_2p0_EN16931_Sachversicherung_berechneter_Steuersatz.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/EN16931/zugferd_2p1_EN16931_Sachversicherung_berechneter_Steuersatz.pdf"
+  ],
+  "taxifahrt": [
+   "ZUGFeRDv2/correct/intarsys/BASIC/zugferd_2p0_BASIC_Taxifahrt.pdf",
+   "ZUGFeRDv2/correct/symtrax/Beispiele/BASIC/zugferd_2p1_BASIC_Taxifahrt.pdf"
+  ]
+ },
+ "fields": {
+  "adjustments.*.amount": {
+   "files": 25,
+   "supported": 83,
+   "correct": 55,
+   "accuracy": 0.7133333333333333,
+   "interval": {
+    "low": 0.6046511627906976,
+    "high": 0.8947368421052632
+   }
+  },
+  "adjustments.*.kind": {
+   "files": 25,
+   "supported": 83,
+   "correct": 48,
+   "accuracy": 0.62,
+   "interval": {
+    "low": 0.36486486486486486,
+    "high": 0.9736842105263158
+   }
+  },
+  "adjustments.*.vat_rate": {
+   "files": 25,
+   "supported": 83,
+   "correct": 73,
+   "accuracy": 0.9093333333333333,
+   "interval": {
+    "low": 0.7563218390804597,
+    "high": 1.0
+   }
+  },
+  "all": {
+   "files": 123,
+   "supported": 3472,
+   "correct": 3017,
+   "accuracy": 0.880378221671206,
+   "interval": {
+    "low": 0.8249647704268986,
+    "high": 0.9207638032039809
+   }
+  },
+  "buyer.name": {
+   "files": 123,
+   "supported": 123,
+   "correct": 111,
+   "accuracy": 0.9024390243902439,
+   "interval": {
+    "low": 0.8043422232182879,
+    "high": 0.9718342766881664
+   }
+  },
+  "buyer.siren": {
+   "files": 8,
+   "supported": 8,
+   "correct": 0,
+   "accuracy": 0.0,
+   "interval": {
+    "low": 0.0,
+    "high": 0.0
+   }
+  },
+  "buyer.vat_id": {
+   "files": 24,
+   "supported": 24,
+   "correct": 16,
+   "accuracy": 0.6666666666666666,
+   "interval": {
+    "low": 0.3888888888888889,
+    "high": 0.8571428571428571
+   }
+  },
+  "currency": {
+   "files": 122,
+   "supported": 122,
+   "correct": 122,
+   "accuracy": 1.0,
+   "interval": {
+    "low": 1.0,
+    "high": 1.0
+   }
+  },
+  "ibans": {
+   "files": 46,
+   "supported": 48,
+   "correct": 28,
+   "accuracy": 0.5978260869565217,
+   "interval": {
+    "low": 0.34905111891180346,
+    "high": 0.8083333333333333
+   }
+  },
+  "issue_date": {
+   "files": 123,
+   "supported": 123,
+   "correct": 116,
+   "accuracy": 0.943089430894309,
+   "interval": {
+    "low": 0.8631578947368421,
+    "high": 0.9878048780487805
+   }
+  },
+  "lines.*.article": {
+   "files": 52,
+   "supported": 135,
+   "correct": 104,
+   "accuracy": 0.8108974358974359,
+   "interval": {
+    "low": 0.6129032258064516,
+    "high": 0.9043715846994536
+   }
+  },
+  "lines.*.description": {
+   "files": 63,
+   "supported": 162,
+   "correct": 93,
+   "accuracy": 0.4947089947089947,
+   "interval": {
+    "low": 0.30700339558573864,
+    "high": 0.6718792002688171
+   }
+  },
+  "lines.*.net": {
+   "files": 111,
+   "supported": 296,
+   "correct": 246,
+   "accuracy": 0.8822822822822823,
+   "interval": {
+    "low": 0.7798503989361701,
+    "high": 0.9520851715686275
+   }
+  },
+  "lines.*.order_reference": {
+   "files": 5,
+   "supported": 8,
+   "correct": 6,
+   "accuracy": 0.8,
+   "interval": {
+    "low": 0.0,
+    "high": 1.0
+   }
+  },
+  "lines.*.quantity": {
+   "files": 112,
+   "supported": 297,
+   "correct": 268,
+   "accuracy": 0.9247023809523809,
+   "interval": {
+    "low": 0.8624959415584417,
+    "high": 0.9666666666666666
+   }
+  },
+  "lines.*.unit_price": {
+   "files": 109,
+   "supported": 293,
+   "correct": 241,
+   "accuracy": 0.8746177370030581,
+   "interval": {
+    "low": 0.78125,
+    "high": 0.9441127054401834
+   }
+  },
+  "lines.*.vat_rate": {
+   "files": 107,
+   "supported": 290,
+   "correct": 271,
+   "accuracy": 0.957632398753894,
+   "interval": {
+    "low": 0.9236360694321859,
+    "high": 0.9857142857142857
+   }
+  },
+  "number": {
+   "files": 123,
+   "supported": 123,
+   "correct": 117,
+   "accuracy": 0.9512195121951219,
+   "interval": {
+    "low": 0.896097132034632,
+    "high": 0.9848513328776486
+   }
+  },
+  "order_references": {
+   "files": 47,
+   "supported": 50,
+   "correct": 45,
+   "accuracy": 0.9042553191489362,
+   "interval": {
+    "low": 0.75,
+    "high": 1.0
+   }
+  },
+  "supplier.name": {
+   "files": 123,
+   "supported": 123,
+   "correct": 114,
+   "accuracy": 0.926829268292683,
+   "interval": {
+    "low": 0.8404255319148937,
+    "high": 0.9861127112135177
+   }
+  },
+  "supplier.siren": {
+   "files": 10,
+   "supported": 10,
+   "correct": 0,
+   "accuracy": 0.0,
+   "interval": {
+    "low": 0.0,
+    "high": 0.0
+   }
+  },
+  "supplier.vat_id": {
+   "files": 116,
+   "supported": 116,
+   "correct": 115,
+   "accuracy": 0.9913793103448276,
+   "interval": {
+    "low": 0.967391304347826,
+    "high": 1.0
+   }
+  },
+  "total_gross": {
+   "files": 123,
+   "supported": 123,
+   "correct": 118,
+   "accuracy": 0.959349593495935,
+   "interval": {
+    "low": 0.9052631578947369,
+    "high": 0.9907407407407407
+   }
+  },
+  "total_net": {
+   "files": 122,
+   "supported": 122,
+   "correct": 118,
+   "accuracy": 0.9672131147540983,
+   "interval": {
+    "low": 0.9195402298850575,
+    "high": 0.9934640522875817
+   }
+  },
+  "total_vat": {
+   "files": 123,
+   "supported": 123,
+   "correct": 114,
+   "accuracy": 0.926829268292683,
+   "interval": {
+    "low": 0.8681318681318682,
+    "high": 0.9767441860465116
+   }
+  },
+  "vat_table.*.base": {
+   "files": 112,
+   "supported": 168,
+   "correct": 151,
+   "accuracy": 0.9241071428571429,
+   "interval": {
+    "low": 0.8526315789473684,
+    "high": 0.9777802359882005
+   }
+  },
+  "vat_table.*.rate": {
+   "files": 112,
+   "supported": 168,
+   "correct": 166,
+   "accuracy": 0.9910714285714286,
+   "interval": {
+    "low": 0.9659090909090909,
+    "high": 1.0
+   }
+  },
+  "vat_table.*.tax": {
+   "files": 112,
+   "supported": 168,
+   "correct": 161,
+   "accuracy": 0.96875,
+   "interval": {
+    "low": 0.9333333333333333,
+    "high": 0.9941860465116279
+   }
+  }
+ },
+ "printed": {
+  "adjustments.*.amount": {
+   "files": 25,
+   "supported": 82,
+   "correct": 55,
+   "accuracy": 0.72,
+   "interval": {
+    "low": 0.6071428571428571,
+    "high": 0.90625
+   }
+  },
+  "adjustments.*.vat_rate": {
+   "files": 20,
+   "supported": 63,
+   "correct": 61,
+   "accuracy": 0.9666666666666666,
+   "interval": {
+    "low": 0.8947368421052632,
+    "high": 1.0
+   }
+  },
+  "all": {
+   "files": 123,
+   "supported": 3199,
+   "correct": 2917,
+   "accuracy": 0.9144595689825846,
+   "interval": {
+    "low": 0.871683047368138,
+    "high": 0.9452861109197149
+   }
+  },
+  "buyer.name": {
+   "files": 120,
+   "supported": 120,
+   "correct": 111,
+   "accuracy": 0.925,
+   "interval": {
+    "low": 0.8352908855850033,
+    "high": 0.9849652115363035
+   }
+  },
+  "buyer.siren": {
+   "files": 2,
+   "supported": 2,
+   "correct": 0,
+   "accuracy": 0.0,
+   "interval": {
+    "low": 0.0,
+    "high": 0.0
+   }
+  },
+  "buyer.vat_id": {
+   "files": 16,
+   "supported": 16,
+   "correct": 16,
+   "accuracy": 1.0,
+   "interval": {
+    "low": 1.0,
+    "high": 1.0
+   }
+  },
+  "currency": {
+   "files": 122,
+   "supported": 122,
+   "correct": 122,
+   "accuracy": 1.0,
+   "interval": {
+    "low": 1.0,
+    "high": 1.0
+   }
+  },
+  "ibans": {
+   "files": 44,
+   "supported": 45,
+   "correct": 28,
+   "accuracy": 0.625,
+   "interval": {
+    "low": 0.361687352245863,
+    "high": 0.852953853955375
+   }
+  },
+  "issue_date": {
+   "files": 116,
+   "supported": 116,
+   "correct": 116,
+   "accuracy": 1.0,
+   "interval": {
+    "low": 1.0,
+    "high": 1.0
+   }
+  },
+  "lines.*.article": {
+   "files": 50,
+   "supported": 130,
+   "correct": 104,
+   "accuracy": 0.8433333333333333,
+   "interval": {
+    "low": 0.6770833333333333,
+    "high": 0.9230769230769231
+   }
+  },
+  "lines.*.description": {
+   "files": 52,
+   "supported": 134,
+   "correct": 90,
+   "accuracy": 0.632051282051282,
+   "interval": {
+    "low": 0.43970825274016767,
+    "high": 0.8235913978494623
+   }
+  },
+  "lines.*.net": {
+   "files": 107,
+   "supported": 285,
+   "correct": 246,
+   "accuracy": 0.9152647975077882,
+   "interval": {
+    "low": 0.8325561518584774,
+    "high": 0.9733356643356643
+   }
+  },
+  "lines.*.order_reference": {
+   "files": 5,
+   "supported": 7,
+   "correct": 6,
+   "accuracy": 0.8,
+   "interval": {
+    "low": 0.0,
+    "high": 1.0
+   }
+  },
+  "lines.*.quantity": {
+   "files": 110,
+   "supported": 290,
+   "correct": 268,
+   "accuracy": 0.9493939393939395,
+   "interval": {
+    "low": 0.8973319727891158,
+    "high": 0.9831717437130726
+   }
+  },
+  "lines.*.unit_price": {
+   "files": 102,
+   "supported": 270,
+   "correct": 233,
+   "accuracy": 0.9160130718954249,
+   "interval": {
+    "low": 0.836294685990338,
+    "high": 0.9743589743589743
+   }
+  },
+  "lines.*.vat_rate": {
+   "files": 101,
+   "supported": 264,
+   "correct": 254,
+   "accuracy": 0.966996699669967,
+   "interval": {
+    "low": 0.9379060579455661,
+    "high": 0.9926497229326513
+   }
+  },
+  "number": {
+   "files": 117,
+   "supported": 117,
+   "correct": 117,
+   "accuracy": 1.0,
+   "interval": {
+    "low": 1.0,
+    "high": 1.0
+   }
+  },
+  "order_references": {
+   "files": 46,
+   "supported": 48,
+   "correct": 45,
+   "accuracy": 0.9347826086956522,
+   "interval": {
+    "low": 0.7804878048780488,
+    "high": 1.0
+   }
+  },
+  "supplier.name": {
+   "files": 121,
+   "supported": 121,
+   "correct": 114,
+   "accuracy": 0.9421487603305785,
+   "interval": {
+    "low": 0.8599953271028038,
+    "high": 1.0
+   }
+  },
+  "supplier.siren": {
+   "files": 9,
+   "supported": 9,
+   "correct": 0,
+   "accuracy": 0.0,
+   "interval": {
+    "low": 0.0,
+    "high": 0.0
+   }
+  },
+  "supplier.vat_id": {
+   "files": 115,
+   "supported": 115,
+   "correct": 115,
+   "accuracy": 1.0,
+   "interval": {
+    "low": 1.0,
+    "high": 1.0
+   }
+  },
+  "total_gross": {
+   "files": 120,
+   "supported": 120,
+   "correct": 118,
+   "accuracy": 0.9833333333333333,
+   "interval": {
+    "low": 0.9512195121951219,
+    "high": 1.0
+   }
+  },
+  "total_net": {
+   "files": 119,
+   "supported": 119,
+   "correct": 118,
+   "accuracy": 0.9915966386554622,
+   "interval": {
+    "low": 0.967032967032967,
+    "high": 1.0
+   }
+  },
+  "total_vat": {
+   "files": 119,
+   "supported": 119,
+   "correct": 114,
+   "accuracy": 0.957983193277311,
+   "interval": {
+    "low": 0.8961012987012987,
+    "high": 1.0
+   }
+  },
+  "vat_table.*.base": {
+   "files": 111,
+   "supported": 165,
+   "correct": 151,
+   "accuracy": 0.9369369369369369,
+   "interval": {
+    "low": 0.8691588785046729,
+    "high": 0.98989898989899
+   }
+  },
+  "vat_table.*.rate": {
+   "files": 106,
+   "supported": 155,
+   "correct": 154,
+   "accuracy": 0.9905660377358491,
+   "interval": {
+    "low": 0.963855421686747,
+    "high": 1.0
+   }
+  },
+  "vat_table.*.tax": {
+   "files": 111,
+   "supported": 165,
+   "correct": 161,
+   "accuracy": 0.9819819819819819,
+   "interval": {
+    "low": 0.9576271186440678,
+    "high": 1.0
+   }
+  }
+ },
+ "not_in_xml": {
+  "adjustments.*.amount": 1,
+  "adjustments.*.kind": 4,
+  "adjustments.*.vat_rate": 4,
+  "buyer.siret": 1,
+  "currency": 1,
+  "ibans": 36,
+  "lines.*.article": 23,
+  "lines.*.net": 26,
+  "lines.*.order_reference": 4,
+  "lines.*.quantity": 24,
+  "lines.*.unit_price": 29,
+  "lines.*.vat_rate": 18,
+  "order_references": 25,
+  "supplier.siret": 8,
+  "supplier.vat_id": 4,
+  "total_net": 1,
+  "vat_table.*.base": 7,
+  "vat_table.*.rate": 8,
+  "vat_table.*.tax": 8
+ },
+ "delivered": {
+  "files": 109,
+  "stops": [
+   {
+    "stop": "0",
+    "threshold": 0,
+    "approved": 20,
+    "straight_through": 0.1834862385321101,
+    "interval": {
+     "low": 0.07766781051221963,
+     "high": 0.3103448275862069
+    },
+    "differing": {},
+    "holds": [
+     {
+      "check": "bank_account",
+      "result": "missing",
+      "cause": "missing",
+      "count": 68
+     },
+     {
+      "check": "binding",
+      "result": "failed",
+      "cause": "page",
+      "count": 9
+     },
+     {
+      "check": "binding",
+      "result": "missing",
+      "cause": "page",
+      "count": 48
+     },
+     {
+      "check": "identity",
+      "result": "missing",
+      "cause": "missing",
+      "count": 6
+     },
+     {
+      "check": "order_link",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "posting",
+      "result": "value not read: currency",
+      "cause": "missing",
+      "count": 1
+     },
+     {
+      "check": "price",
+      "result": "failed",
+      "cause": "rule",
+      "count": 10
+     },
+     {
+      "check": "price",
+      "result": "missing",
+      "cause": "missing",
+      "count": 3
+     },
+     {
+      "check": "quantity",
+      "result": "failed",
+      "cause": "rule",
+      "count": 7
+     },
+     {
+      "check": "quantity",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "receipt",
+      "result": "failed",
+      "cause": "rule",
+      "count": 7
+     },
+     {
+      "check": "receipt",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "tax",
+      "result": "failed",
+      "cause": "rule",
+      "count": 21
+     },
+     {
+      "check": "tax",
+      "result": "missing",
+      "cause": "missing",
+      "count": 3
+     },
+     {
+      "check": "xml_matches_page",
+      "result": "failed",
+      "cause": "page",
+      "count": 35
+     },
+     {
+      "check": "xml_matches_page",
+      "result": "missing",
+      "cause": "page",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "stop": "0.01",
+    "threshold": 3,
+    "approved": 55,
+    "straight_through": 0.5045871559633027,
+    "interval": {
+     "low": 0.2777777777777778,
+     "high": 0.6861313868613139
+    },
+    "differing": {},
+    "holds": [
+     {
+      "check": "bank_account",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "binding",
+      "result": "failed",
+      "cause": "page",
+      "count": 9
+     },
+     {
+      "check": "order_link",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "posting",
+      "result": "value not read: currency",
+      "cause": "missing",
+      "count": 1
+     },
+     {
+      "check": "price",
+      "result": "failed",
+      "cause": "rule",
+      "count": 10
+     },
+     {
+      "check": "price",
+      "result": "missing",
+      "cause": "missing",
+      "count": 3
+     },
+     {
+      "check": "quantity",
+      "result": "failed",
+      "cause": "rule",
+      "count": 7
+     },
+     {
+      "check": "quantity",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "receipt",
+      "result": "failed",
+      "cause": "rule",
+      "count": 7
+     },
+     {
+      "check": "receipt",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "tax",
+      "result": "failed",
+      "cause": "rule",
+      "count": 21
+     },
+     {
+      "check": "tax",
+      "result": "missing",
+      "cause": "missing",
+      "count": 3
+     },
+     {
+      "check": "xml_matches_page",
+      "result": "failed",
+      "cause": "page",
+      "count": 35
+     }
+    ]
+   },
+   {
+    "stop": "0.02",
+    "threshold": 3,
+    "approved": 55,
+    "straight_through": 0.5045871559633027,
+    "interval": {
+     "low": 0.2777777777777778,
+     "high": 0.6861313868613139
+    },
+    "differing": {},
+    "holds": [
+     {
+      "check": "bank_account",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "binding",
+      "result": "failed",
+      "cause": "page",
+      "count": 9
+     },
+     {
+      "check": "order_link",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "posting",
+      "result": "value not read: currency",
+      "cause": "missing",
+      "count": 1
+     },
+     {
+      "check": "price",
+      "result": "failed",
+      "cause": "rule",
+      "count": 10
+     },
+     {
+      "check": "price",
+      "result": "missing",
+      "cause": "missing",
+      "count": 3
+     },
+     {
+      "check": "quantity",
+      "result": "failed",
+      "cause": "rule",
+      "count": 7
+     },
+     {
+      "check": "quantity",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "receipt",
+      "result": "failed",
+      "cause": "rule",
+      "count": 7
+     },
+     {
+      "check": "receipt",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "tax",
+      "result": "failed",
+      "cause": "rule",
+      "count": 21
+     },
+     {
+      "check": "tax",
+      "result": "missing",
+      "cause": "missing",
+      "count": 3
+     },
+     {
+      "check": "xml_matches_page",
+      "result": "failed",
+      "cause": "page",
+      "count": 35
+     }
+    ]
+   },
+   {
+    "stop": "0.05",
+    "threshold": 3,
+    "approved": 55,
+    "straight_through": 0.5045871559633027,
+    "interval": {
+     "low": 0.2777777777777778,
+     "high": 0.6861313868613139
+    },
+    "differing": {},
+    "holds": [
+     {
+      "check": "bank_account",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "binding",
+      "result": "failed",
+      "cause": "page",
+      "count": 9
+     },
+     {
+      "check": "order_link",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "posting",
+      "result": "value not read: currency",
+      "cause": "missing",
+      "count": 1
+     },
+     {
+      "check": "price",
+      "result": "failed",
+      "cause": "rule",
+      "count": 10
+     },
+     {
+      "check": "price",
+      "result": "missing",
+      "cause": "missing",
+      "count": 3
+     },
+     {
+      "check": "quantity",
+      "result": "failed",
+      "cause": "rule",
+      "count": 7
+     },
+     {
+      "check": "quantity",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "receipt",
+      "result": "failed",
+      "cause": "rule",
+      "count": 7
+     },
+     {
+      "check": "receipt",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "tax",
+      "result": "failed",
+      "cause": "rule",
+      "count": 21
+     },
+     {
+      "check": "tax",
+      "result": "missing",
+      "cause": "missing",
+      "count": 3
+     },
+     {
+      "check": "xml_matches_page",
+      "result": "failed",
+      "cause": "page",
+      "count": 35
+     }
+    ]
+   }
+  ]
+ },
+ "page": {
+  "files": 109,
+  "stops": [
+   {
+    "stop": "0",
+    "threshold": 0,
+    "approved": 0,
+    "straight_through": 0.0,
+    "interval": {
+     "low": 0.0,
+     "high": 0.0
+    },
+    "differing": {},
+    "holds": [
+     {
+      "check": "bank_account",
+      "result": "failed",
+      "cause": "page",
+      "count": 13
+     },
+     {
+      "check": "bank_account",
+      "result": "missing",
+      "cause": "missing",
+      "count": 55
+     },
+     {
+      "check": "bank_account",
+      "result": "missing",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "binding",
+      "result": "failed",
+      "cause": "page",
+      "count": 9
+     },
+     {
+      "check": "binding",
+      "result": "missing",
+      "cause": "page",
+      "count": 100
+     },
+     {
+      "check": "identity",
+      "result": "failed",
+      "cause": "page",
+      "count": 11
+     },
+     {
+      "check": "identity",
+      "result": "missing",
+      "cause": "missing",
+      "count": 6
+     },
+     {
+      "check": "no_duplicate",
+      "result": "missing",
+      "cause": "page",
+      "count": 3
+     },
+     {
+      "check": "order_link",
+      "result": "failed",
+      "cause": "page",
+      "count": 8
+     },
+     {
+      "check": "order_link",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "order_link",
+      "result": "missing",
+      "cause": "page",
+      "count": 39
+     },
+     {
+      "check": "posting",
+      "result": "a billed quantity not booked",
+      "cause": "page",
+      "count": 47
+     },
+     {
+      "check": "posting",
+      "result": "value not read: number",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "posting",
+      "result": "value not read: supplier_id",
+      "cause": "page",
+      "count": 2
+     },
+     {
+      "check": "posting",
+      "result": "value not read: total_net",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "posting",
+      "result": "value not read: total_vat",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "price",
+      "result": "failed",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "price",
+      "result": "failed",
+      "cause": "rule",
+      "count": 9
+     },
+     {
+      "check": "price",
+      "result": "missing",
+      "cause": "missing",
+      "count": 3
+     },
+     {
+      "check": "price",
+      "result": "missing",
+      "cause": "page",
+      "count": 48
+     },
+     {
+      "check": "quantity",
+      "result": "failed",
+      "cause": "rule",
+      "count": 7
+     },
+     {
+      "check": "quantity",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "quantity",
+      "result": "missing",
+      "cause": "page",
+      "count": 50
+     },
+     {
+      "check": "receipt",
+      "result": "failed",
+      "cause": "rule",
+      "count": 7
+     },
+     {
+      "check": "receipt",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "receipt",
+      "result": "missing",
+      "cause": "page",
+      "count": 47
+     },
+     {
+      "check": "tax",
+      "result": "failed",
+      "cause": "page",
+      "count": 11
+     },
+     {
+      "check": "tax",
+      "result": "failed",
+      "cause": "rule",
+      "count": 18
+     },
+     {
+      "check": "tax",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "tax",
+      "result": "missing",
+      "cause": "page",
+      "count": 37
+     }
+    ]
+   },
+   {
+    "stop": "0.01",
+    "threshold": 3,
+    "approved": 35,
+    "straight_through": 0.3211009174311927,
+    "interval": {
+     "low": 0.13157894736842105,
+     "high": 0.47761854444591195
+    },
+    "differing": {},
+    "holds": [
+     {
+      "check": "bank_account",
+      "result": "failed",
+      "cause": "page",
+      "count": 13
+     },
+     {
+      "check": "bank_account",
+      "result": "missing",
+      "cause": "missing",
+      "count": 17
+     },
+     {
+      "check": "bank_account",
+      "result": "missing",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "binding",
+      "result": "failed",
+      "cause": "page",
+      "count": 9
+     },
+     {
+      "check": "binding",
+      "result": "missing",
+      "cause": "page",
+      "count": 46
+     },
+     {
+      "check": "identity",
+      "result": "failed",
+      "cause": "page",
+      "count": 11
+     },
+     {
+      "check": "identity",
+      "result": "missing",
+      "cause": "missing",
+      "count": 5
+     },
+     {
+      "check": "no_duplicate",
+      "result": "missing",
+      "cause": "page",
+      "count": 3
+     },
+     {
+      "check": "order_link",
+      "result": "failed",
+      "cause": "page",
+      "count": 8
+     },
+     {
+      "check": "order_link",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "order_link",
+      "result": "missing",
+      "cause": "page",
+      "count": 39
+     },
+     {
+      "check": "posting",
+      "result": "a billed quantity not booked",
+      "cause": "page",
+      "count": 47
+     },
+     {
+      "check": "posting",
+      "result": "value not read: number",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "posting",
+      "result": "value not read: supplier_id",
+      "cause": "page",
+      "count": 2
+     },
+     {
+      "check": "posting",
+      "result": "value not read: total_net",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "posting",
+      "result": "value not read: total_vat",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "price",
+      "result": "failed",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "price",
+      "result": "failed",
+      "cause": "rule",
+      "count": 9
+     },
+     {
+      "check": "price",
+      "result": "missing",
+      "cause": "missing",
+      "count": 3
+     },
+     {
+      "check": "price",
+      "result": "missing",
+      "cause": "page",
+      "count": 48
+     },
+     {
+      "check": "quantity",
+      "result": "failed",
+      "cause": "rule",
+      "count": 7
+     },
+     {
+      "check": "quantity",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "quantity",
+      "result": "missing",
+      "cause": "page",
+      "count": 50
+     },
+     {
+      "check": "receipt",
+      "result": "failed",
+      "cause": "rule",
+      "count": 7
+     },
+     {
+      "check": "receipt",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "receipt",
+      "result": "missing",
+      "cause": "page",
+      "count": 47
+     },
+     {
+      "check": "tax",
+      "result": "failed",
+      "cause": "page",
+      "count": 11
+     },
+     {
+      "check": "tax",
+      "result": "failed",
+      "cause": "rule",
+      "count": 18
+     },
+     {
+      "check": "tax",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "tax",
+      "result": "missing",
+      "cause": "page",
+      "count": 37
+     }
+    ]
+   },
+   {
+    "stop": "0.02",
+    "threshold": 3,
+    "approved": 35,
+    "straight_through": 0.3211009174311927,
+    "interval": {
+     "low": 0.13157894736842105,
+     "high": 0.47761854444591195
+    },
+    "differing": {},
+    "holds": [
+     {
+      "check": "bank_account",
+      "result": "failed",
+      "cause": "page",
+      "count": 13
+     },
+     {
+      "check": "bank_account",
+      "result": "missing",
+      "cause": "missing",
+      "count": 17
+     },
+     {
+      "check": "bank_account",
+      "result": "missing",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "binding",
+      "result": "failed",
+      "cause": "page",
+      "count": 9
+     },
+     {
+      "check": "binding",
+      "result": "missing",
+      "cause": "page",
+      "count": 46
+     },
+     {
+      "check": "identity",
+      "result": "failed",
+      "cause": "page",
+      "count": 11
+     },
+     {
+      "check": "identity",
+      "result": "missing",
+      "cause": "missing",
+      "count": 5
+     },
+     {
+      "check": "no_duplicate",
+      "result": "missing",
+      "cause": "page",
+      "count": 3
+     },
+     {
+      "check": "order_link",
+      "result": "failed",
+      "cause": "page",
+      "count": 8
+     },
+     {
+      "check": "order_link",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "order_link",
+      "result": "missing",
+      "cause": "page",
+      "count": 39
+     },
+     {
+      "check": "posting",
+      "result": "a billed quantity not booked",
+      "cause": "page",
+      "count": 47
+     },
+     {
+      "check": "posting",
+      "result": "value not read: number",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "posting",
+      "result": "value not read: supplier_id",
+      "cause": "page",
+      "count": 2
+     },
+     {
+      "check": "posting",
+      "result": "value not read: total_net",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "posting",
+      "result": "value not read: total_vat",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "price",
+      "result": "failed",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "price",
+      "result": "failed",
+      "cause": "rule",
+      "count": 9
+     },
+     {
+      "check": "price",
+      "result": "missing",
+      "cause": "missing",
+      "count": 3
+     },
+     {
+      "check": "price",
+      "result": "missing",
+      "cause": "page",
+      "count": 48
+     },
+     {
+      "check": "quantity",
+      "result": "failed",
+      "cause": "rule",
+      "count": 7
+     },
+     {
+      "check": "quantity",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "quantity",
+      "result": "missing",
+      "cause": "page",
+      "count": 50
+     },
+     {
+      "check": "receipt",
+      "result": "failed",
+      "cause": "rule",
+      "count": 7
+     },
+     {
+      "check": "receipt",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "receipt",
+      "result": "missing",
+      "cause": "page",
+      "count": 47
+     },
+     {
+      "check": "tax",
+      "result": "failed",
+      "cause": "page",
+      "count": 11
+     },
+     {
+      "check": "tax",
+      "result": "failed",
+      "cause": "rule",
+      "count": 18
+     },
+     {
+      "check": "tax",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "tax",
+      "result": "missing",
+      "cause": "page",
+      "count": 37
+     }
+    ]
+   },
+   {
+    "stop": "0.05",
+    "threshold": 3,
+    "approved": 35,
+    "straight_through": 0.3211009174311927,
+    "interval": {
+     "low": 0.13157894736842105,
+     "high": 0.47761854444591195
+    },
+    "differing": {},
+    "holds": [
+     {
+      "check": "bank_account",
+      "result": "failed",
+      "cause": "page",
+      "count": 13
+     },
+     {
+      "check": "bank_account",
+      "result": "missing",
+      "cause": "missing",
+      "count": 17
+     },
+     {
+      "check": "bank_account",
+      "result": "missing",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "binding",
+      "result": "failed",
+      "cause": "page",
+      "count": 9
+     },
+     {
+      "check": "binding",
+      "result": "missing",
+      "cause": "page",
+      "count": 46
+     },
+     {
+      "check": "identity",
+      "result": "failed",
+      "cause": "page",
+      "count": 11
+     },
+     {
+      "check": "identity",
+      "result": "missing",
+      "cause": "missing",
+      "count": 5
+     },
+     {
+      "check": "no_duplicate",
+      "result": "missing",
+      "cause": "page",
+      "count": 3
+     },
+     {
+      "check": "order_link",
+      "result": "failed",
+      "cause": "page",
+      "count": 8
+     },
+     {
+      "check": "order_link",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "order_link",
+      "result": "missing",
+      "cause": "page",
+      "count": 39
+     },
+     {
+      "check": "posting",
+      "result": "a billed quantity not booked",
+      "cause": "page",
+      "count": 47
+     },
+     {
+      "check": "posting",
+      "result": "value not read: number",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "posting",
+      "result": "value not read: supplier_id",
+      "cause": "page",
+      "count": 2
+     },
+     {
+      "check": "posting",
+      "result": "value not read: total_net",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "posting",
+      "result": "value not read: total_vat",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "price",
+      "result": "failed",
+      "cause": "page",
+      "count": 1
+     },
+     {
+      "check": "price",
+      "result": "failed",
+      "cause": "rule",
+      "count": 9
+     },
+     {
+      "check": "price",
+      "result": "missing",
+      "cause": "missing",
+      "count": 3
+     },
+     {
+      "check": "price",
+      "result": "missing",
+      "cause": "page",
+      "count": 48
+     },
+     {
+      "check": "quantity",
+      "result": "failed",
+      "cause": "rule",
+      "count": 7
+     },
+     {
+      "check": "quantity",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "quantity",
+      "result": "missing",
+      "cause": "page",
+      "count": 50
+     },
+     {
+      "check": "receipt",
+      "result": "failed",
+      "cause": "rule",
+      "count": 7
+     },
+     {
+      "check": "receipt",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "receipt",
+      "result": "missing",
+      "cause": "page",
+      "count": 47
+     },
+     {
+      "check": "tax",
+      "result": "failed",
+      "cause": "page",
+      "count": 11
+     },
+     {
+      "check": "tax",
+      "result": "failed",
+      "cause": "rule",
+      "count": 18
+     },
+     {
+      "check": "tax",
+      "result": "missing",
+      "cause": "missing",
+      "count": 2
+     },
+     {
+      "check": "tax",
+      "result": "missing",
+      "cause": "page",
+      "count": 37
+     }
+    ]
+   }
+  ]
+ }
+}

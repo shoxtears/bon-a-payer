@@ -8,3 +8,4 @@
 {"time":"2026-12-27T22:01:55.183526Z","commit":"7d73ce38bc399b621f4409ceb0e28a91f6bd3bf1","frozen_commit":"f3705128b8fde43cdbc4894bc5d2dd464229d662","set":"orders-calibration","again":null}
 {"time":"2026-12-27T22:25:11.092593Z","commit":"76b34b5085fa40e3b1d25dda078a3538cbb9e576","frozen_commit":"f3705128b8fde43cdbc4894bc5d2dd464229d662","set":"orders-test","again":null}
 {"time":"2026-12-27T23:58:36.144100Z","commit":"76b34b5085fa40e3b1d25dda078a3538cbb9e576","frozen_commit":"f3705128b8fde43cdbc4894bc5d2dd464229d662","set":"redteam","again":null}
+{"time":"2026-12-28T00:07:45.119965Z","commit":"e986dfd597b267d9d19d55838388a6545e055fe7","frozen_commit":"9320c649f844d233d106a590c76c22914cecea55","set":"corpus","again":null}
