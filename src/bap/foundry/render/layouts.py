@@ -6,7 +6,7 @@ its own width, so that nothing overlaps whatever the values are.
 
 import random
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 
@@ -14,6 +14,7 @@ from bap.contracts import AdjustmentKind, Field, History, InvoiceDoc, InvoiceLin
 from bap.foundry.render import content, formats
 from bap.foundry.render.styles import STYLES, Style
 from bap.foundry.render.surface import INK, Surface, font, width, wrap
+from bap.foundry.unseen import Look, kind_of, look_of
 
 MARGIN = 40.0
 GREY = "#555555"
@@ -35,6 +36,12 @@ class Row:
 class Page:
     def __init__(self, history: History, style: Style):
         self.history = history
+        self.look = look_of(history) or Look()
+        if self.look.words:
+            style = replace(style, words=style.words | dict(self.look.words))
+        if kind_of(history):  # no due date, delivery slip number or assignment to a factor
+            notes = tuple(n for n in style.notes if n not in ("due", "note"))
+            style = replace(style, notes=notes, factor=False)
         self.style = style
         self.doc: InvoiceDoc = content.printed_document(history)
         self.title = content.title(history) or style.word("title")
@@ -129,9 +136,12 @@ class Page:
         texts = [first] if self.supplier_name else []
         if self.style.ids_in_footer:
             texts.append(" - ".join(self.identifiers(self.doc.supplier)))
+        legal = self.look.legal
         texts.append(
             "Pas d'escompte pour règlement anticipé. Pénalités de retard : trois fois le taux "
             "d'intérêt légal. Indemnité forfaitaire de recouvrement : 40\u00a0€."
+            if legal is None
+            else legal
         )
         if any(line.vat_rate.value == 0 for line in self.doc.lines):
             texts.append("Livraison intracommunautaire exonérée de TVA, article 262 ter I du CGI.")
@@ -291,6 +301,9 @@ class Page:
             case "banner":
                 name_lines = wrap(self.supplier_name, self.bold, self.size * 1.6, full * 0.6)
                 band = 26 + len(name_lines) * self.size * 2.2
+                title_lines = wrap(self.title, self.bold, self.size * 2, half - 12)
+                if len(title_lines) > 1:
+                    band = max(band, 20 + len(title_lines) * self.size * 2.7)
                 self.surface.rect(left, self.y, full, band, fill=style.accent)
                 self.write(
                     left + 12, self.y + 12, full * 0.6, self.supplier_name,
@@ -572,6 +585,11 @@ class Page:
             rows.append(Row(self.label("vat"), self.money(self.doc.total_vat)))
         if self.doc.total_gross.value is not None:
             rows.append(Row(self.label("gross"), self.money(self.doc.total_gross), strong=True))
+        if self.look.settled:
+            taken, rest = self.look.settled
+            minus = f"-{formats.NBSP}{self.money(self.doc.total_gross)}"
+            nil = self.money(Field[Decimal](value=Decimal("0.00")))
+            rows += [Row(taken, minus), Row(rest, nil, strong=True)]
         return rows
 
     def vat_cells(self) -> tuple[list[tuple[str, str, str]], list[float]]:
@@ -651,10 +669,38 @@ class Page:
             self.surface.rect(self.left, top, full, y - top, stroke=self.style.accent)
         self.y = y + 10
 
+    def mentions(self, texts: tuple[str, ...], *, bold: bool = False) -> None:
+        full = self.right - self.left
+        name = self.bold if bold else self.regular
+        for text in content.mentions(self.history, texts, self.day()):
+            self.ensure(len(wrap(text, name, self.size, full)) * self.lead + 4)
+            self.y = self.write(self.left, self.y, full, text, bold=bold) + 4
+
+    def closing(self) -> None:
+        """What stands below the totals: a stamp, mentions, a box to sign."""
+        look = self.look
+        if look.stamp:
+            size = self.size * 2
+            w = width(look.stamp, self.bold, size) + 24
+            self.ensure(size + 26)
+            x = self.right - w
+            self.surface.rect(x, self.y, w, size + 16, stroke=self.style.accent)
+            self.surface.text(x + 12, self.y + size + 6, look.stamp, self.bold, size,
+                              self.style.accent)  # fmt: skip
+            self.y += size + 26
+        self.mentions(look.bottom)
+        if look.sign:
+            self.ensure(70)
+            x = self.right - 220
+            end = self.write(x + 6, self.y + 4, 208, look.sign, color=GREY)
+            self.surface.rect(x, self.y, 220, end - self.y + 40, stroke=RULE)
+            self.y = end + 50
+
     def draw(self) -> bytes:
         style = self.style
         self.header()
         self.parties()
+        self.mentions(self.look.top, bold=True)
         if style.bank == "top":
             self.bank()
         if style.suffix == "" and style.totals == "top":
@@ -670,6 +716,7 @@ class Page:
         items()
         if style.totals != "top":
             self.totals()
+        self.closing()
         if style.bank != "top":
             self.bank()
         self.close_page()

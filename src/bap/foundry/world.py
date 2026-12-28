@@ -34,11 +34,12 @@ from bap.contracts import (
     Unit,
     VatRow,
 )
-from bap.foundry import corrupt, heldout, wordlists
+from bap.foundry import corrupt, heldout, unseen, wordlists
 from bap.foundry import identifiers as ids
 from bap.foundry.amounts import CENT, Totals, add_up, cents, num
 from bap.foundry.kinds import HeldOut, Oddity, Problem
 from bap.foundry.spec import MAIN, PRICE_RAISE, Spec
+from bap.foundry.unseen import Unseen
 
 GENERATOR_VERSION = "4"
 
@@ -65,7 +66,7 @@ class Plan:
     file_format: FileFormat
     layout: str | None
     country: str
-    problem: Problem | HeldOut | None
+    problem: Problem | HeldOut | Unseen | None
     oddities: frozenset[Oddity]
     no_bank_account: bool
     no_supplier_ids: bool
@@ -143,7 +144,9 @@ class Position:
     taken_orders: frozenset[str]
 
 
-def _file_format(rng: random.Random, spec: Spec, problem: Problem | HeldOut | None) -> FileFormat:
+def _file_format(
+    rng: random.Random, spec: Spec, problem: Problem | HeldOut | Unseen | None
+) -> FileFormat:
     """A mismatch needs a hybrid file. The other histories have fewer of those, so that the
     mix over all histories is the one in the spec."""
     if problem is Problem.XML_PAGE_MISMATCH:
@@ -163,7 +166,10 @@ def _file_format(rng: random.Random, spec: Spec, problem: Problem | HeldOut | No
 def draw_plan(seed: int, spec: Spec = MAIN) -> Plan:
     rng = random.Random(f"plan:{seed}")  # noqa: S311
     has_problem = rng.random() < spec.problem_rate
-    problem = rng.choice(spec.problems) if has_problem else None
+    problem = None
+    if has_problem:
+        problems = spec.problems
+        problem = problems[seed % len(problems)] if spec.in_turn else rng.choice(problems)
     file_format = _file_format(rng, spec, problem)
     layout = None if file_format is FileFormat.UBL else rng.choice(spec.layouts)
     eu = rng.random() < spec.eu_supplier
@@ -228,14 +234,20 @@ def generate(seed: int, spec: Spec = MAIN) -> History:
         return apply_problem(plan.problem, history, rng)
     if rng.random() < spec.price_raise:
         return _raise_supplier_prices(history, rng)
+    if spec.unusual_wording:
+        return unseen.reword(history, random.Random(f"wording:{seed}"))  # noqa: S311
     return history
 
 
-def apply_problem(kind: Problem | HeldOut, history: History, rng: random.Random) -> History:
+def apply_problem(
+    kind: Problem | HeldOut | Unseen, history: History, rng: random.Random
+) -> History:
     if isinstance(kind, Problem):
         history = corrupt.apply(kind, history, rng)
-    else:
+    elif isinstance(kind, HeldOut):
         history = heldout.apply(kind, history, rng)
+    else:
+        history = unseen.apply(kind, history, rng)
     return history.model_copy(update={"tags": tuple(sorted((*history.tags, f"problem:{kind}")))})
 
 

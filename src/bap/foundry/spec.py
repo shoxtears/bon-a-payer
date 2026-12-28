@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 from decimal import Decimal
 
 from bap.foundry.kinds import HeldOut, Problem
+from bap.foundry.unseen import Unseen
 
 
 @dataclass(frozen=True)
@@ -44,7 +45,11 @@ class Spec:
     eu_supplier: float = 0.06
 
     problem_rate: float = 0.20
-    problems: tuple[Problem | HeldOut, ...] = tuple(Problem)  # equal weight
+    problems: tuple[Problem | HeldOut | Unseen, ...] = tuple(Problem)  # equal weight
+    # The problem of seed i is ``problems[i % len(problems)]``, not drawn.
+    in_turn: bool = False
+    # Clean invoices are worded unusually.
+    unusual_wording: bool = False
     # Share of otherwise clean invoices on which the supplier raised some prices.
     price_raise: float = 0.0
 
@@ -77,7 +82,7 @@ class Spec:
 MAIN = Spec()
 
 
-def forced(spec: Spec, kind: Problem | HeldOut | None) -> Spec:
+def forced(spec: Spec, kind: Problem | HeldOut | Unseen | None) -> Spec:
     """``spec`` with every history carrying ``kind``, or none carrying a problem."""
     if kind is None:
         return replace(spec, problem_rate=0.0)
@@ -88,3 +93,5 @@ CLEAN = forced(MAIN, None)
 SHIFT_LAYOUTS = replace(MAIN, layouts=tuple(f"S{i:02d}" for i in range(1, 6)))
 SHIFT_PRICES = replace(MAIN, price_raise=0.4)
 SHIFT_HELDOUT = replace(MAIN, problems=tuple(HeldOut))
+UNSEEN_KINDS = replace(MAIN, problem_rate=1.0, problems=tuple(Unseen), in_turn=True)
+UNUSUAL_WORDING = replace(CLEAN, unusual_wording=True, extra_charge=0.5)

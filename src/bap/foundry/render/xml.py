@@ -12,7 +12,9 @@ from datetime import date
 from decimal import Decimal
 
 from bap.contracts import Adjustment, AdjustmentKind, Field, History, InvoiceDoc, PartyFields
+from bap.foundry.kinds import CREDIT_NOTE_TITLE
 from bap.foundry.render import content
+from bap.foundry.unseen import look_of
 
 GUIDELINE = "urn:cen.eu:en16931:2017"
 EXEMPTION = "Intra-Community supply, Article 138 of Directive 2006/112/EC"
@@ -86,6 +88,9 @@ class _Invoice:
     charges: Decimal
     allowances: Decimal
     type_code: str
+    notes: tuple[str, ...]
+    settled: bool
+    """Nothing is left to pay of the total (BT-113 and BT-115)."""
 
     @property
     def intra_community(self) -> bool:
@@ -101,13 +106,19 @@ def _invoice(history: History) -> _Invoice:
     assert doc
     assert doc.issue_date.value
     issued = doc.issue_date.value
-    credit_note = content.title(history) is not None
+    credit_note = content.title(history) == CREDIT_NOTE_TITLE
+    look = look_of(history)
+    notes: list[str] = []
+    if look:
+        texts = (*look.top, *look.bottom, *filter(None, (look.stamp,)))
+        notes = content.mentions(history, texts, f"{issued:%d/%m/%Y}")
+    settled = bool(look and look.settled)
     seed = history.records.suppliers[0].supplier_id.removeprefix("SUP-")
     return _Invoice(
         doc=doc,
         credit_note=credit_note,
         issued=issued,
-        due=content.due_date(history, issued),
+        due=issued if settled else content.due_date(history, issued),
         delivered=content.delivery_date(history, issued),
         seller=content.supplier_address(history),
         buyer=content.buyer_address(history, doc.buyer.siren.value),
@@ -115,7 +126,9 @@ def _invoice(history: History) -> _Invoice:
         lines_total=_sum(line.net for line in doc.lines),
         charges=_sum(a.amount for a in doc.adjustments if a.kind is AdjustmentKind.CHARGE),
         allowances=_sum(a.amount for a in doc.adjustments if a.kind is AdjustmentKind.ALLOWANCE),
-        type_code="381" if credit_note else "380",
+        type_code="381" if credit_note else look.type_code if look else "380",
+        notes=tuple(notes),
+        settled=settled,
     )
 
 
@@ -181,6 +194,8 @@ def cii(history: History) -> bytes:
     _add(header, "ram:ID", _text(doc.number))
     _add(header, "ram:TypeCode", invoice.type_code)
     _cii_date(_add(header, "ram:IssueDateTime"), invoice.issued)
+    for note in invoice.notes:
+        _add(_add(header, "ram:IncludedNote"), "ram:Content", note)
     transaction = _add(root, "rsm:SupplyChainTradeTransaction")
 
     for position, line in enumerate(doc.lines, 1):
@@ -259,7 +274,11 @@ def cii(history: History) -> bytes:
     _add(totals, "ram:TaxBasisTotalAmount", _amount(doc.total_net))
     _add(totals, "ram:TaxTotalAmount", _amount(doc.total_vat), currencyID=_text(doc.currency))
     _add(totals, "ram:GrandTotalAmount", _amount(doc.total_gross))
-    _add(totals, "ram:DuePayableAmount", _amount(doc.total_gross))
+    if invoice.settled:
+        _add(totals, "ram:TotalPrepaidAmount", _amount(doc.total_gross))
+        _add(totals, "ram:DuePayableAmount", "0.00")
+    else:
+        _add(totals, "ram:DuePayableAmount", _amount(doc.total_gross))
     return _serialise(root)
 
 
@@ -319,6 +338,8 @@ def ubl(history: History) -> bytes:
     if not invoice.credit_note:
         _add(root, "cbc:DueDate", invoice.due.isoformat())
     _add(root, f"cbc:{kind}TypeCode", invoice.type_code)
+    if invoice.notes:  # EN 16931 allows one note in UBL
+        _add(root, "cbc:Note", " ".join(invoice.notes))
     _add(root, "cbc:DocumentCurrencyCode", _text(doc.currency))
     if doc.order_references:
         _add(_add(root, "cac:OrderReference"), "cbc:ID", _text(doc.order_references[0]))
@@ -357,7 +378,11 @@ def ubl(history: History) -> bytes:
         _add(totals, "cbc:AllowanceTotalAmount", f"{invoice.allowances:f}", **money)
     if invoice.charges:
         _add(totals, "cbc:ChargeTotalAmount", f"{invoice.charges:f}", **money)
-    _add(totals, "cbc:PayableAmount", _amount(doc.total_gross), **money)
+    if invoice.settled:
+        _add(totals, "cbc:PrepaidAmount", _amount(doc.total_gross), **money)
+        _add(totals, "cbc:PayableAmount", "0.00", **money)
+    else:
+        _add(totals, "cbc:PayableAmount", _amount(doc.total_gross), **money)
 
     quantity_tag = "cbc:CreditedQuantity" if invoice.credit_note else "cbc:InvoicedQuantity"
     for position, line in enumerate(doc.lines, 1):

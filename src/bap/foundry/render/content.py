@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from bap.contracts import History, InvoiceDoc
+from bap.foundry.unseen import look_of
 
 BUYER_ADDRESS = ("12 rue des Teinturiers", "69002", "Lyon")
 WAREHOUSE = ("4 chemin des Oliviers", "69960", "Corbas")
@@ -65,6 +66,9 @@ def printed_document(history: History) -> InvoiceDoc:
 
 def title(history: History) -> str | None:
     """The document title a tag asks for, or None for an ordinary invoice."""
+    look = look_of(history)
+    if look and look.title:
+        return look.title
     return next((t.removeprefix("title:") for t in history.tags if t.startswith("title:")), None)
 
 
@@ -101,6 +105,16 @@ def due_date(history: History, issued: date) -> date:
 def delivery_date(history: History, issued: date) -> date:
     rng = random.Random(f"delivery:{history.seed}")  # noqa: S311
     return issued - timedelta(days=rng.randint(0, 6))
+
+
+def mentions(history: History, texts: tuple[str, ...], written: str) -> list[str]:
+    """``texts`` with the issue date as ``written``, the invoice number and a reference number of
+    this history."""
+    doc = history.page or history.xml
+    assert doc
+    ref = random.Random(f"ref:{history.seed}").randrange(10**6)  # noqa: S311
+    number = doc.number.value or ""
+    return [t.format(date=written, number=number, ref=f"{ref:06d}") for t in texts]
 
 
 def distractors(history: History) -> Distractors:

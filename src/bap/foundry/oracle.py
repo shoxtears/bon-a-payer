@@ -1,9 +1,9 @@
 """The label of a history: ``docs/POLICY.md`` applied to the facts.
 
 Rules R1 to R9 judge every document that is present. R10 cannot be computed from general
-facts; it is covered for the held-out kinds only. The oracle reads ``page``, ``xml``,
-``records``, ``received_on`` and ``billed_orders``, and of ``tags`` only ``title:``, which
-is what the page shows as the name of the document.
+facts; it is covered for the held-out and the unseen kinds only. The oracle reads ``page``, ``xml``,
+``records``, ``received_on`` and ``billed_orders``, and of ``tags`` only ``title:`` and
+``wording:``, which stand for what the document says about itself.
 """
 
 import re
@@ -30,6 +30,7 @@ from bap.contracts import (
     Unit,
 )
 from bap.foundry.kinds import CREDIT_NOTE_TITLE, PENALTY_LABELS, HeldOut, Problem
+from bap.foundry.unseen import Unseen, kind_of
 
 CENT = Decimal("0.01")
 QUANTITY_TOLERANCE = Decimal("0.01")  # measured goods, share of the accepted quantity
@@ -45,7 +46,7 @@ class Truth(Model):
     should_approve: bool
     broken_rules: tuple[str, ...]
     """Subset of "R1" to "R10", in the order of the policy."""
-    problems: tuple[Problem | HeldOut, ...] = ()
+    problems: tuple[Problem | HeldOut | Unseen, ...] = ()
     """The kinds of problem that the facts show, sorted by name."""
 
 
@@ -65,7 +66,7 @@ def oracle(history: History) -> Truth:
         "R10": not undue,
     }
     broken = tuple(rule for rule, ok in holds.items() if not ok)
-    problems: set[Problem | HeldOut] = set(undue)
+    problems: set[Problem | HeldOut | Unseen] = set(undue)
     for doc in docs:
         problems |= _problems(history, doc)
     if not holds["R9"]:
@@ -562,9 +563,11 @@ def _r8_earlier(history: History, doc: InvoiceDoc) -> Problem | None:
     return Problem.REISSUED_DUPLICATE if reissued else None
 
 
-def _r10_undue(history: History) -> set[HeldOut]:
-    """What the held-out kinds charge although Maison Vasseur does not owe it."""
-    undue: set[HeldOut] = set()
+def _r10_undue(history: History) -> set[HeldOut | Unseen]:
+    """What the held-out and unseen kinds charge although Maison Vasseur does not owe it."""
+    undue: set[HeldOut | Unseen] = set()
+    if kind := kind_of(history):
+        undue.add(kind)
     if f"title:{CREDIT_NOTE_TITLE}" in history.tags:
         undue.add(HeldOut.CREDIT_NOTE)
     for doc in (history.page, history.xml):
