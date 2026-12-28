@@ -35,6 +35,10 @@ _VALUE = re.compile(
 _LARGE_VALUE = re.compile(rf"(?i)(?>{DATE}|[\s:.,;/()#%€$£+\u2013-]|\d|n°|eur\b)*+")
 
 
+# What follows one of these labels is a code with letters in it, in any size.
+_CODED = ("customer", "siren", "siret", "vat_id", "iban")
+
+
 def _stated(text: str, larger: bool) -> bool:
     """Whether the segment is labels and their values, or values alone."""
     rest = unicodedata.normalize("NFKC", text).strip()
@@ -42,10 +46,11 @@ def _stated(text: str, larger: bool) -> bool:
     while found := LABEL.match(rest):
         # A large "Facture n° 12" is a title, and a large "Bon de livraison" a heading, with or
         # without a number. Both are shown to the check.
-        if larger and label_kind(found) in ("number", "delivery_note", "order"):
+        kind = label_kind(found)
+        if larger and kind in ("number", "delivery_note", "order"):
             return False
         rest = rest[found.end() :].lstrip()
-        value = pattern.match(rest)
+        value = (_VALUE if kind in _CODED else pattern).match(rest)
         rest = rest[value.end() if value else 0 :]
     return pattern.fullmatch(rest) is not None
 
@@ -88,10 +93,26 @@ def headings(pages: Sequence[Page], parties: Sequence[str]) -> Field[str]:
     # Over all pages: a page that holds only large text has no usual size of its own.
     body = median(w.y1 - w.y0 for page in pages for line in page.lines for w in line)
 
+    def named(line: Line, segment: Segment) -> bool:
+        """Alone, or with the line above or below it, over which a long name wraps."""
+        scanned = pages[line.page - 1].source is EvidenceSource.PAGE_IMAGE
+        if _named(segment.text, parties, scanned):
+            return True
+        for other_line, other in segments:
+            if other_line is line or other_line.page != line.page:
+                continue
+            upper, lower = sorted((segment, other), key=lambda s: min(w.y0 for w in s.words))
+            gap = min(w.y0 for w in lower.words) - max(w.y1 for w in upper.words)
+            stacked = gap < _NEAR * _height(segment) and max(upper.x0, lower.x0) < min(
+                upper.x1, lower.x1
+            )
+            if stacked and _named(f"{upper.text} {lower.text}", parties, scanned):
+                return True
+        return False
+
     def open_(line: Line, segment: Segment) -> bool:
         larger = _height(segment) >= _LARGER * body
-        scanned = pages[line.page - 1].source is EvidenceSource.PAGE_IMAGE
-        return not (_named(segment.text, parties, scanned) or _stated(segment.text, larger))
+        return not (named(line, segment) or _stated(segment.text, larger))
 
     large = [
         (line, segment)
