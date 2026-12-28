@@ -54,6 +54,9 @@ const WORDS: Record<string, string> = {
   vat_rate: "VAT rate",
   net: "net amount",
   order_reference: "order number",
+  document_type: "Kind of document",
+  preceding_invoice: "Earlier invoice",
+  label: "label",
 };
 
 const GROUPS: Record<string, string> = {
