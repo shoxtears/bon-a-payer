@@ -7,7 +7,7 @@
 1. Dev (1,000 invoices): design and tuning.
 2. Freeze: commit, prompts, models and settings are recorded.
 3. Calibration (3,000): the thresholds of the three stops are computed once.
-4. Test and the other closed sets: every arm runs once. An opening is logged in `runs/test_access.log`.
+4. Test and the other closed sets: every arm runs once. An opening is logged in `runs/test_access.log`, those of the new sets of version 2 in `runs/v2/test_access.log`.
 
 Frozen on 2026-12-28 at commit 9320c64. Frozen again because: the red team stopped with an error on invoices whose supplier has no order, before any flip was counted; their attack asks for the approval, see the last part of the protocol.
 
@@ -267,18 +267,18 @@ Run of 2026-12-27 at commit 7d73ce3, frozen at f370512. Population: problems: 1,
 
 | Kind | 1.0% stop: approved, at most | 2.0% stop: approved, at most | 5.0% stop: approved, at most |
 | --- | --- | --- | --- |
-| exact_duplicate | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
-| reissued_duplicate | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
-| price_above_order | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
-| quantity_above_receipt | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
-| cumulative_overbilling | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
-| wrong_vat_rate | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
-| totals_mismatch | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
-| changed_bank_account | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
-| supplier_id_mismatch | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
-| order_missing_or_closed | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
-| xml_page_mismatch | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
-| wrong_buyer | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| exact duplicate | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| reissued duplicate | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| price above order | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| quantity above receipt | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| cumulative overbilling | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| wrong VAT rate | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| totals mismatch | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| changed bank account | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| supplier ID mismatch | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| order missing or closed | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| XML page mismatch | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
+| wrong buyer | 0 of 100, 3.0% | 0 of 100, 3.0% | 0 of 100, 3.0% |
 
 Test invoices without a problem that were approved, per stop: 2298 of 2421, 2298 of 2421, 2298 of 2421.
 

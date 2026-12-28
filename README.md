@@ -5,13 +5,15 @@ Supplier invoices from arrival to ERP posting, with a bounded error rate for aut
 <!-- generated:opening-a -->
 **76.6% of invoices approved without a person, 0 wrong.**
 
-2,298 of 3,000 generated invoices that no rule had seen before, 6,697,142.88 EUR. At most 0.14% of such approvals are wrong (95% confidence). This is version 1. The test set was opened once.
+2,298 of 3,000 generated invoices that no rule had seen before, 6,697,142.88 EUR. At most 0.14% of such approvals are wrong (95% confidence). The invoices are generated. This is version 1. The test set was opened once.
+
+For kinds that the rules did not know it failed: version 1 wrongly approved 76 of 85 credit notes and late payment penalties.
 
 Version 2 on the same invoices: not run.
 
 ![76.6% of the usual invoices were approved without a person, 0 of them wrongly](docs/media/approved.svg)
 
-This holds for invoices like the generated ones. For kinds of document that the rules did not know it failed: the first version approved 76 of 85 credit notes and late payment penalties. What the second version does with unseen kinds: not run. [How that was measured](docs/EVALUATION.md)
+This holds for invoices like the generated ones. What the second version does with unseen kinds: not run. [How that was measured](docs/EVALUATION.md)
 <!-- /generated:opening-a -->
 
 <!-- generated:opening-b -->
@@ -25,7 +27,7 @@ This holds for invoices like the generated ones. For kinds of document that the 
 
 ![When the ERP does not answer, Bon à payer booked 0 of 976 invoices twice](docs/media/booked_twice.svg)
 
-The price: 150 of these 976 invoices ended with a question to a person.
+The price: 320 of these 976 invoices ended with a person, 150 with a question and 170 held.
 <!-- /generated:opening-b -->
 
 ## Results

@@ -36,7 +36,7 @@
 <line x1="297.2" y1="296.0" x2="297.2" y2="288.8" class="s1-line" stroke-width="2"/>
 <line x1="292.2" y1="288.8" x2="302.2" y2="288.8" class="s1-line" stroke-width="2"/>
 <circle cx="297.2" cy="296.0" r="4.5" class="s1 ring" stroke-width="1.5"><title>our rule, stop 1%, 2%, 5%: 0% wrong</title></circle>
-<text x="289.2" y="293.0" class="ink small strong" text-anchor="end">stop 1%, 2%, 5%</text>
+<text x="289.2" y="293.0" class="ink small strong" text-anchor="end">stops 1%-5%</text>
 <text x="308.2" y="294.0" class="ink small" text-anchor="start">(d)</text>
 <text x="308.2" y="280.9" class="ink small" text-anchor="start">(b) (c)</text>
 <text x="308.2" y="127.7" class="ink small" text-anchor="start">(a)</text>
