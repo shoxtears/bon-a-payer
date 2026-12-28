@@ -197,9 +197,10 @@ with orders found by the order search, if it ran.
 | `identity` | R2 | an identifier is wrong; or no identifier was read and the name is wrong | no supplier identifier was read and the name is right; or neither name nor identifier was read for one of the parties |
 | `no_duplicate` | R8 | R8 is broken | the invoice number was not read; or an earlier invoice has the same total and articles and no order is known, so that the receipts cannot be compared |
 
-`document_type` knows only what an ordinary invoice looks like. It has no list of other kinds of
-document, so a kind that nobody thought of ends with a person as well. It covers a part of R10 and
-no more: an invoice in the usual form can still charge for something that is not owed.
+`document_type` confirms only what it recognises as an ordinary invoice. The names of other
+documents that it knows decide between `failed` and `missing` alone, and both hold the invoice, so
+a kind that nobody thought of ends with a person as well. The check covers a part of R10 and no
+more: an invoice in the usual form can still charge for something that is not owed.
 
 It reads the large text of a page with what stands beside it, and the codes of the XML. A sentence
 in ordinary print, a free note in the XML, and a stamp that is a picture on a page with text are not

@@ -219,3 +219,21 @@ judge both new sets with the same page readings. Version 1 runs from its frozen 
 **Threshold.** The calibration of version 2 uses the procedure of section 4 on the same 3,000
 invoices. This is a second look at them. No rule of version 2 was tuned on them, because the check
 is developed on dev, and still the bound of version 2 is called a rerun wherever it is shown.
+
+### What version 2 is, written before its freeze
+
+| Change against version 1 | Effect on dev (1,000 invoices, stop 1%) |
+|---|---|
+| The check `document_type`: the type code and the reference to an earlier invoice in the XML, the large text of the page and what stands beside it, labels and reason codes of extra charges | 753 approved instead of 786, 0 wrong. The 33 invoices that it holds in addition are scans. |
+| Scans are read with four OCR threads instead of ten | none: the same words on 100 of 100 random scans of dev and calibration |
+| Upload, worker, telemetry, interface and the accounting day of the ERP simulator | none on what is approved. The fault matrix is run again on the final code. |
+
+The check was reviewed twice with PDFs made for the purpose, and both times before anything of
+version 2 was measured outside dev. The first review found six important faults. The second one
+found six more in the repairs, two of which approved a page that the version before had held. All
+twelve are repaired, except the stamp that is a picture on a page with text, which stays a named
+limit above.
+
+Two more limits are known before any figure:
+- A word such as "Avoir" in ordinary size away from the title is not seen, and the invoice can be approved.
+- The check knows French and English titles. An invoice in another language goes to a person.
