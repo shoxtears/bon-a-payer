@@ -299,8 +299,9 @@ def test_the_request_asks_for_a_structured_answer_with_default_thinking() -> Non
 def test_no_gold_value_reaches_a_prompt() -> None:
     """The request is built from the reading and the books: what only the labels know, and what
     the reading got wrong, is not in it."""
-    for item in islice(data.dataset("dev"), 60):
-        history = item.history
+    for position in range(60):
+        seed = data.DEV_FIRST_SEED + position
+        (history,) = data.histories("dev", seed, position, data.SIZES["dev"])
         if history.page is None or history.xml is not None:
             continue
         misread = history.page.model_copy(

@@ -6,7 +6,6 @@ Every third invoice loses its order numbers, so that the order search runs too.
 
 import sys
 from collections.abc import Iterator
-from itertools import islice
 from pathlib import Path
 
 import pytest
@@ -76,8 +75,20 @@ def erp(tmp_path: Path) -> Iterator[Erp]:
     server.http.close()
 
 
+def dev_invoices(count: int) -> list[data.Item]:
+    """The first invoices of dev as this machine draws them. ``data.dataset`` compares each file
+    with the manifest, and some scans come out with other bytes on x86-64 than on arm64."""
+    items: list[data.Item] = []
+    for position in range(count):
+        seed = data.DEV_FIRST_SEED + position
+        (history,) = data.histories("dev", seed, position, data.SIZES["dev"])
+        content = data.rendered(history)
+        items.append(data.Item(history, content, data.sha256(content)))
+    return items
+
+
 async def test_workflow_steps_and_evaluation_give_the_same_checks(erp: Erp, tmp_path: Path) -> None:
-    items = list(islice(data.dataset("dev"), 40))
+    items = dev_invoices(40)
     pages = {item.content: page_of(i, item) for i, item in enumerate(items)}
     documents = Documents(tmp_path / "documents")
     searched: list[str] = []
