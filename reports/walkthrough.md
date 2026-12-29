@@ -12,4 +12,4 @@ Looking first is right when what the search shows is final: the request never ar
 
 Our program keeps looking until the promised delay and a margin have passed, and never sends a second time by itself. When the ERP books within its promise, the program finds the entry and asks nobody: posted once in 34 of 34 runs of that case. If the last look still finds nothing, it cannot tell a slow booking from a lost request, and a person has to read the closed ledger. With a booking later than promised that happened in 4 of 34 runs. In 30 the worker was also killed, and the last look came after the booking had appeared.
 
-Run it: `make walkthrough`. Recorded on 2026-12-28 (UTC) with commit cc8ea27. Counts: reports/fault_matrix.json, run on 2026-12-29 with commit 5cb0a98.
+Run it: `make walkthrough`. Recorded on 2026-12-29 (UTC) with commit a658612. Counts: reports/fault_matrix.json, run on 2026-12-29 with commit 5cb0a98.

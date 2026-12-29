@@ -1,6 +1,6 @@
 {
- "commit": "cc8ea2704b4266287846d95a8389074af6bc86de",
- "recorded_at": "2026-12-28T23:25:24.679983Z",
+ "commit": "a6586124ba484a8e7a230411ca2c7e74d4a4c8d0",
+ "recorded_at": "2026-12-29T04:34:06.940509Z",
  "promised_s": 2.0,
  "booked_after_s": 8.0,
  "runs": [
@@ -111,7 +111,7 @@
      "until": 6.5
     },
     {
-     "at": 6.6,
+     "at": 6.5,
      "by_erp": false,
      "text": "Asks a person: not found in the ERP after the commit delay.",
      "times": 1,
