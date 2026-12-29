@@ -12,14 +12,14 @@ When an accounting system (the ERP) stops answering in the middle of a booking, 
 <!-- generated:booked-twice -->
 **0 of 976 test runs with an injected fault booked an invoice twice.** The faults: lost answers, killed workers, late bookings, repeated deliveries, refusals, a second invoice for the same goods.
 
-| When no answer comes, the program | Booked twice |
+| When no answer comes, the program | Booked twice, all faults |
 | --- | --- |
 | **Bon à payer**: never sends again by itself. It searches, and asks a person if it cannot tell | **0 of 976** |
 | sends again | 266 of 826 (32%) |
 | searches the ERP, then sends again | 131 of 1,050 (12%) |
 | waits out the ERP's promised delay, searches, then sends again (added later) | 58 of 1,044 (6%) |
 
-As long as the ERP kept its promise, waiting was enough: the last program's 58 doubles are all later bookings.
+Waiting was enough while the ERP kept its promise. All 58 doubles of the last program came when it did not.
 
 The price: 319 of the 976 runs (33%) ended with a person. The ERP is simulated, the invoices are generated, the faults picked by hand and the waiting times shortened: test results, not rates from production ([method](docs/EVALUATION.md#h5-no-double-posting)).
 <!-- /generated:booked-twice -->
@@ -37,7 +37,7 @@ A worker is killed right after it sent an invoice. The next one searches the ERP
 <!-- generated:learned -->
 - **A short program beat the AI agent.** On 400 invoices with a missing or wrong order number the program gave the right answer 399 times, the agent 385. The program ships, the agent is switched off.
 - **The model reads, code decides.** Eleven checks, and each says why in one sentence.
-- **A check only stops what it looks for.** I rebuilt one check after a failed test, and it still let 100 of 500 documents of unseen kinds through.
+- **A check only stops what it looks for.** I added one for the kind of document, and it still let 100 of 500 documents of unseen kinds through.
 - **The calibrated threshold added no accuracy**, only a bound on the error rate. Simpler rules with the same fixed checks approved nothing wrongly either.
 <!-- /generated:learned -->
 
@@ -84,7 +84,7 @@ flowchart LR
   L -->|not found in time| P
 ```
 
-Each file is one Temporal workflow and survives crashes and releases. Before a request leaves, one row in Postgres marks it as sent, and only the run that made the mark may send ([ADR 0003](docs/adr/0003-send-once-then-look.md)). Model calls pass a gateway that holds the key and stops at a spending cap. An audit trail records every step.
+Each file is one Temporal workflow and goes on after a worker is killed. Before a request leaves, one row in Postgres marks it as sent, and only the run that made the mark may send ([ADR 0003](docs/adr/0003-send-once-then-look.md)). Model calls pass a gateway that holds the key and stops at a spending cap. An audit trail records every step.
 
 A Helm chart runs it on local Kubernetes ([DEPLOY](docs/DEPLOY.md)).
 
@@ -94,6 +94,6 @@ Coding agents wrote the code, the generator, the judge and the reports; another 
 
 ## Read on
 
-The customer and the rollout: [CASE](docs/CASE.md). Every result: [EVALUATION](docs/EVALUATION.md). The reasons: [decisions](docs/adr). The rules: [POLICY](docs/POLICY.md). For the person on call: [RUNBOOK](docs/RUNBOOK.md), [OBSERVABILITY](docs/OBSERVABILITY.md), [UPGRADE](docs/UPGRADE.md).
+The customer and the rollout: [CASE](docs/CASE.md). Every result: [EVALUATION](docs/EVALUATION.md). The reasons: [decisions](docs/adr). The rules: [POLICY](docs/POLICY.md). On call: [RUNBOOK](docs/RUNBOOK.md), [OBSERVABILITY](docs/OBSERVABILITY.md), [UPGRADE](docs/UPGRADE.md).
 
 [MIT license](LICENSE).

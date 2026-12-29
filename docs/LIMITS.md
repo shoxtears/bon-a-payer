@@ -88,7 +88,9 @@ local cluster. Not in a cloud, not on more than one node, not beside a real ERP
 
 The invoices were drawn on the Mac, an arm64 machine. On x86-64 some of the scans come out with other
 bytes, so a command that draws a set again stops there and names the first file that differs from the
-manifest. The results are computed from committed rows, and that gives the same numbers on both.
+manifest. The accuracy results are computed from committed rows, and that gives the same numbers on
+both. Of the fault matrix the cells are committed, not the single runs, and only its totals are added
+up again.
 
 ## When it is too much
 
@@ -98,5 +100,6 @@ be asked twice.
 
 The same holds for an ERP that always books within the delay it documents. In the fault matrix a plain
 loop that waited out this delay, searched and then sent again booked nothing twice either, as long as
-the ERP kept its promise. What this program adds is the case in which the ERP books later than that
+the ERP kept its promise. What this program adds is that it does not send again when the ERP books
+later than that
 ([ADR 0003](adr/0003-send-once-then-look.md#a-fourth-program-added-later)).

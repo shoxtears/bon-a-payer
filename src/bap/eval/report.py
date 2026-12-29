@@ -60,7 +60,9 @@ PLAIN_NAMES = {
     "workflow": "Bon à payer: sends once, then looks, and asks a person if it cannot tell",
     "naive retry": "No answer, so send it again",
     "search then retry": "No answer, so look in the ERP first, then send again",
-    "wait then search": ("No answer, so wait out the promised delay, look, then send again"),
+    "wait then search": (
+        "No answer, so wait out the promised delay, look, then send again (added later)"
+    ),
 }
 WAITING = "wait then search"
 """The program that was added later, measured in a file of its own."""
@@ -582,6 +584,9 @@ def read(area: results.Area, root: Path) -> Inputs:
         else:
             old = version.git_commit
     later = root / "reports/fault_matrix_waiting.json"
+    waiting = Matrix.model_validate_json(later.read_bytes()) if later.exists() else None
+    if matrix and WAITING in matrix.systems:
+        waiting = None  # a newer matrix holds all the programs
     searches: dict[str, orders.Results] = {}
     for name in ("calibration", "test", "test_true"):
         found = area.reports / f"order_search_{name}.json"
@@ -606,7 +611,7 @@ def read(area: results.Area, root: Path) -> Inputs:
         h3=_read(area, "h3", confirm.H3),
         h4=_read(area, "h4", corpus.H4),
         matrix=matrix,
-        waiting=Matrix.model_validate_json(later.read_bytes()) if later.exists() else None,
+        waiting=waiting,
         old_matrix=old,
         h6=_read(area, "h6", confirm.H6),
         h7=_read(area, "h7", confirm.H7),
@@ -1246,6 +1251,12 @@ def _systems(found: Inputs) -> dict[str, System]:
     return found.matrix.systems | {k: v for k, v in later.items() if k == WAITING}
 
 
+def _unfinished(found: Inputs) -> bool:
+    """Whether the run that holds the waiting loop is not complete."""
+    run = found.waiting or found.matrix
+    return run is not None and run.runs_done != run.runs_wanted
+
+
 def _listed(values: Sequence[float]) -> str:
     words = [f"{v:g}" for v in values]
     return words[0] if len(words) == 1 else f"{', '.join(words[:-1])} and {words[-1]}"
@@ -1267,14 +1278,14 @@ def _shortened(matrix: Matrix) -> str:
 def _promise(found: Inputs) -> list[str]:
     """What the waiting loop shows, if it booked twice only where the ERP broke its promise."""
     loop = _systems(found).get(WAITING)
-    if loop is None or not loop.totals.doubled:
+    if loop is None or not loop.totals.doubled or _unfinished(found):
         return []
     late = [c for c in loop.cells if c.cell.endswith("/late_beyond")]
     if sum(c.doubled for c in late) != loop.totals.doubled:
         return []
     return [
-        "As long as the ERP kept its promise, waiting was enough: the last program's "
-        f"{loop.totals.doubled:,} doubles are all later bookings."
+        "Waiting was enough while the ERP kept its promise. All "
+        f"{loop.totals.doubled:,} doubles of the last program came when it did not."
     ]
 
 
@@ -2289,7 +2300,7 @@ def _booked_twice_block(found: Inputs) -> str:
     person = ours.held + ours.unresolved
     partial = (
         ["The matrix is not complete."]
-        if h5_verdict(found.matrix) == "insufficient evidence"
+        if h5_verdict(found.matrix) == "insufficient evidence" or _unfinished(found)
         else []
     )
     return "\n\n".join(
@@ -2298,7 +2309,7 @@ def _booked_twice_block(found: Inputs) -> str:
             "invoice twice.** The faults: lost answers, killed workers, late bookings, repeated "
             "deliveries, refusals, a second invoice for the same goods.",
             *partial,
-            table(("When no answer comes, the program", "Booked twice"), rows),
+            table(("When no answer comes, the program", "Booked twice, all faults"), rows),
             *_promise(found),
             f"The price: {person:,} of the {ours.counted:,} runs ({person / ours.counted:.0%}) "
             "ended with a person. The ERP is simulated, the invoices are generated, the faults "
@@ -2347,7 +2358,7 @@ def _check_learned(h8: confirm.H8 | None) -> str:
         else f"let none of {found.invoices:,}"
     )
     return (
-        f"{head} I rebuilt one check after a failed test, and it {through} documents of unseen "
+        f"{head} I added one for the kind of document, and it {through} documents of unseen "
         "kinds through."
     )
 
@@ -2404,6 +2415,8 @@ def _accuracy(found: Inputs) -> str:
     free = h8.by_kind.get("free_supply")
     example = ", such as goods sent free of charge" if free and free.approvals else ""
     unseen = h8.all
+    few = "only " if 2 * wording.approvals < wording.invoices else ""
+    amiss = f", {wording.wrong:,} of them wrongly" if wording.wrong else ""
     return (
         f"On {usual.invoices:,} generated invoices of familiar kinds it approved "
         f"{percent(usual.share)} without a person, {wrong} of them wrongly. That is a second "
@@ -2411,8 +2424,8 @@ def _accuracy(found: Inputs) -> str:
         "([registered result]"
         "(docs/EVALUATION.md#h1-half-of-the-invoices-go-through-alone-version-1)). On unfamiliar "
         f"ones{weaker}: it wrongly approved {unseen.approvals:,} of {unseen.invoices:,} "
-        f"documents of unseen kinds{example}, and approved only {wording.approvals:,} of "
-        f"{wording.invoices:,} good invoices with unusual wording. {shadow}"
+        f"documents of unseen kinds{example}, and approved {few}{wording.approvals:,} of "
+        f"{wording.invoices:,} good invoices with unusual wording{amiss}. {shadow}"
     )
 
 

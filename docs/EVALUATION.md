@@ -198,7 +198,7 @@ The last program was added after the result of the others was known, and measure
 | search-then-retry loop | 1050 | 131 | 0 | 56 | 36 |
 | wait-then-search loop | 1044 | 58 | 0 | 56 | 11 |
 
-As long as the ERP kept its promise, waiting was enough: the last program's 58 doubles are all later bookings.
+Waiting was enough while the ERP kept its promise. All 58 doubles of the last program came when it did not.
 
 A cell is not clean when any attempt in it was not. For the workflow that is 1 attempt in which the planned fault did not strike. The harness repeats such a run, and keeps the first bad result of any other ([notes on the runs](adr/0003-send-once-then-look.md#the-runs-of-the-fault-matrix)).
 

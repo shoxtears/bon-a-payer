@@ -638,9 +638,11 @@ def test_version_2_stands_beside_version_1(written: results.Area, tmp_path: Path
     accuracy = block(readme, "accuracy")
     assert "it approved 75.4% without a person, 3 of them wrongly." in accuracy
     assert "much weaker: it wrongly approved 13 of 500 documents of unseen kinds," in accuracy
-    assert "approved only 377 of 500 good invoices with unusual wording." in accuracy
+    assert "approved 377 of 500 good invoices with unusual wording, 3 of them wrongly." in accuracy
     assert "free of charge" not in accuracy
-    assert "and it still let 13 of 500 documents" in block(readme, "learned")
+    assert "I added one for the kind of document, and it still let 13 of 500 documents" in block(
+        readme, "learned"
+    )
     assert "377" in files[Path("docs/media/approved.svg")]
 
 
@@ -747,6 +749,57 @@ def test_the_program_added_later_is_shown_everywhere(written: results.Area, tmp_
     assert "was known, and measured on 2030-01-02 at commit ccccccc:" in text
     assert "wait out the promised delay" in files[Path("docs/media/booked_twice.svg")]
     assert "wait-then-search loop" in files[Path("docs/media/matrix.svg")]
+
+
+def test_an_unfinished_run_of_the_added_program_is_not_shown_as_a_result(
+    written: results.Area, tmp_path: Path
+) -> None:
+    later = with_loop(written)
+    waiting_run(written, later)
+    path = written.reports / "fault_matrix_waiting.json"
+    run = report.Matrix.model_validate_json(path.read_bytes())
+    late = report.CellRow(cell="single/dispatch:before_send/late_beyond", struck=45, doubled=45)
+    loop = run.systems[report.WAITING].model_copy(update={"cells": [late]})
+    run = run.model_copy(update={"systems": {report.WAITING: loop}})
+
+    path.write_text(run.model_dump_json())
+    done = report.build(written, tmp_path)[Path("README.md")]
+    path.write_text(run.model_copy(update={"runs_done": 1}).model_dump_json())
+    short = report.build(written, tmp_path)[Path("README.md")]
+
+    assert "All 45 doubles of the last program came when it did not." in done
+    assert "The matrix is not complete." not in done
+    assert "came when it did not" not in short
+    assert "The matrix is not complete." in short
+
+
+def test_a_newer_matrix_with_all_programs_replaces_the_added_run(
+    written: results.Area, tmp_path: Path
+) -> None:
+    matrix = with_loop(written)
+    waiting_run(written, matrix)
+    loop = matrix.systems["naive retry"]
+    loop = loop.model_copy(update={"totals": loop.totals.model_copy(update={"doubled": 7})})
+    newer = matrix.model_copy(update={"systems": {**matrix.systems, report.WAITING: loop}})
+    (written.reports / "fault_matrix.json").write_text(newer.model_dump_json())
+
+    files = report.build(written, tmp_path)
+
+    assert line_of(files[Path("README.md")], "| waits out").endswith("| 7 of 900 (1%) |")
+    assert "2030-01-02" not in files[PAGE]
+
+
+def test_the_picture_shows_the_numbers_of_the_reports() -> None:
+    """It is drawn by hand. If this fails, the reports have changed: draw both files in
+    ``docs/media`` again, then change the numbers here."""
+    assert (
+        'alt="One square per test run with a fault. '
+        "Bon à payer: 0 of 976 booked twice, 319 left to a person. "
+        "A plain retry: 266 of 826 and 38. "
+        "Search first, then send again: 131 of 1,050 and 56. "
+        "Wait, search, then send again: 58 of 1,044 and 56. "
+        'All others booked once."'
+    ) in block(Path("README.md").read_text(), "hero")
 
 
 def test_a_run_that_did_not_book_once_is_not_said_to_have(
