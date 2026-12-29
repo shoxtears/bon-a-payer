@@ -22,7 +22,7 @@ import threading
 import time
 import uuid
 from collections import Counter, defaultdict
-from collections.abc import Callable, Generator, Mapping, Sequence
+from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -31,6 +31,7 @@ import httpx
 from psycopg import AsyncConnection
 from temporalio import activity
 from temporalio.api.enums.v1 import EventType
+from temporalio.api.history.v1 import HistoryEvent
 from temporalio.client import Client
 from temporalio.service import RPCError
 
@@ -59,10 +60,16 @@ SETTLE_WITHIN = 600.0
 ACTOR = "capacity"
 CONTAINERS = ("bap-postgres", "bap-temporal")
 MODEL_RUNS = ("dev500-llm-text", "dev500-llm-vision")
+# From this busy share on, the PDF lock is said to limit the throughput.
+LOCK_IS_THE_LIMIT = 0.9
 NOTE = (
     "Model time is not in these numbers: the gateway replays recorded answers. The worker holds "
     "its PDF lock during the model call, so with live calls one worker reads one page file at a "
-    "time, whatever the number of uploads in parallel."
+    "time, whatever the number of uploads in parallel. The replayed answers are from the "
+    "dev-final runs, which were sent in batches and hold no times; the model times beside them "
+    "are from the live calls of the dev500 runs. The invoices are not a random sample of dev: "
+    "they are the first whose order numbers and supplier names collide with no earlier one, so "
+    "that one ERP holds all their books."
 )
 
 
@@ -418,32 +425,46 @@ async def _send_all(
         watcher.cancel()
 
 
+def add_activities(events: Iterable[HistoryEvent], found: dict[str, dict[str, float]]) -> None:
+    """Add the completed activities of one workflow's history to ``found``, by type.
+
+    A history holds the start of the last attempt only, so the time from scheduling to it holds
+    the earlier attempts too. An activity that was retried is left out of the waiting time.
+    """
+    scheduled: dict[int, tuple[str, float]] = {}
+    started: dict[int, tuple[float, int]] = {}
+    for event in events:
+        at = event.event_time.ToNanoseconds() / 1e9
+        if event.event_type == EventType.EVENT_TYPE_ACTIVITY_TASK_SCHEDULED:
+            kind = event.activity_task_scheduled_event_attributes.activity_type.name
+            scheduled[event.event_id] = (kind, at)
+        elif event.event_type == EventType.EVENT_TYPE_ACTIVITY_TASK_STARTED:
+            start = event.activity_task_started_event_attributes
+            started[start.scheduled_event_id] = (at, start.attempt)
+        elif event.event_type == EventType.EVENT_TYPE_ACTIVITY_TASK_COMPLETED:
+            of = event.activity_task_completed_event_attributes.scheduled_event_id
+            kind, since = scheduled[of]
+            began, attempt = started[of]
+            row = found.setdefault(
+                kind,
+                dict.fromkeys(("count", "attempts", "retried", "run_s", "wait_s", "max_wait_s"), 0),
+            )
+            row["count"] += 1
+            row["attempts"] += attempt
+            row["run_s"] += at - began
+            if attempt > 1:
+                row["retried"] += 1
+            else:
+                row["wait_s"] += began - since
+                row["max_wait_s"] = max(row["max_wait_s"], began - since)
+
+
 async def _activities(client: Client, ids: Sequence[str]) -> dict[str, dict[str, float]]:
-    """By activity type, from Temporal's histories: the wait for a worker and the run time."""
+    """By activity type, from Temporal's histories: attempts, waiting and run time."""
     found: dict[str, dict[str, float]] = {}
     for workflow_id in ids:
         history = await client.get_workflow_handle(workflow_id).fetch_history()
-        scheduled: dict[int, tuple[str, float]] = {}
-        started: dict[int, float] = {}
-        for event in history.events:
-            at = event.event_time.ToNanoseconds() / 1e9
-            if event.event_type == EventType.EVENT_TYPE_ACTIVITY_TASK_SCHEDULED:
-                kind = event.activity_task_scheduled_event_attributes.activity_type.name
-                scheduled[event.event_id] = (kind, at)
-            elif event.event_type == EventType.EVENT_TYPE_ACTIVITY_TASK_STARTED:
-                of = event.activity_task_started_event_attributes.scheduled_event_id
-                started[of] = at
-            elif event.event_type == EventType.EVENT_TYPE_ACTIVITY_TASK_COMPLETED:
-                of = event.activity_task_completed_event_attributes.scheduled_event_id
-                kind, since = scheduled[of]
-                row = found.setdefault(
-                    kind, {"count": 0, "run_s": 0.0, "wait_s": 0.0, "max_wait_s": 0.0}
-                )
-                wait = started[of] - since
-                row["count"] += 1
-                row["run_s"] += at - started[of]
-                row["wait_s"] += wait
-                row["max_wait_s"] = max(row["max_wait_s"], wait)
+        add_activities(history.events, found)
     return {k: {n: round(v, 3) for n, v in row.items()} for k, row in found.items()}
 
 
@@ -558,6 +579,7 @@ async def measure(folder: Path, invoices: int, parallel: int, repeat: int) -> di
         "erp_calls": {"total": sum(calls.values()), **dict(sorted(calls.items()))},
         "peak_memory_mib": memory.peak,
         "oldest_waiting_activity_s": max(a["max_wait_s"] for a in activities.values()),
+        "retried_activities": int(sum(a["retried"] for a in activities.values())),
         "activities": activities,
         "pdf_lock": lock,
         "pdf_lock_busy_share": round(sum(s["held_s"] for s in lock.values()) / wall, 3),
@@ -619,7 +641,15 @@ def summary(rows: Sequence[Mapping[str, object]]) -> dict[str, object]:
         out["gain_of_8_over_4"] = round(rates[8] / rates[4] - 1, 3)
         out["recommended_parallel"] = recommend(rates)
         most = JSON_OBJECT.validate_python(levels[4]["pdf_lock_held_s_by_step"])
-        out["limiting_step"] = next(iter(most))
+        step = next(iter(most))
+        share = float(str(levels[4]["pdf_lock_busy_share"]))
+        out["longest_pdf_lock_step"] = step
+        out["pdf_lock_busy_share_at_4"] = share
+        if share >= LOCK_IS_THE_LIMIT:
+            out["limit"] = (
+                f"At 4 in parallel the PDF lock was held for {share:.0%} of the run and limits "
+                f"the throughput; {step} held it longest."
+            )
     return out
 
 
