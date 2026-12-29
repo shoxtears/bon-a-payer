@@ -1780,9 +1780,10 @@ def _capacity_section(capacity: Capacity | None) -> str:
             f"Measured on {measured:%Y-%m-%d} at commit {capacity.commit} on {machine.cpu} with "
             f"{machine.cores} cores and {machine.memory} of memory. Each run sends "
             f"{capacity.invoices_per_run:,} dev invoices to one worker "
-            f"({files.get('pdf', 0)} PDF, {files.get('xml', 0)} only XML). Each row is the median of "
-            f"{repeats} runs in random order; the memory is the highest of them. The model answers "
-            "were recorded, so model time is in none of the figures. Rates are rounded down.",
+            f"({files.get('pdf', 0)} PDF, {files.get('xml', 0)} only XML). Each row is the median "
+            f"of {repeats} runs in random order; the memory is the highest of them. The model "
+            "answers were recorded, so model time is in none of the figures. Rates are rounded "
+            "down.",
             table(head, rows),
             f"8 at a time bring {percent(gain)} more invoices a minute than 4. That is "
             f"{'at least' if gain >= 0.15 else 'under'} the 15% that were asked for, so the level "
