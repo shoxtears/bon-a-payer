@@ -103,3 +103,31 @@ Option 3.
   in the ERP removes this. If a customer's ERP offers one, use it and delete most of this protocol.
 - The documented delay is an input. With a wrong value more invoices end unresolved; it does not lead
   to a second posting, because nothing is sent again by itself.
+
+## The runs of the fault matrix
+
+The whole matrix was started four times. The reports of the first three are in the repository.
+
+| Started | Commit | State | Report |
+|---|---|---|---|
+| 2026-12-27 | b9e687a | complete, replaced: a review found that 162 of its 2,862 runs never met their fault | [runs/matrix/2026-12-27-b9e687a.json.gz](../../runs/matrix/2026-12-27-b9e687a.json.gz) |
+| 2026-12-27 | ac3b85c | complete, to be replaced: worker, checks and page reading changed after it | [runs/matrix/2026-12-27-ac3b85c.json.gz](../../runs/matrix/2026-12-27-ac3b85c.json.gz) |
+| 2026-12-28, 23:47 | 0bb770f | complete, **discarded** | [runs/matrix/2026-12-28-0bb770f-discarded.json.gz](../../runs/matrix/2026-12-28-0bb770f-discarded.json.gz) |
+| 2026-12-29, 00:33 | 5cb0a98 | stopped at 00:57 after 1,828 of 2,852 runs, because the machine lost its power supply; it goes on from there | until it is complete the pages show the run of ac3b85c |
+
+**Why the third run was discarded.** Version 2 of the checks wants an electronic invoice to say what
+kind of document it is (type code 380 for an ordinary invoice). The XML invoices of the test
+harness did not say it. So the program held every invoice in the cells with a rival invoice, no
+posting started there, and the planned fault never struck: in 104 runs of this program, 64 of the
+naive retry and 88 of search then retry. Nothing had been booked twice by this program in that run
+either, but a fault that never strikes shows nothing. The repair is one line in
+`chaos/invoices.py` with a test that fails without it. No code of the product was changed for it,
+and the whole matrix runs again, not only those cells.
+
+**The 8 runs that got stuck in it.** They belong to the cells in which an operator takes over a
+posting that is in flight. The records show the invoice held and a question to a person open. The
+person that the harness plays waits for the posting to start before it answers anything, and
+no posting could start, so the harness gave up after 240 seconds. In the other 232 rival runs the
+same person answered the same kind of question, and every workflow ended. An invoice with an open
+question does wait without a time limit, in the real system too. It stands on the Exceptions
+page, the dashboard shows the age of the oldest one, and nobody is reminded.
