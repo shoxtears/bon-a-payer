@@ -30,7 +30,7 @@ test: ## Run the tests that need no services and kill no processes
 	.venv/bin/pytest
 
 test-services: ## Run the tests that need the compose services (make up first)
-	.venv/bin/pytest -n 4 -m "services and not chaos"
+	.venv/bin/pytest -n 3 -m "services and not chaos"
 
 test-chaos: ## Run the tests that kill processes
 	.venv/bin/pytest -m chaos
