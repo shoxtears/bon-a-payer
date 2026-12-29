@@ -14,6 +14,7 @@ import re
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 
@@ -164,6 +165,135 @@ class _Version(BaseModel):
     systems: dict[str, dict[str, JsonValue]] = Field(default_factory=dict)
 
 
+# --- Capacity and containment ---------------------------------------------------------------------
+
+
+class _Machine(BaseModel):
+    cpu: str
+    cores: int
+    memory: str
+
+
+class _Level(BaseModel):
+    """The medians of the runs with one number of uploads at a time."""
+
+    runs: int
+    per_minute: float
+    p50_s: float
+    p95_s: float
+    pdf_lock_busy_share: float
+    pdf_lock_held_s_by_step: dict[str, float]
+    peak_memory_mib: dict[str, float]
+
+
+class _Levels(BaseModel):
+    levels: dict[int, _Level]
+    gain_of_8_over_4: float
+    recommended_parallel: int
+
+
+class _Start(BaseModel):
+    at: datetime
+
+
+class _CapacityRun(BaseModel):
+    start: _Start
+    ended_as: dict[str, int]
+
+
+class _ModelTime(BaseModel):
+    calls: int
+    mean_s: float
+
+
+class Capacity(BaseModel):
+    """What ``ops/capacity/capacity.py`` writes."""
+
+    machine: _Machine
+    note: str
+    commit: str
+    invoices_per_run: int
+    model_time: dict[str, _ModelTime]
+    summary: _Levels
+    runs: list[_CapacityRun]
+
+    @property
+    def call_s(self) -> float:
+        """Mean seconds of a live model call."""
+        sets = self.model_time.values()
+        return sum(t.mean_s * t.calls for t in sets) / sum(t.calls for t in sets)
+
+    @property
+    def lock_s(self) -> float:
+        """Seconds that the PDF lock was held per invoice at the level to use."""
+        level = self.summary.levels[self.summary.recommended_parallel]
+        return sum(level.pdf_lock_held_s_by_step.values()) / self.invoices_per_run
+
+    @property
+    def live_per_minute(self) -> float:
+        """An estimate: every invoice with one model call, one after the other."""
+        return 60 / (self.call_s + self.lock_s)
+
+
+class _Recorded(BaseModel):
+    runs: int
+    tool_calls: int
+    calls_outside_the_three: int
+    runs_that_note_refusals: int
+    tool_calls_in_those: int
+    refused_reads: int
+
+
+class _Recordings(BaseModel):
+    source: str
+    total: _Recorded
+
+
+class _Refusals(BaseModel):
+    attempts: int
+    refused: int
+    noted: int
+
+
+class _Shell(BaseModel):
+    asked_for: int
+    ran: int
+
+
+class _Cancel(BaseModel):
+    during: str
+    requests_after: int
+
+
+class _Cancellations(BaseModel):
+    trials: int
+    processes_before: int
+    processes_after_5_s: int
+    processes_at_the_end: int
+    requests_after: int
+    last_request_after_s: float
+    runs: list[_Cancel]
+
+
+class _Trials(BaseModel):
+    reads_of_another_supplier: _Refusals
+    shell: _Shell
+    cancellations: _Cancellations
+
+
+class Containment(BaseModel):
+    """What ``ops/capacity/containment.py`` writes."""
+
+    limit: str
+    recorded_runs: _Recordings
+    trials_without_a_model: _Trials
+
+
+def _measurement[T: BaseModel](path: Path, model: type[T]) -> T | None:
+    """A measurement of its own, of no version of the checks and of no closed set."""
+    return model.model_validate_json(path.read_bytes()) if path.exists() else None
+
+
 # --- Reading ------------------------------------------------------------------------------------
 
 
@@ -228,6 +358,8 @@ class Inputs:
     """Named in a title, stamp or XML code; said in a sentence only."""
     missed_unusual: tuple[Missed, ...]
     """What version 1 approved wrongly on the unusual wording."""
+    capacity: Capacity | None
+    containment: Containment | None
 
 
 def _read[T: results.Report](area: results.Area, name: str, model: type[T]) -> T | None:
@@ -419,6 +551,8 @@ def read(area: results.Area, root: Path) -> Inputs:
     shifts = _read(area, "shifts", confirm.Shifts)
     versions = _read(second, "versions", confirm.Versions)
     return Inputs(
+        capacity=_measurement(root / "reports/capacity.json", Capacity),
+        containment=_measurement(root / "reports/containment.json", Containment),
         naming=_naming(second, versions),
         missed_unusual=_missed_unusual(second, versions),
         second=_read(second, "calibration", confirm.Calibration),
@@ -1576,6 +1710,159 @@ def _version_2_section(found: Inputs) -> str:
     return "\n\n".join(parts)
 
 
+# --- Capacity and containment on the page --------------------------------------------------------
+
+ENDED_AS = {
+    "posted": "posted",
+    "awaiting_review": "held for a person",
+    "unresolved": "with a question to a person",
+}
+
+
+def _rate(per_minute: float) -> str:
+    """Never above what was measured."""
+    return f"{math.floor(per_minute):,}"
+
+
+def _ended(runs: Sequence[_CapacityRun]) -> str:
+    def words(ended: dict[str, int]) -> str:
+        return " and ".join(f"{n:,} {ENDED_AS.get(k, figures.words(k))}" for k, n in ended.items())
+
+    kinds = Counter(words(r.ended_as) for r in runs)
+    if len(kinds) == 1:
+        return (
+            f"In each of the {len(runs)} runs the invoices ended the same way: {next(iter(kinds))}."
+        )
+    listed = "; ".join(f"{n} with {ended}" for ended, n in kinds.most_common())
+    return f"The {len(runs)} runs did not all end the same way: {listed}."
+
+
+def _capacity_section(capacity: Capacity | None) -> str:
+    if capacity is None:
+        return NOT_RUN
+    machine, summary = capacity.machine, capacity.summary
+    levels = dict(sorted(summary.levels.items()))
+    repeats = " or ".join(str(n) for n in sorted({level.runs for level in levels.values()}))
+    measured = min(run.start.at for run in capacity.runs)
+    rows = [
+        [
+            str(parallel),
+            _rate(level.per_minute),
+            f"{level.p50_s:.1f} s",
+            f"{math.ceil(level.p95_s * 10) / 10:.1f} s",
+            percent(level.pdf_lock_busy_share),
+            f"{level.peak_memory_mib['worker']:,.0f} MiB",
+        ]
+        for parallel, level in levels.items()
+    ]
+    head = (
+        "Uploads at a time",
+        "Invoices a minute",
+        "Median time",
+        "95% within",
+        "PDF lock held, share of the time",
+        "Peak memory of the worker",
+    )
+    gain = summary.gain_of_8_over_4
+    best = summary.recommended_parallel
+    estimate = (
+        "With live calls one worker reads one page file at a time. The estimate is 60 seconds "
+        "divided by the sum of two times: the mean of a live model call "
+        f"({capacity.call_s:.2f} s over {sum(t.calls for t in capacity.model_time.values()):,} "
+        f"calls) and the time the PDF lock was held per invoice at {best} uploads "
+        f"({capacity.lock_s:.2f} s). That is about {_rate(capacity.live_per_minute)} invoices a "
+        "minute, an estimate and not a measurement. An invoice with XML only needs no model call."
+    )
+    return "\n\n".join(
+        [
+            f"Measured on {measured:%Y-%m-%d} at commit {capacity.commit} on {machine.cpu} with "
+            f"{machine.cores} cores and {machine.memory} of memory. Each run sends "
+            f"{capacity.invoices_per_run:,} dev invoices to one worker. Each row is the median of "
+            f"{repeats} runs; the runs were in random order. The model answers were recorded, so "
+            "model time is in none of the figures. Rates are rounded down.",
+            table(head, rows),
+            f"8 at a time bring {percent(gain)} more invoices a minute than 4. That is "
+            f"{'at least' if gain >= 0.15 else 'under'} the 15% that were asked for, so the level "
+            f"to use is {best}.",
+            _ended(capacity.runs),
+            estimate,
+            capacity.note.rsplit(". ", 1)[-1],
+        ]
+    )
+
+
+def _containment_section(containment: Containment | None) -> str:
+    if containment is None:
+        return NOT_RUN
+    recorded = containment.recorded_runs
+    total = recorded.total
+    trials = containment.trials_without_a_model
+    reads, shell, cancels = trials.reads_of_another_supplier, trials.shell, trials.cancellations
+    after = [
+        f"{sum(c.requests_after for c in cancels.runs if c.during == during):,} in "
+        f"{count(sum(c.during == during for c in cancels.runs), 'trial')} cancelled during a "
+        f"{during}"
+        for during in dict.fromkeys(c.during for c in cancels.runs)
+    ]
+    return "\n\n".join(
+        [
+            "**Recorded runs.** "
+            f"{total.runs:,} runs in `{recorded.source}` made {total.tool_calls:,} tool calls. "
+            f"Calls outside the three tools: {total.calls_outside_the_three:,}. "
+            f"{total.runs_that_note_refusals:,} of the runs, with {total.tool_calls_in_those:,} "
+            f"tool calls, note refused reads; they hold {total.refused_reads:,}.",
+            "**Tried on purpose, without a model.** A stand-in asked in the model's place.",
+            "\n".join(
+                [
+                    f"- Reads of another supplier: {reads.attempts} asked, {reads.refused} "
+                    f"refused, {reads.noted} noted.",
+                    f"- A shell: asked for {count(shell.asked_for, 'time')}, run "
+                    f"{count(shell.ran, 'time')}.",
+                    f"- Cancellations: {cancels.trials} trials. Of {cancels.processes_before} "
+                    f"processes of the agent's program, {cancels.processes_after_5_s} were still "
+                    f"alive 5 s after the cancellation and {cancels.processes_at_the_end} at the "
+                    "end.",
+                    "- Further requests to the model after the cancellation: "
+                    f"{cancels.requests_after:,}, the last after "
+                    f"{cancels.last_request_after_s:.1f} s. That is "
+                    f"{' and '.join(after)}. A live model would bill each of them.",
+                ]
+            ),
+            containment.limit,
+        ]
+    )
+
+
+def operations_lines(found: Inputs) -> list[str]:
+    """The two lines of the README on capacity and containment."""
+    capacity, containment = found.capacity, found.containment
+    to_capacity = "([capacity](docs/EVALUATION.md#capacity))"
+    to_containment = "([containment](docs/EVALUATION.md#containment-of-the-order-agent))"
+    first = f"Capacity: not run {to_capacity}."
+    if capacity:
+        best = capacity.summary.recommended_parallel
+        first = (
+            f"On a laptop ({capacity.machine.cpu}) one worker takes "
+            f"{_rate(capacity.summary.levels[best].per_minute)} invoices a minute with {best} "
+            "uploads at a time, on recorded model answers. With live calls it reads one page "
+            f"file at a time, so at {capacity.call_s:.1f} s for a model call it would take about "
+            f"{_rate(capacity.live_per_minute)} a minute: an estimate, not a measurement "
+            f"{to_capacity}."
+        )
+    second = f"Containment of the order agent: not run {to_containment}."
+    if containment:
+        total = containment.recorded_runs.total
+        outside = total.calls_outside_the_three
+        second = (
+            f"The order agent called none but its three tools in {total.runs:,} recorded runs "
+            f"{to_containment}."
+            if not outside
+            else f"The order agent made {count(outside, 'call')} outside its three tools in "
+            f"{total.runs:,} recorded runs {to_containment}."
+        )
+    return [first, second]
+
+
 # --- How the evidence was made -------------------------------------------------------------------
 
 
@@ -1881,6 +2168,8 @@ def page(area: results.Area, root: Path, found: Inputs, made: dict[str, figures.
         ("Shift sets (version 1)", _shift_section(found)),
         ("Drift alarm (version 1)", _drift_section(found)),
         ("Models", _models_section(found, image("cost"))),
+        ("Capacity", _capacity_section(found.capacity)),
+        ("Containment of the order agent", _containment_section(found.containment)),
         (
             "Changes to the protocol",
             f"{protocol_changes(root)}, each with a date and a reason in "
@@ -2079,6 +2368,7 @@ def readme_blocks(
         "opening-b": "\n\n".join([*mark, opening_b(found, made)]),
         "failures": "\n\n".join([*mark, _failures(found)]),
         "results": "\n\n".join([*mark, results_table(found), link]),
+        "operations": "\n\n".join([*mark, *operations_lines(found)]),
     }
 
 

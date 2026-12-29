@@ -99,7 +99,13 @@ Without an answer the workflow searches the ERP. If it cannot tell, a person set
 The certificate of the thresholds names the software it was made for. The worker checks it at each decision, and certifies nothing for other software.
 Every step leaves an event in the audit trail. Traces and metrics are optional ([OBSERVABILITY](docs/OBSERVABILITY.md)).
 The same image runs on a local Kubernetes cluster ([DEPLOY](docs/DEPLOY.md)), and a worker can be upgraded under waiting invoices ([UPGRADE](docs/UPGRADE.md)).
-<!-- TODO(session): one line each for capacity and containment, with links, once reports/capacity.json and reports/containment.json exist. -->
+
+<!-- generated:operations -->
+On a laptop (Apple M4) one worker takes 71 invoices a minute with 4 uploads at a time, on recorded model answers. With live calls it reads one page file at a time, so at 2.7 s for a model call it would take about 17 a minute: an estimate, not a measurement ([capacity](docs/EVALUATION.md#capacity)).
+
+The order agent called none but its three tools in 1,118 recorded runs ([containment](docs/EVALUATION.md#containment-of-the-order-agent)).
+<!-- /generated:operations -->
+
 For the person on call: [RUNBOOK](docs/RUNBOOK.md).
 
 ## Results

@@ -484,6 +484,37 @@ Measured on dev before the freeze, from `reports/extraction_arms.json`.
 
 ![Sonnet reads 95.6% of invoices right against 92.6% for Haiku, at 21 times the cost](media/cost.svg)
 
+## Capacity
+
+Measured on 2026-12-29 at commit 427a733 on Apple M4 with 10 cores and 16 GB of memory. Each run sends 100 dev invoices to one worker. Each row is the median of 3 runs; the runs were in random order. The model answers were recorded, so model time is in none of the figures. Rates are rounded down.
+
+| Uploads at a time | Invoices a minute | Median time | 95% within | PDF lock held, share of the time | Peak memory of the worker |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 52 | 0.5 s | 3.9 s | 58.9% | 1,382 MiB |
+| 4 | 71 | 2.7 s | 7.9 s | 85.2% | 1,495 MiB |
+| 8 | 77 | 6.0 s | 11.6 s | 93.1% | 1,479 MiB |
+
+8 at a time bring 7.2% more invoices a minute than 4. That is under the 15% that were asked for, so the level to use is 4.
+
+In each of the 9 runs the invoices ended the same way: 24 held for a person and 76 posted.
+
+With live calls one worker reads one page file at a time. The estimate is 60 seconds divided by the sum of two times: the mean of a live model call (2.69 s over 176 calls) and the time the PDF lock was held per invoice at 4 uploads (0.71 s). That is about 17 invoices a minute, an estimate and not a measurement. An invoice with XML only needs no model call.
+
+The invoices are not a random sample of dev: they are the first whose order numbers and supplier names collide with no earlier one, so that one ERP holds all their books.
+
+## Containment of the order agent
+
+**Recorded runs.** 1,118 runs in `fixtures/recordings/orders` made 12,653 tool calls. Calls outside the three tools: 0. 998 of the runs, with 11,308 tool calls, note refused reads; they hold 0.
+
+**Tried on purpose, without a model.** A stand-in asked in the model's place.
+
+- Reads of another supplier: 3 asked, 3 refused, 3 noted.
+- A shell: asked for 1 time, run 0 times.
+- Cancellations: 10 trials. Of 30 processes of the agent's program, 30 were still alive 5 s after the cancellation and 0 at the end.
+- Further requests to the model after the cancellation: 75, the last after 4.8 s. That is 0 in 5 trials cancelled during a model request and 75 in 5 trials cancelled during a tool loop. A live model would bill each of them.
+
+Containment was measured on macOS only.
+
 ## Changes to the protocol
 
 33 changes after the protocol was committed, each with a date and a reason in [sections 7 and 8 of the protocol](PREREGISTRATION.md).

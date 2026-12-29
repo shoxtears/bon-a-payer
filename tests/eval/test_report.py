@@ -304,7 +304,7 @@ def templates(folder: Path) -> None:
     (folder / "docs").mkdir(exist_ok=True)
     blocks = "".join(
         f"<!-- generated:{n} -->\n<!-- /generated:{n} -->\n"
-        for n in ("opening-a", "opening-b", "failures", "results")
+        for n in ("opening-a", "opening-b", "failures", "results", "operations")
     )
     (folder / "README.md").write_text(f"# R\n\n{blocks}")
     (folder / "docs/CASE.md").write_text(
@@ -823,3 +823,115 @@ def test_the_old_kinds_never_stand_without_the_new_ones(
         assert line_of(text, "| 500 documents of five new kinds").endswith("| 411 | 13 |")
         assert report.BOUND_HOLDS in text
     assert "(#where-it-fails)" in block(files[Path("README.md")], "opening-a")
+
+
+# --- Capacity and containment -------------------------------------------------------------------
+
+
+def measurements(
+    folder: Path, *, outside: int = 0, second_run: dict[str, int] | None = None
+) -> None:
+    """Small made-up files of ``ops/capacity``."""
+    level = {
+        "runs": 2,
+        "per_minute": 39.9,
+        "p50_s": 1.0,
+        "p95_s": 2.01,
+        "pdf_lock_busy_share": 0.5,
+        "pdf_lock_held_s_by_step": {"extract": 6.0, "verify": 4.0},
+        "peak_memory_mib": {"worker": 1000.0},
+    }
+    ended = {"awaiting_review": 3, "posted": 7}
+    capacity = {
+        "machine": {"cpu": "Made-up CPU", "cores": 4, "memory": "8 GB"},
+        "note": "Model time is left out. These ten are not a random sample.",
+        "commit": "abc1234",
+        "invoices_per_run": 10,
+        "model_time": {"a": {"calls": 3, "mean_s": 1.0}, "b": {"calls": 1, "mean_s": 3.0}},
+        "summary": {
+            "levels": {"4": level, "8": level | {"per_minute": 41.0}},
+            "gain_of_8_over_4": 0.028,
+            "recommended_parallel": 4,
+        },
+        "runs": [
+            {"start": {"at": "2030-01-02T03:00:00+00:00"}, "ended_as": how}
+            for how in (ended, second_run or ended)
+        ],
+    }
+    cancels = [
+        {"during": "model request", "requests_after": 0},
+        {"during": "tool loop", "requests_after": 9},
+    ]
+    total = {
+        "runs": 1234,
+        "tool_calls": 5000,
+        "calls_outside_the_three": outside,
+        "runs_that_note_refusals": 1000,
+        "tool_calls_in_those": 4000,
+        "refused_reads": 0,
+    }
+    containment = {
+        "limit": "Containment was measured on one system only.",
+        "recorded_runs": {"source": "made/up", "total": total},
+        "trials_without_a_model": {
+            "reads_of_another_supplier": {"attempts": 3, "refused": 3, "noted": 3},
+            "shell": {"asked_for": 1, "ran": 0},
+            "cancellations": {
+                "trials": 2,
+                "processes_before": 6,
+                "processes_after_5_s": 6,
+                "processes_at_the_end": 0,
+                "requests_after": 9,
+                "last_request_after_s": 4.5,
+                "runs": cancels,
+            },
+        },
+    }
+    (folder / "reports").mkdir(exist_ok=True)
+    (folder / "reports/capacity.json").write_text(json.dumps(capacity))
+    (folder / "reports/containment.json").write_text(json.dumps(containment))
+
+
+def test_the_readme_says_capacity_and_containment_from_the_files(
+    written: results.Area, tmp_path: Path
+) -> None:
+    measurements(tmp_path)
+    files = report.build(written, tmp_path)
+    lines = block(files[Path("README.md")], "operations")
+    # mean call (3 * 1 + 1 * 3) / 4 = 1.5 s, lock 10 s over 10 invoices: 60 / 2.5 = 24
+    assert "one worker takes 39 invoices a minute with 4 uploads at a time" in lines
+    assert "at 1.5 s for a model call it would take about 24 a minute: an estimate" in lines
+    assert "called none but its three tools in 1,234 recorded runs" in lines
+    page = files[PAGE]
+    assert "| 4 | 39 | 1.0 s | 2.1 s | 50.0% | 1,000 MiB |" in page
+    assert "That is under the 15% that were asked for, so the level to use is 4." in page
+    assert "ended the same way: 3 held for a person and 7 posted." in page
+    assert "These ten are not a random sample." in page
+    assert "0 in 1 trial cancelled during a model request and 9 in 1 trial" in page
+
+
+def test_a_call_outside_the_three_tools_is_said(written: results.Area, tmp_path: Path) -> None:
+    measurements(tmp_path, outside=2)
+    lines = block(report.build(written, tmp_path)[Path("README.md")], "operations")
+    assert "made 2 calls outside its three tools in 1,234 recorded runs" in lines
+    assert "none but" not in lines
+
+
+def test_runs_that_ended_differently_are_not_said_to_be_alike(
+    written: results.Area, tmp_path: Path
+) -> None:
+    measurements(tmp_path, second_run={"posted": 10})
+    page = report.build(written, tmp_path)[PAGE]
+    assert "The 2 runs did not all end the same way" in page
+    assert "ended the same way:" not in page
+
+
+def test_without_the_measurements_the_places_say_not_run(
+    written: results.Area, tmp_path: Path
+) -> None:
+    files = report.build(written, tmp_path)
+    lines = block(files[Path("README.md")], "operations")
+    assert "Capacity: not run" in lines
+    assert "Containment of the order agent: not run" in lines
+    assert "## Capacity\n\nNot run." in files[PAGE]
+    assert "## Containment of the order agent\n\nNot run." in files[PAGE]
