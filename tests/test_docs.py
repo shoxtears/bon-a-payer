@@ -10,11 +10,7 @@ import pytest
 ROOT = Path(__file__).parents[1]
 
 # Links to files and headings that are written later. Empty it when they are there.
-LATER = frozenset(
-    {
-        "docs/media/walkthrough.gif",
-    }
-)
+LATER: frozenset[str] = frozenset()
 
 # The only places where a document may use a banned word: the name of a kind of document.
 ALLOWED = ("credit notes and late payment penalties",)

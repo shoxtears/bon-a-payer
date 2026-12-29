@@ -50,7 +50,6 @@ Version 2 was built to stop the old kinds. On the new ones it missed its own bar
 
 One minute in the demo: an invoice that is held, the evidence on the page, the approval, and a worker killed during a posting.
 
-<!-- phase 2: `make gif` writes this file -->
 ![The path through the demo](docs/media/walkthrough.gif)
 
 ## Run it
