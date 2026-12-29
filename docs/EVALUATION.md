@@ -486,7 +486,7 @@ Measured on dev before the freeze, from `reports/extraction_arms.json`.
 
 ## Changes to the protocol
 
-33 changes after the protocol was committed, each with a date and a reason in [section 7 of the protocol](PREREGISTRATION.md).
+33 changes after the protocol was committed, each with a date and a reason in [sections 7 and 8 of the protocol](PREREGISTRATION.md).
 
 ## Error analysis (version 1)
 

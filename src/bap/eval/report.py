@@ -1884,7 +1884,7 @@ def page(area: results.Area, root: Path, found: Inputs, made: dict[str, figures.
         (
             "Changes to the protocol",
             f"{protocol_changes(root)}, each with a date and a reason in "
-            "[section 7 of the protocol](PREREGISTRATION.md).",
+            "[sections 7 and 8 of the protocol](PREREGISTRATION.md).",
         ),
         ("Error analysis (version 1)", error_analysis(area, found)),
         ("Limits", LIMITS),
