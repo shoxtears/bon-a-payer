@@ -486,9 +486,9 @@ Measured on dev before the freeze, from `reports/extraction_arms.json`.
 
 ## Capacity
 
-Measured on 2026-12-29 at commit 427a733 on Apple M4 with 10 cores and 16 GB of memory. Each run sends 100 dev invoices to one worker. Each row is the median of 3 runs; the runs were in random order. The model answers were recorded, so model time is in none of the figures. Rates are rounded down.
+Measured on 2026-12-29 at commit 427a733 on Apple M4 with 10 cores and 16 GB of memory. Each run sends 100 dev invoices to one worker (88 PDF, 12 only XML). Each row is the median of 3 runs in random order; the memory is the highest of them. The model answers were recorded, so model time is in none of the figures. Rates are rounded down.
 
-| Uploads at a time | Invoices a minute | Median time | 95% within | PDF lock held, share of the time | Peak memory of the worker |
+| Uploads at a time | Invoices a minute | Median time | 95% within | PDF lock held, share of the time | Highest memory of the worker |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 52 | 0.5 s | 3.9 s | 58.9% | 1,382 MiB |
 | 4 | 71 | 2.7 s | 7.9 s | 85.2% | 1,495 MiB |

@@ -847,6 +847,7 @@ def measurements(
         "note": "Model time is left out. These ten are not a random sample.",
         "commit": "abc1234",
         "invoices_per_run": 10,
+        "files_per_run": {"pdf": 8, "xml": 2},
         "model_time": {"a": {"calls": 3, "mean_s": 1.0}, "b": {"calls": 1, "mean_s": 3.0}},
         "summary": {
             "levels": {"4": level, "8": level | {"per_minute": 41.0}},
