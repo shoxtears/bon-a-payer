@@ -4,22 +4,14 @@ A mid-size company gets hundreds of supplier invoices a month. Someone compares 
 
 Bon à payer reads each invoice, checks it against orders, deliveries and earlier invoices, and posts it to the accounting system (the ERP) if everything fits. If something does not fit or is unclear, a person gets the case with the reason and the place on the page.
 
-> The invoices, the companies and the ERP here are generated. The faults in the second figure are fixed by design, each pairing a step of the program with a fault, so its zero is the result of a test and not a rate from production.
-
 <!-- generated:opening-a -->
-**76.6% of invoices approved without a person, 0 wrong.**
+**About three quarters of invoices approved without a person, 0 wrong.** On 3,000 generated invoices version 1 approved 2,298 (76.6%, €6.7 million) and version 2, which the demo runs, 2,239 (74.6%). At most 0.14% of version 1's approvals are wrong (95% confidence).
 
-2,298 of 3,000 generated invoices that no rule had seen before, 6,697,142.88 EUR. At most 0.14% of such approvals are wrong (95% confidence). The invoices are generated. This is version 1. The test set was opened once.
+Version 1's figure is the registered one. The test set was opened once. Version 2's is a second look at the same set, which was known when it was written.
 
-The bound holds for the kinds of problem in the calibration data. A document that looks like an invoice and is not one can get through.
-
-Second look at the same 3,000 invoices, known when version 2 was written: it approves 2,239 (74.6%), 0 wrong.
+A document that only looks like an invoice can get through: [Where it fails](#where-it-fails).
 
 ![76.6% of the usual invoices were approved without a person, 0 of them wrongly; of unseen kinds, version 1 approved 324 of 500, version 2 approved 100](docs/media/approved.svg)
-
-The demo runs version 2.
-
-**Where it fails.** Version 1 wrongly approved 76 of 85 credit notes and late payment penalties. Version 2 was built to stop that. It lets none of those through, but they were known when it was written. Of 500 documents of five new kinds, version 2 still let 100 through and missed its own bar of 5% (version 1: 324). Where a title, a stamp or the XML code names the kind, 0 of 378 got through. Where only a sentence says it, 100 of 122 did: the program does not read sentences. The price: of 300 ordinary invoices with unusual wording version 2 approves 36, version 1 approved 205. [How that was measured](docs/EVALUATION.md)
 <!-- /generated:opening-a -->
 
 <!-- generated:opening-b -->
@@ -35,6 +27,24 @@ The demo runs version 2.
 
 The price: 320 of these 976 invoices ended with a person, 150 with a question and 170 held.
 <!-- /generated:opening-b -->
+
+> The invoices, the companies and the ERP here are generated. The faults in the second figure are fixed by design, each pairing a step of the program with a fault: its zero is a test result, not a rate from production.
+
+## Where it fails
+
+<!-- generated:failures -->
+The bound holds for the kinds of problem in the calibration data. A new kind of document is outside it.
+
+| Documents | Should be approved | Approved by version 1 | Approved by version 2 |
+| --- | --- | --- | --- |
+| 500 documents of five new kinds, unknown to both versions | none | 324 | 100 |
+| 85 credit notes and late payment penalties, known when version 2 was written | none | 76 | 0 |
+| 300 ordinary invoices with unusual wording | all | 205, 1 wrong | 36, 0 wrong |
+
+Version 2 was built to stop the old kinds. On the new ones it missed its own bar of 5%. Where a title, a stamp or the XML code names the kind, 0 of 378 got through. Where only a sentence says it, 100 of 122 did: the program does not read sentences. The last row is the price: more ordinary invoices go to a person.
+<!-- /generated:failures -->
+
+[What a company would add](docs/CASE.md#the-gap-and-what-would-close-it), and [how all of this was measured](docs/EVALUATION.md).
 
 ## Walkthrough
 

@@ -5,6 +5,7 @@ ones.
 import json
 import shutil
 from collections.abc import Callable
+from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 
@@ -303,7 +304,7 @@ def templates(folder: Path) -> None:
     (folder / "docs").mkdir(exist_ok=True)
     blocks = "".join(
         f"<!-- generated:{n} -->\n<!-- /generated:{n} -->\n"
-        for n in ("opening-a", "opening-b", "results")
+        for n in ("opening-a", "opening-b", "failures", "results")
     )
     (folder / "README.md").write_text(f"# R\n\n{blocks}")
     (folder / "docs/CASE.md").write_text(
@@ -446,7 +447,7 @@ def test_no_threshold_is_reported_as_insufficient_evidence(copy: results.Area) -
         assert sentence.startswith("Insufficient evidence")
     assert "no invoice is approved without a person" in report.claim(h1, short)
     assert "No threshold was certified" in figures.through_vs_wrong(h1, None).title
-    assert "no automatic approval" in report.cv_lines(h1, short)[0]
+    assert "no automatic approval" in report.cv_share(h1, None)[0]
 
 
 def not_supported(area: results.Area) -> dict[str, tuple[str, str]]:
@@ -507,20 +508,26 @@ def test_not_supported_is_said_as_plainly_as_supported(copy: results.Area) -> No
     assert "was not met" in report.claim(failed, matrix_of(copy, doubled=2))
     assert "booked 2 twice" in report.claim(failed, matrix_of(copy, doubled=2))
     assert "short of half" in figures.through_vs_wrong(failed, None).title
-    assert "2 of 2 booked twice" in report.cv_lines(failed, matrix_of(copy, doubled=2))[0]
+    assert "2 of 2 invoices booked twice" in report.cv_faults(matrix_of(copy, doubled=2))[0]
 
 
 def test_the_cv_line_keeps_its_length(copy: results.Area) -> None:
-    h1 = stored(copy, "h1", confirm.H1)
-    two = report.second_of(copy)
     second_version(copy)
-    h8 = stored(two, "h8", confirm.H8)
-    for share in (None, h1, without_threshold(h1)):
+    found = report.read(copy, Path())
+    assert found.h1 is not None
+    for share in (None, found.h1, without_threshold(found.h1)):
         for matrix in (None, matrix_of(copy), matrix_of(copy, doubled=1200, struck=2700)):
-            for unseen in (None, h8):
-                long, short = report.cv_lines(share, matrix, unseen)
-                assert len(long.split()) <= 40, long
-                assert len(short.split()) <= 20, short
+            for versions in (None, found.versions):
+                made = replace(found, h1=share, matrix=matrix, versions=versions)
+                points, line = report.cv_lines(made)
+                assert len(points) == 3
+                assert len(line.split()) <= 20, line
+
+
+def test_three_quarters_is_said_only_where_every_version_is_near_it() -> None:
+    assert report.in_words(0.766, 0.746) == "about three quarters"
+    assert report.in_words(0.766, 0.61) == "76.6%"
+    assert report.in_words(0.8) == "80.0%"
 
 
 # --- Error analysis -----------------------------------------------------------------------------
@@ -633,12 +640,17 @@ def test_version_2_stands_beside_version_1(written: results.Area, tmp_path: Path
         assert line_of(table_of, "| H8 ").endswith("| not supported |"), name
     assert "| H8. Documents of unseen kinds approved | 2 | 13 of 500" in files[Path("docs/CASE.md")]
     first = block(readme, "opening-a")
-    assert "known when version 2 was written: it approves 377 (75.4%), 3 wrong." in first
-    assert "Of 500 documents of five new kinds, version 2 still let 13 through and missed" in first
-    assert "unusual wording version 2 approves 377, version 1 approved 411." in first
-    assert "The demo runs version 2." in first
+    assert "and version 2, which the demo runs, 377 (75.4%, 3 wrong)" in first
+    assert "by version 1, 0 wrong.**" in first
+    assert "a second look at the same set" in first
+    failures = block(readme, "failures")
+    new = line_of(failures, "| 500 documents of five new kinds, unknown to both versions")
+    assert new.endswith("| none | 411 | 13 |")
+    usual = line_of(failures, "| 500 ordinary invoices with unusual wording")
+    assert usual.endswith("| all | 411, 333 wrong | 377, 3 wrong |")
+    assert "it missed its own bar of 5%" in failures
     cv = files[Path("reports/cv.md")]
-    assert "version 2 wrongly approved 13 of 500 documents of unseen kinds." in cv
+    assert "five new kinds: 3% still got through, against 82% with the first version." in cv
     assert "377" in files[Path("docs/media/approved.svg")]
 
 
@@ -658,7 +670,8 @@ def test_the_count_of_the_held_out_kinds_comes_from_the_rows(
     results.write_rows(written.runs / "shift-heldout.jsonl.gz", found)
     # the four with a problem tag are held by their failed check, so none of them was approved
     readme = report.build(written, tmp_path)[Path("README.md")]
-    assert "Version 1 wrongly approved 0 of 4 price above order" in readme
+    old = line_of(readme, "| 4 price above order, known when version 2 was written")
+    assert old.endswith("| none | 0 | not run |")
 
 
 def test_check_counts_the_held_out_kinds_again_from_the_rows(
@@ -709,8 +722,8 @@ def test_version_2_without_a_threshold_is_said_to_approve_nothing(
     }
     results.write_report(two, "versions", versions.model_copy(update={"sets": sets}))
     files = report.build(written, tmp_path)
-    assert "so it approves nothing alone" in block(files[Path("README.md")], "opening-a")
-    assert "version 2 certified no automatic approval." in files[Path("reports/cv.md")]
+    assert "so it approves nothing alone" in block(files[Path("README.md")], "failures")
+    assert "certified no automatic approval." in files[Path("reports/cv.md")]
     assert "No threshold was certified" in files[Path("docs/media/approved.svg")]
 
 
@@ -745,16 +758,16 @@ def test_the_unseen_kinds_are_split_by_where_they_name_their_kind(
     named = line_of(text, "| In a title or a stamp")
     assert named.endswith("| 3 | 3 | 0 |")
     assert line_of(text, "| Only in a sentence |").endswith("| 1 | 1 | 1 |")
-    first = block(files[Path("README.md")], "opening-a")
-    assert "names the kind, 0 of 3 got through." in first
-    assert "Where only a sentence says it, 1 of 1 did:" in first
+    failures = block(files[Path("README.md")], "failures")
+    assert "names the kind, 0 of 3 got through." in failures
+    assert "Where only a sentence says it, 1 of 1 did:" in failures
 
 
 def test_the_opening_follows_the_verdict_on_h8(written: results.Area, tmp_path: Path) -> None:
     second_version(written, verdict="supported")
-    first = block(report.build(written, tmp_path)[Path("README.md")], "opening-a")
-    assert "version 2 let 13 through and met its own bar of 5%" in first
-    assert "missed" not in first
+    failures = block(report.build(written, tmp_path)[Path("README.md")], "failures")
+    assert "On the new ones it met its own bar of 5%." in failures
+    assert "missed" not in failures
 
 
 def test_the_wrong_approval_of_version_1_on_unusual_wording_is_told(
@@ -781,10 +794,11 @@ def test_the_old_kinds_never_stand_without_the_new_ones(
     results.write_rows(two.runs / "shift-heldout.jsonl.gz", found)
     files = report.build(written, tmp_path)
     for text in (
-        block(files[Path("README.md")], "opening-a"),
+        block(files[Path("README.md")], "failures"),
         block(files[Path("docs/CASE.md")], "case-results"),
     ):
-        paragraph = line_of(text, "**Where it fails.**")
-        assert "none of those through, but they were known when it was written." in paragraph
-        assert "Of 500 documents of five new kinds, version 2 still let 13 through" in paragraph
+        old = line_of(text, "| 4 price above order, known when version 2 was written")
+        assert old.endswith("| none | 0 | 0 |")
+        assert line_of(text, "| 500 documents of five new kinds").endswith("| 411 | 13 |")
         assert report.BOUND_HOLDS in text
+    assert "(#where-it-fails)" in block(files[Path("README.md")], "opening-a")

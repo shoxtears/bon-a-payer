@@ -49,8 +49,8 @@ PLAIN_NAMES = {
 }
 KIND_NAMES = {"credit_note": "credit notes", "late_penalty": "late payment penalties"}
 BOUND_HOLDS = (
-    "The bound holds for the kinds of problem in the calibration data. A document that looks like "
-    "an invoice and is not one can get through."
+    "The bound holds for the kinds of problem in the calibration data. A new kind of document is "
+    "outside it."
 )
 SYSTEM_NAMES = {
     "workflow": "workflow",
@@ -674,53 +674,91 @@ def claim(h1: confirm.H1 | None, matrix: Matrix | None) -> str:
     return f"{share} {faults_clause(matrix)}"
 
 
-def cv_lines(
-    h1: confirm.H1 | None, matrix: Matrix | None, h8: confirm.H8 | None = None
-) -> tuple[str, str]:
-    """The line for a CV, in at most 40 and at most 20 words."""
+def in_words(first: float, *others: float) -> str:
+    """The words only where they fit every version that the sentence speaks for."""
+    if all(abs(share - 0.75) < 0.025 for share in (first, *others)):
+        return "about three quarters"
+    return percent(first)
+
+
+def cv_share(h1: confirm.H1 | None, versions: confirm.Versions | None) -> tuple[str, str]:
     if h1 is None:
-        long = "the share approved alone is not measured yet"
-        short = "share approved without a person not measured"
-    elif h1.verdict == "insufficient evidence":
-        n = f"{h1.stops[0].invoices:,} generated invoices"
-        long = f"no automatic approval could be certified on {n}"
-        short = "no automatic approval certified on generated invoices"
-    else:
-        main = h1.stops[0]
-        assert main.risk_upper is not None
-        share, risk = percent(main.straight_through), at_most(main.risk_upper)
-        long = (
-            f"{share} of {main.invoices:,} generated invoices approved alone, "
-            f"at most {risk} wrong (95% bound)"
+        return "the share approved alone is not measured", "Share approved alone not measured"
+    main = h1.stops[0]
+    invoices = f"{main.invoices:,} generated invoices"
+    if h1.verdict == "insufficient evidence" or main.risk_upper is None:
+        return (
+            f"no automatic approval could be certified on {invoices}",
+            "No automatic approval certified on generated invoices",
         )
-        short = f"{share} of generated invoices approved automatically (≤{risk} wrong)"
-    systems = matrix.systems if matrix else {}
-    ours = systems.get("workflow")
-    if matrix is None or ours is None or h5_verdict(matrix) == "insufficient evidence":
-        faults = "double bookings under faults not measured over the whole matrix"
-        brief = "fault matrix incomplete"
-    else:
-        t = ours.totals
-        faults = f"{t.doubled:,} of {t.struck:,} booked twice under faults"
-        brief = f"{t.doubled:,}/{t.struck:,} double bookings under faults"
-        naive = systems.get("naive retry")
-        if naive and naive.totals.counted:
-            faults += f", {percent(naive.totals.doubled / naive.totals.counted)} with retries"
-    if h8 is None:
-        unseen, few = "unseen kinds not measured", "unseen kinds not measured"
-    elif h8.verdict == "insufficient evidence":
-        unseen = "version 2 certified no automatic approval"
-        few = "version 2 approves nothing"
-    else:
-        found = h8.all
-        unseen = (
-            f"version 2 wrongly approved {found.approvals} of {found.invoices} documents "
-            "of unseen kinds"
-        )
-        few = f"unseen kinds: version 2 wrongly approved {found.approvals}/{found.invoices}"
+    share, risk, wrong = in_words(main.straight_through), main.risk_upper, f"{main.wrong:,} wrong"
+    if versions is not None:
+        second = versions.sets["test"].version_2
+        if second.threshold is not None and second.wrong == main.wrong:
+            share = in_words(main.straight_through, second.share)
+            risk = max(risk, second.risk_upper)
+    if not main.wrong:
+        wrong = "none wrong"
     return (
-        f"Built invoice approval (Python, Temporal, Claude): {long}; {faults}; {unseen}.",
-        f"{short}; {brief}; {few}.",
+        f"{share} of {invoices}, {wrong} (at most {at_most(risk)} at 95% confidence)",
+        f"Approves {share} of generated invoices alone, {wrong}",
+    )
+
+
+def cv_faults(matrix: Matrix | None) -> tuple[str, str]:
+    ours = matrix.systems.get("workflow") if matrix else None
+    if matrix is None or ours is None or h5_verdict(matrix) == "insufficient evidence":
+        return "the fault matrix is not complete", "fault matrix incomplete"
+    t = ours.totals
+    long = (
+        f"{t.doubled:,} of {t.struck:,} invoices booked twice under injected crashes and lost "
+        "replies"
+    )
+    short = f"{t.doubled:,} of {t.struck:,} booked twice under faults"
+    naive = matrix.systems.get("naive retry")
+    if naive and naive.totals.counted:
+        retries = f"{naive.totals.doubled / naive.totals.counted:.0%}"
+        long += f", against {retries} with plain retries"
+        short += f" (retries: {retries})"
+    return long, short
+
+
+def cv_unseen(
+    h8: confirm.H8 | None, versions: confirm.Versions | None, held: HeldOut | None
+) -> str:
+    """In the order of events: version 2 was built against the old kinds and tested on new ones."""
+    if h8 is None or versions is None:
+        return "Tests on kinds of document that it does not know: not run."
+    if h8.verdict == "insufficient evidence":
+        return "A second version of the checks certified no automatic approval."
+    before = versions.sets["unseen-kinds"].version_1
+    old = (
+        f"it wrongly approved {held.approved_wrongly:,} of {held.invoices:,}. Rebuilt that check"
+        if held
+        else "not run for version 1. Rebuilt that check"
+    )
+    kinds = _new_kinds(h8)
+    return (
+        f"Tested it on kinds of document that it did not know: {old} and tested again on {kinds}: "
+        f"{h8.all.share:.0%} still got through, against {before.share:.0%} with the first version. "
+        "Published the gap and the controls that a company needs."
+    )
+
+
+def cv_lines(found: Inputs) -> tuple[tuple[str, str, str], str]:
+    """Three points for a CV, and one line of at most 20 words."""
+    share, few = cv_share(found.h1, found.versions)
+    faults, brief = cv_faults(found.matrix)
+    return (
+        (
+            "In a mid-size company someone compares each supplier invoice with the order and the "
+            "delivery by hand. Built a system that reads, checks and posts invoices, and approves "
+            f"on its own only where the risk is bounded: {share}.",
+            f"Kept the books right when the accounting system stops answering: {faults}. Unclear "
+            "cases go to a person (Python, Temporal, PostgreSQL, Claude, Docker).",
+            cv_unseen(found.h8, found.versions, found.heldout),
+        ),
+        f"{few}; {brief}.",
     )
 
 
@@ -1809,106 +1847,120 @@ def fill(text: str, blocks: dict[str, str], path: Path) -> str:
     return text
 
 
+def _million(euros: Decimal) -> str:
+    return f"€{euros / 1_000_000:.1f} million" if euros >= 1_000_000 else f"€{euros:,.0f}"
+
+
 def opening_a(found: Inputs, made: dict[str, figures.Figure], opened: str) -> str:
     """The first figure of the README with its words. The bound belongs to version 1."""
     h1 = found.h1
     if h1 is None:
         return f"{NOT_RUN} The closed test set was not opened."
     main = h1.stops[0]
+    second = found.versions.sets["test"].version_2 if found.versions else None
     if main.risk_upper is None or main.threshold is None:
-        head = [
+        first = (
             "**No invoice is approved without a person: no threshold could be certified for 1% "
             "wrong approvals.**"
-        ]
-    else:
-        head = [
-            f"**{percent(main.straight_through)} of invoices approved without a person, "
-            f"{main.wrong:,} wrong.**",
-            f"{main.approvals:,} of {main.invoices:,} generated invoices that no rule had seen "
-            f"before, {main.euros_approved:,.2f} EUR. At most {at_most(main.risk_upper)} of such "
-            f"approvals are wrong (95% confidence). The invoices are generated. This is version "
-            f"1.{opened}",
-        ]
-    head.append(BOUND_HOLDS)
-    versions = found.versions
-    if versions is None:
-        again = "Version 2 on the same invoices: not run."
-        demo = []
-    else:
-        second = versions.sets["test"].version_2
-        again = (
-            f"Second look at the same {second.invoices:,} invoices, known when version 2 was "
-            f"written: it approves {second.approvals:,} ({percent(second.share)}), "
-            f"{second.wrong:,} wrong."
         )
-        demo = ["The demo runs version 2."]
+        if second:
+            first += (
+                f" Version 2, which the demo runs, approved {second.approvals:,} of "
+                f"{second.invoices:,} ({percent(second.share)}), {second.wrong:,} wrong."
+            )
+    else:
+        alike = second is None or second.wrong == main.wrong
+        share = in_words(main.straight_through, *([second.share] if second else []))
+        first = (
+            f"**{share.capitalize()} of invoices approved without a person"
+            f"{'' if alike else ' by version 1'}, {main.wrong:,} wrong.** On {main.invoices:,} "
+            f"generated invoices version 1 approved {main.approvals:,} "
+            f"({percent(main.straight_through)}, {_million(main.euros_approved)})"
+        )
+        if second:
+            first += (
+                f" and version 2, which the demo runs, {second.approvals:,} "
+                f"({percent(second.share)}{'' if alike else f', {second.wrong:,} wrong'})"
+            )
+        first += (
+            f". At most {at_most(main.risk_upper)} of version 1's approvals are wrong (95% "
+            "confidence)."
+        )
+    again = (
+        "Version 2's is a second look at the same set, which was known when it was written."
+        if second
+        else "Version 2 on the same invoices: not run."
+    )
     return "\n\n".join(
         [
-            *head,
-            again,
+            first,
+            f"Version 1's figure is the registered one. {opened} {again}",
+            "A document that only looks like an invoice can get through: "
+            "[Where it fails](#where-it-fails).",
             _image(made, "approved", "docs/media"),
-            *demo,
-            f"{_failures(found)} [How that was measured](docs/EVALUATION.md)",
         ]
     )
 
 
-def _old_kinds(held: HeldOut | None) -> str:
-    """Never shown without the result on the new kinds beside it."""
-    if held is None:
-        return "What version 1 did with them: not run."
-    kinds = " and ".join(KIND_NAMES.get(k, figures.words(k)) for k in held.kinds)
-    text = f"Version 1 wrongly approved {held.approved_wrongly:,} of {held.invoices:,} {kinds}."
-    if held.version_2 is not None:
-        through = f"{held.version_2:,}" if held.version_2 else "none"
-        text += (
-            " Version 2 was built to stop that. It lets "
-            f"{through} of those through, but they were known when it was written."
-        )
-    return text
+def _new_kinds(h8: confirm.H8) -> str:
+    n = len(h8.by_kind)
+    return f"{NUMBER_WORDS[n]} new kinds" if n < len(NUMBER_WORDS) else "new kinds"
 
 
 def _failures(found: Inputs) -> str:
-    """Where the rules fail: the kinds of document that they did not know."""
-    h8, versions = found.h8, found.versions
-    parts = [f"**Where it fails.** {_old_kinds(found.heldout)}"]
-    if h8 is None or versions is None:
-        parts.append("What version 2 does with unseen kinds: not run.")
-        return " ".join(parts)
-    if h8.verdict == "insufficient evidence":
-        parts.append("Version 2 got no certified threshold, so it approves nothing alone.")
-        return " ".join(parts)
-    new = versions.sets["unseen-kinds"]
-    bar = f"{confirm.H8_BAR:.0%}"
-    others = (
-        f"{NUMBER_WORDS[len(h8.by_kind)]} new kinds"
-        if len(h8.by_kind) < len(NUMBER_WORDS)
-        else "new kinds"
-    )
-    outcome = (
-        f"let {h8.all.approvals:,} through and met its own bar of {bar}"
-        if h8.verdict == "supported"
-        else f"still let {h8.all.approvals:,} through and missed its own bar of {bar}"
-    )
-    parts.append(
-        f"Of {h8.all.invoices:,} documents of {others}, version 2 {outcome} (version 1: "
-        f"{new.version_1.approvals:,})."
-    )
-    if found.naming:
-        named, sentence = found.naming
-        parts.append(
-            "Where a title, a stamp or the XML code names the kind, "
-            f"{named.version_2:,} of {named.documents:,} got through. Where only a sentence says "
-            f"it, {sentence.version_2:,} of {sentence.documents:,} did: the program does not read "
-            "sentences."
+    """Where the rules fail. The old kinds never stand without the new ones."""
+    h8, versions, held = found.h8, found.versions, found.heldout
+    not_run = "not run"
+    new, old, usual = [not_run] * 2, [not_run] * 2, [not_run] * 2
+    named = "Documents of new kinds, unknown to both versions"
+    known = "Old kinds, known when version 2 was written"
+    wording = "Ordinary invoices with unusual wording"
+    if h8 and versions:
+        before = versions.sets["unseen-kinds"].version_1
+        named = f"{h8.all.invoices:,} documents of {_new_kinds(h8)}, unknown to both versions"
+        new = [f"{before.approvals:,}", f"{h8.all.approvals:,}"]
+    if held:
+        kinds = " and ".join(KIND_NAMES.get(k, figures.words(k)) for k in held.kinds)
+        known = f"{held.invoices:,} {kinds}, known when version 2 was written"
+        second = not_run if held.version_2 is None else f"{held.version_2:,}"
+        old = [f"{held.approved_wrongly:,}", second]
+    if versions:
+        both = versions.sets["unusual-wording"]
+        wording = f"{both.version_2.invoices:,} ordinary invoices with unusual wording"
+        usual = [f"{v.approvals:,}, {v.wrong:,} wrong" for v in (both.version_1, both.version_2)]
+    after: list[str] = []
+    if h8 and h8.verdict == "insufficient evidence":
+        after.append("Version 2 got no certified threshold, so it approves nothing alone.")
+    elif h8:
+        met = "met" if h8.verdict == "supported" else "missed"
+        after.append(
+            "Version 2 was built to stop the old kinds. On the new ones it "
+            f"{met} its own bar of {confirm.H8_BAR:.0%}."
         )
-    usual = versions.sets["unusual-wording"]
-    first, second = usual.version_1, usual.version_2
-    parts.append(
-        f"The price: of {second.invoices:,} ordinary invoices with unusual wording version 2 "
-        f"approves {second.approvals:,}, version 1 approved {first.approvals:,}."
+        if found.naming:
+            titled, sentence = found.naming
+            after.append(
+                "Where a title, a stamp or the XML code names the kind, "
+                f"{titled.version_2:,} of {titled.documents:,} got through. Where only a sentence "
+                f"says it, {sentence.version_2:,} of {sentence.documents:,} did: the program does "
+                "not read sentences."
+            )
+        after.append("The last row is the price: more ordinary invoices go to a person.")
+    return "\n\n".join(
+        [
+            BOUND_HOLDS,
+            table(
+                (
+                    "Documents",
+                    "Should be approved",
+                    "Approved by version 1",
+                    "Approved by version 2",
+                ),
+                [[named, "none", *new], [known, "none", *old], [wording, "all", *usual]],
+            ),
+            *([" ".join(after)] if after else []),
+        ]
     )
-    return " ".join(parts)
 
 
 def opening_b(found: Inputs, made: dict[str, figures.Figure]) -> str:
@@ -1943,8 +1995,9 @@ def readme_blocks(
     opened = "No closed set was opened." if area.rehearsal else openings_of_test(root)
     link = "How these were measured: [docs/EVALUATION.md](docs/EVALUATION.md)."
     return {
-        "opening-a": "\n\n".join([*mark, opening_a(found, made, f" {opened}")]),
+        "opening-a": "\n\n".join([*mark, opening_a(found, made, opened)]),
         "opening-b": "\n\n".join([*mark, opening_b(found, made)]),
+        "failures": "\n\n".join([*mark, _failures(found)]),
         "results": "\n\n".join([*mark, results_table(found), link]),
     }
 
@@ -2005,20 +2058,21 @@ def case_results(area: results.Area, found: Inputs, made: dict[str, figures.Figu
         *([REHEARSAL_MARK] if area.rehearsal else []),
         table(("Question", "Version", "Measured", "Bar", "Verdict"), rows),
         claim(h1, matrix),
-        BOUND_HOLDS,
         _image(made, "approved", "media"),
-        _failures(found),
+        f"**Where it fails.** {_failures(found)}",
         "The full report: [EVALUATION.md](EVALUATION.md).",
     ]
     return "\n\n".join(parts)
 
 
 def cv_file(area: results.Area, found: Inputs) -> str:
-    long, short = cv_lines(found.h1, found.matrix, found.h8)
+    points, line = cv_lines(found)
     mark = f"{REHEARSAL_MARK}\n\n" if area.rehearsal else ""
+    listed = "\n".join(f"- {point}" for point in points)
     return (
-        "<!-- generated by `make report`: do not edit -->\n# CV line\n\n"
-        f"{mark}At most 40 words:\n\n{long}\n\nAt most 20 words:\n\n{short}\n"
+        "<!-- generated by `make report`: do not edit -->\n# CV lines\n\n"
+        f"{mark}**Bon à payer: supplier invoices from arrival to booking**\n\n{listed}\n\n"
+        f"In one line:\n\n{line}\n"
     )
 
 

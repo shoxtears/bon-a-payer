@@ -86,8 +86,9 @@ def test_every_module_run_exists(name: str) -> None:
 
 def test_the_result_sections_of_the_readme_hold_no_typed_number() -> None:
     opening, *sections = re.split(r"^## ", read("README.md"), flags=re.MULTILINE)
-    results = [s for s in sections if s.startswith(("Results\n", "The ERP loses its response\n"))]
-    assert len(results) == 2
+    measured = ("Where it fails\n", "Results\n", "The ERP loses its response\n")
+    results = [s for s in sections if s.startswith(measured)]
+    assert len(results) == len(measured)
     for text in (opening, *results):
         typed = re.sub(r"\]\([^)]*\)|commit [0-9a-f]{7}", "", prose(GENERATED.sub("", text)))
         assert re.findall(r".*\d.*", typed) == []

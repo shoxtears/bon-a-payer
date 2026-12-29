@@ -96,7 +96,7 @@ That hidden instructions did not turn a held invoice into an approved one in 200
 
 It does not show that the system is safe against attackers. The attacks are instructions in text and pictures, written by me and my agents. An attacker who changes the printed amount, the account or the order number attacks the checks and not the model. Fraud that agrees with the books passes: a supplier who delivers bad goods and bills them correctly. And the upper bound is for this kind of attack on these invoices.
 
-`docs/PREREGISTRATION.md:86`, `docs/CASE.md:86`
+`docs/PREREGISTRATION.md:86`, `docs/CASE.md:92`
 
 ### 16. Why did the agent lose against the set search?
 
@@ -142,23 +142,25 @@ Things that dev or a review showed to be wrong, before closed data was read: str
 
 Shadow first, for four weeks: it reads and decides and posts nothing, and each difference from the accountants is a labelled case. Those cases calibrate the threshold on the customer's invoices, because mine give no guarantee there. Then assisted, until every kind of problem has appeared. Then automatic at the 1% stop, with a weekly random sample checked by a person, and the kill switch with the head of accounting.
 
-`docs/CASE.md:67`
+`docs/CASE.md:79`
 
 ### 23. Who carries the risk when the rate is wrong?
 
 The customer's accounting does, today. The bound is a statistical statement, not a warranty. So the controls sit with them: the weekly sample, the kill switch, the dial and the way back to assisted. Paying is a separate process with its own controls, so a wrong approval is a booking that can still be caught before money moves. If someone wanted a contractual promise, it would need their own calibration data and a limit on amounts.
 
-`docs/CASE.md:73`, `docs/CASE.md:85`
+`docs/CASE.md:79`, `docs/CASE.md:91`
 
 ### 24. What would you do in the first two weeks at a real company?
 
 Get the ERP's two answers: how late can a booking appear, and what can I search by. Then look at real invoices by supplier and format, and ask what an accountant checks that my policy does not. Run shadow mode and collect differences. I would not turn automatic approval on.
 
-`services/erp/README.md:55`, `docs/CASE.md:69`
+`services/erp/README.md:55`, `docs/CASE.md:75`
 
 ### 25. What happens when the ERP is down?
 
 It depends on where the invoice is. While it is being read, the invoice ends as held after five tries, and sending the same file again does not start it again: that is a weakness. At the posting, a person is asked. After a request has left, it becomes unresolved and waits for the ledger. Nothing is sent a second time.
+
+The repair: when the tries end because a service was away, the workflow does not hold the invoice. It shows "waiting for the ERP", tries again at growing intervals, and goes on by itself. An invoice that already ended this way can be started again from the interface. The new path sits behind a Temporal patch, so that running invoices replay as before, and a test keeps the ERP away for longer than five tries. I found the weakness after version 2 was frozen. The change is in the workflow, and the results and the fault matrix were measured on that code, so it belongs to a next version with its own runs.
 
 `src/bap/workflow/workflow.py:49`, `src/bap/workflow/workflow.py:167`, `services/api/intake.py:26`, `services/api/intake.py:106`
 

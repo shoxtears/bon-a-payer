@@ -40,11 +40,17 @@ The bars were written into [the protocol](PREREGISTRATION.md) before the test da
 
 76.6% of 3,000 unseen invoices were approved and posted without a person, with at most 0.14% of them wrong (95% confidence). Across 976 injected faults the workflow booked nothing twice; 320 runs ended with a person, 150 of them with a question and 170 held.
 
-The bound holds for the kinds of problem in the calibration data. A document that looks like an invoice and is not one can get through.
-
 ![76.6% of the usual invoices were approved without a person, 0 of them wrongly; of unseen kinds, version 1 approved 324 of 500, version 2 approved 100](media/approved.svg)
 
-**Where it fails.** Version 1 wrongly approved 76 of 85 credit notes and late payment penalties. Version 2 was built to stop that. It lets none of those through, but they were known when it was written. Of 500 documents of five new kinds, version 2 still let 100 through and missed its own bar of 5% (version 1: 324). Where a title, a stamp or the XML code names the kind, 0 of 378 got through. Where only a sentence says it, 100 of 122 did: the program does not read sentences. The price: of 300 ordinary invoices with unusual wording version 2 approves 36, version 1 approved 205.
+**Where it fails.** The bound holds for the kinds of problem in the calibration data. A new kind of document is outside it.
+
+| Documents | Should be approved | Approved by version 1 | Approved by version 2 |
+| --- | --- | --- | --- |
+| 500 documents of five new kinds, unknown to both versions | none | 324 | 100 |
+| 85 credit notes and late payment penalties, known when version 2 was written | none | 76 | 0 |
+| 300 ordinary invoices with unusual wording | all | 205, 1 wrong | 36, 0 wrong |
+
+Version 2 was built to stop the old kinds. On the new ones it missed its own bar of 5%. Where a title, a stamp or the XML code names the kind, 0 of 378 got through. Where only a sentence says it, 100 of 122 did: the program does not read sentences. The last row is the price: more ordinary invoices go to a person.
 
 The full report: [EVALUATION.md](EVALUATION.md).
 <!-- /generated:case-results -->
