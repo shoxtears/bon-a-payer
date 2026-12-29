@@ -164,7 +164,8 @@ A run with the real times would wait for up to a minute, thousands of times. So 
 
 The plain loops try three times more, after 0.5, 1 and 2 seconds. A booking that comes later than the
 ERP says comes after 8 to 10 seconds, so after our search has given up. When the worker is killed as
-well, the next one starts after that and finds the booking: the 10 seconds are not shortened.
+well, Temporal goes on only after its 10 seconds, which are not shortened. In all 30 such runs the
+last search then found the booking.
 
 The order of the events is that of the program. The ratios are not: the search goes on for three
 times the ERP's limit in the matrix and for twice the limit in the program. No run of the matrix used
@@ -200,11 +201,11 @@ never does.
 **Bon à payer in that column.** It booked nothing twice in 34 runs. In the 4 runs without a kill it
 asked a person each time. In the other 30 the worker was killed as well, the last search came after
 the booking, and the invoice was booked once with no question. That part comes from the shortened
-times. With the real ones the search lasts 60 seconds, and a booking that comes after its end leads
-to a question.
+times. With the real ones the search lasts 60 seconds. A booking that comes after the last search
+would lead to a question. No run measured this.
 
-**What it does not show.** The late bookings were set to come after 8 to 10 seconds, later than both
-programs look. So a double in every run follows from the design. A loop that waited longer could find
+**What it does not show.** The late bookings were set to come after 8 to 10 seconds, later than either
+program looks when no worker is killed. So a double in every run follows from the design. A loop that waited longer could find
 some of these bookings. This was not measured: a longer wait moves the limit and does not remove it.
 The share of 58 in 1,044 follows from the number of such cells and says nothing about how often an
 ERP is late.
