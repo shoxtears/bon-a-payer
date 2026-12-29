@@ -537,7 +537,6 @@ async def measure(folder: Path, invoices: int, parallel: int, repeat: int) -> di
                     "erp": erp_process.pid,
                     "gateway": gateway_process.pid,
                     "worker": working.pid,
-                    "load generator": os.getpid(),
                 }
             )
             ids: list[str] = []
@@ -653,13 +652,22 @@ def summary(rows: Sequence[Mapping[str, object]]) -> dict[str, object]:
     return out
 
 
-def report(rows: Sequence[Mapping[str, object]], commit: str, invoices: int) -> dict[str, object]:
+def kinds(folder: Path, invoices: int) -> dict[str, int]:
+    """An invoice that is only XML is read without a model and without the PDF library."""
+    prepared = json.loads((folder / f"prepared-{invoices}.json").read_text())
+    return dict(Counter(Path(i["file"]).suffix[1:] for i in prepared["invoices"]))
+
+
+def report(
+    rows: Sequence[Mapping[str, object]], commit: str, invoices: int, files: Mapping[str, int]
+) -> dict[str, object]:
     return {
         "machine": machine(),
         "note": NOTE,
         "seed": SEED,
         "commit": commit,
         "invoices_per_run": invoices,
+        "files_per_run": dict(files),
         "model_time": model_time(),
         "summary": summary(rows),
         "runs": list(rows),
@@ -696,7 +704,8 @@ def main() -> None:
 
     done = finished(args.results, commit, args.invoices)
     rows = [done[run] for run in wanted if run in done]
-    args.out.write_text(json.dumps(report(rows, commit, args.invoices), indent=1) + "\n")
+    files = kinds(FOLDER, args.invoices)
+    args.out.write_text(json.dumps(report(rows, commit, args.invoices, files), indent=1) + "\n")
     print(json.dumps(summary(rows), indent=1))
 
 
