@@ -39,11 +39,12 @@ NOTES = [
     LOOPS_NOTE,
     "In the rival cells the first invoice is held at the point until the second has gone as far "
     "as it goes: the worst order of the two, which production meets far less often.",
-    "422_after books the invoice and answers 422 with a code the ERP does not document. Both "
-    "loops use the project's ERP client, which takes only the documented code FRS_BLOQUE as a "
-    "refusal, so they treat this answer as an unknown outcome: the plain loop sends again and "
-    "books twice, the other searches first and finds the entry. A loop that took every 422 as "
-    "a refusal would give up and record a failure for an invoice that is in the ledger.",
+    "422_after books the invoice and answers 422 with a code the ERP does not document. The "
+    "plain loops use the project's ERP client, which takes only the documented code FRS_BLOQUE "
+    "as a refusal, so they treat this answer as an unknown outcome: a loop that does not search "
+    "sends again and books twice, one that searches first finds the entry. A loop that took "
+    "every 422 as a refusal would give up and record a failure for an invoice that is in the "
+    "ledger.",
 ]
 # Not bad, and no planned fault leads there: each needs an explanation.
 _LISTED = (*BAD, Outcome.DISCREPANT)
