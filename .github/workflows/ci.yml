@@ -24,6 +24,8 @@ jobs:
           enable-cache: true
       - run: make setup
       - run: make ci
+        env:
+          PYTEST_ADDOPTS: -n 4  # one process took 8 minutes
 
   services:
     runs-on: ubuntu-24.04
