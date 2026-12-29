@@ -132,10 +132,16 @@ class CellRow(BaseModel):
     held: int = 0
 
 
+class BadRun(BaseModel):
+    cell: str
+    what: list[str]
+
+
 class System(BaseModel):
     totals: Totals
     cells: list[CellRow]
     not_clean: list[str]
+    bad_runs: list[BadRun] = Field(default_factory=list[BadRun])
 
     def of(self, columns: Sequence[str]) -> list[CellRow]:
         return [c for c in self.cells if c.cell.rpartition("/")[2] in columns]
@@ -1163,9 +1169,24 @@ def _h5_section(found: Inputs, *, rehearsal: bool) -> str:
             f"Matrix of {matrix.generated_at[:10]} at commit {matrix.git_commit[:7]}: "
             f"{matrix.runs_done} of {matrix.runs_wanted} runs. No model is called.{mark}",
             matrix_table(matrix),
+            *_repeated(matrix),
             notes,
         ]
     )
+
+
+def _repeated(matrix: Matrix) -> list[str]:
+    """Why a cell of ours is not clean although every run in it ended well."""
+    ours = matrix.systems.get("workflow")
+    unstruck = [r for r in ours.bad_runs if r.what == ["fault_not_reached"]] if ours else []
+    if ours is None or not unstruck or len(unstruck) != len(ours.bad_runs):
+        return []
+    return [
+        "A cell is not clean when any attempt in it was not. For the workflow that is "
+        f"{count(len(unstruck), 'attempt')} in which the planned fault did not strike. The harness "
+        "repeats such a run, and keeps the first bad result of any other "
+        "([notes on the runs](adr/0003-send-once-then-look.md#the-runs-of-the-fault-matrix))."
+    ]
 
 
 def matrix_table(matrix: Matrix) -> str:

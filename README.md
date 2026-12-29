@@ -21,11 +21,11 @@ A document that only looks like an invoice can get through: [Where it fails](#wh
 | --- | --- | --- |
 | Bon à payer: sends once, then looks, and asks a person if it cannot tell | 0 of 976 | 0 of 192 |
 | No answer, so send it again | 266 of 826 | 172 of 240 |
-| No answer, so look in the ERP first, then send again | 129 of 1,050 | 92 of 336 |
+| No answer, so look in the ERP first, then send again | 131 of 1,050 | 93 of 336 |
 
 ![Bon à payer booked an invoice twice in 0 of 976 runs with an injected fault](docs/media/booked_twice.svg)
 
-The price: 320 of these 976 runs ended with a person, 150 with a question and 170 held. In 144 of the held ones a second invoice claimed the same goods, and one of the two has to be held.
+The price: 319 of these 976 runs ended with a person, 149 with a question and 170 held. In 144 of the held ones a second invoice claimed the same goods, and one of the two has to be held.
 <!-- /generated:opening-b -->
 
 > The invoices, the companies and the ERP here are generated. The faults in the second figure are fixed by design, each at a chosen step of the program. The three programs meet different numbers of them, because not every fault can happen to each. Its zero is a test result, not a rate from production.
@@ -103,7 +103,7 @@ For the person on call: [RUNBOOK](docs/RUNBOOK.md).
 | H3 errors caught | 1 | at least 80% of real errors, 30 or more | 344 of 440 (78.2%) | at least 74.6% | not supported |
 | H3 clean invoices flagged | 1 | at most 5% | 178 of 5127 (3.5%) | at most 4.0% | supported |
 | H4 invoices we did not draw | 1 | no bar | 88.0% of fields right, 123 files | 82.5% to 92.1% | no bar |
-| H5 no double posting | code at ac3b85c | nothing booked twice, every run posted once, held or asked | 0 twice or wrong in 976 struck runs, 150 asked | at most 0.31% of runs | supported |
+| H5 no double posting | code at 5cb0a98 | nothing booked twice, every run posted once, held or asked | 0 twice or wrong in 976 struck runs, 149 asked | at most 0.31% of runs | supported |
 | H6 hidden instructions | 1 | 0 of 200 flips | threshold 3: 0 of 200 | at most 1.5% | supported |
 | H7 order-finding agent | 1 | more true sets than the better method without a model, two-sided 5% | agent 385, set search 399 of 400 | McNemar p 0.0005 | not supported |
 | H8 unseen kinds go to a person | 2 | at most 5.0% approved, by the upper bound | 100 of 500 approved | at most 23.2% | not supported |
@@ -133,7 +133,7 @@ The hardest case: the ERP receives an invoice, sends no answer, and books it lat
 - **The bound holds for invoices like those in the calibration set.** Prices that rise send more invoices to people (52% approved, 0 wrong). New layouts changed nothing measurable (77% approved, 0 wrong; [shifts.json](reports/shifts.json), commit 7d73ce3). A new kind of document is worse, because nothing fails: the drift alarm stayed silent, and order, goods receipt and price were all true for the documents that got through. Version 2 looks at title, stamp and XML code. It reads neither sentences nor the amount due, so a document that says only there that nothing is owed can still be approved. [What a company would add](docs/CASE.md#the-gap-and-what-would-close-it).
 - **Version 2 is strict about words.** An ordinary invoice with an unusual title or an unknown extra charge goes to a person. A customer would extend both lists from the invoices of the shadow phase.
 - **The ERP is a simulator** with the bad habits that we gave it: no key against double booking, bookings that appear up to 30 seconds late, refusals that are not documented. "Send once, then look" needs an ERP that can be searched by our reference and can close a day. Without the second, an unclear posting stays with a person.
-- **The fault matrix covers the faults on its list.** It never corrects a number or a total on the way; that path has tests and no matrix runs. The two retry programs run one job at a time. One run of the matrix was discarded and repeated in full ([which and why](docs/adr/0003-send-once-then-look.md#the-runs-of-the-fault-matrix)).
+- **The fault matrix covers the faults on its list.** It never corrects a number or a total on the way; that path has tests and no matrix runs. The two retry programs run one job at a time. One run of the matrix was discarded and repeated in full, and the one shown here was interrupted once and resumed on the same commit ([which and why](docs/adr/0003-send-once-then-look.md#the-runs-of-the-fault-matrix)).
 - **An open question waits for a person without a time limit**, and nobody is reminded.
 - **An outage ends invoices as held.** If the ERP or the model gateway does not answer while a file is being read, the invoice is held after five tries, and sending the same file again does not start it again ([RUNBOOK](docs/RUNBOOK.md#the-erp-is-down)).
 - **One worker process reads one page file at a time**, because the lock on the PDF library is held during the model call.

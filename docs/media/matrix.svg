@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 367" width="520" height="489" role="img">
-<title>Under 976 faulted runs the workflow booked nothing twice; booked twice or wrongly by the loops: naive retry loop 266, search-then-retry loop 129</title>
+<title>Under 976 faulted runs the workflow booked nothing twice; booked twice or wrongly by the loops: naive retry loop 266, search-then-retry loop 131</title>
 <style>text{font:12px system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}.title{font-size:14px;font-weight:600}.small{font-size:11px}.strong{font-weight:600}.bg{fill:#ffffff}.ink{fill:#191919}.muted{fill:#666666}.grid{stroke:#e5e5e5}.ring{stroke:#ffffff}.rule{stroke:#666666}.track{fill:#e5e5e5}.s1{fill:#257de0}.s1-line{stroke:#257de0}.s2{fill:#f47230}.s2-line{stroke:#f47230}.s3{fill:#00b894}.s3-line{stroke:#00b894}@media (prefers-color-scheme:dark){.bg{fill:#191919}.ink{fill:#efefef}.muted{fill:#9c9c9c}.grid{stroke:#333333}.ring{stroke:#191919}.rule{stroke:#9c9c9c}.track{fill:#333333}.s1{fill:#338ced}.s1-line{stroke:#338ced}.s2{fill:#e76624}.s2-line{stroke:#e76624}.s3{fill:#00a888}.s3-line{stroke:#00a888}}</style>
 <rect class="bg" width="390" height="367"/>
 <text x="12.0" y="26.0" class="ink title" text-anchor="start">Under 976 faulted runs the workflow booked nothing</text>
 <text x="12.0" y="44.0" class="ink title" text-anchor="start">twice; booked twice or wrongly by the loops: naive</text>
-<text x="12.0" y="62.0" class="ink title" text-anchor="start">retry loop 266, search-then-retry loop 129</text>
+<text x="12.0" y="62.0" class="ink title" text-anchor="start">retry loop 266, search-then-retry loop 131</text>
 <rect x="12.0" y="75.0" width="10.0" height="10.0" rx="2" class="s1"><title>posted once</title></rect>
 <text x="28.0" y="84.0" class="ink small" text-anchor="start">posted once</text>
 <rect x="12.0" y="91.0" width="10.0" height="10.0" rx="2" class="s3"><title>held, or a question to a person</title></rect>
@@ -12,9 +12,9 @@
 <rect x="12.0" y="107.0" width="10.0" height="10.0" rx="2" class="s2"><title>any other end, booked twice among them</title></rect>
 <text x="28.0" y="116.0" class="ink small" text-anchor="start">any other end, booked twice among them</text>
 <text x="12.0" y="144.0" class="ink strong" text-anchor="start">workflow: 976 runs</text>
-<rect x="12.0" y="150.0" width="244.0" height="16.0" rx="2" class="s1"><title>posted once: 656</title></rect>
-<rect x="258.0" y="150.0" width="118.0" height="16.0" rx="2" class="s3"><title>held, or a question to a person: 320</title></rect>
-<text x="12.0" y="183.0" class="muted small" text-anchor="start">656 posted once, 320 held or asked, 0 other</text>
+<rect x="12.0" y="150.0" width="244.4" height="16.0" rx="2" class="s1"><title>posted once: 657</title></rect>
+<rect x="258.4" y="150.0" width="117.6" height="16.0" rx="2" class="s3"><title>held, or a question to a person: 319</title></rect>
+<text x="12.0" y="183.0" class="muted small" text-anchor="start">657 posted once, 319 held or asked, 0 other</text>
 <text x="12.0" y="199.0" class="ink small" text-anchor="start">0 booked twice or wrongly</text>
 <text x="12.0" y="221.0" class="ink strong" text-anchor="start">naive retry loop: 826 runs</text>
 <rect x="12.0" y="227.0" width="229.3" height="16.0" rx="2" class="s1"><title>posted once: 522</title></rect>
@@ -23,9 +23,9 @@
 <text x="12.0" y="260.0" class="muted small" text-anchor="start">522 posted once, 38 held or asked, 266 other</text>
 <text x="12.0" y="276.0" class="ink small" text-anchor="start">266 booked twice or wrongly</text>
 <text x="12.0" y="298.0" class="ink strong" text-anchor="start">search-then-retry loop: 1050 runs</text>
-<rect x="12.0" y="304.0" width="298.8" height="16.0" rx="2" class="s1"><title>posted once: 863</title></rect>
-<rect x="312.8" y="304.0" width="17.5" height="16.0" rx="2" class="s3"><title>held, or a question to a person: 56</title></rect>
-<rect x="332.3" y="304.0" width="43.7" height="16.0" rx="2" class="s2"><title>any other end, booked twice among them: 131</title></rect>
-<text x="12.0" y="337.0" class="muted small" text-anchor="start">863 posted once, 56 held or asked, 131 other</text>
-<text x="12.0" y="353.0" class="ink small" text-anchor="start">129 booked twice or wrongly</text>
+<rect x="12.0" y="304.0" width="298.1" height="16.0" rx="2" class="s1"><title>posted once: 861</title></rect>
+<rect x="312.1" y="304.0" width="17.5" height="16.0" rx="2" class="s3"><title>held, or a question to a person: 56</title></rect>
+<rect x="331.6" y="304.0" width="44.4" height="16.0" rx="2" class="s2"><title>any other end, booked twice among them: 133</title></rect>
+<text x="12.0" y="337.0" class="muted small" text-anchor="start">861 posted once, 56 held or asked, 133 other</text>
+<text x="12.0" y="353.0" class="ink small" text-anchor="start">131 booked twice or wrongly</text>
 </svg>

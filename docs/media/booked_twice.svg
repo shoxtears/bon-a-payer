@@ -13,11 +13,11 @@
 <text x="12.0" y="125.0" class="ink strong" text-anchor="start">Bon à payer: sends once, then looks, and asks a</text>
 <text x="12.0" y="142.0" class="ink strong" text-anchor="start">person if it cannot tell</text>
 <rect x="12.0" y="148.0" width="366.0" height="18.0" rx="2" class="track"><title>976 runs</title></rect>
-<rect x="12.0" y="148.0" width="244.5" height="18.0" rx="2" class="s1"><title>656</title></rect>
-<rect x="258.0" y="148.0" width="118.5" height="18.0" rx="2" class="s3"><title>320</title></rect>
+<rect x="12.0" y="148.0" width="244.9" height="18.0" rx="2" class="s1"><title>657</title></rect>
+<rect x="258.4" y="148.0" width="118.1" height="18.0" rx="2" class="s3"><title>319</title></rect>
 <text x="12.0" y="184.0" class="ink strong" text-anchor="start">Booked twice: 0 of 976</text>
-<text x="12.0" y="201.0" class="ink strong" text-anchor="start">Ended with a person: 320</text>
-<text x="12.0" y="216.0" class="muted small" text-anchor="start">150 of them with a question</text>
+<text x="12.0" y="201.0" class="ink strong" text-anchor="start">Ended with a person: 319</text>
+<text x="12.0" y="216.0" class="muted small" text-anchor="start">149 of them with a question</text>
 <text x="12.0" y="243.0" class="ink strong" text-anchor="start">No answer, so send it again</text>
 <rect x="12.0" y="249.0" width="366.0" height="18.0" rx="2" class="track"><title>826 runs</title></rect>
 <rect x="12.0" y="249.0" width="229.8" height="18.0" rx="2" class="s1"><title>522</title></rect>
@@ -27,9 +27,9 @@
 <text x="12.0" y="312.0" class="ink strong" text-anchor="start">No answer, so look in the ERP first, then send</text>
 <text x="12.0" y="329.0" class="ink strong" text-anchor="start">again</text>
 <rect x="12.0" y="335.0" width="366.0" height="18.0" rx="2" class="track"><title>1,050 runs</title></rect>
-<rect x="12.0" y="335.0" width="299.3" height="18.0" rx="2" class="s1"><title>863</title></rect>
-<rect x="312.8" y="335.0" width="18.0" height="18.0" rx="2" class="s3"><title>56</title></rect>
-<rect x="332.3" y="335.0" width="43.5" height="18.0" rx="2" class="s2"><title>129</title></rect>
-<text x="12.0" y="371.0" class="ink strong" text-anchor="start">Booked twice: 129 of 1,050</text>
+<rect x="12.0" y="335.0" width="298.6" height="18.0" rx="2" class="s1"><title>861</title></rect>
+<rect x="312.1" y="335.0" width="18.0" height="18.0" rx="2" class="s3"><title>56</title></rect>
+<rect x="331.6" y="335.0" width="44.2" height="18.0" rx="2" class="s2"><title>131</title></rect>
+<text x="12.0" y="371.0" class="ink strong" text-anchor="start">Booked twice: 131 of 1,050</text>
 <text x="12.0" y="386.0" class="muted small" text-anchor="start">2 ended in another way</text>
 </svg>

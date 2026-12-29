@@ -34,11 +34,11 @@ The bars were written into [the protocol](PREREGISTRATION.md) before the test da
 | --- | --- | --- | --- | --- |
 | 1. Share approved alone at the 1% stop | 1 | 76.6%, at least 75.2% | at least half | met |
 | 2. Wrong approvals among them | 1 | 0 of 2298, at most 0.14% | at most 1% | met |
-| 3. Booked twice, or lost | code at ac3b85c | 0 booked twice and 0 lost in 976 injected faults | none | met |
-| Cost of 3: questions to a person | code at ac3b85c | 150 runs, and 170 held | no bar | no bar |
+| 3. Booked twice, or lost | code at 5cb0a98 | 0 booked twice and 0 lost in 976 injected faults | none | met |
+| Cost of 3: questions to a person | code at 5cb0a98 | 149 runs, and 170 held | no bar | no bar |
 | H8. Documents of unseen kinds approved | 2 | 100 of 500, at most 23.2% | at most 5.0% by the upper bound | not met |
 
-76.6% of 3,000 unseen invoices were approved without a person, with at most 0.14% of them wrong (95% confidence). Across 976 injected faults the workflow booked nothing twice; 320 runs ended with a person, 150 of them with a question and 170 held.
+76.6% of 3,000 unseen invoices were approved without a person, with at most 0.14% of them wrong (95% confidence). Across 976 injected faults the workflow booked nothing twice; 319 runs ended with a person, 149 of them with a question and 170 held.
 
 ![76.6% of the usual invoices were approved without a person, 0 of them wrongly; of unseen kinds, version 1 approved 324 of 500, version 2 approved 100](media/approved.svg)
 

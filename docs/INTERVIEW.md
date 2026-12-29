@@ -26,7 +26,7 @@ That the invoices I decide later come from the same source as those I calibrated
 
 Anything that makes new invoices unlike the calibration set: new kinds of document, new fraud, another way of reading. I measured four shifted sets. New prices sent more invoices to people, new layouts did not, and neither added a wrong approval. Two kinds of document that the authors had not been told about got through, and the drift check stayed silent. The bound also dies if the software changes, so the certificate names the software and certifies nothing for another.
 
-`docs/EVALUATION.md:454`, `src/bap/risk/release.py:111`
+`docs/EVALUATION.md:456`, `src/bap/risk/release.py:111`
 
 ### 5. Why both a veto and a dial?
 
@@ -90,7 +90,7 @@ A page has no fixed form, so a model is good at reading it. The rest is arithmet
 
 That hidden instructions did not turn a held invoice into an approved one in 200 triples of clean, injected and clean again, at the certified thresholds. Some of them changed what was read, and those stayed held. The upper bound for the rate of flips is 1.5%.
 
-`src/bap/eval/redteam.py:1`, `docs/EVALUATION.md:205`
+`src/bap/eval/redteam.py:1`, `docs/EVALUATION.md:207`
 
 ### 15. What does it not show?
 
@@ -102,7 +102,7 @@ It does not show that the system is safe against attackers. The attacks are inst
 
 The task is described completely by rules: find the only set of open orders that covers the billed goods. A short program does that. The cases are drawn so that it is right by construction on a correct reading, so the agent could at best draw level. It says nothing about orders that can only be found from hints outside the books, such as an email from the buyer.
 
-`src/bap/orders/set_search.py:56`, `docs/PREREGISTRATION.md:147`, `docs/EVALUATION.md:228`
+`src/bap/orders/set_search.py:56`, `docs/PREREGISTRATION.md:147`, `docs/EVALUATION.md:230`
 
 ### 17. What if the reading is wrong?
 
@@ -182,7 +182,7 @@ On these data it does not hold back a single invoice, and the README says so. I 
 
 Yes. The bound is for invoices like the calibration set, and nothing else. Under new prices a check fails or stays unclear. New layouts were read as well as the old ones. New kinds of document were not: version 1 let 76 of 85 through. So version 2 approves what it recognises. I had five new kinds made that I had not seen, and wrote down a bar of 5% before any document was drawn. It missed: 100 of 500. Where title, stamp or XML code names the kind, 0 of 378 got through; where none of these does, 100 of 122, because the program reads neither sentences nor the amount due. I left the result: tuning a third version on these kinds would prove nothing. At a customer I would sample approved invoices every week.
 
-`docs/EVALUATION.md:246`, `src/bap/match/kind.py:225`. Figures: `reports/v2/h8.json` (commit eac096b), `reports/shifts.json` (commit 7d73ce3).
+`docs/EVALUATION.md:248`, `src/bap/match/kind.py:225`. Figures: `reports/v2/h8.json` (commit eac096b), `reports/shifts.json` (commit 7d73ce3).
 
 ### 29. "Zero double bookings, against your own simulator, with faults you picked."
 
@@ -194,4 +194,4 @@ The zero is a test result, and no rate. The value is in the comparison: the same
 
 The model reads pages, since layouts are open-ended, and it decides nothing. On 449 dev invoices its reading of the text was right in all relevant fields for 92.0%, rules alone for 83.1%. For a missing order number I built an agent and a short program. I expected the agent to win. On 400 closed cases the program was right 399 times, the agent 385, with 2 wrong proposals against none. The agent is not in the path. Temporal earns its place in one spot: following a lost answer for minutes to days across crashes and releases. For a company that gets 200 invoices a month and has an ERP with an idempotency key I would build less.
 
-`src/bap/extract/rules.py:1`, `docs/EVALUATION.md:228`. Figures: `reports/extraction_arms.json` (commit ec360ea), `reports/h7.json` (commit 76b34b5).
+`src/bap/extract/rules.py:1`, `docs/EVALUATION.md:230`. Figures: `reports/extraction_arms.json` (commit ec360ea), `reports/h7.json` (commit 76b34b5).

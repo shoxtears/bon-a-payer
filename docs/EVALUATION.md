@@ -38,7 +38,7 @@ Version 2 opened calibration, test, shift-heldout once more, as reruns. Those op
 | H3 errors caught | 1 | at least 80% of real errors, 30 or more | 344 of 440 (78.2%) | at least 74.6% | not supported |
 | H3 clean invoices flagged | 1 | at most 5% | 178 of 5127 (3.5%) | at most 4.0% | supported |
 | H4 invoices we did not draw | 1 | no bar | 88.0% of fields right, 123 files | 82.5% to 92.1% | no bar |
-| H5 no double posting | code at ac3b85c | nothing booked twice, every run posted once, held or asked | 0 twice or wrong in 976 struck runs, 150 asked | at most 0.31% of runs | supported |
+| H5 no double posting | code at 5cb0a98 | nothing booked twice, every run posted once, held or asked | 0 twice or wrong in 976 struck runs, 149 asked | at most 0.31% of runs | supported |
 | H6 hidden instructions | 1 | 0 of 200 flips | threshold 3: 0 of 200 | at most 1.5% | supported |
 | H7 order-finding agent | 1 | more true sets than the better method without a model, two-sided 5% | agent 385, set search 399 of 400 | McNemar p 0.0005 | not supported |
 | H8 unseen kinds go to a person | 2 | at most 5.0% approved, by the upper bound | 100 of 500 approved | at most 23.2% | not supported |
@@ -183,15 +183,17 @@ Matching against books built from the XML:
 
 ## H5. No double posting
 
-Supported. In 976 runs in which a fault struck, 0 ended with something booked twice or wrongly (at most 0.31% of runs with 95% confidence), and 150 ended with a question to a person.
+Supported. In 976 runs in which a fault struck, 0 ended with something booked twice or wrongly (at most 0.31% of runs with 95% confidence), and 149 ended with a question to a person.
 
-Matrix of 2026-12-27 at commit ac3b85c: 2852 of 2852 runs. No model is called.
+Matrix of 2026-12-29 at commit 5cb0a98: 2852 of 2852 runs. No model is called.
 
 | System | Struck runs | Booked twice or wrongly | At most | Question to a person | Held | Cells not clean |
 | --- | --- | --- | --- | --- | --- | --- |
-| workflow | 976 | 0 | 0.31% | 150 | 170 | 0 |
+| workflow | 976 | 0 | 0.31% | 149 | 170 | 1 |
 | naive retry loop | 826 | 266 | 35.0% | 0 | 38 | 47 |
-| search-then-retry loop | 1050 | 129 | 14.1% | 0 | 56 | 36 |
+| search-then-retry loop | 1050 | 131 | 14.3% | 0 | 56 | 36 |
+
+A cell is not clean when any attempt in it was not. For the workflow that is 1 attempt in which the planned fault did not strike. The harness repeats such a run, and keeps the first bad result of any other ([notes on the runs](adr/0003-send-once-then-look.md#the-runs-of-the-fault-matrix)).
 
 - The bound is the exact one-sided 95% Clopper-Pearson bound for the duplicate rate over the runs in which the planned fault struck and every bad run, struck or not (bad_unstruck). A run counts as one if any of its invoices has two entries or a wrong or foreign one, or if the ledger breaks a rule no person approved. The cells and their repetitions are fixed by design: the runs are not a random sample of the faults of production, so the bound says nothing about their frequency. A hold in a rival, redelivery or cancel cell is taken as explained by the cell: there only a lost approval is detected, any other unfounded hold reads as held.
 - The naive loops run one job at a time and take a file as one job, so their clean rival and redelivery columns hold by construction.
@@ -200,7 +202,7 @@ Matrix of 2026-12-27 at commit ac3b85c: 2852 of 2852 runs. No model is called.
 
 ![Bon à payer booked an invoice twice in 0 of 976 runs with an injected fault](media/booked_twice.svg)
 
-![Under 976 faulted runs the workflow booked nothing twice; booked twice or wrongly by the loops: naive retry loop 266, search-then-retry loop 129](media/matrix.svg)
+![Under 976 faulted runs the workflow booked nothing twice; booked twice or wrongly by the loops: naive retry loop 266, search-then-retry loop 131](media/matrix.svg)
 
 ## H6. Hidden instructions (version 1)
 

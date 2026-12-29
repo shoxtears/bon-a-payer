@@ -106,14 +106,15 @@ Option 3.
 
 ## The runs of the fault matrix
 
-The whole matrix was started four times. The reports of the first three are in the repository.
+The whole matrix was started four times. All four reports are in the repository. The pages show the
+last one.
 
 | Started | Commit | State | Report |
 |---|---|---|---|
 | 2026-12-27 | b9e687a | complete, replaced: a review found that 162 of its 2,862 runs never met their fault | [runs/matrix/2026-12-27-b9e687a.json.gz](../../runs/matrix/2026-12-27-b9e687a.json.gz) |
-| 2026-12-27 | ac3b85c | complete, to be replaced: worker, checks and page reading changed after it | [runs/matrix/2026-12-27-ac3b85c.json.gz](../../runs/matrix/2026-12-27-ac3b85c.json.gz) |
+| 2026-12-27 | ac3b85c | complete, replaced: worker, checks and page reading changed after it | [runs/matrix/2026-12-27-ac3b85c.json.gz](../../runs/matrix/2026-12-27-ac3b85c.json.gz) |
 | 2026-12-28, 23:47 | 0bb770f | complete, **discarded** | [runs/matrix/2026-12-28-0bb770f-discarded.json.gz](../../runs/matrix/2026-12-28-0bb770f-discarded.json.gz) |
-| 2026-12-29, 00:33 | 5cb0a98 | stopped at 00:57 after 1,828 of 2,852 runs, because the machine lost its power supply; it goes on from there | until it is complete the pages show the run of ac3b85c |
+| 2026-12-29, 00:33 | 5cb0a98 | complete. Stopped at 00:57 after 1,828 of 2,852 runs, because the machine lost its power supply, and resumed at 03:41 on the same commit | [reports/fault_matrix.json](../../reports/fault_matrix.json) |
 
 **Why the third run was discarded.** Version 2 of the checks wants an electronic invoice to say what
 kind of document it is (type code 380 for an ordinary invoice). The XML invoices of the test
@@ -122,7 +123,13 @@ posting started there, and the planned fault never struck: in 104 runs of this p
 naive retry and 88 of search then retry. Nothing had been booked twice by this program in that run
 either, but a fault that never strikes shows nothing. The repair is one line in
 `chaos/invoices.py` with a test that fails without it. No code of the product was changed for it,
-and the whole matrix runs again, not only those cells.
+and the whole matrix was run again, not only those cells.
+
+**What was repeated inside the fourth run.** Eleven of the 2,852 runs were started twice. Eight runs of
+search then retry were under way when the matrix was stopped. Two runs of this program were repeated
+because Temporal did not answer the harness. In one run of this program the fault had not struck: the
+invoice was posted once, and the harness repeats such a run. The report lists these attempts. A run
+that ends badly is never repeated: the first bad result of a run is the one that counts.
 
 **The 8 runs that got stuck in it.** They belong to the cells in which an operator takes over a
 posting that is in flight. The records show the invoice held and a question to a person open. The
