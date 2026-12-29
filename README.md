@@ -28,10 +28,6 @@ The price: 319 of the 976 runs (33%) ended with a person. The ERP is simulated, 
 
 A worker is killed right after it sent an invoice. The next one searches the ERP and finds one booking ([the whole minute](docs/media/walkthrough.mp4)).
 
-<!-- generated:booked-twice-chart -->
-![Booked twice under injected faults: Bon à payer 0 of 976](docs/media/booked_twice.svg)
-<!-- /generated:booked-twice-chart -->
-
 ## What I learned
 
 <!-- generated:learned -->

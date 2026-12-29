@@ -305,7 +305,7 @@ def templates(folder: Path) -> None:
     (folder / "docs").mkdir(exist_ok=True)
     blocks = "".join(
         f"<!-- generated:{n} -->\n<!-- /generated:{n} -->\n"
-        for n in ("hero", "booked-twice", "booked-twice-chart", "learned", "accuracy")
+        for n in ("hero", "booked-twice", "learned", "accuracy")
     )
     (folder / "README.md").write_text(f"# R\n\n{blocks}")
     (folder / "docs/CASE.md").write_text(
@@ -734,7 +734,8 @@ def test_the_readme_counts_each_program_and_the_alt_text_of_the_picture(
     assert "| sends again | 111 of 900 (12%) |" in counted
     assert line_of(counted, "| waits out").endswith("| not run yet |")
     assert "The price: 60 of the 900 runs (7%) ended with a person." in counted
-    assert "Bon à payer 0 of 900](docs/media/booked_twice.svg)" in readme
+    assert "media/booked_twice.svg" not in readme
+    assert "in 0 of 900 runs with an injected fault](media/booked_twice.svg)" in files[PAGE]
     assert "| wait-then-search loop | not run yet |" in files[PAGE]
     assert "The last program was added" not in files[PAGE]
 
@@ -847,9 +848,9 @@ def test_the_agent_line_follows_the_verdict_on_h7(copy: results.Area) -> None:
     h7 = stored(copy, "h7", confirm.H7)
     worse = h7.model_copy(update={"verdict": "not supported"})
     better = h7.model_copy(update={"verdict": "supported"})
-    told = report.readme_blocks(copy, replace(found, h7=worse), {})["learned"]
+    told = report.readme_blocks(copy, replace(found, h7=worse))["learned"]
     assert "**A short program beat the AI agent.**" in told
-    told = report.readme_blocks(copy, replace(found, h7=better), {})["learned"]
+    told = report.readme_blocks(copy, replace(found, h7=better))["learned"]
     assert "**The AI agent beat the short program.**" in told
     assert "switched off" not in told
 
@@ -859,14 +860,14 @@ def test_the_threshold_line_compares_with_the_rules_behind_the_same_checks(
 ) -> None:
     found = report.read(copy, Path())
     assert found.h2 is not None
-    told = report.readme_blocks(copy, found, {})["learned"]
+    told = report.readme_blocks(copy, found)["learned"]
     assert "**The calibrated threshold added no accuracy**" in told
     comparison = found.h2.comparison
     worse = {n: r.model_copy(update={"wrong": 5}) for n, r in comparison.with_vetoes.items()}
     h2 = found.h2.model_copy(
         update={"comparison": comparison.model_copy(update={"with_vetoes": worse})}
     )
-    told = report.readme_blocks(copy, replace(found, h2=h2), {})["learned"]
+    told = report.readme_blocks(copy, replace(found, h2=h2))["learned"]
     assert "added no accuracy" not in told
     assert "up to 5 wrongly" in told
 

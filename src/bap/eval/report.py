@@ -2319,16 +2319,6 @@ def _booked_twice_block(found: Inputs) -> str:
     )
 
 
-def _booked_twice_chart(found: Inputs, made: dict[str, figures.Figure]) -> str:
-    if "booked_twice" not in made:
-        return "Figure: not run."
-    ours = _plain_ends(_systems(found))[0]
-    return (
-        "![Booked twice under injected faults: Bon à payer "
-        f"{ours.doubled:,} of {ours.runs:,}](docs/media/booked_twice.svg)"
-    )
-
-
 def _agent_learned(h7: confirm.H7 | None) -> str:
     if h7 is None:
         return f"**The agent against a short program.** {NOT_RUN}"
@@ -2429,14 +2419,11 @@ def _accuracy(found: Inputs) -> str:
     )
 
 
-def readme_blocks(
-    area: results.Area, found: Inputs, made: dict[str, figures.Figure]
-) -> dict[str, str]:
+def readme_blocks(area: results.Area, found: Inputs) -> dict[str, str]:
     mark = [REHEARSAL_MARK] if area.rehearsal else []
     blocks = {
         "hero": _hero(found),
         "booked-twice": _booked_twice_block(found),
-        "booked-twice-chart": _booked_twice_chart(found, made),
         "learned": _learned(found),
         "accuracy": _accuracy(found),
     }
@@ -2515,7 +2502,7 @@ def build(area: results.Area, root: Path = Path()) -> dict[Path, str]:
     made = _figures(found, rehearsal=area.rehearsal)
     files = {MEDIA / f"{name}.svg": figure.svg for name, figure in made.items()}
     files[PAGE] = page(area, root, found, made)
-    files[README] = fill((root / README).read_text(), readme_blocks(area, found, made), README)
+    files[README] = fill((root / README).read_text(), readme_blocks(area, found), README)
     files[CASE] = fill(
         (root / CASE).read_text(), {"case-results": case_results(area, found, made)}, CASE
     )
