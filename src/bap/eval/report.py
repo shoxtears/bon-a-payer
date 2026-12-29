@@ -924,7 +924,8 @@ def cv_lines(found: Inputs) -> tuple[tuple[str, str, str], str]:
             "delivery by hand. Built a system that reads, checks and posts invoices, and approves "
             f"on its own only where the risk is bounded: {share}.",
             f"Kept the books right when the accounting system stops answering: {faults}. Unclear "
-            "cases go to a person (Python, Temporal, PostgreSQL, Claude, Docker).",
+            "cases go to a person (Python, Temporal, PostgreSQL, Claude, Docker, Kubernetes, "
+            "Terraform).",
             cv_unseen(found.h8, found.versions, found.heldout),
         ),
         f"{few}; {brief}.",

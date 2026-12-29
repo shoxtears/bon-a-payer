@@ -4,7 +4,7 @@
 **Bon à payer: supplier invoices from arrival to booking**
 
 - In a mid-size company someone compares each supplier invoice with the order and the delivery by hand. Built a system that reads, checks and posts invoices, and approves on its own only where the risk is bounded: about three quarters of 3,000 generated invoices, none wrong (at most 0.14% at 95% confidence).
-- Kept the books right when the accounting system stops answering: 0 of 976 test runs with injected crashes, lost replies and repeated deliveries booked an invoice twice, against 32% with plain retries. Unclear cases go to a person (Python, Temporal, PostgreSQL, Claude, Docker).
+- Kept the books right when the accounting system stops answering: 0 of 976 test runs with injected crashes, lost replies and repeated deliveries booked an invoice twice, against 32% with plain retries. Unclear cases go to a person (Python, Temporal, PostgreSQL, Claude, Docker, Kubernetes, Terraform).
 - Tested it on kinds of document that it did not know: it wrongly approved 76 of 85. Rebuilt that check and tested again on five new kinds: 20% still got through, against 65% with the first version. Published the gap and the controls that a company needs.
 
 In one line:
