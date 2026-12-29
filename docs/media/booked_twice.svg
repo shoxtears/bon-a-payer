@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 400" width="520" height="533" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 501" width="520" height="668" role="img">
 <title>Bon à payer booked an invoice twice in 0 of 976 runs with an injected fault</title>
 <style>text{font:12px system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}.title{font-size:14px;font-weight:600}.small{font-size:11px}.strong{font-weight:600}.bg{fill:#ffffff}.ink{fill:#191919}.muted{fill:#666666}.grid{stroke:#e5e5e5}.ring{stroke:#ffffff}.rule{stroke:#666666}.track{fill:#e5e5e5}.s1{fill:#257de0}.s1-line{stroke:#257de0}.s2{fill:#f47230}.s2-line{stroke:#f47230}.s3{fill:#00b894}.s3-line{stroke:#00b894}@media (prefers-color-scheme:dark){.bg{fill:#191919}.ink{fill:#efefef}.muted{fill:#9c9c9c}.grid{stroke:#333333}.ring{stroke:#191919}.rule{stroke:#9c9c9c}.track{fill:#333333}.s1{fill:#338ced}.s1-line{stroke:#338ced}.s2{fill:#e76624}.s2-line{stroke:#e76624}.s3{fill:#00a888}.s3-line{stroke:#00a888}}</style>
-<rect class="bg" width="390" height="400"/>
+<rect class="bg" width="390" height="501"/>
 <text x="12.0" y="26.0" class="ink title" text-anchor="start">Bon à payer booked an invoice twice in 0 of 976</text>
 <text x="12.0" y="44.0" class="ink title" text-anchor="start">runs with an injected fault</text>
 <rect x="12.0" y="57.0" width="10.0" height="10.0" rx="2" class="s1"><title>posted once</title></rect>
@@ -32,4 +32,12 @@
 <rect x="331.6" y="335.0" width="44.2" height="18.0" rx="2" class="s2"><title>131</title></rect>
 <text x="12.0" y="371.0" class="ink strong" text-anchor="start">Booked twice: 131 of 1,050</text>
 <text x="12.0" y="386.0" class="muted small" text-anchor="start">2 ended in another way</text>
+<text x="12.0" y="413.0" class="ink strong" text-anchor="start">No answer, so wait out the promised delay, look,</text>
+<text x="12.0" y="430.0" class="ink strong" text-anchor="start">then send again</text>
+<rect x="12.0" y="436.0" width="366.0" height="18.0" rx="2" class="track"><title>1,044 runs</title></rect>
+<rect x="12.0" y="436.0" width="323.8" height="18.0" rx="2" class="s1"><title>928</title></rect>
+<rect x="337.3" y="436.0" width="18.1" height="18.0" rx="2" class="s3"><title>56</title></rect>
+<rect x="357.0" y="436.0" width="18.8" height="18.0" rx="2" class="s2"><title>58</title></rect>
+<text x="12.0" y="472.0" class="ink strong" text-anchor="start">Booked twice: 58 of 1,044</text>
+<text x="12.0" y="487.0" class="muted small" text-anchor="start">2 ended in another way</text>
 </svg>

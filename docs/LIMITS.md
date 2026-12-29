@@ -86,8 +86,17 @@ On one Mac, and on GitHub's Linux machines: the tests, the tests with services a
 local cluster. Not in a cloud, not on more than one node, not beside a real ERP
 ([DEPLOY](DEPLOY.md#the-last-run)).
 
+The invoices were drawn on the Mac, an arm64 machine. On x86-64 some of the scans come out with other
+bytes, so a command that draws a set again stops there and names the first file that differs from the
+manifest. The results are computed from committed rows, and that gives the same numbers on both.
+
 ## When it is too much
 
 For a company with 200 invoices a month and an ERP with an idempotency key I would build less. Most
 of the posting protocol, and Temporal with it, is there for an ERP that can lose an answer and cannot
 be asked twice.
+
+The same holds for an ERP that always books within the delay it documents. In the fault matrix a plain
+loop that waited out this delay, searched and then sent again booked nothing twice either, as long as
+the ERP kept its promise. What this program adds is the case in which the ERP books later than that
+([ADR 0003](adr/0003-send-once-then-look.md#a-fourth-program-added-later)).

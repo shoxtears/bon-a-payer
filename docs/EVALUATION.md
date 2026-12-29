@@ -189,12 +189,16 @@ Matrix of 2026-12-29 at commit 5cb0a98: 2852 of 2852 runs. No model is called.
 
 The times are shortened. In the matrix the ERP promises a late booking within 2 s and our search goes on for 6 s, against 30 s and 60 s by the program's defaults. The plain loops send again after 0.5, 1 and 2 s ([what this changes](adr/0003-send-once-then-look.md#the-matrix-runs-on-shortened-times)).
 
+The last program was added after the result of the others was known, and measured on 2026-12-29 at commit 69f22d6: 1044 of 1044 runs. It gets the same cells and faults, except those it cannot reach ([what it shows](adr/0003-send-once-then-look.md#a-fourth-program-added-later)).
+
 | System | Struck runs | Booked twice or wrongly | Question to a person | Held | Cells not clean |
 | --- | --- | --- | --- | --- | --- |
 | workflow | 976 | 0 | 149 | 170 | 1 |
 | naive retry loop | 826 | 266 | 0 | 38 | 47 |
 | search-then-retry loop | 1050 | 131 | 0 | 56 | 36 |
-| wait-then-search loop | not run yet | n/a | n/a | n/a | n/a |
+| wait-then-search loop | 1044 | 58 | 0 | 56 | 11 |
+
+As long as the ERP kept its promise, waiting was enough: the last program's 58 doubles are all later bookings.
 
 A cell is not clean when any attempt in it was not. For the workflow that is 1 attempt in which the planned fault did not strike. The harness repeats such a run, and keeps the first bad result of any other ([notes on the runs](adr/0003-send-once-then-look.md#the-runs-of-the-fault-matrix)).
 
@@ -202,11 +206,11 @@ A cell is not clean when any attempt in it was not. For the workflow that is 1 a
 - Counted are the runs in which the planned fault struck, and every bad run, struck or not. A run counts as booked twice or wrongly if any of its invoices has two entries or a wrong or foreign one, or if the ledger breaks a rule no person approved. A hold in a rival, redelivery or cancel cell is taken as explained by the cell: there only a lost approval is detected, any other unfounded hold reads as held.
 - The naive loops run one job at a time and take a file as one job, so their clean rival and redelivery columns hold by construction.
 - In the rival cells the first invoice is held at the point until the second has gone as far as it goes: the worst order of the two, which production meets far less often.
-- 422_after books the invoice and answers 422 with a code the ERP does not document. Both loops use the project's ERP client, which takes only the documented code FRS_BLOQUE as a refusal, so they treat this answer as an unknown outcome: the plain loop sends again and books twice, the other searches first and finds the entry. A loop that took every 422 as a refusal would give up and record a failure for an invoice that is in the ledger.
+- 422_after books the invoice and answers 422 with a code the ERP does not document. The plain loops use the project's ERP client, which takes only the documented code FRS_BLOQUE as a refusal, so they treat this answer as an unknown outcome: a loop that does not search sends again and books twice, one that searches first finds the entry. A loop that took every 422 as a refusal would give up and record a failure for an invoice that is in the ledger.
 
 ![Bon à payer booked an invoice twice in 0 of 976 runs with an injected fault](media/booked_twice.svg)
 
-![Under 976 faulted runs the workflow booked nothing twice; booked twice or wrongly by the loops: naive retry loop 266, search-then-retry loop 131](media/matrix.svg)
+![Under 976 faulted runs the workflow booked nothing twice; booked twice or wrongly by the loops: naive retry loop 266, search-then-retry loop 131, wait-then-search loop 58](media/matrix.svg)
 
 ## H6. Hidden instructions (version 1)
 
@@ -521,7 +525,7 @@ Containment was measured on macOS only.
 
 ## Changes to the protocol
 
-34 changes after the protocol was committed, each with a date and a reason in [sections 7 and 8 of the protocol](PREREGISTRATION.md).
+35 changes after the protocol was committed, each with a date and a reason in [sections 7 and 8 of the protocol](PREREGISTRATION.md).
 
 ## Error analysis (version 1)
 

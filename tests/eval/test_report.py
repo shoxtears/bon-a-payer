@@ -360,6 +360,18 @@ def test_a_missing_report_is_shown_as_not_run(written: results.Area, tmp_path: P
     assert Path("docs/media/through.svg") not in files
 
 
+def test_the_run_of_the_added_program_adds_up(tmp_path: Path) -> None:
+    """The gate reads only ``fault_matrix.json``. This run has a file of its own."""
+    shutil.copy(
+        results.CONFIRMATORY.reports / "fault_matrix_waiting.json", tmp_path / "fault_matrix.json"
+    )
+
+    checked = gate.check(results.Area(tmp_path, tmp_path, rehearsal=False))
+
+    assert checked.same == ["fault_matrix"]
+    assert checked.differences == []
+
+
 def test_an_older_fault_matrix_is_not_shown_as_a_result(
     written: results.Area, tmp_path: Path
 ) -> None:
@@ -628,7 +640,7 @@ def test_version_2_stands_beside_version_1(written: results.Area, tmp_path: Path
     assert "much weaker: it wrongly approved 13 of 500 documents of unseen kinds," in accuracy
     assert "approved only 377 of 500 good invoices with unusual wording." in accuracy
     assert "free of charge" not in accuracy
-    assert "It still let 13 of 500 documents" in block(readme, "learned")
+    assert "and it still let 13 of 500 documents" in block(readme, "learned")
     assert "377" in files[Path("docs/media/approved.svg")]
 
 
@@ -711,9 +723,10 @@ def test_the_readme_counts_each_program_and_the_alt_text_of_the_picture(
     files = report.build(written, tmp_path)
     readme = files[Path("README.md")]
     hero = block(readme, "hero")
-    assert "Bon à payer: 900 runs, 0 booked twice, 60 left to a person." in hero
-    assert "A plain retry: 900 runs, 111 booked twice, 60 left to a person." in hero
-    assert "All others were booked once." in hero
+    assert "Bon à payer: 0 of 900 booked twice, 60 left to a person." in hero
+    assert "A plain retry: 111 of 900 and 60." in hero
+    assert "Wait, search" not in hero
+    assert "All others booked once." in hero
     counted = block(readme, "booked-twice")
     assert "**0 of 900 test runs" in counted
     assert "| sends again | 111 of 900 (12%) |" in counted
@@ -721,19 +734,17 @@ def test_the_readme_counts_each_program_and_the_alt_text_of_the_picture(
     assert "The price: 60 of the 900 runs (7%) ended with a person." in counted
     assert "Bon à payer 0 of 900](docs/media/booked_twice.svg)" in readme
     assert "| wait-then-search loop | not run yet |" in files[PAGE]
-    assert "Added on" not in files[PAGE]
+    assert "The last program was added" not in files[PAGE]
 
 
-def test_the_program_added_later_is_shown_everywhere_but_in_the_picture(
-    written: results.Area, tmp_path: Path
-) -> None:
+def test_the_program_added_later_is_shown_everywhere(written: results.Area, tmp_path: Path) -> None:
     waiting_run(written, with_loop(written))
     files = report.build(written, tmp_path)
     readme, text = files[Path("README.md")], files[PAGE]
     assert line_of(readme, "| waits out").endswith("| 45 of 900 (5%) |")
-    assert "wait" not in block(readme, "hero")
+    assert "Wait, search, then send again: 45 of 900 and 60." in block(readme, "hero")
     assert line_of(text, "| wait-then-search loop").startswith("| wait-then-search loop | 900 | 45")
-    assert "Added on 2030-01-02 after the first result was known, on commit ccccccc." in text
+    assert "was known, and measured on 2030-01-02 at commit ccccccc:" in text
     assert "wait out the promised delay" in files[Path("docs/media/booked_twice.svg")]
     assert "wait-then-search loop" in files[Path("docs/media/matrix.svg")]
 
@@ -743,7 +754,7 @@ def test_a_run_that_did_not_book_once_is_not_said_to_have(
 ) -> None:
     with_loop(written, posted_once=700, inconsistent=29)
     readme = report.build(written, tmp_path)[Path("README.md")]
-    assert "All others were booked once." in block(readme, "hero")
+    assert "All others booked once." in block(readme, "hero")
     with_loop(written, posted_once=700)
     readme = report.build(written, tmp_path)[Path("README.md")]
     assert "All others" not in block(readme, "hero")

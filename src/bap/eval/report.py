@@ -77,6 +77,7 @@ HERO_PROGRAMS = (
     ("workflow", "Bon à payer"),
     ("naive retry", "A plain retry"),
     ("search then retry", "Search first, then send again"),
+    (WAITING, "Wait, search, then send again"),
 )
 """The programs that the picture at the top of the README draws."""
 NOT_SAMPLED = (
@@ -162,6 +163,7 @@ class CellRow(BaseModel):
     cell: str
     not_applicable: str | None = None
     struck: int = 0
+    doubled: int = 0
 
 
 class BadRun(BaseModel):
@@ -1262,13 +1264,30 @@ def _shortened(matrix: Matrix) -> str:
     )
 
 
+def _promise(found: Inputs) -> list[str]:
+    """What the waiting loop shows, if it booked twice only where the ERP broke its promise."""
+    loop = _systems(found).get(WAITING)
+    if loop is None or not loop.totals.doubled:
+        return []
+    late = [c for c in loop.cells if c.cell.endswith("/late_beyond")]
+    if sum(c.doubled for c in late) != loop.totals.doubled:
+        return []
+    return [
+        "As long as the ERP kept its promise, waiting was enough: the last program's "
+        f"{loop.totals.doubled:,} doubles are all later bookings."
+    ]
+
+
 def _added(found: Inputs) -> list[str]:
     later = found.waiting
     if later is None or WAITING not in later.systems:
         return []
     return [
-        f"Added on {later.generated_at[:10]} after the first result was known, on commit "
-        f"{later.git_commit[:7]}. It gets the same cells and faults, except those it cannot reach."
+        "The last program was added after the result of the others was known, and measured on "
+        f"{later.generated_at[:10]} at commit {later.git_commit[:7]}: {later.runs_done} of "
+        f"{later.runs_wanted} runs. It gets the same cells and faults, except those it cannot "
+        "reach ([what it shows]"
+        "(adr/0003-send-once-then-look.md#a-fourth-program-added-later))."
     ]
 
 
@@ -1278,7 +1297,8 @@ def _h5_section(found: Inputs, *, rehearsal: bool) -> str:
     if matrix is None:
         return sentence
     # the note on the bound is replaced: the faults are chosen, so there is none to give
-    kept = [note for note in matrix.notes if not note.startswith("The bound ")]
+    told = (found.waiting or matrix).notes  # the later run words them for all the loops
+    kept = [note for note in told if not note.startswith("The bound ")]
     notes = "\n".join(f"- {note}" for note in [NOT_SAMPLED, COUNTED, *kept])
     mark = " The matrix is a measurement of its own, not a rehearsal." if rehearsal else ""
     return "\n\n".join(
@@ -1289,6 +1309,7 @@ def _h5_section(found: Inputs, *, rehearsal: bool) -> str:
             _shortened(matrix),
             *_added(found),
             matrix_table(_systems(found)),
+            *_promise(found),
             *_repeated(matrix),
             notes,
         ]
@@ -2218,22 +2239,28 @@ NO_MATRIX = f"{NOT_RUN} There is no fault matrix of the current code."
 
 
 def _hero(found: Inputs) -> str:
-    """The picture at the top. The numbers in its alt text are those of the first matrix."""
+    """The picture at the top. It is drawn by hand from these numbers."""
+    systems = _systems(found)
     if found.matrix is None:
         return NO_MATRIX
     told = ["One square per test run with a fault."]
     rest_once = True
     for key, name in HERO_PROGRAMS:
-        if key not in found.matrix.systems:
+        if key not in systems:
             continue
-        t = found.matrix.systems[key].totals
+        t = systems[key].totals
         person = t.held + t.unresolved
+        share = f"{name}: {t.doubled:,} of {t.counted:,}"
+        # the first program says what the two numbers are
+        first = len(told) == 1
         told.append(
-            f"{name}: {t.counted:,} runs, {t.doubled:,} booked twice, {person:,} left to a person."
+            f"{share} booked twice, {person:,} left to a person."
+            if first
+            else f"{share} and {person:,}."
         )
         rest_once &= t.counted - t.doubled - person == t.posted_once + t.inconsistent
     if rest_once:
-        told.append("All others were booked once.")
+        told.append("All others booked once.")
     return "\n".join(
         [
             "<picture>",
@@ -2272,6 +2299,7 @@ def _booked_twice_block(found: Inputs) -> str:
             "deliveries, refusals, a second invoice for the same goods.",
             *partial,
             table(("When no answer comes, the program", "Booked twice"), rows),
+            *_promise(found),
             f"The price: {person:,} of the {ours.counted:,} runs ({person / ours.counted:.0%}) "
             "ended with a person. The ERP is simulated, the invoices are generated, the faults "
             "picked by hand and the waiting times shortened: test results, not rates from "
@@ -2295,16 +2323,16 @@ def _agent_learned(h7: confirm.H7 | None) -> str:
         return f"**The agent against a short program.** {NOT_RUN}"
     test = h7.test
     asked = f"On {test.methods['agent'].cases:,} invoices with a missing or wrong order number the"
-    agent, program = f"{test.agent_exact:,} times", f"{test.opponent_exact:,} times"
+    agent, program = f"{test.agent_exact:,}", f"{test.opponent_exact:,}"
     if h7.verdict == "supported":
         return (
             f"**The AI agent beat the short program.** {asked} agent gave the right answer "
-            f"{agent}, the program {program}."
+            f"{agent} times, the program {program}."
         )
     head = "beat the AI agent" if test.opponent_exact > test.agent_exact else "held its own"
     return (
-        f"**A short program {head}.** {asked} program gave the right answer {program}, the agent "
-        f"{agent}. The program ships, the agent is switched off."
+        f"**A short program {head}.** {asked} program gave the right answer {program} times, the "
+        f"agent {agent}. The program ships, the agent is switched off."
     )
 
 
@@ -2319,8 +2347,8 @@ def _check_learned(h8: confirm.H8 | None) -> str:
         else f"let none of {found.invoices:,}"
     )
     return (
-        f"{head} I rebuilt the check on the kind of document after a failed test. It {through} "
-        "documents of unseen kinds through."
+        f"{head} I rebuilt one check after a failed test, and it {through} documents of unseen "
+        "kinds through."
     )
 
 
@@ -2367,7 +2395,7 @@ def _accuracy(found: Inputs) -> str:
     wording = versions.sets["unusual-wording"].version_2
     shadow = (
         "A real company would start in shadow mode: the program decides, people book, and every "
-        "difference is looked at."
+        "difference is checked."
     )
     if usual.threshold is None:
         return f"No threshold was certified, so nothing is approved without a person. {shadow}"
@@ -2379,8 +2407,8 @@ def _accuracy(found: Inputs) -> str:
     return (
         f"On {usual.invoices:,} generated invoices of familiar kinds it approved "
         f"{percent(usual.share)} without a person, {wrong} of them wrongly. That is a second "
-        "look: the results of the first version on the same invoices were known when this one "
-        "was written ([the first version's registered result]"
+        "look: the first version's results on the same invoices were already known "
+        "([registered result]"
         "(docs/EVALUATION.md#h1-half-of-the-invoices-go-through-alone-version-1)). On unfamiliar "
         f"ones{weaker}: it wrongly approved {unseen.approvals:,} of {unseen.invoices:,} "
         f"documents of unseen kinds{example}, and approved only {wording.approvals:,} of "

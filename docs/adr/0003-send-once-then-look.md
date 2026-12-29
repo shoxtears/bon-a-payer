@@ -168,6 +168,41 @@ The order of the events is that of the program. The ratios are not: the search g
 times the ERP's limit in the matrix and for twice the limit in the program. No run of the matrix used
 the real times.
 
+## A fourth program, added later
+
+A review asked why no plain program waits. The ERP documents how late a booking can appear, so a
+loop can wait that long, search, and only then send again. After an empty search it would know that
+the request never arrived. This program was added when the result of the other three was known. It is
+the loop that searches first (`chaos/naive.py`) with a wait of the full documented delay before each
+search, also after a restart. It ran on 2026-12-29 at commit 69f22d6, with the same cells, faults and
+repetitions: 1,044 runs, and in every one the fault struck
+([reports/fault_matrix_waiting.json](../../reports/fault_matrix_waiting.json)). The other programs
+were not run again.
+
+| | Runs | Booked twice | Booked once | Held | Asked a person |
+|---|---|---|---|---|---|
+| looks first, then sends again | 1,050 | 131 | 863 | 56 | 0 |
+| waits, looks, then sends again | 1,044 | 58 | 930 | 56 | 0 |
+| this program | 976 | 0 | 657 | 170 | 149 |
+
+"Booked once" holds two runs of each loop in which the invoice is in the ledger once and the
+loop's own records do not say so.
+
+**What it shows.** All 58 doubles are in one column, the ERP that books later than it promises, and
+there every run of this loop booked twice. Everywhere else it booked nothing twice. So if the promise
+always holds, this simple loop is enough against double bookings, and it leaves less to people: a
+request that never arrived it sends again by itself, while this program asks. The difference is what
+happens when the promise is broken. In that column this program booked the invoice once in 30 of 34
+runs and asked a person in 4, because it never takes an empty search as permission to send. The
+documented delay is a promise of another system, and no program can check it from outside.
+
+The share of 58 in 1,044 follows from the number of cells with a late booking that were drawn up. It
+says nothing about how often an ERP is late.
+
+One pair cell is left out for this loop: a fault between two searches when the booking comes late but
+in time. After the wait its first search finds the booking, so there is no second one. In the single
+cells of the same point the request gets lost instead, for the same reason.
+
 ## The hardest case, step by step
 
 The ERP receives an invoice, sends no answer, and books it later than it promises. In the
