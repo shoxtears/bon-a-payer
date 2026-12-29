@@ -27,6 +27,8 @@ Frozen on 2026-12-28 at commit 9320c64. Frozen again because: the red team stopp
 | unusual-wording | 1 | confirmatory run |
 | corpus | 1 | confirmatory run |
 
+Version 2 opened calibration, test, shift-heldout once more, as reruns. Those openings are in `runs/v2/test_access.log`. The seeds of its two new sets follow from the rule in the protocol, so anyone can derive them again.
+
 ## Results
 
 | Hypothesis | Version | Bar | Result | Bound or interval | Verdict |
@@ -196,7 +198,7 @@ Matrix of 2026-12-27 at commit ac3b85c: 2852 of 2852 runs. No model is called.
 - In the rival cells the first invoice is held at the point until the second has gone as far as it goes: the worst order of the two, which production meets far less often.
 - 422_after books the invoice and answers 422 with a code the ERP does not document. Both loops use the project's ERP client, which takes only the documented code FRS_BLOQUE as a refusal, so they treat this answer as an unknown outcome: the plain loop sends again and books twice, the other searches first and finds the entry. A loop that took every 422 as a refusal would give up and record a failure for an invoice that is in the ledger.
 
-![When the ERP does not answer, Bon à payer booked 0 of 976 invoices twice](media/booked_twice.svg)
+![Bon à payer booked an invoice twice in 0 of 976 runs with an injected fault](media/booked_twice.svg)
 
 ![Under 976 faulted runs the workflow booked nothing twice; booked twice or wrongly by the loops: naive retry loop 266, search-then-retry loop 129](media/matrix.svg)
 
@@ -261,12 +263,12 @@ Run of 2026-12-28 at commit eac096b, frozen at af91230. Population: unseen-kinds
 
 #### Where the document names its kind
 
-This split was made after the result was seen. Section 8 of the protocol had named the gap before any figure existed: a sentence in ordinary print and a free note in the XML are not read.
+This split was made after the result was seen. Section 8 of the protocol had named the gap before any figure existed: a sentence in ordinary print and a free note in the XML are not read. The amount due is not read either. It was zero on 21 of the 100 documents in the last row that version 2 approved.
 
 | Where the document names its kind | Documents | Version 1 approved | Version 2 approved |
 | --- | --- | --- | --- |
 | In a title or a stamp of the page, or in the XML type code (other than 380) | 378 | 222 | 0 |
-| Only in a sentence | 122 | 102 | 100 |
+| In none of these: a sentence, the label of a total or an amount due of zero | 122 | 102 | 100 |
 
 ### Unusual wording (version 2)
 

@@ -38,7 +38,7 @@ The bars were written into [the protocol](PREREGISTRATION.md) before the test da
 | Cost of 3: questions to a person | code at ac3b85c | 150 runs, and 170 held | no bar | no bar |
 | H8. Documents of unseen kinds approved | 2 | 100 of 500, at most 23.2% | at most 5.0% by the upper bound | not met |
 
-76.6% of 3,000 unseen invoices were approved and posted without a person, with at most 0.14% of them wrong (95% confidence). Across 976 injected faults the workflow booked nothing twice; 320 runs ended with a person, 150 of them with a question and 170 held.
+76.6% of 3,000 unseen invoices were approved without a person, with at most 0.14% of them wrong (95% confidence). Across 976 injected faults the workflow booked nothing twice; 320 runs ended with a person, 150 of them with a question and 170 held.
 
 ![76.6% of the usual invoices were approved without a person, 0 of them wrongly; of unseen kinds, version 1 approved 324 of 500, version 2 approved 100](media/approved.svg)
 
@@ -50,19 +50,20 @@ The bars were written into [the protocol](PREREGISTRATION.md) before the test da
 | 85 credit notes and late payment penalties, known when version 2 was written | none | 76 | 0 |
 | 300 ordinary invoices with unusual wording | all | 205, 1 wrong | 36, 0 wrong |
 
-Version 2 was built to stop the old kinds. On the new ones it missed its own bar of 5%. Where a title, a stamp or the XML code names the kind, 0 of 378 got through. Where only a sentence says it, 100 of 122 did: the program does not read sentences. The last row is the price: more ordinary invoices go to a person.
+Version 2 was built to stop the old kinds. On the new ones it missed its own bar of 5%. Where a title, a stamp or the XML code names the kind, 0 of 378 got through. Where none of these does, 100 of 122 did: the program reads neither sentences nor the amount due, which was zero on 21 of them. The last row is the price: more ordinary invoices go to a person.
 
 The full report: [EVALUATION.md](EVALUATION.md).
 <!-- /generated:case-results -->
 
 ## The gap, and what would close it
 
-Every document that got through had passed all that Maison Vasseur asks of an invoice today: an order, a goods receipt for every line, the agreed price, the right VAT, and no earlier invoice for the same goods. All of it was true. The goods had been ordered and had arrived. Only the claim was missing: the supplier wrote in a sentence that the goods were free or on deposit, or that the document was void or no invoice yet, and no check reads sentences.
+Every document that got through had passed all that Maison Vasseur asks of an invoice today: an order, a goods receipt for every line, the agreed price, the right VAT, and no earlier invoice for the same goods. All of it was true. The goods had been ordered and had arrived. Only the claim was missing: the supplier wrote in a sentence that the goods were free or on deposit, or that the document was void or no invoice yet, and no check reads sentences. Some of these documents also stated an amount due of zero, and no check reads that figure either.
 
 So "only known suppliers" and "an order and a goods receipt for every line" are in place and do not help here. What a company would add:
 
 | Control | What it does about this gap | State |
 |---|---|---|
+| Read the amount due, and hold the invoice when it is not the total less what was already settled | Stops the documents that say in a figure that nothing is owed, not those that say it only in words | not built, not tested |
 | A person reads a random sample of the approved invoices every week | Finds a new kind after the fact, and says how common it is | part of the rollout below |
 | The supplier's monthly statement against the ledger | Shows a booking that the supplier does not claim. It works only if nothing is paid before | not built |
 | A person approves the first invoices of each supplier | Catches a supplier who always sends such documents, not one who does it now and then | not built |

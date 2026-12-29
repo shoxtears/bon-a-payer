@@ -573,8 +573,8 @@ def booked_twice(systems: Sequence[Ends], *, rehearsal: bool = False) -> Figure:
     """``systems`` under their names in plain words, ours first."""
     ours = systems[0]
     title = (
-        f"When the ERP does not answer, Bon à payer booked {ours.doubled:,} of {ours.runs:,} "
-        "invoices twice"
+        f"Bon à payer booked an invoice twice in {ours.doubled:,} of {ours.runs:,} runs with an "
+        "injected fault"
     )
     canvas = _Canvas(title, rehearsal)
     for kind, label in (("s1", "posted once"), ("s3", "to a person"), ("s2", "booked twice")):

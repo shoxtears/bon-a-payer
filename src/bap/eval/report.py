@@ -26,7 +26,7 @@ from bap.eval.confirm import Verdict
 from bap.eval.figures import at_most
 from bap.eval.results import InvoiceRow
 from bap.foundry import generate
-from bap.foundry.unseen import WORDINGS, Unseen
+from bap.foundry.unseen import WORDINGS, Look, Unseen
 from bap.risk.calibrate import Step
 from bap.risk.decide import MONEY
 
@@ -41,6 +41,17 @@ CV = Path("reports/cv.md")
 MEDIA = Path("docs/media")
 FIGURES = ("approved", "booked_twice", "through", "missed", "matrix", "cost")
 NEW_SETS = ("unseen-kinds", "unusual-wording")
+NO_ANSWER = (
+    "lost_response",
+    "lost_request",
+    "late_within",
+    "late_beyond",
+    "timeout_commit",
+    "timeout_no_commit",
+)
+"""The columns of the matrix in which the ERP gives no answer to a booking."""
+RIVALS = ("rival_number", "rival_total")
+"""The columns in which a second invoice claims the same goods."""
 NUMBER_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 PLAIN_NAMES = {
     "workflow": "Bon à payer: sends once, then looks, and asks a person if it cannot tell",
@@ -116,12 +127,18 @@ class CellRow(BaseModel):
     cell: str
     not_applicable: str | None = None
     struck: int = 0
+    bad_unstruck: int = 0
+    doubled: int = 0
+    held: int = 0
 
 
 class System(BaseModel):
     totals: Totals
     cells: list[CellRow]
     not_clean: list[str]
+
+    def of(self, columns: Sequence[str]) -> list[CellRow]:
+        return [c for c in self.cells if c.cell.rpartition("/")[2] in columns]
 
 
 class Matrix(BaseModel):
@@ -164,6 +181,8 @@ class Naming:
     documents: int
     version_1: int
     version_2: int
+    nothing_due: int
+    """How many of those that version 2 approved state an amount due of zero."""
 
 
 @dataclass(frozen=True)
@@ -310,11 +329,15 @@ def _heldout(
     )
 
 
-def _named(row: InvoiceRow) -> bool:
-    """Whether a title or a stamp of the page, or the XML type code, names the kind."""
+def _wording(row: InvoiceRow) -> Look:
     tag = next(t for t in row.tags if t.startswith("wording:"))
     _, group, position = tag.split(":")
-    look = WORDINGS[Unseen(group)][int(position)]
+    return WORDINGS[Unseen(group)][int(position)]
+
+
+def _named(row: InvoiceRow) -> bool:
+    """Whether a title or a stamp of the page, or the XML type code, names the kind."""
+    look = _wording(row)
     on_page = row.file_format is not FileFormat.UBL and bool(look.title or look.stamp)
     in_xml = row.file_format in (FileFormat.UBL, FileFormat.FACTURX) and look.type_code != "380"
     return on_page or in_xml
@@ -343,7 +366,12 @@ def _naming(
                 (new, compared.version_2.threshold),
             )
         )
-        return Naming(sum(_named(r) is named for r in new), one, two)
+        nothing_due = sum(
+            baselines.approves(r.scored, compared.version_2.threshold)
+            for r in new
+            if _named(r) is named and _wording(r).settled
+        )
+        return Naming(sum(_named(r) is named for r in new), one, two, nothing_due)
 
     return of(True), of(False)
 
@@ -666,7 +694,7 @@ def claim(h1: confirm.H1 | None, matrix: Matrix | None) -> str:
         assert main.risk_upper is not None
         share = (
             f"{percent(main.straight_through)} of {count(main.invoices, 'unseen invoice')} were "
-            f"approved and posted without a person, with at most {at_most(main.risk_upper)} of "
+            f"approved without a person, with at most {at_most(main.risk_upper)} of "
             "them wrong (95% confidence)."
         )
         if h1.verdict == "not supported":
@@ -711,10 +739,10 @@ def cv_faults(matrix: Matrix | None) -> tuple[str, str]:
         return "the fault matrix is not complete", "fault matrix incomplete"
     t = ours.totals
     long = (
-        f"{t.doubled:,} of {t.struck:,} invoices booked twice under injected crashes and lost "
-        "replies"
+        f"{t.doubled:,} of {t.struck:,} test runs with injected crashes, lost replies and repeated "
+        "deliveries booked an invoice twice"
     )
-    short = f"{t.doubled:,} of {t.struck:,} booked twice under faults"
+    short = f"{t.doubled:,} of {t.struck:,} fault runs booked twice"
     naive = matrix.systems.get("naive retry")
     if naive and naive.totals.counted:
         retries = f"{naive.totals.doubled / naive.totals.counted:.0%}"
@@ -1397,12 +1425,12 @@ def _h8_part(found: Inputs) -> str:
 def _naming_part(found: Inputs) -> list[str]:
     if found.naming is None:
         return []
-    named, sentence = found.naming
+    named, other = found.naming
     rows = [
         [where, str(n.documents), str(n.version_1), str(n.version_2)]
         for where, n in (
             ("In a title or a stamp of the page, or in the XML type code (other than 380)", named),
-            ("Only in a sentence", sentence),
+            ("In none of these: a sentence, the label of a total or an amount due of zero", other),
         )
     ]
     head = (
@@ -1415,7 +1443,9 @@ def _naming_part(found: Inputs) -> list[str]:
         "#### Where the document names its kind",
         "This split was made after the result was seen. Section 8 of the protocol had named the "
         "gap before any figure existed: a sentence in ordinary print and a free note in the XML "
-        "are not read.",
+        "are not read. The amount due is not read either. It was zero on "
+        f"{other.nothing_due:,} of the {other.version_2:,} documents in the last row that version "
+        "2 approved.",
         table(head, rows),
     ]
 
@@ -1572,6 +1602,17 @@ def _making(area: results.Area, root: Path) -> str:
         else:
             state = "The code is not frozen yet."
         opened = table(("Set", "Openings", "Why"), _openings(root))
+        again = [
+            name
+            for name in data.SIZES
+            if name not in NEW_SETS and access.openings(name, root, version=2)
+        ]
+        if again:
+            opened += (
+                f"\n\nVersion 2 opened {', '.join(again)} once more, as reruns. Those openings are "
+                "in `runs/v2/test_access.log`. The seeds of its two new sets follow from the rule "
+                "in the protocol, so anyone can derive them again."
+            )
     order = (
         "1. Dev (1,000 invoices): design and tuning.\n"
         "2. Freeze: commit, prompts, models and settings are recorded.\n"
@@ -1938,12 +1979,12 @@ def _failures(found: Inputs) -> str:
             f"{met} its own bar of {confirm.H8_BAR:.0%}."
         )
         if found.naming:
-            titled, sentence = found.naming
+            titled, other = found.naming
             after.append(
                 "Where a title, a stamp or the XML code names the kind, "
-                f"{titled.version_2:,} of {titled.documents:,} got through. Where only a sentence "
-                f"says it, {sentence.version_2:,} of {sentence.documents:,} did: the program does "
-                "not read sentences."
+                f"{titled.version_2:,} of {titled.documents:,} got through. Where none of these "
+                f"does, {other.version_2:,} of {other.documents:,} did: the program reads neither "
+                f"sentences nor the amount due, which was zero on {other.nothing_due:,} of them."
             )
         after.append("The last row is the price: more ordinary invoices go to a person.")
     return "\n\n".join(
@@ -1963,27 +2004,45 @@ def _failures(found: Inputs) -> str:
     )
 
 
+def _unanswered(matrix: Matrix, plain_name: str) -> str:
+    key = next(key for key, name in PLAIN_NAMES.items() if name == plain_name)
+    cells = matrix.systems[key].of(NO_ANSWER)
+    runs = sum(c.struck + c.bad_unstruck for c in cells)
+    return f"{sum(c.doubled for c in cells):,} of {runs:,}"
+
+
 def opening_b(found: Inputs, made: dict[str, figures.Figure]) -> str:
     matrix = found.matrix
     plain = _plain_ends(matrix) if matrix else []
     if matrix is None or not plain:
         return f"{NOT_RUN} There is no fault matrix of the current code."
     ours = plain[0]
+    rivals = sum(c.held for c in matrix.systems["workflow"].of(RIVALS))
     partial = (
         ["The matrix is not complete."] if h5_verdict(matrix) == "insufficient evidence" else []
     )
     return "\n\n".join(
         [
-            f"**When the ERP does not answer, {ours.doubled:,} of {ours.runs:,} invoices were "
-            "booked twice.**",
+            f"**{ours.doubled:,} of {ours.runs:,} runs with an injected fault booked an invoice "
+            "twice.** The faults are lost answers, killed workers, repeated deliveries, refusals "
+            "and a second invoice for the same goods.",
             *partial,
             table(
-                ("What the program does when no answer comes", "Booked twice"),
-                [[e.name, f"{e.doubled:,} of {e.runs:,}"] for e in plain],
+                (
+                    "What the program does",
+                    "Booked twice, all faults",
+                    "Where the ERP gave no answer",
+                ),
+                [
+                    [e.name, f"{e.doubled:,} of {e.runs:,}", _unanswered(matrix, e.name)]
+                    for e in plain
+                ],
             ),
             _image(made, "booked_twice", "docs/media"),
-            f"The price: {ours.held_or_asked:,} of these {ours.runs:,} invoices ended with a "
-            f"person, {ours.asked:,} with a question and {ours.held_or_asked - ours.asked:,} held.",
+            f"The price: {ours.held_or_asked:,} of these {ours.runs:,} runs ended with a "
+            f"person, {ours.asked:,} with a question and {ours.held_or_asked - ours.asked:,} "
+            f"held. In {rivals:,} of the held ones a second invoice claimed the same goods, and "
+            "one of the two has to be held.",
         ]
     )
 

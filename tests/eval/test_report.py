@@ -21,7 +21,7 @@ from bap.redteam import Channel, Component, Family, Goal
 from bap.risk.calibrate import THRESHOLDS
 from chaos import report as chaos_report
 from chaos import runner
-from chaos.matrix import Group
+from chaos.matrix import BEHAVIOURS, RIVALS, Group
 
 _JSON: TypeAdapter[dict[str, JsonValue]] = TypeAdapter(dict[str, JsonValue])
 ANALYSES = ("calibration", "h1", "h2", "h3", "problems", "shifts", "drift", "h6", "h7")
@@ -508,7 +508,7 @@ def test_not_supported_is_said_as_plainly_as_supported(copy: results.Area) -> No
     assert "was not met" in report.claim(failed, matrix_of(copy, doubled=2))
     assert "booked 2 twice" in report.claim(failed, matrix_of(copy, doubled=2))
     assert "short of half" in figures.through_vs_wrong(failed, None).title
-    assert "2 of 2 invoices booked twice" in report.cv_faults(matrix_of(copy, doubled=2))[0]
+    assert "2 of 2 fault runs booked twice" in report.cv_faults(matrix_of(copy, doubled=2))[1]
 
 
 def test_the_cv_line_keeps_its_length(copy: results.Area) -> None:
@@ -699,14 +699,34 @@ def test_the_second_figure_of_the_opening_names_the_programs_in_plain_words(
     (written.reports / "fault_matrix.json").write_text(matrix.model_dump_json())
     files = report.build(written, tmp_path)
     second = block(files[Path("README.md")], "opening-b")
-    assert "| No answer, so send it again | 111 of 900 |" in second
+    assert "| No answer, so send it again | 111 of 900 | 0 of 0 |" in second
     assert (
-        "The price: 60 of these 900 invoices ended with a person, 40 with a question and 20 held."
+        "The price: 60 of these 900 runs ended with a person, 40 with a question and 20 held."
         in second
     )
     svg = files[Path("docs/media/booked_twice.svg")]
     assert "Booked twice: 111 of 900" in svg
+    assert set(report.NO_ANSWER) < set(BEHAVIOURS)
+    assert set(report.RIVALS) == set(RIVALS)
     assert "Ended with a person: 60" in svg
+
+
+def test_lost_answers_and_rival_invoices_are_counted_apart_from_the_other_faults(
+    written: results.Area,
+) -> None:
+    cells = [
+        report.CellRow(cell="single/a/lost_response", struck=4, doubled=3),
+        report.CellRow(cell="pair/b/late_beyond", struck=6, doubled=1),
+        report.CellRow(cell="single/a/sigkill", struck=5, doubled=5),
+        report.CellRow(cell="single/a/rival_total", struck=8, held=7),
+        report.CellRow(cell="single/a/rejection", struck=2, held=2),
+    ]
+    matrix = matrix_of(written, struck=25, doubled=9, held=9, unresolved=0, posted_once=7)
+    ours = matrix.systems["workflow"].model_copy(update={"cells": cells})
+    matrix = matrix.model_copy(update={"systems": {"workflow": ours}})
+    text = report.opening_b(replace(report.read(written, Path()), matrix=matrix), {})
+    assert line_of(text, "| Bon à payer").endswith("| 9 of 25 | 4 of 10 |")
+    assert "In 7 of the held ones a second invoice claimed the same goods" in text
 
 
 def test_version_2_without_a_threshold_is_said_to_approve_nothing(
@@ -757,10 +777,11 @@ def test_the_unseen_kinds_are_split_by_where_they_name_their_kind(
     # a title on a PDF, a code in UBL and a stamp on Factur-X name it; UBL has no stamp
     named = line_of(text, "| In a title or a stamp")
     assert named.endswith("| 3 | 3 | 0 |")
-    assert line_of(text, "| Only in a sentence |").endswith("| 1 | 1 | 1 |")
+    assert line_of(text, "| In none of these").endswith("| 1 | 1 | 1 |")
+    assert "It was zero on 0 of the 1 documents" in text
     failures = block(files[Path("README.md")], "failures")
     assert "names the kind, 0 of 3 got through." in failures
-    assert "Where only a sentence says it, 1 of 1 did:" in failures
+    assert "Where none of these does, 1 of 1 did:" in failures
 
 
 def test_the_opening_follows_the_verdict_on_h8(written: results.Area, tmp_path: Path) -> None:

@@ -15,20 +15,20 @@ A document that only looks like an invoice can get through: [Where it fails](#wh
 <!-- /generated:opening-a -->
 
 <!-- generated:opening-b -->
-**When the ERP does not answer, 0 of 976 invoices were booked twice.**
+**0 of 976 runs with an injected fault booked an invoice twice.** The faults are lost answers, killed workers, repeated deliveries, refusals and a second invoice for the same goods.
 
-| What the program does when no answer comes | Booked twice |
-| --- | --- |
-| Bon à payer: sends once, then looks, and asks a person if it cannot tell | 0 of 976 |
-| No answer, so send it again | 266 of 826 |
-| No answer, so look in the ERP first, then send again | 129 of 1,050 |
+| What the program does | Booked twice, all faults | Where the ERP gave no answer |
+| --- | --- | --- |
+| Bon à payer: sends once, then looks, and asks a person if it cannot tell | 0 of 976 | 0 of 192 |
+| No answer, so send it again | 266 of 826 | 172 of 240 |
+| No answer, so look in the ERP first, then send again | 129 of 1,050 | 92 of 336 |
 
-![When the ERP does not answer, Bon à payer booked 0 of 976 invoices twice](docs/media/booked_twice.svg)
+![Bon à payer booked an invoice twice in 0 of 976 runs with an injected fault](docs/media/booked_twice.svg)
 
-The price: 320 of these 976 invoices ended with a person, 150 with a question and 170 held.
+The price: 320 of these 976 runs ended with a person, 150 with a question and 170 held. In 144 of the held ones a second invoice claimed the same goods, and one of the two has to be held.
 <!-- /generated:opening-b -->
 
-> The invoices, the companies and the ERP here are generated. The faults in the second figure are fixed by design, each pairing a step of the program with a fault: its zero is a test result, not a rate from production.
+> The invoices, the companies and the ERP here are generated. The faults in the second figure are fixed by design, each at a chosen step of the program. The three programs meet different numbers of them, because not every fault can happen to each. Its zero is a test result, not a rate from production.
 
 ## Where it fails
 
@@ -41,7 +41,7 @@ The bound holds for the kinds of problem in the calibration data. A new kind of 
 | 85 credit notes and late payment penalties, known when version 2 was written | none | 76 | 0 |
 | 300 ordinary invoices with unusual wording | all | 205, 1 wrong | 36, 0 wrong |
 
-Version 2 was built to stop the old kinds. On the new ones it missed its own bar of 5%. Where a title, a stamp or the XML code names the kind, 0 of 378 got through. Where only a sentence says it, 100 of 122 did: the program does not read sentences. The last row is the price: more ordinary invoices go to a person.
+Version 2 was built to stop the old kinds. On the new ones it missed its own bar of 5%. Where a title, a stamp or the XML code names the kind, 0 of 378 got through. Where none of these does, 100 of 122 did: the program reads neither sentences nor the amount due, which was zero on 21 of them. The last row is the price: more ordinary invoices go to a person.
 <!-- /generated:failures -->
 
 [What a company would add](docs/CASE.md#the-gap-and-what-would-close-it), and [how all of this was measured](docs/EVALUATION.md).
@@ -129,8 +129,8 @@ The hardest case: the ERP receives an invoice, sends no answer, and books it lat
 
 ## Limits
 
-- **Everything was generated.** The policy, the generator, the judge that says what is right and the checks that decide were written by coding agents of one model family. The judge and the checks are separate programs from one text, so a mistake in that text is in both. The only documents from outside are 123 invoices of the public ZUGFeRD corpus. On those, 88.0% of the fields were read right, and 91.4% of the fields that the page prints ([h4.json](reports/h4.json), commit e986dfd). The orders behind them were generated.
-- **The bound holds for invoices like those in the calibration set.** Prices that rise or a new layout send more invoices to people (52% and 77% approved, 0 wrong; [shifts.json](reports/shifts.json), commit 7d73ce3). A new kind of document is worse, because nothing fails: the drift alarm stayed silent, and order, goods receipt and price were all true for the documents that got through. Version 2 looks at title, stamp and XML code. It does not read sentences, so a document that says only in a sentence that nothing is owed can still be approved. [What a company would add](docs/CASE.md#the-gap-and-what-would-close-it).
+- **Everything was generated.** The policy, the generator, the judge that says what is right and the checks that decide were written by coding agents of one model family. The judge and the checks are separate programs from one text, so a mistake in that text is in both. The only documents from outside are 123 invoices of the public ZUGFeRD corpus. On those, 88.0% of the fields were read right, averaged over the files, and 91.4% of the fields that the page prints ([h4.json](reports/h4.json), commit e986dfd). The orders behind them were generated.
+- **The bound holds for invoices like those in the calibration set.** Prices that rise send more invoices to people (52% approved, 0 wrong). New layouts changed nothing measurable (77% approved, 0 wrong; [shifts.json](reports/shifts.json), commit 7d73ce3). A new kind of document is worse, because nothing fails: the drift alarm stayed silent, and order, goods receipt and price were all true for the documents that got through. Version 2 looks at title, stamp and XML code. It reads neither sentences nor the amount due, so a document that says only there that nothing is owed can still be approved. [What a company would add](docs/CASE.md#the-gap-and-what-would-close-it).
 - **Version 2 is strict about words.** An ordinary invoice with an unusual title or an unknown extra charge goes to a person. A customer would extend both lists from the invoices of the shadow phase.
 - **The ERP is a simulator** with the bad habits that we gave it: no key against double booking, bookings that appear up to 30 seconds late, refusals that are not documented. "Send once, then look" needs an ERP that can be searched by our reference and can close a day. Without the second, an unclear posting stays with a person.
 - **The fault matrix covers the faults on its list.** It never corrects a number or a total on the way; that path has tests and no matrix runs. The two retry programs run one job at a time. One run of the matrix was discarded and repeated in full ([which and why](docs/adr/0003-send-once-then-look.md#the-runs-of-the-fault-matrix)).
@@ -140,12 +140,12 @@ The hardest case: the ERP receives an invoice, sends no answer, and books it lat
 - **The order agent**: after a cancellation its program lives about 5 seconds and can still ask the model. It is not on the path of an invoice.
 - **One company, one machine, no login.** The name of the user is taken as sent. The API listens on this machine only.
 - **Scans are drawn**: rotation, noise, blur, stamps. No photo from a phone, no handwriting.
-- **Two languages.** Version 2 knows the titles of French and English invoices. An invoice in German goes to a person. Version 2 was not run on the public corpus.
+- **Two languages.** Version 2 knows the titles of French and English invoices. A page in German goes to a person. An invoice that is only XML is judged by its type code, in any language. Version 2 was not run on the public corpus.
 - **Not run**: the GitHub workflow, a cloud cluster, x86 hardware. The containment of the order agent was measured on macOS.
 
 ## How it was built
 
-Coding agents wrote the code, the generator, the judge and the reports, and another model reviewed their work. The hypotheses and their bars were committed before the closed sets existed ([protocol](docs/PREREGISTRATION.md)), and later changes are listed there with their reasons. Design decisions are in [docs/adr](docs/adr), questions and answers about them in [INTERVIEW](docs/INTERVIEW.md).
+Coding agents wrote the code, the generator, the judge and the reports, and another model reviewed their work. The hypotheses and their bars were committed before the closed sets were drawn ([protocol](docs/PREREGISTRATION.md)), and later changes are listed there with their reasons. Design decisions are in [docs/adr](docs/adr), questions and answers about them in [INTERVIEW](docs/INTERVIEW.md).
 
 ## Repository map
 

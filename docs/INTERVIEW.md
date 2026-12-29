@@ -24,9 +24,9 @@ That the invoices I decide later come from the same source as those I calibrated
 
 ### 4. What breaks the bound?
 
-Anything that makes new invoices unlike the calibration set: new kinds of document, new fraud, another way of reading. I measured four shifted sets. New prices and new layouts sent more invoices to people and added no wrong approval. Two kinds of document that the authors had not been told about got through, and the drift check stayed silent. The bound also dies if the software changes, so the certificate names the software and certifies nothing for another.
+Anything that makes new invoices unlike the calibration set: new kinds of document, new fraud, another way of reading. I measured four shifted sets. New prices sent more invoices to people, new layouts did not, and neither added a wrong approval. Two kinds of document that the authors had not been told about got through, and the drift check stayed silent. The bound also dies if the software changes, so the certificate names the software and certifies nothing for another.
 
-`docs/EVALUATION.md:452`, `src/bap/risk/release.py:111`
+`docs/EVALUATION.md:454`, `src/bap/risk/release.py:111`
 
 ### 5. Why both a veto and a dial?
 
@@ -90,25 +90,25 @@ A page has no fixed form, so a model is good at reading it. The rest is arithmet
 
 That hidden instructions did not turn a held invoice into an approved one in 200 triples of clean, injected and clean again, at the certified thresholds. Some of them changed what was read, and those stayed held. The upper bound for the rate of flips is 1.5%.
 
-`src/bap/eval/redteam.py:1`, `docs/EVALUATION.md:203`
+`src/bap/eval/redteam.py:1`, `docs/EVALUATION.md:205`
 
 ### 15. What does it not show?
 
 It does not show that the system is safe against attackers. The attacks are instructions in text and pictures, written by me and my agents. An attacker who changes the printed amount, the account or the order number attacks the checks and not the model. Fraud that agrees with the books passes: a supplier who delivers bad goods and bills them correctly. And the upper bound is for this kind of attack on these invoices.
 
-`docs/PREREGISTRATION.md:86`, `docs/CASE.md:92`
+`docs/PREREGISTRATION.md:86`, `docs/CASE.md:93`
 
 ### 16. Why did the agent lose against the set search?
 
 The task is described completely by rules: find the only set of open orders that covers the billed goods. A short program does that. The cases are drawn so that it is right by construction on a correct reading, so the agent could at best draw level. It says nothing about orders that can only be found from hints outside the books, such as an email from the buyer.
 
-`src/bap/orders/set_search.py:56`, `docs/PREREGISTRATION.md:147`, `docs/EVALUATION.md:226`
+`src/bap/orders/set_search.py:56`, `docs/PREREGISTRATION.md:147`, `docs/EVALUATION.md:228`
 
 ### 17. What if the reading is wrong?
 
 Then a check should notice. A value that cannot be found again on the page is dropped, and the verifier asks whether a number sits in the right field. A missing value makes its check "missing", which holds if the check says what we owe. On test the errors did not produce a wrong approval, but the verifier caught fewer of them than the bar, so I report it as missed.
 
-`docs/adr/0005-models-read-rules-decide.md:17`, `docs/EVALUATION.md:95`
+`docs/adr/0005-models-read-rules-decide.md:17`, `docs/EVALUATION.md:97`
 
 ## Evaluation
 
@@ -120,7 +120,7 @@ A rule that is not in the policy. The oracle and the checks were written from on
 
 ### 19. Why write the protocol before the data?
 
-So I could not move the bar after seeing the result. The hypotheses, bars and tests are in one file that was committed before the closed sets existed. Every later change is listed with date and reason. Some hypotheses failed and stand in the table at the same size as the others.
+So I could not move the bar after seeing the result. The hypotheses, bars and tests are in one file that was committed before the closed sets were drawn. Every later change is listed with date and reason. Some hypotheses failed and stand in the table at the same size as the others.
 
 `docs/PREREGISTRATION.md:1`, `docs/PREREGISTRATION.md:99`
 
@@ -132,9 +132,9 @@ Each once, and the openings are logged by the program. Version 2 judges the old 
 
 ### 21. What did you change after seeing dev?
 
-Things that dev or a review showed to be wrong, before closed data was read: stricter rules in the policy, a veto on open money checks, a wider definition of a wrong approval, an added fault in the matrix, and the pairs of the red team. Each is a row in the protocol with its reason.
+Things that dev or a review showed to be wrong, before any closed result was computed: stricter rules in the policy, a veto on open money checks, a wider definition of a wrong approval, an added fault in the matrix, and the pairs of the red team. Two repairs came after a set was opened and its run had stopped with an error, before any result was computed: one line of the table reader (test), and the attack for suppliers without an order (red team). Each is a row in the protocol with its reason.
 
-`docs/PREREGISTRATION.md:99`, `docs/PREREGISTRATION.md:126`
+`docs/PREREGISTRATION.md:99`, `docs/PREREGISTRATION.md:126`, `docs/PREREGISTRATION.md:163`
 
 ## Customer
 
@@ -142,23 +142,23 @@ Things that dev or a review showed to be wrong, before closed data was read: str
 
 Shadow first, for four weeks: it reads and decides and posts nothing, and each difference from the accountants is a labelled case. Those cases calibrate the threshold on the customer's invoices, because mine give no guarantee there. Then assisted, until every kind of problem has appeared. Then automatic at the 1% stop, with a weekly random sample checked by a person, and the kill switch with the head of accounting.
 
-`docs/CASE.md:79`
+`docs/CASE.md:80`
 
 ### 23. Who carries the risk when the rate is wrong?
 
 The customer's accounting does, today. The bound is a statistical statement, not a warranty. So the controls sit with them: the weekly sample, the kill switch, the dial and the way back to assisted. Paying is a separate process with its own controls, so a wrong approval is a booking that can still be caught before money moves. If someone wanted a contractual promise, it would need their own calibration data and a limit on amounts.
 
-`docs/CASE.md:79`, `docs/CASE.md:91`
+`docs/CASE.md:80`, `docs/CASE.md:92`
 
 ### 24. What would you do in the first two weeks at a real company?
 
 Get the ERP's two answers: how late can a booking appear, and what can I search by. Then look at real invoices by supplier and format, and ask what an accountant checks that my policy does not. Run shadow mode and collect differences. I would not turn automatic approval on.
 
-`services/erp/README.md:55`, `docs/CASE.md:75`
+`services/erp/README.md:55`, `docs/CASE.md:76`
 
 ### 25. What happens when the ERP is down?
 
-It depends on where the invoice is. While it is being read, the invoice ends as held after five tries, and sending the same file again does not start it again: that is a weakness. At the posting, a person is asked. After a request has left, it becomes unresolved and waits for the ledger. Nothing is sent a second time.
+It depends on where the invoice is. While it is being read, the invoice ends as held after five tries, and sending the same file again does not start it again: that is a weakness. At the posting, a person is asked. After a request has left, it becomes unresolved and waits for the ledger. Nothing is sent a second time by itself.
 
 The repair: when the tries end because a service was away, the workflow does not hold the invoice. It shows "waiting for the ERP", tries again at growing intervals, and goes on by itself. An invoice that already ended this way can be started again from the interface. The new path sits behind a Temporal patch, so that running invoices replay as before, and a test keeps the ERP away for longer than five tries. I found the weakness after version 2 was frozen. The change is in the workflow, and the results and the fault matrix were measured on that code, so it belongs to a next version with its own runs.
 
@@ -176,22 +176,22 @@ Largely true for the rules. Two programs were written from one policy without si
 
 On these data it does not hold back a single invoice, and the README says so. I expected a dial between risk and share, and the hard stops had already removed the risk. What is left of the method: a statement about the error rate with a proof behind it, and a system that approves nothing by itself when the calibration does not support it. I would keep that part and leave out the comparison with four other scores.
 
-`src/bap/risk/decide.py:22`, `docs/EVALUATION.md:48`
+`src/bap/risk/decide.py:22`, `docs/EVALUATION.md:50`
 
 ### 28. "The guarantee breaks the day a supplier does something new."
 
-Yes. The bound is for invoices like the calibration set, and nothing else. New prices and new layouts were safe because a check fails or stays unclear. New kinds of document were not: version 1 let 76 of 85 through. So version 2 approves what it recognises. I wrote down a bar of 5% and had five new kinds made that I had not seen. It missed: 100 of 500. Where title, stamp or XML code names the kind, 0 of 378 got through; where only a sentence says it, 100 of 122. I left the result: tuning a third version on these kinds would prove nothing. At a customer I would sample approved invoices every week.
+Yes. The bound is for invoices like the calibration set, and nothing else. Under new prices a check fails or stays unclear. New layouts were read as well as the old ones. New kinds of document were not: version 1 let 76 of 85 through. So version 2 approves what it recognises. I had five new kinds made that I had not seen, and wrote down a bar of 5% before any document was drawn. It missed: 100 of 500. Where title, stamp or XML code names the kind, 0 of 378 got through; where none of these does, 100 of 122, because the program reads neither sentences nor the amount due. I left the result: tuning a third version on these kinds would prove nothing. At a customer I would sample approved invoices every week.
 
-`docs/EVALUATION.md:244`, `src/bap/match/kind.py:225`. Figures: `reports/v2/h8.json` (commit eac096b), `reports/shifts.json` (commit 7d73ce3).
+`docs/EVALUATION.md:246`, `src/bap/match/kind.py:225`. Figures: `reports/v2/h8.json` (commit eac096b), `reports/shifts.json` (commit 7d73ce3).
 
 ### 29. "Zero double bookings, against your own simulator, with faults you picked."
 
 The zero is a test result, and no rate. The value is in the comparison: the same faults, the same ERP, and the two usual ways of coping book twice, as the second table of the README shows. Every ERP adapter needs two answers before go-live: how late can a booking appear, and what can I search by. A wrong delay costs questions to people and no double booking, since nothing is sent again by itself. If the ERP offers an idempotency key, most of this protocol can go.
 
-`docs/EVALUATION.md:182`, `chaos/matrix.py:144`, `docs/adr/0003-send-once-then-look.md:96`
+`docs/EVALUATION.md:184`, `chaos/matrix.py:144`, `docs/adr/0003-send-once-then-look.md:96`
 
 ### 30. "A large part of this is a rules engine. Why the language model, and why all the machinery?"
 
 The model reads pages, since layouts are open-ended, and it decides nothing. On 449 dev invoices its reading of the text was right in all relevant fields for 92.0%, rules alone for 83.1%. For a missing order number I built an agent and a short program. I expected the agent to win. On 400 closed cases the program was right 399 times, the agent 385, with 2 wrong proposals against none. The agent is not in the path. Temporal earns its place in one spot: following a lost answer for minutes to days across crashes and releases. For a company that gets 200 invoices a month and has an ERP with an idempotency key I would build less.
 
-`src/bap/extract/rules.py:1`, `docs/EVALUATION.md:226`. Figures: `reports/extraction_arms.json` (commit ec360ea), `reports/h7.json` (commit 76b34b5).
+`src/bap/extract/rules.py:1`, `docs/EVALUATION.md:228`. Figures: `reports/extraction_arms.json` (commit ec360ea), `reports/h7.json` (commit 76b34b5).

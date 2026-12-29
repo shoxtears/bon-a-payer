@@ -224,7 +224,7 @@ def _verdict(run: Run) -> str:
     match ending_of(run):
         case Ending.TWICE:
             often = "twice" if count == 2 else f"{count} times"
-            return f"Booked {often}. The program reports success."
+            return f"Booked {often}."
         case Ending.ASKED:
             held = "once" if count == 1 else f"{count} times"
             return f"A question to a person is open. The ledger holds the invoice {held}."
@@ -264,12 +264,15 @@ def _search(matrix: Matrix) -> str:
 
 def _ours(matrix: Matrix) -> str:
     within = matrix.column(System.OURS, "late_within")
+    late = matrix.column(System.OURS, FAULT)
     return (
         "Our program keeps looking until the promised delay and a margin have passed, and never "
         "sends a second time by itself. When the ERP books within its promise, the program finds "
         f"the entry and asks nobody: posted once in {within.posted_once} of {within.runs} runs "
-        "of that case. Later than that it cannot tell a slow booking from a lost request, so a "
-        "person has to read the closed ledger."
+        "of that case. If the last look still finds nothing, it cannot tell a slow booking from a "
+        "lost request, and a person has to read the closed ledger. With a booking later than "
+        f"promised that happened in {late.unresolved} of {late.runs} runs. In {late.posted_once} "
+        "the worker was also killed, and the last look came after the booking had appeared."
     )
 
 
