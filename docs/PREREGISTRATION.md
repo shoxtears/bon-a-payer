@@ -237,3 +237,9 @@ limit above.
 Two more limits are known before any figure:
 - A word such as "Avoir" in ordinary size away from the title is not seen, and the invoice can be approved.
 - The check knows French and English titles. An invoice in another language goes to a person.
+
+### After the freeze of version 2, with its results known
+
+| Date | Change | Reason |
+|---|---|---|
+| 2026-12-29 | `src/bap/workflow/worker.py`: a reading that is cancelled ends at once, and the lock on the PDF library stays until its thread has ended. This changes how a worker stops. No step that reads, checks, decides or posts has changed. The certificates of the thresholds name the hash of the software, so they were issued again: all 3,000 calibration rows came out the same (`reissued` in `reports/v2/calibration.json`). The fault matrix ran before this repair ([ADR 0003](adr/0003-send-once-then-look.md#the-runs-of-the-fault-matrix)). | The tests with services had not been run since the freeze. One of them failed: a worker that was told to stop while a model call hung did not end within its 30 seconds and was killed. The fault came in on 27 December with commit c039b83. |

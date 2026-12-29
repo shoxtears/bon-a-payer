@@ -26,7 +26,7 @@ That the invoices I decide later come from the same source as those I calibrated
 
 Anything that makes new invoices unlike the calibration set: new kinds of document, new fraud, another way of reading. I measured four shifted sets. New prices sent more invoices to people, new layouts did not, and neither added a wrong approval. Two kinds of document that the authors had not been told about got through, and the drift check stayed silent. The bound also dies if the software changes, so the certificate names the software and certifies nothing for another.
 
-`docs/EVALUATION.md:456`, `src/bap/risk/release.py:111`
+`docs/EVALUATION.md:458`, `src/bap/risk/release.py:111`
 
 ### 5. Why both a veto and a dial?
 

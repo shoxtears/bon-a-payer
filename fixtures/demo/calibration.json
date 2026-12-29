@@ -1,7 +1,7 @@
 {
  "note": "For the demo only: made by bap.risk.calibrate.dial from the dev set, which also picked the starting thresholds. It certifies nothing about other invoices.",
  "release": {
-  "code": "88cbdf506f696c22d262ddb32e93e3b539686271398850e45c222148def22ad2",
+  "code": "5140c9b3bfdbe29d94c9fa2ddf3ea2be208e431096db43217d360be52c9f849c",
   "files": {
    "contracts.py": "33eda0c37f0cadc622ddde2abc4003dbd08587d37d4c4534499a6d77ad0ad748",
    "db/__init__.py": "300024021c075f6fcd50c6ed88bacf39c9480b00fb9828b051f661c2add73b94",
@@ -77,7 +77,7 @@
    "workflow/posting_activities.py": "0a270084001bdd8f65ea7ac4ed77f89bdc0564ab69d27db502624a6c3a08c980",
    "workflow/probes.py": "0fc634f718def1df4f8caa20842be68ca14d6823c26a8cdfa3c57e49cde78c5a",
    "workflow/steps.py": "7f14fb4b15a11da34c71079a92e816e96cf17599a77aa6696d23f16004793ed7",
-   "workflow/worker.py": "5bda8e90b79b721fde42f829e65c40b8f2b0352c11fbce37cb8e2a83c2a45e95",
+   "workflow/worker.py": "7085ab82f90e776fb8a7b8647a9e2f0944d3e646db3e3da661b7d6df56cfd907",
    "workflow/workflow.py": "94b4f9862738307fc2c8f467a23e05cb4b67358feb59dd075c0fa7ae5896c703"
   },
   "prompts": {

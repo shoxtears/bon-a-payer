@@ -332,6 +332,8 @@ On calibration itself:
 
 Dev invoices approved by threshold: 0: 619, 1: 746, 2: 753, 3: 753, 4: 753, 5: 753, 6: 753, 7: 753, 8: 753, 9: 753, 10: 753, 11: 753.
 
+Certificates issued again on 2026-12-29 for changed software (the code that decides differs: workflow/worker.py). Checked: worker.py: a cancelled reading of a file ends at once, so that a worker can stop while a model call hangs. pdfium stays locked until the thread has ended. No step that reads, checks, decides or posts has changed. Checked by tests/workflow/test_worker.py (the lock after a cancellation) and tests/workflow/test_upgrade.py (a worker stopped while a model call hangs, and during a dispatch).
+
 ### What version 2 costs in approvals on test (rerun)
 
 A rerun on the opened test set. Version 1 approved 2,298 of 3,000 invoices, version 2 2,239. 59 invoices that version 1 approved are now held, and 0 invoices that version 1 held are now approved.
@@ -484,7 +486,7 @@ Measured on dev before the freeze, from `reports/extraction_arms.json`.
 
 ## Changes to the protocol
 
-32 changes after the protocol was committed, each with a date and a reason in [section 7 of the protocol](PREREGISTRATION.md).
+33 changes after the protocol was committed, each with a date and a reason in [section 7 of the protocol](PREREGISTRATION.md).
 
 ## Error analysis (version 1)
 

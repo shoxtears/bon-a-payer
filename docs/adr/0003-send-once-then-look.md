@@ -125,6 +125,13 @@ either, but a fault that never strikes shows nothing. The repair is one line in
 `chaos/invoices.py` with a test that fails without it. No code of the product was changed for it,
 and the whole matrix was run again, not only those cells.
 
+**The fourth run is older than the last repair.** After it, one method of `src/bap/workflow/worker.py`
+was repaired: a reading that is cancelled ends at once, so that a worker can stop while a model call
+hangs. So the hash of the software that was tested is not the hash of the software in this
+repository. Of the files behind that hash, only `worker.py` differs. The matrix never runs the
+repaired method, because its worker takes recorded readings (`chaos/steps.py`) and opens no PDF. The
+posting code, the ERP client and the SQL are the same, and the matrix was not run again.
+
 **What was repeated inside the fourth run.** Eleven of the 2,852 runs were started twice. Eight runs of
 search then retry were under way when the matrix was stopped. Two runs of this program were repeated
 because Temporal did not answer the harness. In one run of this program the fault had not struck: the
