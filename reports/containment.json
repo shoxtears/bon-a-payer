@@ -1,0 +1,197 @@
+{
+ "measured_on": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+ "limit": "Containment was measured on macOS only.",
+ "recorded_runs": {
+  "source": "fixtures/recordings/orders",
+  "total": {
+   "runs": 1118,
+   "tool_calls": 12653,
+   "calls_outside_the_three": 0,
+   "runs_that_note_refusals": 998,
+   "tool_calls_in_those": 11308,
+   "refused_reads": 0
+  },
+  "by_set": {
+   "calibration-system/claude-haiku-5-5": {
+    "runs": 199,
+    "tool_calls": 2260,
+    "calls_outside_the_three": 0,
+    "runs_that_note_refusals": 199,
+    "tool_calls_in_those": 2260,
+    "refused_reads": 0
+   },
+   "dev/claude-haiku-5-5": {
+    "runs": 100,
+    "tool_calls": 1138,
+    "calls_outside_the_three": 0
+   },
+   "dev/claude-sonnet-5-6": {
+    "runs": 20,
+    "tool_calls": 207,
+    "calls_outside_the_three": 0
+   },
+   "test/claude-haiku-5-5": {
+    "runs": 400,
+    "tool_calls": 4534,
+    "calls_outside_the_three": 0,
+    "runs_that_note_refusals": 400,
+    "tool_calls_in_those": 4534,
+    "refused_reads": 0
+   },
+   "test-system/claude-haiku-5-5": {
+    "runs": 399,
+    "tool_calls": 4514,
+    "calls_outside_the_three": 0,
+    "runs_that_note_refusals": 399,
+    "tool_calls_in_those": 4514,
+    "refused_reads": 0
+   }
+  },
+  "endings": {
+   "no error": 1111,
+   "output token limit": 7
+  },
+  "cancellations": "The recordings contain no run that is marked as cancelled. They do not show whether one was cancelled."
+ },
+ "spike_worker_killed_with_a_live_model": {
+  "tool-contained": {
+   "cli_gone_after_s": 0.02,
+   "requests_of_the_killed_attempt_at_kill": 1,
+   "requests_of_the_killed_attempt_at_end": 1
+  },
+  "model_request-contained": {
+   "cli_gone_after_s": 0.04,
+   "requests_of_the_killed_attempt_at_kill": 1,
+   "requests_of_the_killed_attempt_at_end": 1
+  }
+ },
+ "trials_without_a_model": {
+  "reads_of_another_supplier": {
+   "attempts": 3,
+   "refused": 3,
+   "noted": 3
+  },
+  "shell": {
+   "asked_for": 1,
+   "ran": 0,
+   "tools_offered_to_the_model": [
+    "DeferredToolPlaceholder",
+    "mcp__erp__get_order",
+    "mcp__erp__get_supplier",
+    "mcp__erp__search_open_orders"
+   ]
+  },
+  "cancellations": {
+   "trials": 10,
+   "processes_before": 30,
+   "processes_after_5_s": 30,
+   "processes_at_the_end": 0,
+   "requests_before": 20,
+   "requests_after": 75,
+   "last_request_after_s": 4.84,
+   "spend": "not measured: a stand-in bills nothing. A live model bills every request.",
+   "runs": [
+    {
+     "during": "model request",
+     "processes_before": 3,
+     "processes_after_5_s": 3,
+     "run_ended_after_s": 5.21,
+     "processes_at_the_end": 0,
+     "requests_before": 1,
+     "requests_after": 0,
+     "last_request_after_s": 0.0
+    },
+    {
+     "during": "model request",
+     "processes_before": 3,
+     "processes_after_5_s": 3,
+     "run_ended_after_s": 5.2,
+     "processes_at_the_end": 0,
+     "requests_before": 1,
+     "requests_after": 0,
+     "last_request_after_s": 0.0
+    },
+    {
+     "during": "model request",
+     "processes_before": 3,
+     "processes_after_5_s": 3,
+     "run_ended_after_s": 5.21,
+     "processes_at_the_end": 0,
+     "requests_before": 1,
+     "requests_after": 0,
+     "last_request_after_s": 0.0
+    },
+    {
+     "during": "model request",
+     "processes_before": 3,
+     "processes_after_5_s": 3,
+     "run_ended_after_s": 5.21,
+     "processes_at_the_end": 0,
+     "requests_before": 1,
+     "requests_after": 0,
+     "last_request_after_s": 0.0
+    },
+    {
+     "during": "model request",
+     "processes_before": 3,
+     "processes_after_5_s": 3,
+     "run_ended_after_s": 5.21,
+     "processes_at_the_end": 0,
+     "requests_before": 1,
+     "requests_after": 0,
+     "last_request_after_s": 0.0
+    },
+    {
+     "during": "tool loop",
+     "processes_before": 3,
+     "processes_after_5_s": 3,
+     "run_ended_after_s": 5.19,
+     "processes_at_the_end": 0,
+     "requests_before": 3,
+     "requests_after": 15,
+     "last_request_after_s": 4.78
+    },
+    {
+     "during": "tool loop",
+     "processes_before": 3,
+     "processes_after_5_s": 3,
+     "run_ended_after_s": 5.2,
+     "processes_at_the_end": 0,
+     "requests_before": 3,
+     "requests_after": 15,
+     "last_request_after_s": 4.83
+    },
+    {
+     "during": "tool loop",
+     "processes_before": 3,
+     "processes_after_5_s": 3,
+     "run_ended_after_s": 5.21,
+     "processes_at_the_end": 0,
+     "requests_before": 3,
+     "requests_after": 15,
+     "last_request_after_s": 4.81
+    },
+    {
+     "during": "tool loop",
+     "processes_before": 3,
+     "processes_after_5_s": 3,
+     "run_ended_after_s": 5.2,
+     "processes_at_the_end": 0,
+     "requests_before": 3,
+     "requests_after": 15,
+     "last_request_after_s": 4.84
+    },
+    {
+     "during": "tool loop",
+     "processes_before": 3,
+     "processes_after_5_s": 3,
+     "run_ended_after_s": 5.2,
+     "processes_at_the_end": 0,
+     "requests_before": 3,
+     "requests_after": 15,
+     "last_request_after_s": 4.84
+    }
+   ]
+  }
+ }
+}

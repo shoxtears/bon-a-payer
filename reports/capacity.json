@@ -1,0 +1,1551 @@
+{
+ "machine": {
+  "cpu": "Apple M4",
+  "cores": 10,
+  "memory": "16 GB",
+  "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O"
+ },
+ "note": "Model time is not in these numbers: the gateway replays recorded answers. The worker holds its PDF lock during the model call, so with live calls one worker reads one page file at a time, whatever the number of uploads in parallel. The replayed answers are from the dev-final runs, which were sent in batches and hold no times; the model times beside them are from the live calls of the dev500 runs. The invoices are not a random sample of dev: they are the first whose order numbers and supplier names collide with no earlier one, so that one ERP holds all their books.",
+ "seed": 20261229,
+ "commit": "427a733",
+ "invoices_per_run": 100,
+ "model_time": {
+  "dev500-llm-text-claude-haiku-5-5.jsonl.gz": {
+   "calls": 88,
+   "p50_s": 2.51,
+   "p95_s": 5.24,
+   "mean_s": 2.71
+  },
+  "dev500-llm-vision-claude-haiku-5-5.jsonl.gz": {
+   "calls": 88,
+   "p50_s": 2.5,
+   "p95_s": 4.99,
+   "mean_s": 2.67
+  }
+ },
+ "summary": {
+  "levels": {
+   "1": {
+    "runs": 3,
+    "per_minute": 52.28,
+    "p50_s": 0.543,
+    "p95_s": 3.832,
+    "pdf_lock_busy_share": 0.589,
+    "oldest_waiting_activity_s": 0.002,
+    "pdf_lock_held_s_by_step": {
+     "extract": 36.0,
+     "verify": 30.9,
+     "parse": 0.7
+    },
+    "peak_memory_mib": {
+     "api": 302.6,
+     "erp": 95.3,
+     "gateway": 100.8,
+     "worker": 1381.6,
+     "load generator": 1626.9,
+     "bap-postgres": 74.0,
+     "bap-temporal": 516.6
+    }
+   },
+   "4": {
+    "runs": 3,
+    "per_minute": 71.99,
+    "p50_s": 2.694,
+    "p95_s": 7.895,
+    "pdf_lock_busy_share": 0.852,
+    "oldest_waiting_activity_s": 0.008,
+    "pdf_lock_held_s_by_step": {
+     "extract": 38.4,
+     "verify": 32.7,
+     "parse": 0.4
+    },
+    "peak_memory_mib": {
+     "api": 302.6,
+     "erp": 95.4,
+     "gateway": 101.2,
+     "worker": 1495.2,
+     "load generator": 2024.1,
+     "bap-postgres": 84.6,
+     "bap-temporal": 586.5
+    }
+   },
+   "8": {
+    "runs": 3,
+    "per_minute": 77.2,
+    "p50_s": 5.984,
+    "p95_s": 11.549,
+    "pdf_lock_busy_share": 0.931,
+    "oldest_waiting_activity_s": 0.003,
+    "pdf_lock_held_s_by_step": {
+     "extract": 38.6,
+     "verify": 33.7,
+     "parse": 0.5
+    },
+    "peak_memory_mib": {
+     "api": 300.3,
+     "erp": 95.1,
+     "gateway": 100.8,
+     "worker": 1479.4,
+     "load generator": 1824.8,
+     "bap-postgres": 80.2,
+     "bap-temporal": 498.0
+    }
+   }
+  },
+  "gain_of_8_over_4": 0.072,
+  "recommended_parallel": 4,
+  "longest_pdf_lock_step": "extract",
+  "pdf_lock_busy_share_at_4": 0.852
+ },
+ "runs": [
+  {
+   "parallel": 4,
+   "repeat": 1,
+   "invoices": 100,
+   "start": {
+    "at": "2026-12-29T04:51:45.856873+00:00",
+    "load": [
+     4.22119140625,
+     4.07421875,
+     3.81396484375
+    ],
+    "power": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22151267)\t50%; charging; 3:37 remaining present: true"
+   },
+   "wall_s": 86.41,
+   "per_minute": 69.44,
+   "p50_s": 2.856,
+   "p95_s": 8.225,
+   "max_s": 10.464,
+   "ended_as": {
+    "awaiting_review": 24,
+    "posted": 76
+   },
+   "erp_calls": {
+    "total": 2742,
+    "GET /api/articles": 262,
+    "GET /api/commandes": 273,
+    "GET /api/factures": 262,
+    "GET /api/receptions": 701,
+    "GET /api/societe": 264,
+    "GET /api/tiers": 904,
+    "POST /api/ecritures": 76
+   },
+   "peak_memory_mib": {
+    "api": 300.3,
+    "erp": 95.4,
+    "gateway": 101.1,
+    "worker": 1495.2,
+    "load generator": 2024.1,
+    "bap-postgres": 74.3,
+    "bap-temporal": 332.9
+   },
+   "oldest_waiting_activity_s": 0.001,
+   "retried_activities": 0,
+   "activities": {
+    "adopt": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 2.926,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "receive": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 2.372,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "parse": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 63.235,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "extract": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 73.14,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "verify": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 121.851,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "match": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 7.004,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "decide": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 3.711,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "record": {
+     "count": 200,
+     "attempts": 200,
+     "retried": 0,
+     "run_s": 5.316,
+     "wait_s": 0.005,
+     "max_wait_s": 0.0
+    },
+    "prepare": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 9.478,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "dispatch": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 3.817,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "close_attempt": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 2.471,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "release": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 1.77,
+     "wait_s": 0.003,
+     "max_wait_s": 0.001
+    }
+   },
+   "pdf_lock": {
+    "parse": {
+     "held_s": 0.407,
+     "waited_s": 61.295,
+     "max_waited_s": 2.533
+    },
+    "extract": {
+     "held_s": 40.162,
+     "waited_s": 31.096,
+     "max_waited_s": 2.341
+    },
+    "verify": {
+     "held_s": 33.036,
+     "waited_s": 82.771,
+     "max_waited_s": 5.262
+    }
+   },
+   "pdf_lock_busy_share": 0.852,
+   "commit": "427a733"
+  },
+  {
+   "parallel": 1,
+   "repeat": 0,
+   "invoices": 100,
+   "start": {
+    "at": "2026-12-29T04:53:16.456935+00:00",
+    "load": [
+     5.396484375,
+     4.431640625,
+     3.970703125
+    ],
+    "power": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22151267)\t50%; charging; (no estimate) present: true"
+   },
+   "wall_s": 114.77,
+   "per_minute": 52.28,
+   "p50_s": 0.543,
+   "p95_s": 3.832,
+   "max_s": 5.842,
+   "ended_as": {
+    "awaiting_review": 24,
+    "posted": 76
+   },
+   "erp_calls": {
+    "total": 2742,
+    "GET /api/articles": 262,
+    "GET /api/commandes": 273,
+    "GET /api/factures": 262,
+    "GET /api/receptions": 701,
+    "GET /api/societe": 264,
+    "GET /api/tiers": 904,
+    "POST /api/ecritures": 76
+   },
+   "peak_memory_mib": {
+    "api": 300.2,
+    "erp": 94.7,
+    "gateway": 100.5,
+    "worker": 1353.3,
+    "load generator": 1538.5,
+    "bap-postgres": 73.2,
+    "bap-temporal": 356.2
+   },
+   "oldest_waiting_activity_s": 0.002,
+   "retried_activities": 0,
+   "activities": {
+    "adopt": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 1.527,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "receive": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 0.997,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "parse": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 1.196,
+     "wait_s": 0.001,
+     "max_wait_s": 0.0
+    },
+    "extract": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 37.08,
+     "wait_s": 0.002,
+     "max_wait_s": 0.001
+    },
+    "verify": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 33.723,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "match": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 3.744,
+     "wait_s": 0.004,
+     "max_wait_s": 0.002
+    },
+    "decide": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 1.484,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "record": {
+     "count": 200,
+     "attempts": 200,
+     "retried": 0,
+     "run_s": 2.084,
+     "wait_s": 0.004,
+     "max_wait_s": 0.001
+    },
+    "prepare": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 4.936,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "dispatch": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 2.054,
+     "wait_s": 0.001,
+     "max_wait_s": 0.0
+    },
+    "close_attempt": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 1.08,
+     "wait_s": 0.001,
+     "max_wait_s": 0.0
+    },
+    "release": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 0.725,
+     "wait_s": 0.001,
+     "max_wait_s": 0.0
+    }
+   },
+   "pdf_lock": {
+    "parse": {
+     "held_s": 0.678,
+     "waited_s": 0.009,
+     "max_waited_s": 0.0
+    },
+    "extract": {
+     "held_s": 36.086,
+     "waited_s": 0.009,
+     "max_waited_s": 0.0
+    },
+    "verify": {
+     "held_s": 30.863,
+     "waited_s": 0.005,
+     "max_waited_s": 0.0
+    }
+   },
+   "pdf_lock_busy_share": 0.589,
+   "commit": "427a733"
+  },
+  {
+   "parallel": 1,
+   "repeat": 2,
+   "invoices": 100,
+   "start": {
+    "at": "2026-12-29T04:55:16.089427+00:00",
+    "load": [
+     4.39892578125,
+     4.41162109375,
+     4.02197265625
+    ],
+    "power": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22151267)\t50%; charging; (no estimate) present: true"
+   },
+   "wall_s": 115.57,
+   "per_minute": 51.92,
+   "p50_s": 0.545,
+   "p95_s": 3.873,
+   "max_s": 5.85,
+   "ended_as": {
+    "awaiting_review": 24,
+    "posted": 76
+   },
+   "erp_calls": {
+    "total": 2742,
+    "GET /api/articles": 262,
+    "GET /api/commandes": 273,
+    "GET /api/factures": 262,
+    "GET /api/receptions": 701,
+    "GET /api/societe": 264,
+    "GET /api/tiers": 904,
+    "POST /api/ecritures": 76
+   },
+   "peak_memory_mib": {
+    "api": 284.0,
+    "erp": 65.6,
+    "gateway": 66.7,
+    "worker": 1354.7,
+    "load generator": 1626.9,
+    "bap-postgres": 73.2,
+    "bap-temporal": 406.9
+   },
+   "oldest_waiting_activity_s": 0.0,
+   "retried_activities": 0,
+   "activities": {
+    "adopt": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 1.555,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "receive": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 1.004,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "parse": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 1.179,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "extract": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 37.371,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "verify": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 34.117,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "match": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 3.706,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "decide": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 1.5,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "record": {
+     "count": 200,
+     "attempts": 200,
+     "retried": 0,
+     "run_s": 2.084,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "prepare": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 4.827,
+     "wait_s": 0.001,
+     "max_wait_s": 0.0
+    },
+    "dispatch": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 2.037,
+     "wait_s": 0.001,
+     "max_wait_s": 0.0
+    },
+    "close_attempt": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 1.074,
+     "wait_s": 0.001,
+     "max_wait_s": 0.0
+    },
+    "release": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 0.698,
+     "wait_s": 0.001,
+     "max_wait_s": 0.0
+    }
+   },
+   "pdf_lock": {
+    "parse": {
+     "held_s": 0.706,
+     "waited_s": 0.01,
+     "max_waited_s": 0.0
+    },
+    "extract": {
+     "held_s": 36.394,
+     "waited_s": 0.009,
+     "max_waited_s": 0.0
+    },
+    "verify": {
+     "held_s": 31.268,
+     "waited_s": 0.005,
+     "max_waited_s": 0.0
+    }
+   },
+   "pdf_lock_busy_share": 0.592,
+   "commit": "427a733"
+  },
+  {
+   "parallel": 8,
+   "repeat": 0,
+   "invoices": 100,
+   "start": {
+    "at": "2026-12-29T04:57:16.588234+00:00",
+    "load": [
+     4.587890625,
+     4.54541015625,
+     4.12646484375
+    ],
+    "power": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22151267)\t50%; charging; (no estimate) present: true"
+   },
+   "wall_s": 79.44,
+   "per_minute": 75.53,
+   "p50_s": 5.984,
+   "p95_s": 11.565,
+   "max_s": 14.555,
+   "ended_as": {
+    "awaiting_review": 24,
+    "posted": 76
+   },
+   "erp_calls": {
+    "total": 2742,
+    "GET /api/articles": 262,
+    "GET /api/commandes": 273,
+    "GET /api/factures": 262,
+    "GET /api/receptions": 701,
+    "GET /api/societe": 264,
+    "GET /api/tiers": 904,
+    "POST /api/ecritures": 76
+   },
+   "peak_memory_mib": {
+    "api": 300.1,
+    "erp": 94.5,
+    "gateway": 100.8,
+    "worker": 1479.4,
+    "load generator": 1705.7,
+    "bap-postgres": 72.7,
+    "bap-temporal": 432.7
+   },
+   "oldest_waiting_activity_s": 0.003,
+   "retried_activities": 0,
+   "activities": {
+    "adopt": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 4.422,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "receive": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 3.302,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "parse": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 153.747,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "extract": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 150.421,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "verify": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 202.236,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "match": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 11.075,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "decide": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 4.648,
+     "wait_s": 0.004,
+     "max_wait_s": 0.001
+    },
+    "record": {
+     "count": 200,
+     "attempts": 200,
+     "retried": 0,
+     "run_s": 6.52,
+     "wait_s": 0.009,
+     "max_wait_s": 0.003
+    },
+    "prepare": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 12.317,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "dispatch": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 4.683,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "close_attempt": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 2.723,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "release": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 2.033,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    }
+   },
+   "pdf_lock": {
+    "parse": {
+     "held_s": 0.619,
+     "waited_s": 151.164,
+     "max_waited_s": 5.562
+    },
+    "extract": {
+     "held_s": 39.534,
+     "waited_s": 108.022,
+     "max_waited_s": 6.244
+    },
+    "verify": {
+     "held_s": 34.614,
+     "waited_s": 160.51,
+     "max_waited_s": 6.796
+    }
+   },
+   "pdf_lock_busy_share": 0.941,
+   "commit": "427a733"
+  },
+  {
+   "parallel": 8,
+   "repeat": 2,
+   "invoices": 100,
+   "start": {
+    "at": "2026-12-29T04:58:41.401199+00:00",
+    "load": [
+     5.97265625,
+     5.015625,
+     4.34423828125
+    ],
+    "power": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22151267)\t50%; charging; (no estimate) present: true"
+   },
+   "wall_s": 77.22,
+   "per_minute": 77.7,
+   "p50_s": 6.202,
+   "p95_s": 10.884,
+   "max_s": 13.335,
+   "ended_as": {
+    "awaiting_review": 24,
+    "posted": 76
+   },
+   "erp_calls": {
+    "total": 2742,
+    "GET /api/articles": 262,
+    "GET /api/commandes": 273,
+    "GET /api/factures": 262,
+    "GET /api/receptions": 701,
+    "GET /api/societe": 264,
+    "GET /api/tiers": 904,
+    "POST /api/ecritures": 76
+   },
+   "peak_memory_mib": {
+    "api": 300.3,
+    "erp": 95.1,
+    "gateway": 100.7,
+    "worker": 1461.1,
+    "load generator": 1824.8,
+    "bap-postgres": 74.7,
+    "bap-temporal": 466.3
+   },
+   "oldest_waiting_activity_s": 0.001,
+   "retried_activities": 0,
+   "activities": {
+    "adopt": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 4.412,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "receive": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 2.923,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "parse": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 117.187,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "extract": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 150.903,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "verify": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 210.039,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "match": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 11.794,
+     "wait_s": 0.003,
+     "max_wait_s": 0.001
+    },
+    "decide": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 4.516,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "record": {
+     "count": 200,
+     "attempts": 200,
+     "retried": 0,
+     "run_s": 7.091,
+     "wait_s": 0.006,
+     "max_wait_s": 0.0
+    },
+    "prepare": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 12.205,
+     "wait_s": 0.004,
+     "max_wait_s": 0.001
+    },
+    "dispatch": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 4.732,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "close_attempt": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 2.823,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "release": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 2.319,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    }
+   },
+   "pdf_lock": {
+    "parse": {
+     "held_s": 0.39,
+     "waited_s": 114.876,
+     "max_waited_s": 5.251
+    },
+    "extract": {
+     "held_s": 38.023,
+     "waited_s": 109.299,
+     "max_waited_s": 4.442
+    },
+    "verify": {
+     "held_s": 32.88,
+     "waited_s": 170.196,
+     "max_waited_s": 5.785
+    }
+   },
+   "pdf_lock_busy_share": 0.923,
+   "commit": "427a733"
+  },
+  {
+   "parallel": 8,
+   "repeat": 1,
+   "invoices": 100,
+   "start": {
+    "at": "2026-12-29T05:00:03.209216+00:00",
+    "load": [
+     5.84619140625,
+     5.1904296875,
+     4.46923828125
+    ],
+    "power": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22151267)\t50%; charging; (no estimate) present: true"
+   },
+   "wall_s": 77.72,
+   "per_minute": 77.2,
+   "p50_s": 5.781,
+   "p95_s": 11.549,
+   "max_s": 14.033,
+   "ended_as": {
+    "awaiting_review": 24,
+    "posted": 76
+   },
+   "erp_calls": {
+    "total": 2742,
+    "GET /api/articles": 262,
+    "GET /api/commandes": 273,
+    "GET /api/factures": 262,
+    "GET /api/receptions": 701,
+    "GET /api/societe": 264,
+    "GET /api/tiers": 904,
+    "POST /api/ecritures": 76
+   },
+   "peak_memory_mib": {
+    "api": 300.2,
+    "erp": 94.5,
+    "gateway": 100.7,
+    "worker": 1414.1,
+    "load generator": 1646.3,
+    "bap-postgres": 80.2,
+    "bap-temporal": 498.0
+   },
+   "oldest_waiting_activity_s": 0.0,
+   "retried_activities": 0,
+   "activities": {
+    "adopt": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 4.435,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "receive": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 3.393,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "parse": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 134.083,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "extract": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 134.842,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "verify": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 205.735,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "match": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 11.234,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "decide": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 5.434,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "record": {
+     "count": 200,
+     "attempts": 200,
+     "retried": 0,
+     "run_s": 7.717,
+     "wait_s": 0.007,
+     "max_wait_s": 0.0
+    },
+    "prepare": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 13.831,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "dispatch": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 5.088,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "close_attempt": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 3.059,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "release": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 2.224,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    }
+   },
+   "pdf_lock": {
+    "parse": {
+     "held_s": 0.393,
+     "waited_s": 131.879,
+     "max_waited_s": 5.373
+    },
+    "extract": {
+     "held_s": 38.325,
+     "waited_s": 93.52,
+     "max_waited_s": 3.912
+    },
+    "verify": {
+     "held_s": 33.66,
+     "waited_s": 163.932,
+     "max_waited_s": 5.908
+    }
+   },
+   "pdf_lock_busy_share": 0.931,
+   "commit": "427a733"
+  },
+  {
+   "parallel": 1,
+   "repeat": 1,
+   "invoices": 100,
+   "start": {
+    "at": "2026-12-29T05:01:25.546050+00:00",
+    "load": [
+     5.78564453125,
+     5.46142578125,
+     4.64404296875
+    ],
+    "power": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22151267)\t49%; charging; (no estimate) present: true"
+   },
+   "wall_s": 114.28,
+   "per_minute": 52.5,
+   "p50_s": 0.522,
+   "p95_s": 3.794,
+   "max_s": 5.609,
+   "ended_as": {
+    "awaiting_review": 24,
+    "posted": 76
+   },
+   "erp_calls": {
+    "total": 2742,
+    "GET /api/articles": 262,
+    "GET /api/commandes": 273,
+    "GET /api/factures": 262,
+    "GET /api/receptions": 701,
+    "GET /api/societe": 264,
+    "GET /api/tiers": 904,
+    "POST /api/ecritures": 76
+   },
+   "peak_memory_mib": {
+    "api": 302.6,
+    "erp": 95.3,
+    "gateway": 100.8,
+    "worker": 1381.6,
+    "load generator": 1622.5,
+    "bap-postgres": 74.0,
+    "bap-temporal": 516.6
+   },
+   "oldest_waiting_activity_s": 0.0,
+   "retried_activities": 0,
+   "activities": {
+    "adopt": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 1.566,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "receive": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 1.034,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "parse": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 1.215,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "extract": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 36.598,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "verify": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 33.419,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "match": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 3.709,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "decide": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 1.475,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "record": {
+     "count": 200,
+     "attempts": 200,
+     "retried": 0,
+     "run_s": 2.123,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "prepare": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 4.925,
+     "wait_s": 0.001,
+     "max_wait_s": 0.0
+    },
+    "dispatch": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 2.008,
+     "wait_s": 0.001,
+     "max_wait_s": 0.0
+    },
+    "close_attempt": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 1.071,
+     "wait_s": 0.001,
+     "max_wait_s": 0.0
+    },
+    "release": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 0.723,
+     "wait_s": 0.001,
+     "max_wait_s": 0.0
+    }
+   },
+   "pdf_lock": {
+    "parse": {
+     "held_s": 0.725,
+     "waited_s": 0.009,
+     "max_waited_s": 0.0
+    },
+    "extract": {
+     "held_s": 35.629,
+     "waited_s": 0.008,
+     "max_waited_s": 0.0
+    },
+    "verify": {
+     "held_s": 30.528,
+     "waited_s": 0.004,
+     "max_waited_s": 0.0
+    }
+   },
+   "pdf_lock_busy_share": 0.585,
+   "commit": "427a733"
+  },
+  {
+   "parallel": 4,
+   "repeat": 2,
+   "invoices": 100,
+   "start": {
+    "at": "2026-12-29T05:03:24.374199+00:00",
+    "load": [
+     4.32763671875,
+     4.96484375,
+     4.548828125
+    ],
+    "power": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22151267)\t49%; charging; (no estimate) present: true"
+   },
+   "wall_s": 83.34,
+   "per_minute": 71.99,
+   "p50_s": 2.694,
+   "p95_s": 7.895,
+   "max_s": 10.416,
+   "ended_as": {
+    "awaiting_review": 24,
+    "posted": 76
+   },
+   "erp_calls": {
+    "total": 2742,
+    "GET /api/articles": 262,
+    "GET /api/commandes": 273,
+    "GET /api/factures": 262,
+    "GET /api/receptions": 701,
+    "GET /api/societe": 264,
+    "GET /api/tiers": 904,
+    "POST /api/ecritures": 76
+   },
+   "peak_memory_mib": {
+    "api": 302.6,
+    "erp": 95.0,
+    "gateway": 101.2,
+    "worker": 1411.5,
+    "load generator": 1751.5,
+    "bap-postgres": 75.4,
+    "bap-temporal": 554.5
+   },
+   "oldest_waiting_activity_s": 0.0,
+   "retried_activities": 0,
+   "activities": {
+    "adopt": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 2.812,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "receive": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 2.172,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "parse": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 62.332,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "extract": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 58.887,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "verify": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 127.151,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "match": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 6.555,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "decide": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 3.768,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "record": {
+     "count": 200,
+     "attempts": 200,
+     "retried": 0,
+     "run_s": 4.751,
+     "wait_s": 0.005,
+     "max_wait_s": 0.0
+    },
+    "prepare": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 9.075,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "dispatch": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 4.121,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "close_attempt": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 2.208,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "release": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 1.697,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    }
+   },
+   "pdf_lock": {
+    "parse": {
+     "held_s": 0.373,
+     "waited_s": 60.62,
+     "max_waited_s": 2.953
+    },
+    "extract": {
+     "held_s": 37.542,
+     "waited_s": 19.61,
+     "max_waited_s": 2.95
+    },
+    "verify": {
+     "held_s": 32.635,
+     "waited_s": 89.303,
+     "max_waited_s": 5.057
+    }
+   },
+   "pdf_lock_busy_share": 0.847,
+   "commit": "427a733"
+  },
+  {
+   "parallel": 4,
+   "repeat": 0,
+   "invoices": 100,
+   "start": {
+    "at": "2026-12-29T05:04:52.254208+00:00",
+    "load": [
+     5.24853515625,
+     5.10302734375,
+     4.638671875
+    ],
+    "power": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=22151267)\t49%; charging; (no estimate) present: true"
+   },
+   "wall_s": 82.57,
+   "per_minute": 72.67,
+   "p50_s": 2.643,
+   "p95_s": 7.264,
+   "max_s": 10.375,
+   "ended_as": {
+    "awaiting_review": 24,
+    "posted": 76
+   },
+   "erp_calls": {
+    "total": 2742,
+    "GET /api/articles": 262,
+    "GET /api/commandes": 273,
+    "GET /api/factures": 262,
+    "GET /api/receptions": 701,
+    "GET /api/societe": 264,
+    "GET /api/tiers": 904,
+    "POST /api/ecritures": 76
+   },
+   "peak_memory_mib": {
+    "api": 300.6,
+    "erp": 94.9,
+    "gateway": 100.6,
+    "worker": 1391.2,
+    "load generator": 1623.6,
+    "bap-postgres": 84.6,
+    "bap-temporal": 586.5
+   },
+   "oldest_waiting_activity_s": 0.008,
+   "retried_activities": 0,
+   "activities": {
+    "adopt": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 2.95,
+     "wait_s": 0.005,
+     "max_wait_s": 0.002
+    },
+    "receive": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 2.151,
+     "wait_s": 0.007,
+     "max_wait_s": 0.005
+    },
+    "parse": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 62.933,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "extract": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 56.991,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "verify": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 125.122,
+     "wait_s": 0.006,
+     "max_wait_s": 0.003
+    },
+    "match": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 7.513,
+     "wait_s": 0.003,
+     "max_wait_s": 0.0
+    },
+    "decide": {
+     "count": 100,
+     "attempts": 100,
+     "retried": 0,
+     "run_s": 3.162,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "record": {
+     "count": 200,
+     "attempts": 200,
+     "retried": 0,
+     "run_s": 4.372,
+     "wait_s": 0.005,
+     "max_wait_s": 0.0
+    },
+    "prepare": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 9.054,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "dispatch": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 3.849,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "close_attempt": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 2.139,
+     "wait_s": 0.002,
+     "max_wait_s": 0.0
+    },
+    "release": {
+     "count": 76,
+     "attempts": 76,
+     "retried": 0,
+     "run_s": 1.606,
+     "wait_s": 0.01,
+     "max_wait_s": 0.008
+    }
+   },
+   "pdf_lock": {
+    "parse": {
+     "held_s": 0.371,
+     "waited_s": 61.361,
+     "max_waited_s": 2.419
+    },
+    "extract": {
+     "held_s": 37.516,
+     "waited_s": 17.689,
+     "max_waited_s": 1.878
+    },
+    "verify": {
+     "held_s": 32.441,
+     "waited_s": 87.885,
+     "max_waited_s": 4.779
+    }
+   },
+   "pdf_lock_busy_share": 0.852,
+   "commit": "427a733"
+  }
+ ]
+}
