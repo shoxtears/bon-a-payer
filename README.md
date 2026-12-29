@@ -57,7 +57,7 @@ One minute in the demo: an invoice that is held, the evidence on the page, the a
 You need Docker. No API key is needed: the demo replays recorded model answers.
 
 ```
-git clone <address of this repository> bon-a-payer
+git clone https://github.com/shoxtears/bon-a-payer
 cd bon-a-payer
 make demo
 ```
