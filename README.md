@@ -134,7 +134,7 @@ How these were measured: [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## The ERP loses its response
 
-The hardest case: the ERP receives an invoice, sends no answer, and books it later than it promises. In the [recorded run](reports/walkthrough.md) (commit cc8ea27), "send it again" and "look first, then send again" both book the invoice twice. Bon à payer books it once and asks a person, because it cannot tell a slow booking from a lost request. A booking that arrives within the promise it finds by itself. `make walkthrough` repeats the run, and the demo shows it on the page "Lost answer".
+The hardest case: the ERP receives an invoice, sends no answer, and books it later than it promises. In the [recorded run](reports/walkthrough.md), "send it again" and "look first, then send again" both book the invoice twice. Bon à payer books it once and asks a person, because it cannot tell a slow booking from a lost request. A booking that arrives within the promise it finds by itself. `make walkthrough` repeats the run, and the demo shows it on the page "Lost answer".
 
 ## Limits
 
