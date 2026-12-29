@@ -52,6 +52,7 @@ def recorded(folder: Path = RECORDINGS) -> dict[str, object]:
     """Tool calls and refused reads over every recorded run, by set and model."""
     sets: dict[str, dict[str, int]] = {}
     total: Counter[str] = Counter()
+    endings: Counter[str] = Counter()
     for directory in sorted(folder.glob("*/*")):
         count: Counter[str] = Counter()
         for path in sorted(directory.glob("*.json")):
@@ -60,7 +61,7 @@ def recorded(folder: Path = RECORDINGS) -> dict[str, object]:
             count["runs"] += 1
             count["tool_calls"] += len(run.tool_calls)
             count["calls_outside_the_three"] += sum(c.name not in TOOLS for c in run.tool_calls)
-            count["runs_ended_by_a_limit"] += run.error is not None
+            endings[run.error or "no error"] += 1
             # Recordings made before the tools were bound to one supplier have no such field.
             if "refused_reads" in json.loads(text):
                 count["runs_that_note_refusals"] += 1
@@ -72,7 +73,6 @@ def recorded(folder: Path = RECORDINGS) -> dict[str, object]:
         "runs",
         "tool_calls",
         "calls_outside_the_three",
-        "runs_ended_by_a_limit",
         "runs_that_note_refusals",
         "tool_calls_in_those",
         "refused_reads",
@@ -81,7 +81,11 @@ def recorded(folder: Path = RECORDINGS) -> dict[str, object]:
         "source": "fixtures/recordings/orders",
         "total": {key: total[key] for key in keys},
         "by_set": sets,
-        "cancellations": "none of the recorded runs was cancelled",
+        "endings": dict(endings.most_common()),
+        "cancellations": (
+            "The recordings contain no run that is marked as cancelled. "
+            "They do not show whether one was cancelled."
+        ),
     }
 
 
