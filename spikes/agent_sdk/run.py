@@ -60,7 +60,9 @@ def gateway(mode: str, log: Path, **env: str) -> Iterator[None]:
     with socket.socket() as probe:
         if probe.connect_ex(("127.0.0.1", 8202)) == 0:
             raise RuntimeError("port 8202 is already in use")
-    environment = clean_environment() | {"BAP_GATEWAY_MODE": mode} | env
+    # Only the gateway learns where the key is.
+    key = {"BAP_KEY_FILE": path} if (path := os.environ.get("BAP_KEY_FILE")) else {}
+    environment = clean_environment() | key | {"BAP_GATEWAY_MODE": mode} | env
     with log.open("wb") as out:
         process = subprocess.Popen(
             [sys.executable, "-m", "services.gateway"],

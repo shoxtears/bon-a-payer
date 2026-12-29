@@ -16,6 +16,7 @@ from gateway_fakes import (
     stream_events,
 )
 
+from services.gateway.__main__ import main
 from services.gateway.app import Settings, create_app
 from spikes.agent_sdk.agent_call import child_env
 
@@ -56,6 +57,14 @@ def test_key_absent_from_sdk_environment(tmp_path: Path, key_file: Path) -> None
     assert env["ANTHROPIC_BASE_URL"] == "http://127.0.0.1:8202"
     assert env["PATH"] == "/usr/bin"
     assert not {"CLAUDECODE", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_AUTH_TOKEN"} & set(env)
+
+
+@pytest.mark.parametrize("mode", ["live", "record"])
+def test_no_key_file_is_assumed(monkeypatch: pytest.MonkeyPatch, mode: str) -> None:
+    monkeypatch.setenv("BAP_GATEWAY_MODE", mode)
+    monkeypatch.delenv("BAP_KEY_FILE", raising=False)
+    with pytest.raises(SystemExit, match="BAP_KEY_FILE"):
+        main()
 
 
 def test_auth_headers_are_replaced(upstream: FakeUpstream, start_gateway: StartGateway) -> None:

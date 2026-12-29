@@ -1,7 +1,8 @@
 """``python -m services.gateway``: serve on port 8202, configured by environment variables.
 
 It listens on 127.0.0.1 unless ``BAP_GATEWAY_LISTEN`` says otherwise, as in a pod of its own, where
-``BAP_ALLOWED_HOSTS`` also names its Service.
+``BAP_ALLOWED_HOSTS`` also names its Service. ``live`` and ``record`` need ``BAP_KEY_FILE``, a file
+with a line ``ANTHROPIC_API_KEY=...``.
 """
 
 import logging
@@ -23,15 +24,16 @@ def main() -> None:
     hosts = tuple(name.strip() for name in named if name.strip())
     if any("*" in name for name in hosts):
         raise SystemExit("BAP_ALLOWED_HOSTS takes host names, not patterns")
+    key_file = os.environ.get("BAP_KEY_FILE")
+    if not key_file and mode != "replay":
+        raise SystemExit("BAP_KEY_FILE must name the file that holds the API key")
     # No client spans: the upstream is Anthropic, which gets no ``traceparent`` from us.
     telemetry.start("gateway", clients=False)
     settings = Settings(
         mode=mode,
         ledger=Path(os.environ.get("BAP_LEDGER", "var/spend.sqlite3")),
         recordings=Path(os.environ.get("BAP_RECORDINGS", "fixtures/recordings/gateway")),
-        key_file=Path(
-            os.environ.get("BAP_KEY_FILE", "~/Developer/Dev/portfolio-plans/.env")
-        ).expanduser(),
+        key_file=Path(key_file or os.devnull).expanduser(),
         upstream=os.environ.get("BAP_UPSTREAM_URL", "https://api.anthropic.com"),
         allow_contingency=os.environ.get("BAP_ALLOW_CONTINGENCY") == "1",
         allowed_hosts=hosts,
