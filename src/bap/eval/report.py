@@ -679,52 +679,49 @@ def cv_lines(
 ) -> tuple[str, str]:
     """The line for a CV, in at most 40 and at most 20 words."""
     if h1 is None:
-        long = "Invoice approval: the share approved without a person is not measured yet."
+        long = "the share approved alone is not measured yet"
         short = "share approved without a person not measured"
     elif h1.verdict == "insufficient evidence":
         n = f"{h1.stops[0].invoices:,} generated invoices"
-        long = f"Invoice approval: no automatic approval could be certified on {n}."
+        long = f"no automatic approval could be certified on {n}"
         short = "no automatic approval certified on generated invoices"
     else:
         main = h1.stops[0]
         assert main.risk_upper is not None
         share, risk = percent(main.straight_through), at_most(main.risk_upper)
         long = (
-            f"Invoice approval: {share} of {main.invoices:,} generated invoices approved without "
-            f"a person, at most {risk} wrong (95% bound)."
+            f"{share} of {main.invoices:,} generated invoices approved alone, "
+            f"at most {risk} wrong (95% bound)"
         )
-        short = f"{share} of generated invoices approved without a person (≤{risk} wrong)"
+        short = f"{share} of generated invoices approved automatically (≤{risk} wrong)"
     systems = matrix.systems if matrix else {}
     ours = systems.get("workflow")
     if matrix is None or ours is None or h5_verdict(matrix) == "insufficient evidence":
-        faults = "Double bookings under faults are not measured over the whole matrix."
+        faults = "double bookings under faults not measured over the whole matrix"
         brief = "fault matrix incomplete"
     else:
         t = ours.totals
-        faults = f"Under faults {t.doubled} of {t.struck:,} double bookings"
-        brief = f"{t.doubled} double bookings"
-        retries = [
-            systems[name].totals
-            for name in ("naive retry", "search then retry")
-            if name in systems and systems[name].totals.counted
-        ]
-        if len(retries) == 2:
-            shares = " and ".join(percent(r.doubled / r.counted) for r in retries)
-            faults += f"; two retry programs {shares}"
-            brief += ", retries " + "/".join(str(r.doubled) for r in retries)
-        faults += "."
+        faults = f"{t.doubled:,} of {t.struck:,} booked twice under faults"
+        brief = f"{t.doubled:,}/{t.struck:,} double bookings under faults"
+        naive = systems.get("naive retry")
+        if naive and naive.totals.counted:
+            faults += f", {percent(naive.totals.doubled / naive.totals.counted)} with retries"
     if h8 is None:
-        unseen, few = "Unseen kinds with version 2: not measured.", "unseen kinds not measured"
+        unseen, few = "unseen kinds not measured", "unseen kinds not measured"
     elif h8.verdict == "insufficient evidence":
-        unseen = "Version 2 certified no automatic approval."
+        unseen = "version 2 certified no automatic approval"
         few = "version 2 approves nothing"
     else:
         found = h8.all
         unseen = (
-            f"Documents of unknown kinds: {found.approvals} of {found.invoices} still got through."
+            f"version 2 wrongly approved {found.approvals} of {found.invoices} documents "
+            "of unseen kinds"
         )
-        few = f"unknown kinds: {found.approvals}/{found.invoices} pass"
-    return f"{long} {faults} {unseen}", f"{short}; {brief}; {few}."
+        few = f"unseen kinds: version 2 wrongly approved {found.approvals}/{found.invoices}"
+    return (
+        f"Built invoice approval (Python, Temporal, Claude): {long}; {faults}; {unseen}.",
+        f"{short}; {brief}; {few}.",
+    )
 
 
 # --- The table of hypotheses --------------------------------------------------------------------

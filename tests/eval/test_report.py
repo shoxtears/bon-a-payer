@@ -507,7 +507,7 @@ def test_not_supported_is_said_as_plainly_as_supported(copy: results.Area) -> No
     assert "was not met" in report.claim(failed, matrix_of(copy, doubled=2))
     assert "booked 2 twice" in report.claim(failed, matrix_of(copy, doubled=2))
     assert "short of half" in figures.through_vs_wrong(failed, None).title
-    assert "2 of 2 double bookings" in report.cv_lines(failed, matrix_of(copy, doubled=2))[0]
+    assert "2 of 2 booked twice" in report.cv_lines(failed, matrix_of(copy, doubled=2))[0]
 
 
 def test_the_cv_line_keeps_its_length(copy: results.Area) -> None:
@@ -638,7 +638,7 @@ def test_version_2_stands_beside_version_1(written: results.Area, tmp_path: Path
     assert "unusual wording version 2 approves 377, version 1 approved 411." in first
     assert "The demo runs version 2." in first
     cv = files[Path("reports/cv.md")]
-    assert "Documents of unknown kinds: 13 of 500 still got through." in cv
+    assert "version 2 wrongly approved 13 of 500 documents of unseen kinds." in cv
     assert "377" in files[Path("docs/media/approved.svg")]
 
 
@@ -710,7 +710,7 @@ def test_version_2_without_a_threshold_is_said_to_approve_nothing(
     results.write_report(two, "versions", versions.model_copy(update={"sets": sets}))
     files = report.build(written, tmp_path)
     assert "so it approves nothing alone" in block(files[Path("README.md")], "opening-a")
-    assert "Version 2 certified no automatic approval." in files[Path("reports/cv.md")]
+    assert "version 2 certified no automatic approval." in files[Path("reports/cv.md")]
     assert "No threshold was certified" in files[Path("docs/media/approved.svg")]
 
 

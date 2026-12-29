@@ -13,7 +13,6 @@ ROOT = Path(__file__).parents[1]
 LATER = frozenset(
     {
         "docs/media/walkthrough.gif",
-        "docs/adr/0003-send-once-then-look.md#the-runs-of-the-fault-matrix",
     }
 )
 
