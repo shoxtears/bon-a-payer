@@ -1,6 +1,7 @@
 """The worker's steps: the certified threshold at the stop of the dial, and what they keep."""
 
 import asyncio
+import gc
 import json
 import threading
 from collections.abc import AsyncIterator
@@ -193,32 +194,45 @@ async def test_what_was_read_is_kept_for_the_interface(tmp_path: Path, database:
         )
 
 
-async def test_a_cancelled_reading_keeps_pdfium_until_its_thread_has_ended(
-    tmp_path: Path, database: Database, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("error", [None, ValueError("not a PDF")], ids=["read", "failed"])
+async def test_a_cancelled_reading_ends_at_once_and_keeps_pdfium_until_its_thread_has_ended(
+    tmp_path: Path,
+    database: Database,
+    monkeypatch: pytest.MonkeyPatch,
+    error: ValueError | None,
 ) -> None:
     entered: list[bytes] = []
     done = threading.Event()
+    unread: list[dict[str, object]] = []
+    asyncio.get_running_loop().set_exception_handler(lambda _, context: unread.append(context))
 
     def slow(content: bytes) -> None:
         entered.append(content)
-        done.wait(10)
+        if len(entered) == 1:
+            done.wait(10)
+            if error:
+                raise error
 
     monkeypatch.setattr(pipeline, "xml_of", slow)
     steps = worker_steps(tmp_path, database)
     document = steps.documents.put(b"an invoice")
     first = asyncio.create_task(steps.read_xml(document))
-    async with asyncio.timeout(10):
+    async with asyncio.timeout(5):
         while not entered:
             await asyncio.sleep(0.01)
     first.cancel()
-    await asyncio.sleep(0.05)
-    first.cancel()  # a second time, while it waits for the thread
-    second = asyncio.create_task(steps.read_xml(document))
-    await asyncio.sleep(0.2)
-    beside = len(entered) - 1
-    done.set()
-    with pytest.raises(asyncio.CancelledError):
-        await first
-    await second
+    try:
+        async with asyncio.timeout(2):
+            with pytest.raises(asyncio.CancelledError):
+                await first
+        second = asyncio.create_task(steps.read_xml(document))
+        await asyncio.sleep(0.2)
+        beside = len(entered) - 1
+    finally:
+        done.set()
+    async with asyncio.timeout(5):
+        await second
+    gc.collect()  # an error that nobody has read is reported when its task goes
 
     assert (beside, len(entered)) == (0, 2)
+    assert unread == []

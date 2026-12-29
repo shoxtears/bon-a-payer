@@ -1,7 +1,6 @@
 """``python -m bap.workflow.worker``: the workflow with the real reading and judging steps."""
 
 import asyncio
-import contextlib
 import functools
 import hashlib
 import json
@@ -184,16 +183,19 @@ class WorkerSteps(LiveSteps):
         self._pdf = asyncio.Lock()
 
     async def _reading[**P, T](self, run: Callable[P, T], *args: P.args, **kwargs: P.kwargs) -> T:
-        async with self._pdf:
-            thread = asyncio.create_task(super()._reading(run, *args, **kwargs))
-            try:
-                await asyncio.wait([thread])
-            finally:
-                # A cancelled activity does not stop its thread: the lock stays until it ends.
-                while not thread.done():
-                    with contextlib.suppress(asyncio.CancelledError):
-                        await asyncio.wait([thread])
-            return thread.result()
+        await self._pdf.acquire()
+        thread = asyncio.create_task(super()._reading(run, *args, **kwargs))
+        thread.add_done_callback(self._ended)
+        return await asyncio.shield(thread)
+
+    def _ended(self, thread: asyncio.Task[object]) -> None:
+        """A cancelled activity ends at once, its thread does not: the lock stays until it has.
+
+        Nobody waits for the error of such a thread. The next attempt meets it again.
+        """
+        self._pdf.release()
+        if not thread.cancelled():
+            thread.exception()
 
     async def run_checks(
         self,
