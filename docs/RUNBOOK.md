@@ -27,6 +27,20 @@ Grafana only shows them.
 Never do these: edit a row of `postings` or `events` by hand, book in the ERP an invoice that the
 system may still send, or restart a posting by deleting its workflow.
 
+How long the demo takes, measured on 29 December 2026 on an Apple M4 with 16 GB of memory, of which
+Docker had 7.7 GiB and 10 CPUs:
+
+| | Time |
+| --- | --- |
+| Building the two images without a layer cache, base images already there | 63 s |
+| `make demo` with built images and an empty demo: 24 invoices read and settled | 55 s |
+| `make demo` again, the invoices already there | 17 s |
+
+The first run also downloads the base images, Postgres and Temporal, which is not in these figures.
+
+The demo replays recorded model answers. For live calls the gateway needs `BAP_GATEWAY_MODE=live` and
+`BAP_KEY_FILE`, the path of a file with a line `ANTHROPIC_API_KEY=...`. No other part reads the key.
+
 ## Posting unresolved
 
 **You see:** Queue, tab "Unresolved", and Reconciliation, "What is not known". Metric

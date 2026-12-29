@@ -146,3 +146,32 @@ search then retry were under way when the matrix was stopped. Two runs of this p
 because Temporal did not answer the harness. In one run of this program the fault had not struck: the
 invoice was posted once, and the harness repeats such a run. The report lists these attempts. A run
 that ends badly is never repeated: the first bad result of a run is the one that counts.
+
+## The matrix runs on shortened times
+
+A run with the real times would wait for up to a minute, thousands of times. So the harness
+(`chaos/settings.py`) shortens them for all programs alike:
+
+| | In the matrix | In the program |
+|---|---|---|
+| The ERP says that a late booking appears within | 2 s | 30 s |
+| Margin on top | 4 s | 30 s |
+| So the search goes on for | 6 s | 60 s |
+| Time between two searches | 0.6 s | 5 s |
+| Wait for the ERP's answer | 1.5 s | 10 s |
+| A marked posting may still leave within | 2.5 s | 5 s |
+
+The plain loops try three times more, after 0.5, 1 and 2 seconds. A booking that comes later than the
+ERP says comes after 8 to 10 seconds, so after our search has given up.
+
+The order of the events is that of the program. The ratios are not: the search goes on for three
+times the ERP's limit in the matrix and for twice the limit in the program. No run of the matrix used
+the real times.
+
+## The hardest case, step by step
+
+The ERP receives an invoice, sends no answer, and books it later than it promises. In the
+[recorded run](../../reports/walkthrough.md) "send it again" and "look first, then send again" both
+book the invoice twice. This program books it once and asks a person, because it cannot tell a slow
+booking from a lost request. A booking that arrives within the promise it finds by itself.
+`make walkthrough` repeats the run, and the demo shows it on the page "Lost answer".
