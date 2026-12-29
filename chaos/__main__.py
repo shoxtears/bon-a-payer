@@ -1,9 +1,13 @@
-"""``python -m chaos run --out reports/fault_matrix.json``; ``--cells`` runs a part."""
+"""``python -m chaos run --out reports/fault_matrix.json``; ``--cells`` runs a part.
+
+The whole matrix holds a lock, a part only with ``--lock``.
+"""
 
 import argparse
 import asyncio
 import contextlib
 import logging
+import os
 import signal
 import sys
 import time
@@ -15,17 +19,19 @@ from chaos import report, runner
 from chaos.lane import ROOT
 from chaos.matrix import SYSTEMS, Group
 
-LOCK = Path.home() / "Developer/Dev/portfolio-plans/heavy.lock"
+LOCK = Path(os.environ.get("BAP_HEAVY_LOCK", ROOT / "var/heavy.lock"))
 OWNER = "bon-a-payer"
 STOPS = (signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT)
 
 
 @contextlib.contextmanager
 def heavy_lock(wait: float = 10.0) -> Generator[None]:
-    """The machine's lock for heavy work, shared with other projects. Never takes another's.
+    """One heavy job at a time on this machine; point several checkouts to one lock with
+    BAP_HEAVY_LOCK. Never takes another's.
 
-    Tried often: another project leaves it free for no more than a minute or two.
+    Tried often: another holder may leave it free for no more than a minute or two.
     """
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
     taken = False
     try:
         while not taken:
@@ -68,6 +74,7 @@ def main() -> int:
     )
     command.add_argument("--pairs", type=int, default=6, help="repetitions of a pair cell")
     command.add_argument("--results", type=Path, default=ROOT / "var/chaos/runs.jsonl")
+    command.add_argument("--lock", action="store_true", help="take the heavy lock for a part too")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -88,10 +95,10 @@ def main() -> int:
     todo = runner.remaining(wanted, args.results, code)
     logging.info("%d runs wanted, %d to do", len(wanted), len(todo))
     # A part is light enough to run beside others; the whole matrix takes the machine.
-    whole = not patterns and set(systems) == set(SYSTEMS)
-    if whole:
+    locked = args.lock or (not patterns and set(systems) == set(SYSTEMS))
+    if locked:
         logging.info("waiting for the heavy lock")
-    with heavy_lock() if whole else contextlib.nullcontext():
+    with heavy_lock() if locked else contextlib.nullcontext():
         commit = str(source["git_commit"])
         measured = asyncio.run(runner.run(todo, args.lanes, args.results, code, commit))
 

@@ -3,6 +3,8 @@
 import asyncio
 import os
 import signal
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -10,6 +12,7 @@ import pytest
 from chaos import __main__ as main
 from chaos import runner
 from chaos.judge import Outcome
+from chaos.lane import ROOT
 from chaos.matrix import Group
 from chaos.settings import TEMPORAL
 
@@ -48,6 +51,39 @@ def test_the_lock_is_released_when_the_run_is_terminated(
     finally:
         for number, handler in before.items():
             signal.signal(number, handler)
+
+
+@pytest.mark.parametrize("shared", [None, "/somewhere/shared.lock"])
+def test_the_lock_is_in_the_checkout_unless_the_environment_names_one(shared: str | None) -> None:
+    env = {name: value for name, value in os.environ.items() if name != "BAP_HEAVY_LOCK"}
+    if shared:
+        env["BAP_HEAVY_LOCK"] = shared
+    command = [sys.executable, "-c", "from chaos.__main__ import LOCK; print(LOCK)"]
+    out = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, check=True)  # noqa: S603
+    assert out.stdout.strip() == (shared or str(ROOT / "var/heavy.lock"))
+
+
+@pytest.mark.parametrize("flag", [[], ["--lock"]])
+def test_a_part_takes_the_lock_only_when_asked(
+    flag: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    lock = tmp_path / "not/yet/there/heavy.lock"
+    held: list[bool] = []
+
+    async def run(*_: object) -> runner.Measured:
+        held.append(lock.exists())
+        return runner.Measured()
+
+    monkeypatch.setattr(main, "LOCK", lock)
+    monkeypatch.setattr(main, "stop_on_signals", lambda: None)
+    monkeypatch.setattr(runner, "run", run)
+    argv = ["chaos", "run", "--cells", "none", "--results", str(tmp_path / "r.jsonl")]
+    monkeypatch.setattr(sys, "argv", [*argv, "--out", str(tmp_path / "out.json"), *flag])
+
+    main.main()
+
+    assert held == [bool(flag)]
+    assert not lock.exists()
 
 
 class Relay:
