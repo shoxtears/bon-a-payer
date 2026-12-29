@@ -62,7 +62,17 @@ cd bon-a-payer
 make demo
 ```
 
-The interface is at http://127.0.0.1:3200, the API at http://127.0.0.1:8200/api/docs. `make demo-down` stops it. TODO(try): the time of the first start, for downloads and after them, and the machine it was measured on.
+The interface is at http://127.0.0.1:3200, the API at http://127.0.0.1:8200/api/docs. `make demo-down` stops it.
+
+Measured on 29 December 2026 on an Apple M4 with 16 GB of memory, of which Docker had 7.7 GiB and 10 CPUs:
+
+| | Time |
+| --- | --- |
+| Building the two images without a layer cache, base images already there | 63 s |
+| `make demo` with built images and an empty demo: 24 invoices read and settled | 55 s |
+| `make demo` again, the invoices already there | 17 s |
+
+The first run also downloads the base images, Postgres and Temporal, which is not in these figures.
 
 Without Docker, `make setup` and `make ci` run lint, types, tests and the gate (Python 3.13 and `uv`). `make help` lists the other targets.
 

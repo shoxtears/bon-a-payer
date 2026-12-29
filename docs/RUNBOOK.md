@@ -1,7 +1,7 @@
 # Runbook
 
-For the person on call. It approves and posts invoices; it never pays. `TODO(try)` marks a command
-that has not been run as written.
+For the person on call. It approves and posts invoices; it never pays. The commands were run against
+the demo on 29 December 2026. What was not run says so.
 
 ## Before anything
 
@@ -15,10 +15,10 @@ queue `bap-invoices`, and workflow ids have no `demo-` in front.
 ```
 API=http://127.0.0.1:8200
 ID=<sha-256 of the file, from the address of the invoice page>
-curl -s "$API/api/invoices/$ID"                                   # TODO(try) state, checks, audit trail
-curl -s "$API/api/settings"                                       # TODO(try) mode, kill switch, certificate
-docker compose --profile demo logs --since 1h api worker erp gateway   # TODO(try)
-docker compose --profile observability up -d grafana              # TODO(try) http://127.0.0.1:3201
+curl -s "$API/api/invoices/$ID"                                   # state, checks, audit trail
+curl -s "$API/api/settings"                                       # mode, kill switch, certificate
+docker compose --profile demo logs --since 1h api worker erp gateway
+docker compose --profile observability up -d grafana              # http://127.0.0.1:3201
 ```
 
 Metrics and alerts are described in [OBSERVABILITY](OBSERVABILITY.md). No alert is sent anywhere:
@@ -41,17 +41,20 @@ If a closed day does not hold it, the posting is released and sent once more aft
 ERP holds something else under the reference, name the entry that stands for this invoice.
 
 ```
-curl -s "$API/api/ledger?reference=<reference>"                    # TODO(try)
+curl -s "$API/api/ledger?reference=<reference>"
 curl -s -X POST "$API/api/invoices/$ID/resolve" -H 'X-User: <your name>' \
   -H 'Content-Type: application/json' \
-  -d '{"attempt": <attempt>, "day": "<YYYY-MM-DD>", "reason": "<why>"}'   # TODO(try)
+  -d '{"attempt": <attempt>, "day": "<YYYY-MM-DD>", "reason": "<why>"}'
 ```
 
 In the demo the day is closed with the simulator's admin route:
 
 ```
-docker compose --profile demo exec -T erp python -c "import urllib.request; print(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8201/admin/close-day', method='POST')).read())"   # TODO(try)
+docker compose --profile demo exec -T erp python -c "import urllib.request; print(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8201/admin/close-day', method='POST')).read())"
 ```
+
+It prints the closed day as `YYYYMMDD`; `resolve` wants `YYYY-MM-DD`. The answer `{"state": "ready"}`
+means that the posting was released and is sent once more.
 
 **Never:** book it by hand while the day is open. A late booking would make it two.
 
@@ -93,7 +96,7 @@ trail ("kill switch changed").
 
 ```
 curl -s -X PUT "$API/api/settings" -H 'X-User: <your name>' \
-  -H 'Content-Type: application/json' -d '{"kill_switch": true}'        # TODO(try)
+  -H 'Content-Type: application/json' -d '{"kill_switch": true}'
 ```
 
 **Never:** stop the database to stop posting.
@@ -113,9 +116,14 @@ from stored answers, refuses if any row comes out different, and wants a stateme
 checked, because comparing rows does not run the steps that post:
 
 ```
-.venv/bin/python -m bap.eval.confirm reissue --reviewed "<what was checked and by which tests>"   # TODO(try)
-make demo-certificate          # TODO(try) the demo's own thresholds, from the dev set
+.venv/bin/python -m bap.eval.confirm reissue --reviewed "<what was checked and by which tests>"
+make demo-certificate          # the demo's own thresholds, from the dev set
 ```
+
+`reissue` takes about 5 minutes and needs the stored answers in `var/answers`, which are not in git.
+Without them it reads every page again. It prints `page readings: 0 requests to send` and
+`wrote the new release to reports/v2/calibration.json`. `make demo-certificate` takes about 20
+seconds. Both were last run on 29 December 2026 for a repaired worker.
 
 **Never:** use `--reviewed` for a change you have not read and tested.
 
@@ -149,7 +157,7 @@ once per held file, after checking that the ERP does not hold the invoice:
 ```
 docker compose exec temporal temporal workflow start --address 127.0.0.1:7233 \
   --type InvoiceWorkflow --task-queue bap-demo --workflow-id "demo-$ID" \
-  --input "{\"document\": \"$ID\", \"received_on\": \"<YYYY-MM-DD>\"}"      # TODO(try)
+  --input "{\"document\": \"$ID\", \"received_on\": \"<YYYY-MM-DD>\"}"
 ```
 
 **Never:** change one byte of the file to make it "new" without checking the ERP first.
@@ -165,8 +173,8 @@ again. It searches the ERP by the reference.
 **Do:** start a worker. It finds the entry, or after the delay and margin asks for the ledger.
 
 ```
-docker compose --profile demo up -d worker       # TODO(try)
-make up && make worker                           # TODO(try) outside the demo
+docker compose --profile demo up -d worker
+make up && make worker                           # outside the demo
 ```
 
 **Never:** terminate the workflow. A posting in flight would then have nobody to ask about it until a
@@ -185,7 +193,8 @@ answers and costs nothing.
 start the held invoices again as under "The ERP is down".
 
 ```
-curl -s http://127.0.0.1:8202/spend              # TODO(try) from where the gateway listens
+docker compose --profile demo exec -T gateway python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8202/spend').read())"
+curl -s http://127.0.0.1:8202/spend              # outside the demo
 ```
 
 **Never:** point the worker at the provider directly. The key belongs to the gateway.
@@ -204,7 +213,7 @@ row already moved and follows it.
 a "Stopped" file again. Compare the ledger with the postings before turning the switch off.
 
 ```
-docker compose exec temporal temporal workflow list --address 127.0.0.1:7233   # TODO(try)
+docker compose exec temporal temporal workflow list --address 127.0.0.1:7233
 ```
 
 **Never:** restore Postgres to an earlier point and let workers run. It would forget what was sent.
@@ -221,7 +230,7 @@ answer. If the workflow still runs, the row belongs to it.
 
 ```
 docker compose exec postgres psql -U bap -d bap_demo \
-  -c "SELECT business_key, state, attempt, workflow_id, detail FROM postings WHERE state = 'ready'"   # TODO(try)
+  -c "SELECT business_key, state, attempt, workflow_id, detail FROM postings WHERE state = 'ready'"
 ```
 
 **Never:** delete the row or set its state by hand.
@@ -235,11 +244,17 @@ docker compose exec postgres psql -U bap -d bap_demo \
 **Do:** follow [UPGRADE](UPGRADE.md): worker versioning, old workers kept until their invoices end.
 
 ```
-.venv/bin/python -m ops.upgrade.deployment show          # TODO(try)
-.venv/bin/python -m ops.upgrade.deployment build-id      # TODO(try) in the new image
-.venv/bin/python -m ops.upgrade.deployment current <id>  # TODO(try)
-.venv/bin/python -m ops.upgrade.replay <history.json>    # TODO(try)
+docker compose --profile demo exec -T worker python -m ops.upgrade.deployment build-id   # in the new image
+.venv/bin/python -m ops.upgrade.deployment current <id>
+.venv/bin/python -m ops.upgrade.deployment show
+docker compose exec -T temporal temporal workflow show --address 127.0.0.1:7233 \
+  --workflow-id <workflow id> --output json > history.json
+.venv/bin/python -m ops.upgrade.replay history.json       # exit status 0: this code can continue it
 ```
+
+`BAP_TASK_QUEUE` names the deployment, `bap-invoices` if it is not set. `show` fails with "no Worker
+Deployment found" until a worker with `BAP_WORKER_VERSIONING=1` has polled that queue. `current`
+changes where new invoices go. It waits 30 seconds for a worker of that build and then fails.
 
 **Never:** edit a history, or remove the old build while it has open invoices.
 
@@ -257,8 +272,8 @@ Extend the check, calibrate again, and only then return to automatic.
 
 ```
 curl -s -X PUT "$API/api/settings" -H 'X-User: <your name>' \
-  -H 'Content-Type: application/json' -d '{"mode": "assisted"}'          # TODO(try)
-curl -s "$API/api/invoices?view=posted&limit=100"                        # TODO(try)
+  -H 'Content-Type: application/json' -d '{"mode": "assisted"}'
+curl -s "$API/api/invoices?view=posted&limit=100"
 ```
 
 **Never:** delete the record of the posting. The audit trail is the proof of what happened.
