@@ -91,8 +91,7 @@ def test_the_result_sections_of_the_readme_hold_no_typed_number() -> None:
 
 
 def test_the_readme_stays_short() -> None:
-    # the markers of the generated blocks are comments, which no reader sees
-    assert len(COMMENT.sub("", read("README.md")).split()) <= 900
+    assert len(read("README.md").split()) <= 900
 
 
 @pytest.mark.parametrize("name", ["README.md", "docs/CASE.md", "docs/RUNBOOK.md"])

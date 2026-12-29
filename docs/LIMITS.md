@@ -20,10 +20,10 @@ Numbers name the report they come from.
   drawn like the calibration set, and says nothing about one particular invoice. A company that wants
   a promise in a contract needs a calibration on its own invoices and a limit on the amount.
 - **The threshold held back nothing.** On test, 2,298 invoices had no hard stop and the threshold
-  approved all of them ([h1.json](../reports/h1.json), commit 26cdba5). With the same hard stops every
-  simpler rule approves the same invoices, with 0 wrong by construction, which is no evidence of its
-  own. What calibration adds is the bound, and no automatic approval at all where the data do not
-  support one ([ADR 0004](adr/0004-a-threshold-with-a-guarantee.md)).
+  approved all of them ([h1.json](../reports/h1.json) and its rows in `runs/test.jsonl.gz`). With the
+  same hard stops every simpler rule approves the same invoices, with 0 wrong by construction, which
+  is no evidence of its own. What calibration adds is the bound, and no automatic approval at all
+  where the data do not support one ([ADR 0004](adr/0004-a-threshold-with-a-guarantee.md)).
 - **The share that version 2 approves is a second look.** The test invoices and the results of
   version 1 on them were known when version 2 was written.
 - **The fault matrix covers the faults on its list**, chosen by hand and run on shortened times

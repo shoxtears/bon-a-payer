@@ -53,6 +53,6 @@ or with a wrong value.
   is a second look at the same invoices ([v2/calibration.json](../../reports/v2/calibration.json),
   commit b0411dc).
 - On the 3,000 generated test invoices, 2,298 had no hard stop and the threshold approved all
-  2,298 ([h1.json](../../reports/h1.json), commit 26cdba5). The hard stops did the work. The
-  threshold adds the bound, and approves nothing where calibration does not support it.
+  2,298 ([h1.json](../../reports/h1.json) and its rows in `runs/test.jsonl.gz`). The hard stops did
+  the work. The threshold adds the bound, and approves nothing where calibration does not support it.
 - The drift alarm is part of the evaluation. The running system computes none.

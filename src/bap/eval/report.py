@@ -2273,9 +2273,9 @@ def _booked_twice_block(found: Inputs) -> str:
             *partial,
             table(("When no answer comes, the program", "Booked twice"), rows),
             f"The price: {person:,} of the {ours.counted:,} runs ({person / ours.counted:.0%}) "
-            "ended with a person. The ERP is a simulator, the invoices are generated, the faults "
-            "were picked by hand and the waiting times are shortened. These are test results, not "
-            "rates from production ([method](docs/EVALUATION.md#h5-no-double-posting)).",
+            "ended with a person. The ERP is simulated, the invoices are generated, the faults "
+            "picked by hand and the waiting times shortened: test results, not rates from "
+            "production ([method](docs/EVALUATION.md#h5-no-double-posting)).",
         ]
     )
 
@@ -2333,12 +2333,11 @@ def _threshold_learned(h1: confirm.H1 | None, h2: confirm.H2 | None) -> str:
     main = h1.stops[0]
     if main.threshold is None:
         return "**No threshold was certified.** So nothing is approved without a person."
-    bound = "The threshold adds a bound on the error rate, not accuracy."
     others = max(rule.wrong for rule in h2.comparison.with_vetoes.values())
     if not main.wrong and not others:
         return (
-            "**The calibrated threshold added no accuracy.** Simpler rules with the same fixed "
-            f"checks approved nothing wrongly either. {bound}"
+            "**The calibrated threshold added no accuracy**, only a bound on the error rate. "
+            "Simpler rules with the same fixed checks approved nothing wrongly either."
         )
     return (
         f"**The calibrated threshold on the test.** It approved {main.wrong:,} invoices wrongly. "
@@ -2352,8 +2351,8 @@ def _learned(found: Inputs) -> str:
         f"- {line}"
         for line in (
             _agent_learned(found.h7),
-            f"**The model reads, code decides.** {checks} checks in code decide, and each says "
-            "why in one sentence.",
+            f"**The model reads, code decides.** {checks} checks, and each says why in one "
+            "sentence.",
             _check_learned(found.h8),
             _threshold_learned(found.h1, found.h2),
         )

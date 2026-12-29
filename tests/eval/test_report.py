@@ -796,7 +796,7 @@ def test_the_threshold_line_compares_with_the_rules_behind_the_same_checks(
     found = report.read(copy, Path())
     assert found.h2 is not None
     told = report.readme_blocks(copy, found, {})["learned"]
-    assert "**The calibrated threshold added no accuracy.**" in told
+    assert "**The calibrated threshold added no accuracy**" in told
     comparison = found.h2.comparison
     worse = {n: r.model_copy(update={"wrong": 5}) for n, r in comparison.with_vetoes.items()}
     h2 = found.h2.model_copy(

@@ -19,7 +19,7 @@ When an accounting system (the ERP) stops answering in the middle of a booking, 
 | searches the ERP, then sends again | 131 of 1,050 (12%) |
 | waits out the ERP's promised delay, searches, then sends again (added later) | not run yet |
 
-The price: 319 of the 976 runs (33%) ended with a person. The ERP is a simulator, the invoices are generated, the faults were picked by hand and the waiting times are shortened. These are test results, not rates from production ([method](docs/EVALUATION.md#h5-no-double-posting)).
+The price: 319 of the 976 runs (33%) ended with a person. The ERP is simulated, the invoices are generated, the faults picked by hand and the waiting times shortened: test results, not rates from production ([method](docs/EVALUATION.md#h5-no-double-posting)).
 <!-- /generated:booked-twice -->
 
 ![The demo after a worker was killed](docs/media/walkthrough.gif)
@@ -34,9 +34,9 @@ A worker is killed right after it sent an invoice. The next one searches the ERP
 
 <!-- generated:learned -->
 - **A short program beat the AI agent.** On 400 invoices with a missing or wrong order number the program gave the right answer 399 times, the agent 385 times. The program ships, the agent is switched off.
-- **The model reads, code decides.** Eleven checks in code decide, and each says why in one sentence.
+- **The model reads, code decides.** Eleven checks, and each says why in one sentence.
 - **A check only stops what it looks for.** I rebuilt the check on the kind of document after a failed test. It still let 100 of 500 documents of unseen kinds through.
-- **The calibrated threshold added no accuracy.** Simpler rules with the same fixed checks approved nothing wrongly either. The threshold adds a bound on the error rate, not accuracy.
+- **The calibrated threshold added no accuracy**, only a bound on the error rate. Simpler rules with the same fixed checks approved nothing wrongly either.
 <!-- /generated:learned -->
 
 ## How accurate it is
@@ -49,7 +49,7 @@ On 3,000 generated invoices of familiar kinds it approved 74.6% without a person
 
 - **Text that takes the claim back.** The program reads neither sentences nor the amount due, so "these goods are free" gets through.
 - **Bars it missed.** It did not beat all four simpler rules, caught too few wrong readings, and let too many unseen kinds through ([all results](docs/EVALUATION.md#results)).
-- **A long outage.** After five tries an invoice stays held, and sending the file again does not restart it.
+- **A long outage.** After five tries an invoice stays held, and sending it again does not help.
 - **No login**, and one company only.
 
 [All limits](docs/LIMITS.md), and [what a company would add](docs/CASE.md#the-gap-and-what-would-close-it).
@@ -82,16 +82,16 @@ flowchart LR
   L -->|not found in time| P
 ```
 
-Each file is one Temporal workflow, so it survives crashes and releases. Before a request leaves, one row in Postgres marks it as sent, and only the run that made the mark may send ([ADR 0003](docs/adr/0003-send-once-then-look.md)). All model calls pass a gateway that holds the key and stops at a spending cap. Every step is written to an audit trail.
+Each file is one Temporal workflow and survives crashes and releases. Before a request leaves, one row in Postgres marks it as sent, and only the run that made the mark may send ([ADR 0003](docs/adr/0003-send-once-then-look.md)). Model calls pass a gateway that holds the key and stops at a spending cap. Every step is written to an audit trail.
 
-A Helm chart runs it on a local Kubernetes cluster ([DEPLOY](docs/DEPLOY.md)).
+A Helm chart runs it on local Kubernetes ([DEPLOY](docs/DEPLOY.md)).
 
 ## How it was built
 
-Coding agents wrote the code, the generator, the judge and the reports; another model reviewed them. I set the problem and the limits, and approved the plan with its bars. The bars were committed before the test data existed ([protocol](docs/PREREGISTRATION.md)). The results above are generated from committed runs, and CI computes them again.
+Coding agents wrote the code, the generator, the judge and the reports; another model reviewed. I set the problem and the limits, and approved the plan with its bars. The bars were committed before the test data existed ([protocol](docs/PREREGISTRATION.md)). The results above come from committed runs, and CI computes them again.
 
 ## Read on
 
-The customer and the rollout: [CASE](docs/CASE.md). Every result: [EVALUATION](docs/EVALUATION.md). Why it is built so: [decisions](docs/adr). When an invoice may be approved: [POLICY](docs/POLICY.md). For the person on call: [RUNBOOK](docs/RUNBOOK.md), [OBSERVABILITY](docs/OBSERVABILITY.md), [UPGRADE](docs/UPGRADE.md).
+The customer and the rollout: [CASE](docs/CASE.md). Every result: [EVALUATION](docs/EVALUATION.md). The reasons: [decisions](docs/adr). When an invoice may be approved: [POLICY](docs/POLICY.md). For the person on call: [RUNBOOK](docs/RUNBOOK.md), [OBSERVABILITY](docs/OBSERVABILITY.md), [UPGRADE](docs/UPGRADE.md).
 
 [MIT license](LICENSE).
