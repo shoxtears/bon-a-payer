@@ -37,6 +37,42 @@ The chart replaces the worker without versioning, so it cannot do the upgrade of
 [UPGRADE.md](UPGRADE.md). After a change of the workflow, start over with
 `make deploy-local-down`.
 
+## The last run
+
+On 29 December 2026, on a local Kubernetes cluster (kind 0.33.0, Kubernetes 1.37.0, one node) on a
+Mac with an Apple M4 and macOS 26.6, with Docker Desktop 4.99.0 limited to 7.75 GiB. No model key: the
+gateway replayed. `make deploy-local` started with no cluster and passed at the first try.
+
+| Step | Time |
+|---|---|
+| build `bap-demo` and `bap-ui` (both built before, so mostly from cache) | 34 s |
+| Terraform: make the cluster | 36 s |
+| Terraform: load the two images | 13 s |
+| Terraform: install the chart, until the pods were ready | 25 s |
+| smoke test | 56 s |
+| `make deploy-local`, all of it | 2 min 45 s |
+| `make deploy-local-down` | 35 s |
+
+A first build and a first download of the images take longer and were not timed here.
+
+Memory, sampled every few seconds, so a short spike can be missing: the node held at most 2.7 GiB.
+The largest containers were the worker with 1.0 GiB and the api container, which also ran the seed,
+with 0.55 GiB.
+
+Shown:
+
+- The API's connection to the gateway was refused, and its connection to the ERP was open.
+- The demo's invoices were sent: 14 posted, 10 waiting for a person.
+- An uploaded invoice was posted, with one entry in the ERP.
+- The worker pod was deleted while it posted a second invoice. A new pod came, the invoice was
+  posted, and the ERP held one entry.
+- The interface answered through a port-forward on port 3200.
+- `make deploy-local-down` removed the cluster `bap` and no other container or named volume.
+  Docker's network `kind` and the images stay.
+
+Not shown: a cloud, more than one node, an upgrade of the chart, the gateway with a key, the export
+to a collector, and an x86 machine (the GitHub workflow has not run).
+
 ## The API key
 
 Without a key the gateway replays recorded model answers, and no pod may leave the cluster. To let
