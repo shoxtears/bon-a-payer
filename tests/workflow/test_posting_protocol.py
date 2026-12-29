@@ -90,7 +90,7 @@ async def test_an_approved_invoice_is_posted_once(system: System) -> None:
         "dispatched -> confirmed",
         "finished",
     ]
-    assert len(events[1].data["decision"]["checks"]) == 10
+    assert len(events[1].data["decision"]["checks"]) == len(CheckName)
 
 
 async def test_a_missing_order_link_is_searched_once(system: System) -> None:

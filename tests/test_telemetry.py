@@ -5,6 +5,7 @@ import socket
 import subprocess
 import sys
 import time
+import uuid
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -26,7 +27,7 @@ from temporalio.contrib.pydantic import pydantic_data_converter
 from temporalio.worker import Interceptor, Replayer
 
 from bap import telemetry
-from bap.contracts import FinalState
+from bap.contracts import CheckName, FinalState
 from bap.erp_client import world_to_erp
 from bap.extract.arms import HAIKU
 from bap.workflow.models import Phase
@@ -281,7 +282,9 @@ async def test_one_trace_per_invoice_and_no_invoice_content_leaves(tmp_path: Pat
             allowed_hosts=("api",),
         )
         watch(context)
-        content = f"{FILE_NAME} Visserie Durand {NUMBER} {IBAN} 21.60".encode()
+        # The hash of the file names the workflow: with the same file, a run that was killed
+        # would leave one that the next run waits for.
+        content = f"{FILE_NAME} Visserie Durand {NUMBER} {IBAN} 21.60 {uuid.uuid4()}".encode()
         system.invoice(doc=full_doc(), content=content)
         fault = {"reference": BOOKED_AS, "kind": "late_commit", "delay": 0.5}
         async with httpx.AsyncClient(base_url=erp_url, trust_env=False) as erp:
@@ -345,7 +348,7 @@ async def test_one_trace_per_invoice_and_no_invoice_content_leaves(tmp_path: Pat
         assert _values(reader, "bap.dispatches")[("unknown",)] == 1
         assert _values(reader, "bap.reconciliations")[("confirmed",)] == 1
         assert _values(reader, "bap.reconciliation.duration")[("confirmed",)] == 1
-        assert sum(_values(reader, "bap.checks").values()) == 10
+        assert sum(_values(reader, "bap.checks").values()) == len(CheckName)
         assert _values(reader, "bap.model.calls")[(HAIKU, "replayed")] == 1
         assert _values(reader, "bap.model.cost")[(HAIKU, "replayed")] > 0
         assert _values(reader, "bap.gateway.cap.remaining")[()] == 40

@@ -19,6 +19,7 @@ from workflow_harness import REFERENCE, System, checks, full_doc, invoice_doc
 
 from bap.contracts import (
     BBox,
+    CheckName,
     CheckResult,
     CheckStatus,
     Evidence,
@@ -333,7 +334,7 @@ async def test_a_posted_invoice_is_listed_and_shows_its_trail(
     assert summary["reference"] == REFERENCE
     assert (summary["number"], summary["total"]) == ("FA-2026-101", "14.40")
     assert body["posting"]["state"] == "confirmed"
-    assert len(body["checks"]) == 10
+    assert sorted(check["name"] for check in body["checks"]) == sorted(CheckName)
     actions = [event["action"] for event in body["events"]]
     assert actions.index("ready -> dispatched") < actions.index("dispatched -> confirmed")
     assert actions[-1] == "finished"

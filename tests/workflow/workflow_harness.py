@@ -71,6 +71,7 @@ def checks(**statuses: CheckStatus) -> tuple[CheckResult, ...]:
 def invoice_doc(number: str = "FA-2026-101", *, order: str | None = "CDE-1") -> InvoiceDoc:
     """100 screws of order CDE-1: 12.00 before VAT."""
     return InvoiceDoc(
+        document_type=Field(value="380"),
         number=Field(value=number),
         issue_date=Field(value=date(2026, 12, 1)),
         currency=Field(value="EUR"),
@@ -97,6 +98,7 @@ def full_doc(number: str = "FA-2026-101", quantity: int = 150) -> InvoiceDoc:
     net = (quantity * Decimal("0.12")).quantize(Decimal("0.01"))
     vat = (net * Decimal("0.2")).quantize(Decimal("0.01"))
     return InvoiceDoc(
+        document_type=Field(value="380"),
         number=Field(value=number),
         issue_date=Field(value=date(2026, 12, 1)),
         currency=Field(value="EUR"),
