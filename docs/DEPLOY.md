@@ -70,8 +70,11 @@ Shown:
 - `make deploy-local-down` removed the cluster `bap` and no other container or named volume.
   Docker's network `kind` and the images stay.
 
-Not shown: a cloud, more than one node, an upgrade of the chart, the gateway with a key, the export
-to a collector, and an x86 machine (the GitHub workflow has not run).
+The GitHub workflow [deploy](../.github/workflows/deploy.yml) makes the same cluster on an x86-64
+Linux machine and runs the same smoke test. Its first run passed on 29 December 2026.
+
+Not shown: a cloud, more than one node, an upgrade of the chart, the gateway with a key and the
+export to a collector.
 
 ## The API key
 

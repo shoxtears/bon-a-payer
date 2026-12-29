@@ -59,8 +59,8 @@ The money limit stays in the gateway. The SDK's limits only shorten a runaway lo
 
 ## Consequences
 
-- Linux is not measured yet. `tests/gateway/test_gateway_containment.py` checks the launcher and
-  the watcher without a model on any platform, so CI covers Linux once it runs.
+- The spike ran on macOS only. `tests/gateway/test_gateway_containment.py` checks the launcher and
+  the watcher without a model, and it passes on Linux too, in CI.
 - The watcher acts when the worker process dies. A worker that hangs but lives keeps its CLI
   while Temporal retries elsewhere. A descendant that calls `setsid` would escape; we give the
   model no tool that can start one.
