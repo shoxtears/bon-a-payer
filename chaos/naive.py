@@ -4,9 +4,11 @@ It reads and judges an invoice with the same steps as the workflow, holds what t
 holds, posts the rest, retries three times
 with backoff on any error or timeout, and marks the job done. Its progress is in the database, a
 job that is not done is taken up again after a restart, and one file is one job, however often it
-is delivered. The second variant searches the ERP by our reference before each retry.
+is delivered. The second variant searches the ERP by our reference before each retry. The third
+first waits out the delay within which the ERP promises to book, and then searches, so that
+its search is never earlier than the promise, also after a restart of the process.
 
-``python -m chaos.naive <lane directory> <database dsn> <erp url> retry|search``
+``python -m chaos.naive <lane directory> <database dsn> <erp url> retry|search|wait``
 """
 
 import asyncio
@@ -24,6 +26,7 @@ from bap.workflow.activities import load_records, named_orders
 from bap.workflow.documents import Documents
 from bap.workflow.posting import build_request, values_of
 from bap.workflow.probes import Point, Probe
+from chaos.matrix import COMMIT_DELAY
 from chaos.probe import probe_of, watch_parent
 from chaos.settings import BACKOFF, TIMING
 from chaos.steps import ChaosSteps
@@ -39,10 +42,13 @@ CREATE TABLE IF NOT EXISTS naive_jobs (
 
 
 class Loop:
-    def __init__(self, directory: Path, dsn: str, erp_url: str, search: bool) -> None:
+    def __init__(
+        self, directory: Path, dsn: str, erp_url: str, search: bool, wait: bool = False
+    ) -> None:
         self.dsn = dsn
         self.erp_url = erp_url
         self.search = search
+        self.wait = wait
         self.steps = ChaosSteps(directory / "recorded")
         self.documents = Documents(directory / "documents")
         self.probe: Probe = probe_of(directory)
@@ -79,6 +85,8 @@ class Loop:
             return
         async with ErpClient(self.erp_url, timeout=TIMING.http_timeout) as erp:
             if self.search and await self._sent_before(document):
+                if self.wait:
+                    await asyncio.sleep(COMMIT_DELAY)
                 await self.probe(Point.RECONCILE_BEFORE)
                 found = await erp.search(request.reference)
                 await self.probe(Point.RECONCILE_AFTER)
@@ -169,7 +177,8 @@ class Loop:
 async def main(directory: Path, dsn: str, erp_url: str, variant: str) -> None:
     logging.basicConfig(level=logging.INFO)
     watch = asyncio.create_task(watch_parent())
-    await Loop(directory, dsn, erp_url, search=variant == "search").run()
+    search = variant in ("search", "wait")
+    await Loop(directory, dsn, erp_url, search, wait=variant == "wait").run()
     watch.cancel()
 
 

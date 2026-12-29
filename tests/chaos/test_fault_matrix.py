@@ -80,3 +80,20 @@ def test_a_cancellation_that_no_delivery_follows_is_a_cell() -> None:
     assert (chosen.action, chosen.behaviour, chosen.alone) == ("cancel", "lost_request", True)
     followed = next(c for c in cells() if c.id == "cancel/reconcile:before/cancel_lost_request")
     assert not plan_of("workflow", followed, 0).alone
+
+
+def test_a_loop_that_waits_out_the_delay_looks_once_after_a_late_booking() -> None:
+    by_id = {c.id: c for c in cells()}
+    late = by_id["pair/reconcile:between/late_within"]
+    assert "only one" in (not_applicable("wait then search", late) or "")
+    assert not_applicable("search then retry", late) is None
+    # The other faults there leave its search empty, and the kill strikes in the same place.
+    killed = by_id["single/reconcile:between/sigkill"]
+    chosen = plan_of("wait then search", killed, 0)
+    assert chosen.behaviour == "lost_request"
+    assert chosen.strike == plan_of("search then retry", killed, 0).strike
+    assert plan_of("search then retry", killed, 0).behaviour == "late_commit"
+    before = by_id["single/reconcile:before/sigkill"]
+    assert plan_of("wait then search", before, 0) == plan_of("search then retry", before, 0)
+    reads = by_id["single/reconcile:between/reads_500"]
+    assert not_applicable("wait then search", reads) == not_applicable("search then retry", reads)

@@ -26,7 +26,7 @@ async def test_smoke_cells_with_real_kills(tmp_path: Path) -> None:
     todo = runner.jobs(dict.fromkeys(Group, 1), CELLS)
     # The loops have no run to cancel and no reservation. The workflow sends nothing after a
     # kill before the send.
-    assert len(todo) == len(CELLS) * len(SYSTEMS) - 7
+    assert len(todo) == len(CELLS) * len(SYSTEMS) - 1 - 3 * (len(SYSTEMS) - 1)
     results = tmp_path / "runs.jsonl"
 
     measured = await runner.run(todo, 3, results, runner.fingerprint())

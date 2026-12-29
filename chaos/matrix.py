@@ -12,7 +12,7 @@ from enum import StrEnum
 
 from bap.workflow.probes import Point
 
-SYSTEMS = ("workflow", "naive retry", "search then retry")
+SYSTEMS = ("workflow", "naive retry", "search then retry", "wait then search")
 COMMIT_DELAY = 2.0
 """The ERP's documented limit, in the matrix. 30 s in production."""
 
@@ -175,7 +175,7 @@ def not_applicable(system: str, cell: Cell) -> str | None:
             "the ERP chooses this behaviour for a booking request; it is armed on the row "
             "dispatch:before_send; the pairs combine it with a kill at each point of the dispatch"
         )
-    if system == "search then retry" and cell.row == "reconcile:between":
+    if system in ("search then retry", "wait then search") and cell.row == "reconcile:between":
         return (
             "after an empty search this loop sends again at once; it reads nothing more "
             "unless that send fails too, and only one fault is armed"
@@ -219,6 +219,11 @@ def _pair(system: str, cell: Cell) -> str | None:
         if row == "reconcile:between" and column in FOUND_AT_ONCE:
             return (
                 "the entry is committed at once, so the first search finds it and is the only one"
+            )
+        if system == "wait then search" and row == "reconcile:between" and column == "late_within":
+            return (
+                "this loop looks only after the promised delay is over, so an entry that was "
+                "booked late but in time is there at its first search, which is the only one"
             )
     return None
 
@@ -293,7 +298,10 @@ def _behaviour_of(system: str, cell: Cell) -> str:
         return "lost_request"
     if cell.row in (*RECONCILE_ROWS, "adopt:after"):
         # Without a lost response nothing is ever reconciled. A commit that comes a little
-        # later also leaves room for a second search.
+        # later also leaves room for a second search. A loop that waits out the delay finds
+        # that commit at once: only a request that never arrived leaves its search empty.
+        if system == "wait then search" and cell.row == "reconcile:between":
+            return "lost_request"
         return "late_within"
     return ""
 

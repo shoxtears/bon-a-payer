@@ -68,6 +68,8 @@ STUCK_AFTER = 240.0
 _OBJECT = TypeAdapter(dict[str, object])
 # A workflow that no longer answers takes this long to be given up.
 ANSWER_WITHIN = 30.0
+# What ``chaos.naive`` calls each plain loop.
+_VARIANTS = {"naive retry": "retry", "search then retry": "search", "wait then search": "wait"}
 
 
 def _plain(value: object) -> dict[str, object]:
@@ -256,7 +258,7 @@ class Lane:
         if system == "workflow":
             module = ("chaos.worker", *args, self.queue)
         else:
-            module = ("chaos.naive", *args, "search" if system == "search then retry" else "retry")
+            module = ("chaos.naive", *args, _VARIANTS[system])
         self.worker = await self._spawn("worker.log", _environment(), *module)
         self.worker_of = system
 
