@@ -1,5 +1,5 @@
-"""``python -m bap.eval.report``: ``docs/EVALUATION.md``, the generated blocks, the figures and the
-CV line from ``reports/*.json`` (version 1) and ``reports/v2/*.json`` (version 2).
+"""``python -m bap.eval.report``: ``docs/EVALUATION.md``, the generated blocks and the figures from
+``reports/*.json`` (version 1) and ``reports/v2/*.json`` (version 2).
 
 Every number comes from a report file, or from the committed rows where no report holds it, and
 every verdict and sentence is chosen by a rule from those numbers. A report that does not exist is
@@ -12,7 +12,7 @@ import math
 import random
 import re
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
@@ -20,7 +20,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field, JsonValue
 
-from bap.contracts import CheckResult, CheckStatus, FileFormat
+from bap.contracts import CheckName, CheckResult, CheckStatus, FileFormat
 from bap.eval import baselines, confirm, corpus, data, figures, freeze, orders, results
 from bap.eval import open as access
 from bap.eval.confirm import Verdict
@@ -30,6 +30,7 @@ from bap.foundry import generate
 from bap.foundry.unseen import WORDINGS, Look, Unseen
 from bap.risk.calibrate import Step
 from bap.risk.decide import MONEY
+from bap.workflow.posting_activities import Timing
 
 SAMPLE = 30
 NOT_RUN = "Not run."
@@ -38,27 +39,58 @@ PROTOCOL = Path("docs/PREREGISTRATION.md")
 PAGE = Path("docs/EVALUATION.md")
 CASE = Path("docs/CASE.md")
 README = Path("README.md")
-CV = Path("reports/cv.md")
 MEDIA = Path("docs/media")
 FIGURES = ("approved", "booked_twice", "through", "missed", "matrix", "cost")
 NEW_SETS = ("unseen-kinds", "unusual-wording")
-NO_ANSWER = (
-    "lost_response",
-    "lost_request",
-    "late_within",
-    "late_beyond",
-    "timeout_commit",
-    "timeout_no_commit",
+NUMBER_WORDS = (
+    "no",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
 )
-"""The columns of the matrix in which the ERP gives no answer to a booking."""
-RIVALS = ("rival_number", "rival_total")
-"""The columns in which a second invoice claims the same goods."""
-NUMBER_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 PLAIN_NAMES = {
     "workflow": "Bon à payer: sends once, then looks, and asks a person if it cannot tell",
     "naive retry": "No answer, so send it again",
     "search then retry": "No answer, so look in the ERP first, then send again",
+    "wait then search": ("No answer, so wait out the promised delay, look, then send again"),
 }
+WAITING = "wait then search"
+"""The program that was added later, measured in a file of its own."""
+README_ROWS = {
+    "workflow": (
+        "**Bon à payer**: never sends again by itself. It searches, and asks a person if it "
+        "cannot tell"
+    ),
+    "naive retry": "sends again",
+    "search then retry": "searches the ERP, then sends again",
+    WAITING: "waits out the ERP's promised delay, searches, then sends again (added later)",
+}
+HERO_PROGRAMS = (
+    ("workflow", "Bon à payer"),
+    ("naive retry", "A plain retry"),
+    ("search then retry", "Search first, then send again"),
+)
+"""The programs that the picture at the top of the README draws."""
+NOT_SAMPLED = (
+    "The cells and their repetitions are chosen, not sampled. So the counts say nothing about how "
+    "often faults occur, and no error bound is given."
+)
+NO_BOUND = "no bound: the faults are chosen, not sampled"
+COUNTED = (
+    "Counted are the runs in which the planned fault struck, and every bad run, struck or not. A "
+    "run counts as booked twice or wrongly if any of its invoices has two entries or a wrong or "
+    "foreign one, or if the ledger breaks a rule no person approved. A hold in a rival, "
+    "redelivery or cancel cell is taken as explained by the cell: there only a lost approval is "
+    "detected, any other unfounded hold reads as held."
+)
 KIND_NAMES = {"credit_note": "credit notes", "late_penalty": "late payment penalties"}
 BOUND_HOLDS = (
     "The bound holds for the kinds of problem in the calibration data. A new kind of document is "
@@ -68,6 +100,7 @@ SYSTEM_NAMES = {
     "workflow": "workflow",
     "naive retry": "naive retry loop",
     "search then retry": "search-then-retry loop",
+    WAITING: "wait-then-search loop",
 }
 
 
@@ -117,7 +150,8 @@ class Totals(BaseModel):
     doubled: int
     stuck: int
     fault_not_reached: int
-    duplicate_rate_upper_95: float | None
+    inconsistent: int = 0
+    """In the ledger once, while the program's records do not say so."""
 
     @property
     def counted(self) -> int:
@@ -128,9 +162,6 @@ class CellRow(BaseModel):
     cell: str
     not_applicable: str | None = None
     struck: int = 0
-    bad_unstruck: int = 0
-    doubled: int = 0
-    held: int = 0
 
 
 class BadRun(BaseModel):
@@ -144,8 +175,10 @@ class System(BaseModel):
     not_clean: list[str]
     bad_runs: list[BadRun] = Field(default_factory=list[BadRun])
 
-    def of(self, columns: Sequence[str]) -> list[CellRow]:
-        return [c for c in self.cells if c.cell.rpartition("/")[2] in columns]
+
+class _Settings(BaseModel):
+    timing_s: Timing
+    loop_backoff_s: list[float]
 
 
 class Matrix(BaseModel):
@@ -154,6 +187,7 @@ class Matrix(BaseModel):
     uncommitted: list[str]
     runs_wanted: int
     runs_done: int
+    settings: _Settings
     notes: list[str]
     systems: dict[str, System]
 
@@ -340,6 +374,8 @@ class Inputs:
     h3: confirm.H3 | None
     h4: corpus.H4 | None
     matrix: Matrix | None
+    waiting: Matrix | None
+    """The run of the program that was added later."""
     old_matrix: str | None
     """The commit of a matrix file that does not count what the report needs."""
     h6: confirm.H6 | None
@@ -543,6 +579,7 @@ def read(area: results.Area, root: Path) -> Inputs:
             matrix = Matrix.model_validate_json(path.read_bytes())
         else:
             old = version.git_commit
+    later = root / "reports/fault_matrix_waiting.json"
     searches: dict[str, orders.Results] = {}
     for name in ("calibration", "test", "test_true"):
         found = area.reports / f"order_search_{name}.json"
@@ -567,6 +604,7 @@ def read(area: results.Area, root: Path) -> Inputs:
         h3=_read(area, "h3", confirm.H3),
         h4=_read(area, "h4", corpus.H4),
         matrix=matrix,
+        waiting=Matrix.model_validate_json(later.read_bytes()) if later.exists() else None,
         old_matrix=old,
         h6=_read(area, "h6", confirm.H6),
         h7=_read(area, "h7", confirm.H7),
@@ -706,12 +744,9 @@ def h5_sentence(matrix: Matrix | None, old: str | None) -> str:
     if ours is None:
         return "Insufficient evidence. The matrix holds no run of the workflow."
     t = ours.totals
-    bound = t.duplicate_rate_upper_95
     measured = (
         f"In {count(t.struck, 'run')} in which a fault struck, {t.doubled} ended with something "
-        f"booked twice or wrongly"
-        + (f" (at most {at_most(bound)} of runs with 95% confidence)" if bound is not None else "")
-        + f", and {t.unresolved} ended with a question to a person."
+        f"booked twice or wrongly, and {t.unresolved} ended with a question to a person."
     )
     if verdict == "supported":
         return f"Supported. {measured}"
@@ -843,95 +878,6 @@ def claim(h1: confirm.H1 | None, matrix: Matrix | None) -> str:
     return f"{share} {faults_clause(matrix)}"
 
 
-def in_words(first: float, *others: float) -> str:
-    """The words only where they fit every version that the sentence speaks for."""
-    if all(abs(share - 0.75) < 0.025 for share in (first, *others)):
-        return "about three quarters"
-    return percent(first)
-
-
-def cv_share(h1: confirm.H1 | None, versions: confirm.Versions | None) -> tuple[str, str]:
-    if h1 is None:
-        return "the share approved alone is not measured", "Share approved alone not measured"
-    main = h1.stops[0]
-    invoices = f"{main.invoices:,} generated invoices"
-    if h1.verdict == "insufficient evidence" or main.risk_upper is None:
-        return (
-            f"no automatic approval could be certified on {invoices}",
-            "No automatic approval certified on generated invoices",
-        )
-    share, risk, wrong = in_words(main.straight_through), main.risk_upper, f"{main.wrong:,} wrong"
-    if versions is not None:
-        second = versions.sets["test"].version_2
-        if second.threshold is not None and second.wrong == main.wrong:
-            share = in_words(main.straight_through, second.share)
-            risk = max(risk, second.risk_upper)
-    if not main.wrong:
-        wrong = "none wrong"
-    return (
-        f"{share} of {invoices}, {wrong} (at most {at_most(risk)} at 95% confidence)",
-        f"Approves {share} of generated invoices alone, {wrong}",
-    )
-
-
-def cv_faults(matrix: Matrix | None) -> tuple[str, str]:
-    ours = matrix.systems.get("workflow") if matrix else None
-    if matrix is None or ours is None or h5_verdict(matrix) == "insufficient evidence":
-        return "the fault matrix is not complete", "fault matrix incomplete"
-    t = ours.totals
-    long = (
-        f"{t.doubled:,} of {t.struck:,} test runs with injected crashes, lost replies and repeated "
-        "deliveries booked an invoice twice"
-    )
-    short = f"{t.doubled:,} of {t.struck:,} fault runs booked twice"
-    naive = matrix.systems.get("naive retry")
-    if naive and naive.totals.counted:
-        retries = f"{naive.totals.doubled / naive.totals.counted:.0%}"
-        long += f", against {retries} with plain retries"
-        short += f" (retries: {retries})"
-    return long, short
-
-
-def cv_unseen(
-    h8: confirm.H8 | None, versions: confirm.Versions | None, held: HeldOut | None
-) -> str:
-    """In the order of events: version 2 was built against the old kinds and tested on new ones."""
-    if h8 is None or versions is None:
-        return "Tests on kinds of document that it does not know: not run."
-    if h8.verdict == "insufficient evidence":
-        return "A second version of the checks certified no automatic approval."
-    before = versions.sets["unseen-kinds"].version_1
-    old = (
-        f"it wrongly approved {held.approved_wrongly:,} of {held.invoices:,}. Rebuilt that check"
-        if held
-        else "not run for version 1. Rebuilt that check"
-    )
-    kinds = _new_kinds(h8)
-    return (
-        f"Tested it on kinds of document that it did not know: {old} and tested again on {kinds}: "
-        f"{h8.all.share:.0%} still got through, against {before.share:.0%} with the first version. "
-        "Published the gap and the controls that a company needs."
-    )
-
-
-def cv_lines(found: Inputs) -> tuple[tuple[str, str, str], str]:
-    """Three points for a CV, and one line of at most 20 words."""
-    share, few = cv_share(found.h1, found.versions)
-    faults, brief = cv_faults(found.matrix)
-    return (
-        (
-            "In a mid-size company someone compares each supplier invoice with the order and the "
-            "delivery by hand. Built a system that reads, checks and posts invoices, and approves "
-            f"on its own only where the risk is bounded: {share}.",
-            f"Kept the books right when the accounting system stops answering: {faults}. Unclear "
-            "cases go to a person (Python, Temporal, PostgreSQL, Claude, Docker; Kubernetes and "
-            "Terraform on a local cluster).",
-            cv_unseen(found.h8, found.versions, found.heldout),
-        ),
-        f"{few}; {brief}.",
-    )
-
-
 # --- The table of hypotheses --------------------------------------------------------------------
 
 
@@ -1021,9 +967,7 @@ def hypotheses(found: Inputs) -> list[list[str]]:
         "nothing booked twice, every run posted once, held or asked",
         t,
         f"{t.doubled} twice or wrong in {t.struck} struck runs, {t.unresolved} asked" if t else "",
-        f"at most {at_most(t.duplicate_rate_upper_95)} of runs"
-        if t and t.duplicate_rate_upper_95 is not None
-        else "none",
+        NO_BOUND if t else "",
         h5_verdict(found.matrix) if found.matrix else "",
         f"code at {found.matrix.git_commit[:7]}" if found.matrix else "none",
     )
@@ -1292,19 +1236,59 @@ def _h4_section(found: Inputs) -> str:
     )
 
 
+def _systems(found: Inputs) -> dict[str, System]:
+    """The programs of the matrix, and the one that was added later if it was measured."""
+    if found.matrix is None:
+        return {}
+    later = found.waiting.systems if found.waiting else {}
+    return found.matrix.systems | {k: v for k, v in later.items() if k == WAITING}
+
+
+def _listed(values: Sequence[float]) -> str:
+    words = [f"{v:g}" for v in values]
+    return words[0] if len(words) == 1 else f"{', '.join(words[:-1])} and {words[-1]}"
+
+
+def _shortened(matrix: Matrix) -> str:
+    used, real = matrix.settings.timing_s, Timing()
+    return (
+        "The times are shortened. In the matrix the ERP promises a late booking within "
+        f"{used.commit_delay:g} s and our search goes on for "
+        f"{used.commit_delay + used.margin:g} s, "
+        f"against {real.commit_delay:g} s and {real.commit_delay + real.margin:g} s by the "
+        "program's defaults. The plain loops send again after "
+        f"{_listed(matrix.settings.loop_backoff_s)} s "
+        "([what this changes](adr/0003-send-once-then-look.md#the-matrix-runs-on-shortened-times))."
+    )
+
+
+def _added(found: Inputs) -> list[str]:
+    later = found.waiting
+    if later is None or WAITING not in later.systems:
+        return []
+    return [
+        f"Added on {later.generated_at[:10]} after the first result was known, on commit "
+        f"{later.git_commit[:7]}. It gets the same cells and faults, except those it cannot reach."
+    ]
+
+
 def _h5_section(found: Inputs, *, rehearsal: bool) -> str:
     matrix = found.matrix
     sentence = h5_sentence(matrix, found.old_matrix)
     if matrix is None:
         return sentence
-    notes = "\n".join(f"- {note}" for note in matrix.notes)
+    # the note on the bound is replaced: the faults are chosen, so there is none to give
+    kept = [note for note in matrix.notes if not note.startswith("The bound ")]
+    notes = "\n".join(f"- {note}" for note in [NOT_SAMPLED, COUNTED, *kept])
     mark = " The matrix is a measurement of its own, not a rehearsal." if rehearsal else ""
     return "\n\n".join(
         [
             sentence,
             f"Matrix of {matrix.generated_at[:10]} at commit {matrix.git_commit[:7]}: "
             f"{matrix.runs_done} of {matrix.runs_wanted} runs. No model is called.{mark}",
-            matrix_table(matrix),
+            _shortened(matrix),
+            *_added(found),
+            matrix_table(_systems(found)),
             *_repeated(matrix),
             notes,
         ]
@@ -1325,25 +1309,25 @@ def _repeated(matrix: Matrix) -> list[str]:
     ]
 
 
-def matrix_table(matrix: Matrix) -> str:
+def matrix_table(systems: Mapping[str, System]) -> str:
     rows = [
         [
             SYSTEM_NAMES.get(name, name),
             str(t.struck),
             str(t.doubled),
-            "n/a" if t.duplicate_rate_upper_95 is None else at_most(t.duplicate_rate_upper_95),
             str(t.unresolved),
             str(t.held),
             str(len(system.not_clean)),
         ]
-        for name, system in matrix.systems.items()
+        for name, system in systems.items()
         for t in [system.totals]
     ]
+    if WAITING not in systems:
+        rows.append([SYSTEM_NAMES[WAITING], "not run yet", *["n/a"] * 4])
     head = (
         "System",
         "Struck runs",
         "Booked twice or wrongly",
-        "At most",
         "Question to a person",
         "Held",
         "Cells not clean",
@@ -1838,36 +1822,6 @@ def _containment_section(containment: Containment | None) -> str:
     )
 
 
-def operations_lines(found: Inputs) -> list[str]:
-    """The two lines of the README on capacity and containment."""
-    capacity, containment = found.capacity, found.containment
-    to_capacity = "([capacity](docs/EVALUATION.md#capacity))"
-    to_containment = "([containment](docs/EVALUATION.md#containment-of-the-order-agent))"
-    first = f"Capacity: not run {to_capacity}."
-    if capacity:
-        best = capacity.summary.recommended_parallel
-        first = (
-            f"On a laptop ({capacity.machine.cpu}) one worker takes "
-            f"{_rate(capacity.summary.levels[best].per_minute)} invoices a minute with {best} "
-            "uploads at a time, on recorded model answers. With live calls it reads one page "
-            f"file at a time, so at {capacity.call_s:.1f} s for a model call it would take about "
-            f"{_rate(capacity.live_per_minute)} a minute: an estimate, not a measurement "
-            f"{to_capacity}."
-        )
-    second = f"Containment of the order agent: not run {to_containment}."
-    if containment:
-        total = containment.recorded_runs.total
-        outside = total.calls_outside_the_three
-        second = (
-            f"The order agent called none but its three tools in {total.runs:,} recorded runs "
-            f"{to_containment}."
-            if not outside
-            else f"The order agent made {count(outside, 'call')} outside its three tools in "
-            f"{total.runs:,} recorded runs {to_containment}."
-        )
-    return [first, second]
-
-
 # --- How the evidence was made -------------------------------------------------------------------
 
 
@@ -1880,13 +1834,6 @@ def _openings(found: Path) -> list[list[str]]:
         why = "; ".join(o.again for o in openings if o.again)
         rows.append([name, str(len(openings)), why or ("confirmatory run" if openings else "")])
     return rows
-
-
-def openings_of_test(root: Path) -> str:
-    opened = len(access.openings("test", root))
-    if not opened:
-        return "The test set was not opened."
-    return f"The test set was opened {'once' if opened == 1 else f'{opened} times'}."
 
 
 def protocol_changes(root: Path) -> str:
@@ -2076,7 +2023,8 @@ LIMITS = """\
   wrong.
 - The bounds hold for invoices drawn like the calibration set. The shift sets show what happens
   elsewhere and carry no guarantee.
-- The fault matrix is designed, not sampled: its bound says nothing about how often faults occur.
+- The fault matrix is designed, not sampled: it says nothing about how often faults
+  occur.
 - Answers of the reading came in batches, so their latency was not measured.
 - The order search cases are drawn so that set search is right by construction on a correct
   reading (protocol, note after section 7).
@@ -2086,9 +2034,9 @@ LIMITS = """\
 # --- The page and the blocks ---------------------------------------------------------------------
 
 
-def _plain_ends(matrix: Matrix) -> list[figures.Ends]:
-    """The three systems under their names in plain words, ours first; none without ours."""
-    ours = matrix.systems.get("workflow")
+def _plain_ends(systems: Mapping[str, System]) -> list[figures.Ends]:
+    """The programs under their names in plain words, ours first; none without ours."""
+    ours = systems.get("workflow")
     if ours is None or not ours.totals.counted:
         return []
     return [
@@ -2101,8 +2049,8 @@ def _plain_ends(matrix: Matrix) -> list[figures.Ends]:
             asked=t.unresolved,
         )
         for key, name in PLAIN_NAMES.items()
-        if key in matrix.systems
-        for t in [matrix.systems[key].totals]
+        if key in systems
+        for t in [systems[key].totals]
         if t.counted
     ]
 
@@ -2123,13 +2071,13 @@ def _figures(found: Inputs, *, rehearsal: bool) -> dict[str, figures.Figure]:
                 other=t.counted - t.posted_once - t.held - t.unresolved,
                 doubled=t.doubled,
             )
-            for name, system in found.matrix.systems.items()
+            for name, system in _systems(found).items()
             for t in [system.totals]
             if t.counted
         ]
         if ends:
             made["matrix"] = figures.fault_matrix(ends, rehearsal=rehearsal)
-        if plain := _plain_ends(found.matrix):
+        if plain := _plain_ends(_systems(found)):
             made["booked_twice"] = figures.booked_twice(plain, rehearsal=rehearsal)
     if found.arms:
         made["cost"] = figures.cost_quality(found.arms, rehearsal=rehearsal)
@@ -2203,61 +2151,6 @@ def fill(text: str, blocks: dict[str, str], path: Path) -> str:
     return text
 
 
-def _million(euros: Decimal) -> str:
-    return f"€{euros / 1_000_000:.1f} million" if euros >= 1_000_000 else f"€{euros:,.0f}"
-
-
-def opening_a(found: Inputs, made: dict[str, figures.Figure], opened: str) -> str:
-    """The first figure of the README with its words. The bound belongs to version 1."""
-    h1 = found.h1
-    if h1 is None:
-        return f"{NOT_RUN} The closed test set was not opened."
-    main = h1.stops[0]
-    second = found.versions.sets["test"].version_2 if found.versions else None
-    if main.risk_upper is None or main.threshold is None:
-        first = (
-            "**No invoice is approved without a person: no threshold could be certified for 1% "
-            "wrong approvals.**"
-        )
-        if second:
-            first += (
-                f" Version 2, which the demo runs, approved {second.approvals:,} of "
-                f"{second.invoices:,} ({percent(second.share)}), {second.wrong:,} wrong."
-            )
-    else:
-        alike = second is None or second.wrong == main.wrong
-        share = in_words(main.straight_through, *([second.share] if second else []))
-        first = (
-            f"**{share.capitalize()} of invoices approved without a person"
-            f"{'' if alike else ' by version 1'}, {main.wrong:,} wrong.** On {main.invoices:,} "
-            f"generated invoices version 1 approved {main.approvals:,} "
-            f"({percent(main.straight_through)}, {_million(main.euros_approved)})"
-        )
-        if second:
-            first += (
-                f" and version 2, which the demo runs, {second.approvals:,} "
-                f"({percent(second.share)}{'' if alike else f', {second.wrong:,} wrong'})"
-            )
-        first += (
-            f". At most {at_most(main.risk_upper)} of version 1's approvals are wrong (95% "
-            "confidence)."
-        )
-    again = (
-        "Version 2's is a second look at the same set, which was known when it was written."
-        if second
-        else "Version 2 on the same invoices: not run."
-    )
-    return "\n\n".join(
-        [
-            first,
-            f"Version 1's figure is the registered one. {opened} {again}",
-            "A document that only looks like an invoice can get through: "
-            "[Where it fails](#where-it-fails).",
-            _image(made, "approved", "docs/media"),
-        ]
-    )
-
-
 def _new_kinds(h8: confirm.H8) -> str:
     n = len(h8.by_kind)
     return f"{NUMBER_WORDS[n]} new kinds" if n < len(NUMBER_WORDS) else "new kinds"
@@ -2319,62 +2212,195 @@ def _failures(found: Inputs) -> str:
     )
 
 
-def _unanswered(matrix: Matrix, plain_name: str) -> str:
-    key = next(key for key, name in PLAIN_NAMES.items() if name == plain_name)
-    cells = matrix.systems[key].of(NO_ANSWER)
-    runs = sum(c.struck + c.bad_unstruck for c in cells)
-    return f"{sum(c.doubled for c in cells):,} of {runs:,}"
+# --- The blocks of the README --------------------------------------------------------------------
+
+NO_MATRIX = f"{NOT_RUN} There is no fault matrix of the current code."
 
 
-def opening_b(found: Inputs, made: dict[str, figures.Figure]) -> str:
-    matrix = found.matrix
-    plain = _plain_ends(matrix) if matrix else []
-    if matrix is None or not plain:
-        return f"{NOT_RUN} There is no fault matrix of the current code."
-    ours = plain[0]
-    rivals = sum(c.held for c in matrix.systems["workflow"].of(RIVALS))
-    partial = (
-        ["The matrix is not complete."] if h5_verdict(matrix) == "insufficient evidence" else []
-    )
-    return "\n\n".join(
+def _hero(found: Inputs) -> str:
+    """The picture at the top. The numbers in its alt text are those of the first matrix."""
+    if found.matrix is None:
+        return NO_MATRIX
+    told = ["One square per test run with a fault."]
+    rest_once = True
+    for key, name in HERO_PROGRAMS:
+        if key not in found.matrix.systems:
+            continue
+        t = found.matrix.systems[key].totals
+        person = t.held + t.unresolved
+        told.append(
+            f"{name}: {t.counted:,} runs, {t.doubled:,} booked twice, {person:,} left to a person."
+        )
+        rest_once &= t.counted - t.doubled - person == t.posted_once + t.inconsistent
+    if rest_once:
+        told.append("All others were booked once.")
+    return "\n".join(
         [
-            f"**{ours.doubled:,} of {ours.runs:,} runs with an injected fault booked an invoice "
-            "twice.** The faults are lost answers, killed workers, repeated deliveries, refusals "
-            "and a second invoice for the same goods.",
-            *partial,
-            table(
-                (
-                    "What the program does",
-                    "Booked twice, all faults",
-                    "Where the ERP gave no answer",
-                ),
-                [
-                    [e.name, f"{e.doubled:,} of {e.runs:,}", _unanswered(matrix, e.name)]
-                    for e in plain
-                ],
-            ),
-            _image(made, "booked_twice", "docs/media"),
-            f"The price: {ours.held_or_asked:,} of these {ours.runs:,} runs ended with a "
-            f"person, {ours.asked:,} with a question and {ours.held_or_asked - ours.asked:,} "
-            f"held. In {rivals:,} of the held ones a second invoice claimed the same goods, and "
-            "one of the two has to be held.",
+            "<picture>",
+            '  <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.png">',
+            f'  <img src="docs/media/hero-light.png" alt="{" ".join(told)}">',
+            "</picture>",
         ]
     )
 
 
+def _booked_twice_block(found: Inputs) -> str:
+    systems = _systems(found)
+    if found.matrix is None or "workflow" not in systems or not systems["workflow"].totals.counted:
+        return NO_MATRIX
+    ours = systems["workflow"].totals
+    rows: list[list[str]] = []
+    for key, name in README_ROWS.items():
+        t = systems[key].totals if key in systems else None
+        if t is None or not t.counted:
+            cell = "not run yet"
+        elif key == "workflow":
+            cell = f"**{t.doubled:,} of {t.counted:,}**"
+        else:
+            cell = f"{t.doubled:,} of {t.counted:,} ({t.doubled / t.counted:.0%})"
+        rows.append([name, cell])
+    person = ours.held + ours.unresolved
+    partial = (
+        ["The matrix is not complete."]
+        if h5_verdict(found.matrix) == "insufficient evidence"
+        else []
+    )
+    return "\n\n".join(
+        [
+            f"**{ours.doubled:,} of {ours.counted:,} test runs with an injected fault booked an "
+            "invoice twice.** The faults: lost answers, killed workers, late bookings, repeated "
+            "deliveries, refusals, a second invoice for the same goods.",
+            *partial,
+            table(("When no answer comes, the program", "Booked twice"), rows),
+            f"The price: {person:,} of the {ours.counted:,} runs ({person / ours.counted:.0%}) "
+            "ended with a person. The ERP is a simulator, the invoices are generated, the faults "
+            "were picked by hand and the waiting times are shortened. These are test results, not "
+            "rates from production ([method](docs/EVALUATION.md#h5-no-double-posting)).",
+        ]
+    )
+
+
+def _booked_twice_chart(found: Inputs, made: dict[str, figures.Figure]) -> str:
+    if "booked_twice" not in made:
+        return "Figure: not run."
+    ours = _plain_ends(_systems(found))[0]
+    return (
+        "![Booked twice under injected faults: Bon à payer "
+        f"{ours.doubled:,} of {ours.runs:,}](docs/media/booked_twice.svg)"
+    )
+
+
+def _agent_learned(h7: confirm.H7 | None) -> str:
+    if h7 is None:
+        return f"**The agent against a short program.** {NOT_RUN}"
+    test = h7.test
+    asked = f"On {test.methods['agent'].cases:,} invoices with a missing or wrong order number the"
+    agent, program = f"{test.agent_exact:,} times", f"{test.opponent_exact:,} times"
+    if h7.verdict == "supported":
+        return (
+            f"**The AI agent beat the short program.** {asked} agent gave the right answer "
+            f"{agent}, the program {program}."
+        )
+    head = "beat the AI agent" if test.opponent_exact > test.agent_exact else "held its own"
+    return (
+        f"**A short program {head}.** {asked} program gave the right answer {program}, the agent "
+        f"{agent}. The program ships, the agent is switched off."
+    )
+
+
+def _check_learned(h8: confirm.H8 | None) -> str:
+    head = "**A check only stops what it looks for.**"
+    if h8 is None:
+        return f"{head} {NOT_RUN}"
+    found = h8.all
+    through = (
+        f"still let {found.approvals:,} of {found.invoices:,}"
+        if found.approvals
+        else f"let none of {found.invoices:,}"
+    )
+    return (
+        f"{head} I rebuilt the check on the kind of document after a failed test. It {through} "
+        "documents of unseen kinds through."
+    )
+
+
+def _threshold_learned(h1: confirm.H1 | None, h2: confirm.H2 | None) -> str:
+    """No report counts the invoices without a hard stop, so this compares with the simpler rules
+    behind the same stops.
+    """
+    if h1 is None or h2 is None:
+        return f"**The calibrated threshold.** {NOT_RUN}"
+    main = h1.stops[0]
+    if main.threshold is None:
+        return "**No threshold was certified.** So nothing is approved without a person."
+    bound = "The threshold adds a bound on the error rate, not accuracy."
+    others = max(rule.wrong for rule in h2.comparison.with_vetoes.values())
+    if not main.wrong and not others:
+        return (
+            "**The calibrated threshold added no accuracy.** Simpler rules with the same fixed "
+            f"checks approved nothing wrongly either. {bound}"
+        )
+    return (
+        f"**The calibrated threshold on the test.** It approved {main.wrong:,} invoices wrongly. "
+        f"Behind the same fixed rules, simpler rules approved up to {others:,} wrongly."
+    )
+
+
+def _learned(found: Inputs) -> str:
+    checks = NUMBER_WORDS[len(CheckName)].capitalize()
+    return "\n".join(
+        f"- {line}"
+        for line in (
+            _agent_learned(found.h7),
+            f"**The model reads, code decides.** {checks} checks in code decide, and each says "
+            "why in one sentence.",
+            _check_learned(found.h8),
+            _threshold_learned(found.h1, found.h2),
+        )
+    )
+
+
+def _accuracy(found: Inputs) -> str:
+    h8, versions = found.h8, found.versions
+    if h8 is None or versions is None:
+        return NOT_RUN
+    usual = versions.sets["test"].version_2
+    wording = versions.sets["unusual-wording"].version_2
+    shadow = (
+        "A real company would start in shadow mode: the program decides, people book, and every "
+        "difference is looked at."
+    )
+    if usual.threshold is None:
+        return f"No threshold was certified, so nothing is approved without a person. {shadow}"
+    wrong = f"{usual.wrong:,}" if usual.wrong else "none"
+    weaker = "" if h8.verdict == "supported" else " it is much weaker"
+    free = h8.by_kind.get("free_supply")
+    example = ", such as goods sent free of charge" if free and free.approvals else ""
+    unseen = h8.all
+    return (
+        f"On {usual.invoices:,} generated invoices of familiar kinds it approved "
+        f"{percent(usual.share)} without a person, {wrong} of them wrongly. That is a second "
+        "look: the results of the first version on the same invoices were known when this one "
+        "was written ([the first version's registered result]"
+        "(docs/EVALUATION.md#h1-half-of-the-invoices-go-through-alone-version-1)). On unfamiliar "
+        f"ones{weaker}: it wrongly approved {unseen.approvals:,} of {unseen.invoices:,} "
+        f"documents of unseen kinds{example}, and approved only {wording.approvals:,} of "
+        f"{wording.invoices:,} good invoices with unusual wording. {shadow}"
+    )
+
+
 def readme_blocks(
-    area: results.Area, root: Path, found: Inputs, made: dict[str, figures.Figure]
+    area: results.Area, found: Inputs, made: dict[str, figures.Figure]
 ) -> dict[str, str]:
     mark = [REHEARSAL_MARK] if area.rehearsal else []
-    opened = "No closed set was opened." if area.rehearsal else openings_of_test(root)
-    link = "How these were measured: [docs/EVALUATION.md](docs/EVALUATION.md)."
-    return {
-        "opening-a": "\n\n".join([*mark, opening_a(found, made, opened)]),
-        "opening-b": "\n\n".join([*mark, opening_b(found, made)]),
-        "failures": "\n\n".join([*mark, _failures(found)]),
-        "results": "\n\n".join([*mark, results_table(found), link]),
-        "operations": "\n\n".join([*mark, *operations_lines(found)]),
+    blocks = {
+        "hero": _hero(found),
+        "booked-twice": _booked_twice_block(found),
+        "booked-twice-chart": _booked_twice_chart(found, made),
+        "learned": _learned(found),
+        "accuracy": _accuracy(found),
     }
+    return {name: "\n\n".join([*mark, text]) for name, text in blocks.items()}
 
 
 def case_results(area: results.Area, found: Inputs, made: dict[str, figures.Figure]) -> str:
@@ -2440,17 +2466,6 @@ def case_results(area: results.Area, found: Inputs, made: dict[str, figures.Figu
     return "\n\n".join(parts)
 
 
-def cv_file(area: results.Area, found: Inputs) -> str:
-    points, line = cv_lines(found)
-    mark = f"{REHEARSAL_MARK}\n\n" if area.rehearsal else ""
-    listed = "\n".join(f"- {point}" for point in points)
-    return (
-        "<!-- generated by `make report`: do not edit -->\n# CV lines\n\n"
-        f"{mark}**Bon à payer: supplier invoices from arrival to booking**\n\n{listed}\n\n"
-        f"In one line:\n\n{line}\n"
-    )
-
-
 # --- Writing and checking ------------------------------------------------------------------------
 
 
@@ -2460,13 +2475,10 @@ def build(area: results.Area, root: Path = Path()) -> dict[Path, str]:
     made = _figures(found, rehearsal=area.rehearsal)
     files = {MEDIA / f"{name}.svg": figure.svg for name, figure in made.items()}
     files[PAGE] = page(area, root, found, made)
-    files[README] = fill(
-        (root / README).read_text(), readme_blocks(area, root, found, made), README
-    )
+    files[README] = fill((root / README).read_text(), readme_blocks(area, found, made), README)
     files[CASE] = fill(
         (root / CASE).read_text(), {"case-results": case_results(area, found, made)}, CASE
     )
-    files[CV] = cv_file(area, found)
     return files
 
 

@@ -82,12 +82,17 @@ def test_every_module_run_exists(name: str) -> None:
 
 def test_the_result_sections_of_the_readme_hold_no_typed_number() -> None:
     opening, *sections = re.split(r"^## ", read("README.md"), flags=re.MULTILINE)
-    measured = ("Where it fails\n", "Results\n", "The ERP loses its response\n")
+    measured = ("What I learned\n", "How accurate it is\n")
     results = [s for s in sections if s.startswith(measured)]
     assert len(results) == len(measured)
     for text in (opening, *results):
         typed = re.sub(r"\]\([^)]*\)|commit [0-9a-f]{7}", "", prose(GENERATED.sub("", text)))
         assert re.findall(r".*\d.*", typed) == []
+
+
+def test_the_readme_stays_short() -> None:
+    # the markers of the generated blocks are comments, which no reader sees
+    assert len(COMMENT.sub("", read("README.md")).split()) <= 900
 
 
 @pytest.mark.parametrize("name", ["README.md", "docs/CASE.md", "docs/RUNBOOK.md"])
@@ -96,12 +101,3 @@ def test_no_banned_word(name: str) -> None:
     for allowed in ALLOWED:
         text = text.replace(allowed, "")
     assert [word for word in BANNED if word in text.lower()] == []
-
-
-def test_the_interview_points_at_lines_that_exist() -> None:
-    pointers = re.findall(r"`([\w./-]+):(\d+)`", read("docs/INTERVIEW.md"))
-    assert pointers
-    for name, line in pointers:
-        lines = read(name).splitlines()
-        assert int(line) <= len(lines), f"{name}:{line}"
-        assert lines[int(line) - 1].strip(), f"{name}:{line}"

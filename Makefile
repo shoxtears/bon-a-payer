@@ -73,7 +73,7 @@ demo-certificate: ## Certify the demo's thresholds for the code as it is now (no
 demo-down: ## Stop and remove the containers of the demo
 	$(DEMO) rm --stop --force ui worker gateway erp api net
 
-report: ## Write docs/EVALUATION.md, the generated blocks, the figures and reports/cv.md
+report: ## Write docs/EVALUATION.md, the generated blocks and the figures
 	.venv/bin/python -m bap.eval.report
 
 ui: ## Run the interface on port 3200 against the API on port 8200

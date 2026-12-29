@@ -19,9 +19,10 @@ from bap.eval.fields import Outcome
 from bap.eval.judge import Scored
 from bap.redteam import Channel, Component, Family, Goal
 from bap.risk.calibrate import THRESHOLDS
+from bap.workflow.posting_activities import Timing
 from chaos import report as chaos_report
 from chaos import runner
-from chaos.matrix import BEHAVIOURS, RIVALS, Group
+from chaos.matrix import Group
 
 _JSON: TypeAdapter[dict[str, JsonValue]] = TypeAdapter(dict[str, JsonValue])
 ANALYSES = ("calibration", "h1", "h2", "h3", "problems", "shifts", "drift", "h6", "h7")
@@ -304,7 +305,7 @@ def templates(folder: Path) -> None:
     (folder / "docs").mkdir(exist_ok=True)
     blocks = "".join(
         f"<!-- generated:{n} -->\n<!-- /generated:{n} -->\n"
-        for n in ("opening-a", "opening-b", "failures", "results", "operations")
+        for n in ("hero", "booked-twice", "booked-twice-chart", "learned", "accuracy")
     )
     (folder / "README.md").write_text(f"# R\n\n{blocks}")
     (folder / "docs/CASE.md").write_text(
@@ -341,7 +342,6 @@ def test_report_matches_json(written: results.Area, tmp_path: Path) -> None:
     assert f"agent {h7.agent_exact}, set search {h7.opponent_exact} of 40" in text
     h5 = json.loads((written.reports / "fault_matrix.json").read_text())["systems"]["workflow"]
     assert f"in {h5['totals']['struck']} struck runs" in line_of(text, "| H5 ")
-    assert line_of(text, "| H1 ") in files[Path("README.md")]
     assert f"{h1.wrong} of {h1.approvals}, at most" in files[Path("docs/CASE.md")]
     assert "Rehearsal on dev, not evidence" in text
     assert all(
@@ -447,7 +447,6 @@ def test_no_threshold_is_reported_as_insufficient_evidence(copy: results.Area) -
         assert sentence.startswith("Insufficient evidence")
     assert "no invoice is approved without a person" in report.claim(h1, short)
     assert "No threshold was certified" in figures.through_vs_wrong(h1, None).title
-    assert "no automatic approval" in report.cv_share(h1, None)[0]
 
 
 def not_supported(area: results.Area) -> dict[str, tuple[str, str]]:
@@ -508,26 +507,6 @@ def test_not_supported_is_said_as_plainly_as_supported(copy: results.Area) -> No
     assert "was not met" in report.claim(failed, matrix_of(copy, doubled=2))
     assert "booked 2 twice" in report.claim(failed, matrix_of(copy, doubled=2))
     assert "short of half" in figures.through_vs_wrong(failed, None).title
-    assert "2 of 2 fault runs booked twice" in report.cv_faults(matrix_of(copy, doubled=2))[1]
-
-
-def test_the_cv_line_keeps_its_length(copy: results.Area) -> None:
-    second_version(copy)
-    found = report.read(copy, Path())
-    assert found.h1 is not None
-    for share in (None, found.h1, without_threshold(found.h1)):
-        for matrix in (None, matrix_of(copy), matrix_of(copy, doubled=1200, struck=2700)):
-            for versions in (None, found.versions):
-                made = replace(found, h1=share, matrix=matrix, versions=versions)
-                points, line = report.cv_lines(made)
-                assert len(points) == 3
-                assert len(line.split()) <= 20, line
-
-
-def test_three_quarters_is_said_only_where_every_version_is_near_it() -> None:
-    assert report.in_words(0.766, 0.746) == "about three quarters"
-    assert report.in_words(0.766, 0.61) == "76.6%"
-    assert report.in_words(0.8) == "80.0%"
 
 
 # --- Error analysis -----------------------------------------------------------------------------
@@ -636,21 +615,20 @@ def test_version_2_stands_beside_version_1(written: results.Area, tmp_path: Path
     assert "| test | rerun |" in section
     assert "| unseen-kinds | new |" in section
     assert "34 invoices that version 1 approved are now held" in section
-    for name, table_of in (("README", readme), ("page", text)):
-        assert line_of(table_of, "| H8 ").endswith("| not supported |"), name
-    assert "| H8. Documents of unseen kinds approved | 2 | 13 of 500" in files[Path("docs/CASE.md")]
-    first = block(readme, "opening-a")
-    assert "and version 2, which the demo runs, 377 (75.4%, 3 wrong)" in first
-    assert "by version 1, 0 wrong.**" in first
-    assert "a second look at the same set" in first
-    failures = block(readme, "failures")
-    new = line_of(failures, "| 500 documents of five new kinds, unknown to both versions")
+    assert line_of(text, "| H8 ").endswith("| not supported |")
+    case = files[Path("docs/CASE.md")]
+    assert "| H8. Documents of unseen kinds approved | 2 | 13 of 500" in case
+    new = line_of(case, "| 500 documents of five new kinds, unknown to both versions")
     assert new.endswith("| none | 411 | 13 |")
-    usual = line_of(failures, "| 500 ordinary invoices with unusual wording")
+    usual = line_of(case, "| 500 ordinary invoices with unusual wording")
     assert usual.endswith("| all | 411, 333 wrong | 377, 3 wrong |")
-    assert "it missed its own bar of 5%" in failures
-    cv = files[Path("reports/cv.md")]
-    assert "five new kinds: 3% still got through, against 82% with the first version." in cv
+    assert "it missed its own bar of 5%" in case
+    accuracy = block(readme, "accuracy")
+    assert "it approved 75.4% without a person, 3 of them wrongly." in accuracy
+    assert "much weaker: it wrongly approved 13 of 500 documents of unseen kinds," in accuracy
+    assert "approved only 377 of 500 good invoices with unusual wording." in accuracy
+    assert "free of charge" not in accuracy
+    assert "It still let 13 of 500 documents" in block(readme, "learned")
     assert "377" in files[Path("docs/media/approved.svg")]
 
 
@@ -659,7 +637,9 @@ def test_without_version_2_every_place_says_not_run(written: results.Area, tmp_p
     assert line_of(files[PAGE], "| H8 ").count("not run") == 3
     section = files[PAGE].split("## Version 2\n")[1].split("\n## ")[0]
     assert section.count("Not run.") >= 4
-    assert "Version 2 on the same invoices: not run." in files[Path("README.md")]
+    readme = files[Path("README.md")]
+    assert block(readme, "accuracy").strip().endswith("Not run.")
+    assert "**A check only stops what it looks for.** Not run." in readme
     assert "not run" in files[Path("docs/media/approved.svg")]
 
 
@@ -669,8 +649,8 @@ def test_the_count_of_the_held_out_kinds_comes_from_the_rows(
     found = rows(1, 10, held=4)
     results.write_rows(written.runs / "shift-heldout.jsonl.gz", found)
     # the four with a problem tag are held by their failed check, so none of them was approved
-    readme = report.build(written, tmp_path)[Path("README.md")]
-    old = line_of(readme, "| 4 price above order, known when version 2 was written")
+    case = report.build(written, tmp_path)[Path("docs/CASE.md")]
+    old = line_of(case, "| 4 price above order, known when version 2 was written")
     assert old.endswith("| none | 0 | not run |")
 
 
@@ -682,51 +662,149 @@ def test_check_counts_the_held_out_kinds_again_from_the_rows(
     out = tmp_path / "out"
     report.write(report.build(written, tmp_path), out)
     results.write_rows(path, rows(1, 10, held=3))
-    assert Path("README.md") in report.stale(report.build(written, tmp_path), out)
+    assert Path("docs/CASE.md") in report.stale(report.build(written, tmp_path), out)
 
 
-def test_the_second_figure_of_the_opening_names_the_programs_in_plain_words(
+# --- The fault matrix in the README and on the page ---------------------------------------------
+
+
+def with_loop(
+    area: results.Area, *, inconsistent: int = 0, posted_once: int = 729
+) -> report.Matrix:
+    """A made-up matrix of this program and of the plain retry."""
+    matrix = matrix_of(area, struck=900, unresolved=40, held=20, posted_once=840)
+    ours = matrix.systems["workflow"]
+    loop = ours.model_copy(
+        update={
+            "totals": ours.totals.model_copy(
+                update={
+                    "doubled": 111,
+                    "posted_once": posted_once,
+                    "inconsistent": inconsistent,
+                }
+            )
+        }
+    )
+    matrix = matrix.model_copy(update={"systems": {"workflow": ours, "naive retry": loop}})
+    (area.reports / "fault_matrix.json").write_text(matrix.model_dump_json())
+    return matrix
+
+
+def waiting_run(area: results.Area, matrix: report.Matrix) -> None:
+    """A made-up run of the program that was added later."""
+    loop = matrix.systems["naive retry"]
+    loop = loop.model_copy(update={"totals": loop.totals.model_copy(update={"doubled": 45})})
+    later = matrix.model_copy(
+        update={
+            "generated_at": "2030-01-02T03:04:05+00:00",
+            "git_commit": "c" * 40,
+            "systems": {report.WAITING: loop},
+        }
+    )
+    (area.reports / "fault_matrix_waiting.json").write_text(later.model_dump_json())
+
+
+def test_the_readme_counts_each_program_and_the_alt_text_of_the_picture(
     written: results.Area, tmp_path: Path
 ) -> None:
-    matrix = matrix_of(written, struck=900, unresolved=40, held=20, posted_once=840)
-    retry = matrix.systems["workflow"]
-    loops = {
-        "naive retry": retry.model_copy(
-            update={"totals": retry.totals.model_copy(update={"doubled": 111, "posted_once": 729})}
-        ),
-    }
-    matrix = matrix.model_copy(update={"systems": {**matrix.systems, **loops}})
-    (written.reports / "fault_matrix.json").write_text(matrix.model_dump_json())
+    with_loop(written)
     files = report.build(written, tmp_path)
-    second = block(files[Path("README.md")], "opening-b")
-    assert "| No answer, so send it again | 111 of 900 | 0 of 0 |" in second
-    assert (
-        "The price: 60 of these 900 runs ended with a person, 40 with a question and 20 held."
-        in second
-    )
-    svg = files[Path("docs/media/booked_twice.svg")]
-    assert "Booked twice: 111 of 900" in svg
-    assert set(report.NO_ANSWER) < set(BEHAVIOURS)
-    assert set(report.RIVALS) == set(RIVALS)
-    assert "Ended with a person: 60" in svg
+    readme = files[Path("README.md")]
+    hero = block(readme, "hero")
+    assert "Bon à payer: 900 runs, 0 booked twice, 60 left to a person." in hero
+    assert "A plain retry: 900 runs, 111 booked twice, 60 left to a person." in hero
+    assert "All others were booked once." in hero
+    counted = block(readme, "booked-twice")
+    assert "**0 of 900 test runs" in counted
+    assert "| sends again | 111 of 900 (12%) |" in counted
+    assert line_of(counted, "| waits out").endswith("| not run yet |")
+    assert "The price: 60 of the 900 runs (7%) ended with a person." in counted
+    assert "Bon à payer 0 of 900](docs/media/booked_twice.svg)" in readme
+    assert "| wait-then-search loop | not run yet |" in files[PAGE]
+    assert "Added on" not in files[PAGE]
 
 
-def test_lost_answers_and_rival_invoices_are_counted_apart_from_the_other_faults(
-    written: results.Area,
+def test_the_program_added_later_is_shown_everywhere_but_in_the_picture(
+    written: results.Area, tmp_path: Path
 ) -> None:
-    cells = [
-        report.CellRow(cell="single/a/lost_response", struck=4, doubled=3),
-        report.CellRow(cell="pair/b/late_beyond", struck=6, doubled=1),
-        report.CellRow(cell="single/a/sigkill", struck=5, doubled=5),
-        report.CellRow(cell="single/a/rival_total", struck=8, held=7),
-        report.CellRow(cell="single/a/rejection", struck=2, held=2),
-    ]
-    matrix = matrix_of(written, struck=25, doubled=9, held=9, unresolved=0, posted_once=7)
-    ours = matrix.systems["workflow"].model_copy(update={"cells": cells})
-    matrix = matrix.model_copy(update={"systems": {"workflow": ours}})
-    text = report.opening_b(replace(report.read(written, Path()), matrix=matrix), {})
-    assert line_of(text, "| Bon à payer").endswith("| 9 of 25 | 4 of 10 |")
-    assert "In 7 of the held ones a second invoice claimed the same goods" in text
+    waiting_run(written, with_loop(written))
+    files = report.build(written, tmp_path)
+    readme, text = files[Path("README.md")], files[PAGE]
+    assert line_of(readme, "| waits out").endswith("| 45 of 900 (5%) |")
+    assert "wait" not in block(readme, "hero")
+    assert line_of(text, "| wait-then-search loop").startswith("| wait-then-search loop | 900 | 45")
+    assert "Added on 2030-01-02 after the first result was known, on commit ccccccc." in text
+    assert "wait out the promised delay" in files[Path("docs/media/booked_twice.svg")]
+    assert "wait-then-search loop" in files[Path("docs/media/matrix.svg")]
+
+
+def test_a_run_that_did_not_book_once_is_not_said_to_have(
+    written: results.Area, tmp_path: Path
+) -> None:
+    with_loop(written, posted_once=700, inconsistent=29)
+    readme = report.build(written, tmp_path)[Path("README.md")]
+    assert "All others were booked once." in block(readme, "hero")
+    with_loop(written, posted_once=700)
+    readme = report.build(written, tmp_path)[Path("README.md")]
+    assert "All others" not in block(readme, "hero")
+
+
+def test_no_error_bound_is_given_for_faults_that_were_chosen(
+    written: results.Area, tmp_path: Path
+) -> None:
+    matrix = with_loop(written)
+    notes = ["The bound is made up. It says more.", "A note that stays."]
+    changed = matrix.model_copy(update={"notes": notes})
+    (written.reports / "fault_matrix.json").write_text(changed.model_dump_json())
+    text = report.build(written, tmp_path)[PAGE]
+    assert line_of(text, "| H5 ").endswith(f"| {report.NO_BOUND} | supported |")
+    assert "The bound is made up" not in text
+    assert "- A note that stays." in text
+    assert text.count(report.NOT_SAMPLED) == 1
+    assert "| Booked twice or wrongly | Question to a person |" in text
+
+
+def test_the_shortened_times_come_from_the_settings_of_the_matrix(
+    written: results.Area, tmp_path: Path
+) -> None:
+    text = report.build(written, tmp_path)[PAGE]
+    used = matrix_of(written).settings
+    real = Timing()
+    assert (
+        f"within {used.timing_s.commit_delay:g} s and our search goes on for "
+        f"{used.timing_s.commit_delay + used.timing_s.margin:g} s, against "
+        f"{real.commit_delay:g} s and {real.commit_delay + real.margin:g} s" in text
+    )
+    assert "#the-matrix-runs-on-shortened-times" in text
+
+
+def test_the_agent_line_follows_the_verdict_on_h7(copy: results.Area) -> None:
+    found = report.read(copy, Path())
+    h7 = stored(copy, "h7", confirm.H7)
+    worse = h7.model_copy(update={"verdict": "not supported"})
+    better = h7.model_copy(update={"verdict": "supported"})
+    told = report.readme_blocks(copy, replace(found, h7=worse), {})["learned"]
+    assert "**A short program beat the AI agent.**" in told
+    told = report.readme_blocks(copy, replace(found, h7=better), {})["learned"]
+    assert "**The AI agent beat the short program.**" in told
+    assert "switched off" not in told
+
+
+def test_the_threshold_line_compares_with_the_rules_behind_the_same_checks(
+    copy: results.Area,
+) -> None:
+    found = report.read(copy, Path())
+    assert found.h2 is not None
+    told = report.readme_blocks(copy, found, {})["learned"]
+    assert "**The calibrated threshold added no accuracy.**" in told
+    comparison = found.h2.comparison
+    worse = {n: r.model_copy(update={"wrong": 5}) for n, r in comparison.with_vetoes.items()}
+    h2 = found.h2.model_copy(
+        update={"comparison": comparison.model_copy(update={"with_vetoes": worse})}
+    )
+    told = report.readme_blocks(copy, replace(found, h2=h2), {})["learned"]
+    assert "added no accuracy" not in told
+    assert "up to 5 wrongly" in told
 
 
 def test_version_2_without_a_threshold_is_said_to_approve_nothing(
@@ -742,8 +820,8 @@ def test_version_2_without_a_threshold_is_said_to_approve_nothing(
     }
     results.write_report(two, "versions", versions.model_copy(update={"sets": sets}))
     files = report.build(written, tmp_path)
-    assert "so it approves nothing alone" in block(files[Path("README.md")], "failures")
-    assert "certified no automatic approval." in files[Path("reports/cv.md")]
+    assert "so it approves nothing alone" in files[Path("docs/CASE.md")]
+    assert "nothing is approved without a person" in block(files[Path("README.md")], "accuracy")
     assert "No threshold was certified" in files[Path("docs/media/approved.svg")]
 
 
@@ -779,16 +857,17 @@ def test_the_unseen_kinds_are_split_by_where_they_name_their_kind(
     assert named.endswith("| 3 | 3 | 0 |")
     assert line_of(text, "| In none of these").endswith("| 1 | 1 | 1 |")
     assert "It was zero on 0 of the 1 documents" in text
-    failures = block(files[Path("README.md")], "failures")
+    failures = files[Path("docs/CASE.md")]
     assert "names the kind, 0 of 3 got through." in failures
     assert "Where none of these does, 1 of 1 did:" in failures
 
 
-def test_the_opening_follows_the_verdict_on_h8(written: results.Area, tmp_path: Path) -> None:
+def test_the_failures_follow_the_verdict_on_h8(written: results.Area, tmp_path: Path) -> None:
     second_version(written, verdict="supported")
-    failures = block(report.build(written, tmp_path)[Path("README.md")], "failures")
-    assert "On the new ones it met its own bar of 5%." in failures
-    assert "missed" not in failures
+    files = report.build(written, tmp_path)
+    case = files[Path("docs/CASE.md")]
+    assert "On the new ones it met its own bar of 5%." in case
+    assert "much weaker" not in block(files[Path("README.md")], "accuracy")
 
 
 def test_the_wrong_approval_of_version_1_on_unusual_wording_is_told(
@@ -814,15 +893,11 @@ def test_the_old_kinds_never_stand_without_the_new_ones(
     results.write_rows(written.runs / "shift-heldout.jsonl.gz", found)
     results.write_rows(two.runs / "shift-heldout.jsonl.gz", found)
     files = report.build(written, tmp_path)
-    for text in (
-        block(files[Path("README.md")], "failures"),
-        block(files[Path("docs/CASE.md")], "case-results"),
-    ):
-        old = line_of(text, "| 4 price above order, known when version 2 was written")
-        assert old.endswith("| none | 0 | 0 |")
-        assert line_of(text, "| 500 documents of five new kinds").endswith("| 411 | 13 |")
-        assert report.BOUND_HOLDS in text
-    assert "(#where-it-fails)" in block(files[Path("README.md")], "opening-a")
+    text = block(files[Path("docs/CASE.md")], "case-results")
+    old = line_of(text, "| 4 price above order, known when version 2 was written")
+    assert old.endswith("| none | 0 | 0 |")
+    assert line_of(text, "| 500 documents of five new kinds").endswith("| 411 | 13 |")
+    assert report.BOUND_HOLDS in text
 
 
 # --- Capacity and containment -------------------------------------------------------------------
@@ -893,29 +968,18 @@ def measurements(
     (folder / "reports/containment.json").write_text(json.dumps(containment))
 
 
-def test_the_readme_says_capacity_and_containment_from_the_files(
+def test_the_page_says_capacity_and_containment_from_the_files(
     written: results.Area, tmp_path: Path
 ) -> None:
     measurements(tmp_path)
-    files = report.build(written, tmp_path)
-    lines = block(files[Path("README.md")], "operations")
+    page = report.build(written, tmp_path)[PAGE]
     # mean call (3 * 1 + 1 * 3) / 4 = 1.5 s, lock 10 s over 10 invoices: 60 / 2.5 = 24
-    assert "one worker takes 39 invoices a minute with 4 uploads at a time" in lines
-    assert "at 1.5 s for a model call it would take about 24 a minute: an estimate" in lines
-    assert "called none but its three tools in 1,234 recorded runs" in lines
-    page = files[PAGE]
+    assert "That is about 24 invoices a minute, an estimate" in page
     assert "| 4 | 39 | 1.0 s | 2.1 s | 50.0% | 1,000 MiB |" in page
     assert "That is under the 15% that were asked for, so the level to use is 4." in page
     assert "ended the same way: 3 held for a person and 7 posted." in page
     assert "These ten are not a random sample." in page
     assert "0 in 1 trial cancelled during a model request and 9 in 1 trial" in page
-
-
-def test_a_call_outside_the_three_tools_is_said(written: results.Area, tmp_path: Path) -> None:
-    measurements(tmp_path, outside=2)
-    lines = block(report.build(written, tmp_path)[Path("README.md")], "operations")
-    assert "made 2 calls outside its three tools in 1,234 recorded runs" in lines
-    assert "none but" not in lines
 
 
 def test_runs_that_ended_differently_are_not_said_to_be_alike(
@@ -930,9 +994,6 @@ def test_runs_that_ended_differently_are_not_said_to_be_alike(
 def test_without_the_measurements_the_places_say_not_run(
     written: results.Area, tmp_path: Path
 ) -> None:
-    files = report.build(written, tmp_path)
-    lines = block(files[Path("README.md")], "operations")
-    assert "Capacity: not run" in lines
-    assert "Containment of the order agent: not run" in lines
-    assert "## Capacity\n\nNot run." in files[PAGE]
-    assert "## Containment of the order agent\n\nNot run." in files[PAGE]
+    page = report.build(written, tmp_path)[PAGE]
+    assert "## Capacity\n\nNot run." in page
+    assert "## Containment of the order agent\n\nNot run." in page

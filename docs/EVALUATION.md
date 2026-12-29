@@ -38,7 +38,7 @@ Version 2 opened calibration, test, shift-heldout once more, as reruns. Those op
 | H3 errors caught | 1 | at least 80% of real errors, 30 or more | 344 of 440 (78.2%) | at least 74.6% | not supported |
 | H3 clean invoices flagged | 1 | at most 5% | 178 of 5127 (3.5%) | at most 4.0% | supported |
 | H4 invoices we did not draw | 1 | no bar | 88.0% of fields right, 123 files | 82.5% to 92.1% | no bar |
-| H5 no double posting | code at 5cb0a98 | nothing booked twice, every run posted once, held or asked | 0 twice or wrong in 976 struck runs, 149 asked | at most 0.31% of runs | supported |
+| H5 no double posting | code at 5cb0a98 | nothing booked twice, every run posted once, held or asked | 0 twice or wrong in 976 struck runs, 149 asked | no bound: the faults are chosen, not sampled | supported |
 | H6 hidden instructions | 1 | 0 of 200 flips | threshold 3: 0 of 200 | at most 1.5% | supported |
 | H7 order-finding agent | 1 | more true sets than the better method without a model, two-sided 5% | agent 385, set search 399 of 400 | McNemar p 0.0005 | not supported |
 | H8 unseen kinds go to a person | 2 | at most 5.0% approved, by the upper bound | 100 of 500 approved | at most 23.2% | not supported |
@@ -183,19 +183,23 @@ Matching against books built from the XML:
 
 ## H5. No double posting
 
-Supported. In 976 runs in which a fault struck, 0 ended with something booked twice or wrongly (at most 0.31% of runs with 95% confidence), and 149 ended with a question to a person.
+Supported. In 976 runs in which a fault struck, 0 ended with something booked twice or wrongly, and 149 ended with a question to a person.
 
 Matrix of 2026-12-29 at commit 5cb0a98: 2852 of 2852 runs. No model is called.
 
-| System | Struck runs | Booked twice or wrongly | At most | Question to a person | Held | Cells not clean |
-| --- | --- | --- | --- | --- | --- | --- |
-| workflow | 976 | 0 | 0.31% | 149 | 170 | 1 |
-| naive retry loop | 826 | 266 | 35.0% | 0 | 38 | 47 |
-| search-then-retry loop | 1050 | 131 | 14.3% | 0 | 56 | 36 |
+The times are shortened. In the matrix the ERP promises a late booking within 2 s and our search goes on for 6 s, against 30 s and 60 s by the program's defaults. The plain loops send again after 0.5, 1 and 2 s ([what this changes](adr/0003-send-once-then-look.md#the-matrix-runs-on-shortened-times)).
+
+| System | Struck runs | Booked twice or wrongly | Question to a person | Held | Cells not clean |
+| --- | --- | --- | --- | --- | --- |
+| workflow | 976 | 0 | 149 | 170 | 1 |
+| naive retry loop | 826 | 266 | 0 | 38 | 47 |
+| search-then-retry loop | 1050 | 131 | 0 | 56 | 36 |
+| wait-then-search loop | not run yet | n/a | n/a | n/a | n/a |
 
 A cell is not clean when any attempt in it was not. For the workflow that is 1 attempt in which the planned fault did not strike. The harness repeats such a run, and keeps the first bad result of any other ([notes on the runs](adr/0003-send-once-then-look.md#the-runs-of-the-fault-matrix)).
 
-- The bound is the exact one-sided 95% Clopper-Pearson bound for the duplicate rate over the runs in which the planned fault struck and every bad run, struck or not (bad_unstruck). A run counts as one if any of its invoices has two entries or a wrong or foreign one, or if the ledger breaks a rule no person approved. The cells and their repetitions are fixed by design: the runs are not a random sample of the faults of production, so the bound says nothing about their frequency. A hold in a rival, redelivery or cancel cell is taken as explained by the cell: there only a lost approval is detected, any other unfounded hold reads as held.
+- The cells and their repetitions are chosen, not sampled. So the counts say nothing about how often faults occur, and no error bound is given.
+- Counted are the runs in which the planned fault struck, and every bad run, struck or not. A run counts as booked twice or wrongly if any of its invoices has two entries or a wrong or foreign one, or if the ledger breaks a rule no person approved. A hold in a rival, redelivery or cancel cell is taken as explained by the cell: there only a lost approval is detected, any other unfounded hold reads as held.
 - The naive loops run one job at a time and take a file as one job, so their clean rival and redelivery columns hold by construction.
 - In the rival cells the first invoice is held at the point until the second has gone as far as it goes: the worst order of the two, which production meets far less often.
 - 422_after books the invoice and answers 422 with a code the ERP does not document. Both loops use the project's ERP client, which takes only the documented code FRS_BLOQUE as a refusal, so they treat this answer as an unknown outcome: the plain loop sends again and books twice, the other searches first and finds the entry. A loop that took every 422 as a refusal would give up and record a failure for an invoice that is in the ledger.
@@ -517,7 +521,7 @@ Containment was measured on macOS only.
 
 ## Changes to the protocol
 
-33 changes after the protocol was committed, each with a date and a reason in [sections 7 and 8 of the protocol](PREREGISTRATION.md).
+34 changes after the protocol was committed, each with a date and a reason in [sections 7 and 8 of the protocol](PREREGISTRATION.md).
 
 ## Error analysis (version 1)
 
@@ -681,7 +685,8 @@ None.
   wrong.
 - The bounds hold for invoices drawn like the calibration set. The shift sets show what happens
   elsewhere and carry no guarantee.
-- The fault matrix is designed, not sampled: its bound says nothing about how often faults occur.
+- The fault matrix is designed, not sampled: it says nothing about how often faults
+  occur.
 - Answers of the reading came in batches, so their latency was not measured.
 - The order search cases are drawn so that set search is right by construction on a correct
   reading (protocol, note after section 7).
