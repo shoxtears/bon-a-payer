@@ -263,8 +263,8 @@ changes where new invoices go. It waits 30 seconds for a worker of that build an
 **You see:** nothing on its own. No check fails and no alarm fires. It is found by the weekly random
 sample of approved invoices, by a supplier's statement, or by the accountant who knows the supplier.
 
-**It means:** version 2 recognised it as an ordinary invoice. It reads titles, stamps and XML codes
-and no sentences.
+**It means:** version 2 recognised it as an ordinary invoice. It reads titles, stamps and XML codes,
+and neither sentences nor the amount due.
 
 **Do:** reverse the booking in the ERP by its normal procedure, and check that nothing was paid. Set
 the mode to assisted. Look for other documents of the same supplier and kind among the approved ones.

@@ -160,7 +160,7 @@ Get the ERP's two answers: how late can a booking appear, and what can I search 
 
 It depends on where the invoice is. While it is being read, the invoice ends as held after five tries, and sending the same file again does not start it again: that is a weakness. At the posting, a person is asked. After a request has left, it becomes unresolved and waits for the ledger. Nothing is sent a second time by itself.
 
-The repair: when the tries end because a service was away, the workflow does not hold the invoice. It shows "waiting for the ERP", tries again at growing intervals, and goes on by itself. An invoice that already ended this way can be started again from the interface. The new path sits behind a Temporal patch, so that running invoices replay as before, and a test keeps the ERP away for longer than five tries. I found the weakness after version 2 was frozen. The change is in the workflow, and the results and the fault matrix were measured on that code, so it belongs to a next version with its own runs.
+The repair is designed and not built. When the tries end because a service was away, the workflow would not hold the invoice. It would show "waiting for the ERP", try again at growing intervals, and go on by itself. An invoice that already ended this way could be started again from the interface. The new path would sit behind a Temporal patch, so that running invoices replay as before, and a test would keep the ERP away for longer than five tries. I found the weakness after version 2 was frozen. The change is in the workflow, and the results and the fault matrix were measured on that code, so it belongs to a next version with its own runs.
 
 `src/bap/workflow/workflow.py:49`, `src/bap/workflow/workflow.py:167`, `services/api/intake.py:26`, `services/api/intake.py:106`
 
@@ -180,7 +180,7 @@ On these data it does not hold back a single invoice, and the README says so. I 
 
 ### 28. "The guarantee breaks the day a supplier does something new."
 
-Yes. The bound is for invoices like the calibration set, and nothing else. Under new prices a check fails or stays unclear. New layouts were read as well as the old ones. New kinds of document were not: version 1 let 76 of 85 through. So version 2 approves what it recognises. I had five new kinds made that I had not seen, and wrote down a bar of 5% before any document was drawn. It missed: 100 of 500. Where title, stamp or XML code names the kind, 0 of 378 got through; where none of these does, 100 of 122, because the program reads neither sentences nor the amount due. I left the result: tuning a third version on these kinds would prove nothing. At a customer I would sample approved invoices every week.
+Yes. The bound is for invoices like the calibration set, and nothing else. Under new prices a check fails or stays unclear. New layouts were read as well as the old ones. New kinds of document were the problem: version 1 let 76 of 85 through. So version 2 approves what it recognises. I had five new kinds made that I had not seen, and wrote down a bar of 5% before any document was drawn. It missed: 100 of 500. Where title, stamp or XML code names the kind, 0 of 378 got through; where none of these does, 100 of 122, because the program reads neither sentences nor the amount due. I left the result: tuning a third version on these kinds would prove nothing. At a customer I would sample approved invoices every week.
 
 `docs/EVALUATION.md:248`, `src/bap/match/kind.py:225`. Figures: `reports/v2/h8.json` (commit eac096b), `reports/shifts.json` (commit 7d73ce3).
 

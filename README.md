@@ -152,7 +152,7 @@ The hardest case: the ERP receives an invoice, sends no answer, and books it lat
 - **An open question waits for a person without a time limit**, and nobody is reminded.
 - **An outage ends invoices as held.** If the ERP or the model gateway does not answer while a file is being read, the invoice is held after five tries, and sending the same file again does not start it again ([RUNBOOK](docs/RUNBOOK.md#the-erp-is-down)).
 - **One worker process reads one page file at a time**, because the lock on the PDF library is held during the model call.
-- **The order agent**: after a cancellation its program lives about 5 seconds and can still ask the model. It is not on the path of an invoice.
+- **The order agent**: after a cancellation its program lives on for about 5 seconds and can still ask the model. In 5 trials during a loop of tool calls it sent 75 more requests ([containment.json](reports/containment.json)), and a live model would bill each of them. It is not on the path of an invoice.
 - **One company, one machine, no login.** The name of the user is taken as sent. The API listens on this machine only.
 - **Scans are drawn**: rotation, noise, blur, stamps. No photo from a phone, no handwriting.
 - **Two languages.** Version 2 knows the titles of French and English invoices. A page in German goes to a person. An invoice that is only XML is judged by its type code, in any language. Version 2 was not run on the public corpus.

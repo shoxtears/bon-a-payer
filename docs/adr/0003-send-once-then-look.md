@@ -125,6 +125,15 @@ either, but a fault that never strikes shows nothing. The repair is one line in
 `chaos/invoices.py` with a test that fails without it. No code of the product was changed for it,
 and the whole matrix was run again, not only those cells.
 
+**The 8 runs that got stuck in the third, discarded run.** They belong to the cells in which an
+operator takes over a posting that is in flight. The records show the invoice held and a question to
+a person open. The person that the harness plays waits for the posting to start before it answers
+anything, and no posting could start, so the harness gave up after 240 seconds. In the other 232
+rival runs the same person answered the same kind of question, and every workflow ended. An invoice
+with an open question does wait without a time limit, in the real system too. It stands on the
+Exceptions page, the dashboard shows the age of the oldest one, and nobody is reminded. In the
+fourth run none got stuck.
+
 **The fourth run is older than the last repair.** After it, one method of `src/bap/workflow/worker.py`
 was repaired: a reading that is cancelled ends at once, so that a worker can stop while a model call
 hangs. So the hash of the software that was tested is not the hash of the software in this
@@ -137,11 +146,3 @@ search then retry were under way when the matrix was stopped. Two runs of this p
 because Temporal did not answer the harness. In one run of this program the fault had not struck: the
 invoice was posted once, and the harness repeats such a run. The report lists these attempts. A run
 that ends badly is never repeated: the first bad result of a run is the one that counts.
-
-**The 8 runs that got stuck in it.** They belong to the cells in which an operator takes over a
-posting that is in flight. The records show the invoice held and a question to a person open. The
-person that the harness plays waits for the posting to start before it answers anything, and
-no posting could start, so the harness gave up after 240 seconds. In the other 232 rival runs the
-same person answered the same kind of question, and every workflow ended. An invoice with an open
-question does wait without a time limit, in the real system too. It stands on the Exceptions
-page, the dashboard shows the age of the oldest one, and nobody is reminded.
