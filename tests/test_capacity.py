@@ -5,6 +5,9 @@ service. The trial of a cancellation starts the bundled CLI against a stand-in o
 import json
 from pathlib import Path
 
+from temporalio.api.enums.v1 import EventType
+from temporalio.api.history.v1 import HistoryEvent
+
 from ops.capacity import capacity, containment
 
 
@@ -34,7 +37,7 @@ def test_a_finished_run_is_not_done_again_and_a_cut_line_is(tmp_path: Path) -> N
     assert list(capacity.finished(results, "abc", 100)) == [(4, 1)]
 
 
-def test_the_summary_names_the_level_and_the_step_that_holds_the_lock_longest() -> None:
+def test_the_lock_is_called_the_limit_only_when_it_is_almost_always_held() -> None:
     def run(parallel: int, per_minute: float) -> dict[str, object]:
         return {
             "parallel": parallel,
@@ -49,7 +52,42 @@ def test_the_summary_names_the_level_and_the_step_that_holds_the_lock_longest() 
 
     found = capacity.summary([run(4, 40.0), run(8, 42.0)])
     assert found["recommended_parallel"] == 4
-    assert found["limiting_step"] == "extract"
+    assert found["longest_pdf_lock_step"] == "extract"
+    assert found["pdf_lock_busy_share_at_4"] == 0.9
+    assert "extract" in str(found["limit"])
+
+    idle = run(4, 40.0) | {"pdf_lock_busy_share": 0.5}
+    found = capacity.summary([idle, run(8, 42.0)])
+    assert found["longest_pdf_lock_step"] == "extract"
+    assert "limit" not in found
+
+
+def test_a_retried_activity_counts_its_attempts_and_no_waiting_time() -> None:
+    def event(number: int, kind: EventType.ValueType, second: int) -> HistoryEvent:
+        made = HistoryEvent(event_id=number, event_type=kind)
+        made.event_time.FromSeconds(second)
+        return made
+
+    events: list[HistoryEvent] = []
+    for first, attempt, began in ((1, 1, 12), (4, 3, 60)):
+        scheduled = event(first, EventType.EVENT_TYPE_ACTIVITY_TASK_SCHEDULED, 10)
+        scheduled.activity_task_scheduled_event_attributes.activity_type.name = "extract"
+        started = event(first + 1, EventType.EVENT_TYPE_ACTIVITY_TASK_STARTED, began)
+        started.activity_task_started_event_attributes.scheduled_event_id = first
+        started.activity_task_started_event_attributes.attempt = attempt
+        done = event(first + 2, EventType.EVENT_TYPE_ACTIVITY_TASK_COMPLETED, began + 1)
+        done.activity_task_completed_event_attributes.scheduled_event_id = first
+        events += [scheduled, started, done]
+    found: dict[str, dict[str, float]] = {}
+    capacity.add_activities(events, found)
+    assert found["extract"] == {
+        "count": 2,
+        "attempts": 4,
+        "retried": 1,
+        "run_s": 2,
+        "wait_s": 2,
+        "max_wait_s": 2,
+    }
 
 
 def test_the_copy_of_a_run_is_other_bytes_and_the_same_invoice() -> None:
@@ -75,12 +113,14 @@ def test_recorded_runs_count_calls_and_refusals_with_their_denominators(tmp_path
     }
     (folder / "1.json").write_text(json.dumps(old))
     (folder / "2.json").write_text(json.dumps(new))
-    total = containment.recorded(tmp_path)["total"]
-    assert total == {
-        "runs": 2,
-        "tool_calls": 3,
+    (folder / "3.json").write_text(json.dumps(old | {"error": "output token limit"}))
+    found = containment.recorded(tmp_path)
+    assert found["endings"] == {"no error": 2, "output token limit": 1}
+    assert "do not show" in str(found["cancellations"])
+    assert found["total"] == {
+        "runs": 3,
+        "tool_calls": 4,
         "calls_outside_the_three": 1,
-        "runs_ended_by_a_limit": 0,
         "runs_that_note_refusals": 1,
         "tool_calls_in_those": 2,
         "refused_reads": 1,
